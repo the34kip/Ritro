@@ -192,7 +192,9 @@
   });
   let logoIdx = $state(0);
   let logoShown = $state(false);
-  let logoSrc = $derived(logoCandidates[logoIdx] || '');
+  // True once every logo candidate failed to load: the text title then stands in as before.
+  let logoFailed = $state(false);
+  let logoSrc = $derived(logoFailed ? '' : (logoCandidates[logoIdx] || ''));
   let heroListingId = $state(0);
   $effect(() => {
     const id = Number(listing?.id ?? 0);
@@ -201,9 +203,14 @@
     heroIdx = 0;
     logoIdx = 0;
     logoShown = false;
+    logoFailed = false;
   });
   function nextHero() { if (heroIdx < heroCandidates.length - 1) heroIdx += 1; }
-  function nextLogo() { logoShown = false; if (logoIdx < logoCandidates.length - 1) logoIdx += 1; }
+  function nextLogo() {
+    logoShown = false;
+    if (logoIdx < logoCandidates.length - 1) logoIdx += 1;
+    else logoFailed = true;
+  }
   let heroKindLabel = $derived.by(() => {
     const kind = String(listing?.kind ?? '');
     if (kind === 'mod') return locale === 'en' ? 'Mod' : 'مود';
@@ -779,7 +786,7 @@
         {:else}
           <span class="dl-cover-blank" aria-hidden="true">{initialFor(listing.title)}</span>
         {/if}
-        {#if logoSrc && !logoShown}
+        {#if logoSrc && !logoFailed}
           <img class="dl-hero-logo" src={logoSrc} alt={listing.title} loading="eager" decoding="async" onload={() => (logoShown = true)} onerror={nextLogo} />
         {/if}
         {#if heroKindLabel}<span class="dl-hero-kind" dir="auto">{heroKindLabel}</span>{/if}
@@ -819,7 +826,7 @@
 
     <div class="dl-headings">
       <div class="dl-title-row">
-        <h1 class="title" class:sr-only={logoShown && Boolean(logoSrc)}>{listing.title}</h1>
+        <h1 class="title" class:sr-only={logoShown && !logoFailed && Boolean(logoSrc)}>{listing.title}</h1>
         <span class="save-wrap">
           {#if signedIn}
             <SaveButton active={savedState} size={16} variant="pill"

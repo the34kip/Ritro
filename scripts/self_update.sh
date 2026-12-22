@@ -170,14 +170,21 @@ tar -czf "$BK/frontend.tgz" -C "$FRONT" src static $BK_FILES 2>/dev/null || echo
 docker exec "$API" tar -czf - -C /app app alembic scripts > "$BK/api.tgz" 2>/dev/null || echo "api backup failed"
 ls -1dt "$DEPLOY/backups"/* 2>/dev/null | tail -n +4 | xargs -r rm -rf || true
 
+API_MIGRATED=0
+
 rollback() {
-  echo "== rollback to $PREV =="
+  echo "== rollback to ${PREV:-previous} =="
   if [ -s "$BK/frontend.tgz" ]; then
     rm -rf "$FRONT/src" "$FRONT/static"
     tar -xzf "$BK/frontend.tgz" -C "$FRONT" || true
   fi
-  if [ -s "$BK/api.tgz" ]; then
+  # Never put the old backend back once alembic upgrade succeeded: the database
+  # is already on the new revision and the old alembic tree does not know it
+  # (this is what left the API in a crash loop after the 0081 rollback).
+  if [ "$API_MIGRATED" = 0 ] && [ -s "$BK/api.tgz" ]; then
     docker exec -i "$API" tar -xzf - -C /app < "$BK/api.tgz" || true
+  elif [ "$API_MIGRATED" = 1 ]; then
+    echo "keeping new backend code: database migrations were already applied"
   fi
   docker restart "$API" "$WEB" </dev/null >/dev/null 2>&1 || true
   echo "rollback done"
@@ -213,6 +220,7 @@ if ! docker exec "$API" alembic upgrade head </dev/null >/tmp/ritro-alembic.log 
   rollback
   exit 1
 fi
+API_MIGRATED=1
 tail -n 3 /tmp/ritro-alembic.log || true
 docker restart "$API" </dev/null >/dev/null 2>&1
 

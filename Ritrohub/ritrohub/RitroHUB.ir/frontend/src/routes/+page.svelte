@@ -142,8 +142,6 @@
     note: 'فارسی‌سازها و مود‌ها روی سرور خود ریتروهاب هستن و مستقیم از همین‌جا دانلود می‌شن؛ بازی‌ها هنوز دانلودشون تو سایت منبع باز می‌شه و اسم سازنده و منبع هم رو‌ی هر مطلب می‌مونه.'
   });
 
-  // The featured hero: the first card with a cover gets the big Steam-style stage, and the
-  // next few unique cards fill the side picks (kept for dedupe, no longer drawn as a list).
   let heroPool = $derived.by(() => {
     const rowItems = feedRows.flatMap((row: any) => asList(row?.items));
     return uniq([popularCards, newestCards, rowItems, asList((feed as any)?.top_picks), asList(sections.top_games)]);
@@ -190,7 +188,6 @@
     });
   });
 
-  // Special offers: paid items and the feed's own top picks first, otherwise the best rated.
   let dealsRow = $derived.by(() => {
     const direct = asList((feed as any)?.deals);
     const picks = asList((feed as any)?.top_picks);
@@ -228,8 +225,6 @@
         const k = cardKey(card);
         return k && !seenItems.has(k);
       });
-      // Never back-fill a row with cards already shown (hero or earlier row); each game
-      // appears once on the page and a genre row needs three fresh cards.
       if (!fresh.length) return null;
       if (opts.strict && fresh.length < 3) return null;
       const picked: any[] = fresh.slice(0, 12);
@@ -341,8 +336,6 @@
     return out;
   });
 
-  // Kind collections: one collection per kind (a فارسی‌ساز collection and a مود collection),
-  // built from the kind counts, with the same dark cover + big white word as their cards.
   type KindCollection = { kind: string; label: string; count: number; href: string; image: string };
   let kindCollections = $derived.by<KindCollection[]>(() => {
     const pool = uniq([
@@ -452,7 +445,6 @@
 />
 
 <div class="page-wrap home-page store-page">
-  <!-- store front: Steam-style hero (featured art behind the title and buttons) + search -->
   <section class="store-scene gd-steam-scene" aria-labelledby="store-title">
     <div class="store-scene-art" aria-hidden="true">
       {#if (featuredCard as any)?.cover}
@@ -581,7 +573,7 @@
   .chip-row{display:flex;align-items:center;gap:var(--s1);flex-wrap:wrap}
   .chip-row .eyebrow{flex:none;margin-inline-end:var(--s1)}
   .home-collections{display:grid;gap:0}
-  .collection-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--s2)}
+  .collection-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
   .collection-card{display:grid;gap:6px;background:var(--surface-2);padding:8px;min-width:0;transition:background .15s ease;transform-origin:center}
   .collection-card:hover{background:var(--surface-3)}
   .collection-art{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:var(--paper)}

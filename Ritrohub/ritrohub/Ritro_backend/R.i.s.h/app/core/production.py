@@ -48,10 +48,11 @@ def production_configuration_errors(config) -> list[str]:
 
     try:
         session_days = int(getattr(config, "session_days", 0))
-        if session_days != 30:
-            errors.append("Production SESSION_DAYS must be 30 to match the persistent-session policy")
+        absolute_days = int(getattr(config, "session_absolute_days", session_days))
+        if session_days != 365 or absolute_days != 365:
+            errors.append("Production SESSION_DAYS and SESSION_ABSOLUTE_DAYS must be 365 (one-year session policy)")
     except (TypeError, ValueError):
-        errors.append("Production SESSION_DAYS must be 30")
+        errors.append("Production SESSION_DAYS and SESSION_ABSOLUTE_DAYS must be 365")
 
     if str(getattr(config, "owner_provider", "github")).lower() != "github":
         errors.append("Production owner identity must use the configured GitHub account")

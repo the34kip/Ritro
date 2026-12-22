@@ -1,4 +1,6 @@
-export const API_BASE = (typeof window === 'undefined' ? (process.env.API_BASE ? process.env.API_BASE : 'http://127.0.0.1:8010') : '');
+// Release 120: no hard-coded API port. Server-side rendering reads API_BASE when the host sets it;
+// the browser always calls its own origin (nginx or the SvelteKit /api bridge).
+export const API_BASE = (typeof window === 'undefined' ? (process.env.API_BASE ?? '').trim().replace(/\/+$/, '') : '');
 
 /** A refused request, with the wait a 429 asks for so the page can count down. */
 export class ApiError extends Error {

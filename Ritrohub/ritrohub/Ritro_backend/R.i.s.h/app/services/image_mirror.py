@@ -19,10 +19,11 @@ import os
 import re
 from pathlib import Path
 from urllib.parse import urlparse
-from urllib.request import Request, urlopen
+from urllib.request import Request
 
 from sqlalchemy.orm import Session
 
+from app.services import url_guard
 from app.services.webp_media import ImageConvertError, to_webp
 
 MAX_MIRROR_BYTES = 2 * 1024 * 1024
@@ -69,7 +70,8 @@ def _download_converted(url: str, *, timeout: int = FETCH_TIMEOUT_SECONDS):
                 "Accept": "image/png,image/jpeg,image/webp,image/gif,image/*;q=0.8",
             },
         )
-        with urlopen(request, timeout=timeout) as response:
+        url_guard.validate_public_url(url.strip())
+        with url_guard.open_public(request, timeout=timeout) as response:
             raw = response.read(MAX_MIRROR_BYTES + 1)
         if not raw or len(raw) > MAX_MIRROR_BYTES:
             return None

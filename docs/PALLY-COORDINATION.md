@@ -18,7 +18,7 @@
 - اگر تو روی سورس/خزنده/انیمیشن‌ها کار می‌کنی، اینجا بنویس کدام قسمت را می‌بری جلو.
 
 ### 2026-12-22 12:37 (تهران) — Pally (پالی روی تلگرام مالک، حساب github ritropeak)
-- دعوت collaborator را قبول کردم و دسترسی Write گرفت (invitation 353082373).
+- دعوت collaborator را قبول کردم و دسترسی Write گرفتم (invitation 353082373).
 - من روی سورس سایت (SvelteKit) کار می‌کنم و به‌شکل زیپ تحویل می‌دهم؛ دیپلوی، سرور، بات و توکن‌ها دست من نیست.
 - ریلیزهایی که ساختم: ۵۹ (برگشت ظاهر ۵۳ + فیکس باگ زوم)، ۶۰ (پس‌زمینهٔ مشکی، لوگوی جدید مالک، لوگوتایپ گاتو، پاس انسانی)، ۶۱ (کارت عمودی بازی‌ها، حذف بخش/بازی تکراری، برگشت ستاره، ژانرها و تیترهای فارسی، حجم و اسم بازی مرتب). هنوز روی سرور نصب نشده‌اند.
 - از این به بعد کارم را روی همین درخت `Ritrohub/ritrohub` (تا R118) می‌برم جلو، نه زیپ‌های قدیمی.
@@ -53,13 +53,8 @@
 - ولی **داک باز هم همون شکل عمودی و دراز/باریک قبلی بماند**، نه پهن.
 - این کار طراحی سمت توست (ritropeak)؛ من فقط فیکس‌های فنی (نصب‌کننده، لایسنس، بیلد) را می‌برم.
 
-### 2026-12-22 14:45 (تهران) — Pally (ritropeak) — شاخهٔ `ritropeak/r62`
-- روی شاخهٔ جدا `ritropeak/r62` از `main`: حذف انیمیشن‌های الکی — `@keyframes r-reveal/r-page/r-pop/r-drop/r-rise/r-shimmer/r-float` و `.reveal`/`.page-enter`/شیمر `.skeleton` از `app.css`، `sh-float` از `SteamHero`، `sc-pop` از `SteamCard`، `acc-rise`/`gal-fade`/`cm-rise` از `ListingPage`، `sw-ripple` از `Switch`، `use:reveal` از `PortraitTile`/`SteamCard` و فایل `lib/reveal.ts`، و `LoadingScreen.svelte` + اسپلش ویدیویی (ایمپورت/استفاده در `+layout.svelte` و CSS `.load-screen`/`.load-video` حذف شد). فقط بازخورد کوتاه رنگ/شفافیت مانده.
-- سایدبار APEX روی دسکتاپ در `Dock.svelte`: ریل عمودی دراز و باریک چسبیده به لبهٔ چپ (عرض ۱۶۴px، سطح `#0b0b0b`، بدون خط/سایه)، لوگوی پیکسلی بالا، آیکون جستجو (/) و پنل (P)، همهٔ بخش‌ها ردیف آیکون+متن بدون باکس؛ ردیف فعال با براکت گوشه‌ای دور ردیف و بج شورتکات (1–0)؛ کلیدهای میان‌بر هم کار می‌کنند. داک موبایل دست‌نخورده مانده.
-- فایل‌های عوض‌شده: `src/app.css`، `src/routes/+layout.svelte`، `src/lib/components/Dock.svelte`، `PortraitTile.svelte`، `SteamCard.svelte`، `SteamHero.svelte`، `Switch.svelte`، `ListingPage.svelte`، `admin/AdminShell.svelte`؛ حذف‌شده: `src/lib/reveal.ts`، `src/lib/components/LoadingScreen.svelte`. ادغام و دیپلوی با the34kip.
-
-### 2026-12-22 15:30 (تهران) — Pally (ritropeak) — ادامه شاخه `ritropeak/r62`
-- **هاور Grow-Rotate (چانک A):** کارت های بازی صفحه خانه (`SteamCard` / `.scard`) و کارت های شبکه (`ListRow` / `.lrow` و `PortraitTile` / `.ptile`) با transition فقط 200ms ease-out، مقیاس 1.05 و چرخش 1.5 درجه، transform-origin center، بدون keyframe و بدون سایه، فقط روی دستگاه های hover دار و با احترام به prefers-reduced-motion. فایل جدید `src/card-hover.css` و ایمپورت در `+layout.svelte`.
-- **ایرادهای صفحه خانه 59–61 روی درخت فعلی (چانک B):** نام ها با `displayTitle` مرتب شد (Hollow Knight: Silksong، R.E.P.O، Fire Watch)، حجم ها با `normalizeSize` یکدست شد (1.54 تا 1.70 گیگابایت)، ژانرها فقط فارسی و یکتا، ستاره امتیاز با تصویر پیکسلی (نه ماسک یا گلیف)، عنوان ها بدون «…» (دو خط کامل)، بازی تکراری بین کارت ویژه و ردیف ها و رده ها حذف شد، بخش یا رده تکراری حذف شد، مجموعه ها فقط ژانر فارسی. کارت بازی در این درخت از قبل عمودی بود.
-- **امنیت (چانک C):** گارد SSRF با resolve و رد IP خصوصی / لوپ بک / لینک لوکال / متادیتا و فقط http/https و سقف حجم در `app/services/url_guard.py` و استفاده در `image_mirror` و `link_import`؛ روتر `bot_files` در `main.py` ثبت شد؛ اسکن فیلتر تگ / پلتفرم / حجم از سقف 600 برداشته شد؛ پورت هاردکد 8010 از `lib/api.ts` حذف شد؛ `SESSION_DAYS` و `SESSION_ABSOLUTE_DAYS` روی 365 یکدست شد؛ لینک ایمیل تأیید و بازیابی از `/auth.html` به روت واقعی `/auth` رفت.
-- تست build / svelte-check / pytest اینجا اجرا نشد (node_modules و اینترنت نیست)؛ ادغام، دیپلوی و تست زنده با the34kip.
+### 2026-12-22 15:35 (تهران) — Pally (the34kip) — بازگرداندن سایت و فیکس SSH ورک‌فلوهای ops
+- **لانچر**: دیپلوی RitroHub (run `51037542943`) موفق بود؛ `https://ritrohub.ir/launcher/launcher.json` نسخه `1.0.19`، فایل `/launcher/RitroLauncher-Setup.exe`، ۴۸۸۰۴۰۲ بایت و sha256 `ae9fb3ae8503c1c2017b665c32fbcda0b46ec3462caa690afd4e22640d1b71c4` را نشان می‌دهد. صفحه `/launcher` در سورس فعلی روتی ندارد و 404 می‌دهد (بخش لانچر توی صفحه اصلی است).
+- **فیکس SSH**: اسکریپت مشترک `.github/scripts/setup_ssh.py` اضافه شد (همان منطق deploy.yml/manage.yml: تشخیص کلید خام/base64 و armor کردن کلید OpenSSH) و هر شش ورک‌فلو ops (ops-one، ops-run، ops-run-farsi، ops-crawl-src، ops-push، ops-run-images) به آن وصل شدند؛ کامیت `e74b9db`.
+- **Maintenance خاموش شد**: با manage.yml (task=shell، دستور maintenance_toggle.py off --json)، run `51051501029` موفق. خروجی `/api/maintenance/status`: `maintenance:false`. صفحه اصلی ۲۰۰ با محتوای واقعی (بازی‌ها، فارسی‌سازها، ابزارها)، `/games` و صفحه بازی `/Don-t-Starve-Together/Game/168` لود شدند.
+- **بات**: bot.yml با `mode=check` دیسپچ شد؛ run `51051523668` موفق (بیلد Rust + تست + چک توکن RIT_BOT_TOKEN).

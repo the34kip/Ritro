@@ -1,1 +1,167 @@
-PHNjcmlwdCBsYW5nPSJ0cyI+CiAgLyoqCiAgICogL2Rvd25sb2FkcyDigJQgdGhlIHdob2xlIGRpcmVjdG9yeSB0aHJvdWdoIHRoZSBzaGFyZWQgRGlyZWN0b3J5Vmlldzogc2VhcmNoLCBraW5kLAogICAqIHNvdXJjZSwgY29tcGFueSwgdGFnIGFuZCBzb3J0IGFsbCBvbiBvbmUgZmlsdGVyIGJhciwgdGhlbiB0aGUgTGlzdFJvdyBncmlkLgogICAqLwogIGltcG9ydCB7IHBhZ2UgfSBmcm9tICckYXBwL3N0YXRlJzsKICBpbXBvcnQgRGlyZWN0b3J5VmlldyBmcm9tICckbGliL2NvbXBvbmVudHMvRGlyZWN0b3J5Vmlldy5zdmVsdGUnOwogIGltcG9ydCBHbGFzc0h1YiBmcm9tICckbGliL2NvbXBvbmVudHMvR2xhc3NIdWIuc3ZlbHRlJzsKICBpbXBvcnQgU2VvIGZyb20gJyRsaWIvY29tcG9uZW50cy9TZW8uc3ZlbHRlJzsKICBpbXBvcnQgRG93bmxvYWRTb29uIGZyb20gJyRsaWIvY29tcG9uZW50cy9Eb3dubG9hZFNvb24uc3ZlbHRlJzsKICBpbXBvcnQgeyBjb3VudERvd25sb2FkLCBmaXJzdFBhcnRVcmwsIHJlcXVlc3REb3dubG9hZCwgRG93bmxvYWRSZXF1ZXN0RXJyb3IgfSBmcm9tICckbGliL3RyYWNraW5nJzsKICBpbXBvcnQgeyBhcGkgfSBmcm9tICckbGliL2FwaSc7CiAgaW1wb3J0IHsgYnJlYWRjcnVtYkxkLCBjb2xsZWN0aW9uSXRlbXNMZCwgY29sbGVjdGlvblBhZ2VMZCwgZG93bmxvYWRzVmlldyB9IGZyb20gJyRsaWIvc2VvJzsKCiAgbGV0IHsgZGF0YSB9ID0gJHByb3BzKCk7CiAgbGV0IGxvY2FsZSA9ICRkZXJpdmVkKGRhdGEubG9jYWxlID09PSAnZW4nID8gJ2VuJyA6ICdmYScpOwogIGxldCBpdGVtcyA9ICRkZXJpdmVkKGRhdGEuaXRlbXMpOwogIGxldCB0b3RhbCA9ICRkZXJpdmVkKGRhdGEudG90YWwpOwogIGxldCBzb3VyY2VzID0gJGRlcml2ZWQoZGF0YS5zb3VyY2VzKTsKICBsZXQgY29tcGFuaWVzID0gJGRlcml2ZWQoKGRhdGEgYXMgYW55KS5jb21wYW5pZXMgPz8gW10pOwogIGxldCBzaWduZWRJbiA9ICRkZXJpdmVkKEJvb2xlYW4oZGF0YS5jdXJyZW50VXNlcikpOwogIGxldCBzYXZlZE1hcCA9ICRzdGF0ZTxSZWNvcmQ8c3RyaW5nLCBib29sZWFuPj4oe30pOwogIGxldCBidXN5U2x1ZyA9ICRzdGF0ZSgnJyk7CiAgbGV0IGRvd25sb2FkQnVzeVNsdWcgPSAkc3RhdGUoJycpOwogIGxldCBkb3dubG9hZFByb21wdCA9ICRzdGF0ZSgnJyk7CiAgbGV0IGRvd25sb2FkRXJyb3IgPSAkc3RhdGUoJycpOwogIGxldCBkb3dubG9hZFNvb24gPSAkc3RhdGUoZmFsc2UpOwogIGNvbnN0IGZhID0gKHZhbHVlOiBudW1iZXIpID0+IE51bWJlcih2YWx1ZSB8fCAwKS50b0xvY2FsZVN0cmluZygnZmEtSVInKTsKCiAgbGV0IGRsU3RhdHMgPSAkZGVyaXZlZC5ieSgoKSA9PiB7CiAgICBjb25zdCBsaXN0ID0gKGl0ZW1zIGFzIGFueVtdKSA/PyBbXTsKICAgIGNvbnN0IG91dDogeyBsYWJlbDogc3RyaW5nOyB2YWx1ZTogbnVtYmVyIH1bXSA9IFtdOwogICAgaWYgKE51bWJlcih0b3RhbCB8fCAwKSA+IDApIG91dC5wdXNoKHsgbGFiZWw6IGxvY2FsZSA9PT0gJ2VuJyA/ICdhcHByb3ZlZCBsaW5rcycgOiAn2YTbjNmG2qkg2KrYo9uM24zYr9i02K/ZhycsIHZhbHVlOiBOdW1iZXIodG90YWwpIH0pOwogICAgaWYgKHNvdXJjZXMubGVuZ3RoKSBvdXQucHVzaCh7IGxhYmVsOiBsb2NhbGUgPT09ICdlbicgPyAnc291cmNlcycgOiAn2YXZhtio2LknLCB2YWx1ZTogc291cmNlcy5sZW5ndGggfSk7CiAgICBjb25zdCBkb3dubG9hZHMgPSBsaXN0LnJlZHVjZSgoc3VtLCBpdGVtKSA9PiBzdW0gKyBOdW1iZXIoaXRlbT8uZG93bmxvYWRfY291bnQgfHwgMCksIDApOwogICAgaWYgKGRvd25sb2FkcyA+IDApIG91dC5wdXNoKHsgbGFiZWw6IGxvY2FsZSA9PT0gJ2VuJyA/ICdkb3dubG9hZHMnIDogJ9iv2KfZhtmE2YjYrycsIHZhbHVlOiBkb3dubG9hZHMgfSk7CiAgICByZXR1cm4gb3V0OwogIH0pOwogIGxldCBkbFdhbGxJdGVtcyA9ICRkZXJpdmVkLmJ5KCgpID0+CiAgICAoKGl0ZW1zIGFzIGFueVtdKSA/PyBbXSkKICAgICAgLmZpbHRlcigoaXRlbSkgPT4gaXRlbSAmJiBpdGVtLnNsdWcpCiAgICAgIC5zbGljZSgwLCA0OCkKICAgICAgLm1hcCgoaXRlbSkgPT4gKHsgLi4uaXRlbSwgaHJlZjogYC9kb3dubG9hZHMvJHtpdGVtLnNsdWd9YCB9KSkKICApOwoKICBhc3luYyBmdW5jdGlvbiBzdGFydENhcmREb3dubG9hZChpdGVtOiBhbnkpIHsKICAgIGRvd25sb2FkUHJvbXB0ID0gJyc7CiAgICBkb3dubG9hZEVycm9yID0gJyc7CiAgICBpZiAoaXRlbT8uZmlyc3RfcGFydF9ob3N0ZWQpIHsKICAgICAgaWYgKCFzaWduZWRJbikgewogICAgICAgIGRvd25sb2FkUHJvbXB0ID0gJ9io2LHYp9uMINiv2KfZhtmE2YjYryDbjNmHINmI2LHZiNivINqp2YjahtuM2qkg2YTYp9iy2YXZhy4nOwogICAgICAgIHJldHVybjsKICAgICAgfQogICAgICBpZiAoZG93bmxvYWRCdXN5U2x1ZykgcmV0dXJuOwogICAgICBkb3dubG9hZEJ1c3lTbHVnID0gU3RyaW5nKGl0ZW0uc2x1ZyA/PyAnJyk7CiAgICAgIHRyeSB7CiAgICAgICAgY29uc3QgcmVzdWx0ID0gYXdhaXQgcmVxdWVzdERvd25sb2FkKFN0cmluZyhpdGVtLnNsdWcgPz8gJycpLCAxLCBudWxsKTsKICAgICAgICBpZiAocmVzdWx0LnJlYWR5ICYmIHJlc3VsdC51cmwpIHsKICAgICAgICAgIGlmIChyZXN1bHQuZXh0ZXJuYWwpIHdpbmRvdy5vcGVuKHJlc3VsdC51cmwsICdfYmxhbmsnLCAnbm9vcGVuZXIsbm9yZWZlcnJlcicpOwogICAgICAgICAgZWxzZSB3aW5kb3cubG9jYXRpb24uYXNzaWduKHJlc3VsdC51cmwpOwogICAgICAgIH0gZWxzZSB7CiAgICAgICAgICBkb3dubG9hZFNvb24gPSB0cnVlOwogICAgICAgIH0KICAgICAgfSBjYXRjaCAoY2F1c2UpIHsKICAgICAgICBpZiAoY2F1c2UgaW5zdGFuY2VvZiBEb3dubG9hZFJlcXVlc3RFcnJvciAmJiBjYXVzZS5zdGF0dXMgPT09IDQwMSkgewogICAgICAgICAgZG93bmxvYWRQcm9tcHQgPSAn2KjYsdin24wg2K/Yp9mG2YTZiNivINuM2Ycg2YjYsdmI2K8g2qnZiNqG24zaqSDZhNin2LLZhdmHLic7CiAgICAgICAgfSBlbHNlIHsKICAgICAgICAgIGRvd25sb2FkRXJyb3IgPSBjYXVzZSBpbnN0YW5jZW9mIEVycm9yID8gY2F1c2UubWVzc2FnZSA6ICfYr9in2YbZhNmI2K8g2LTYsdmI2Lkg2YbYtNiv2Jsg24zZhyDYqNin2LEg2K/bjNqv2Ycg2KjYstmGJzsKICAgICAgICB9CiAgICAgIH0gZmluYWxseSB7CiAgICAgICAgZG93bmxvYWRCdXN5U2x1ZyA9ICcnOwogICAgICB9CiAgICAgIHJldHVybjsKICAgIH0KICAgIGNvdW50RG93bmxvYWQoU3RyaW5nKGl0ZW0/LnNsdWcgPz8gJycpLCAxKTsKICB9CgogIGNvbnN0IGlzU2F2ZWQgPSAoaXRlbTogYW55KSA9PiBzYXZlZE1hcFtpdGVtLnNsdWddID8/IEJvb2xlYW4oaXRlbS5pbl9saWJyYXJ5ID8/IGl0ZW0uZmF2b3VyaXRlKTsKCiAgY29uc3QgVElUTEVfRkEgPSAn2K/Yp9mG2YTZiNivINio2KfYstuM2Iwg2YXZiNivINmIINmB2KfYsdiz24zigIzYs9in2LIg2KjYpyDZhNuM2YbaqSDYs9in24zYqiDZhdmG2KjYuSB8INiv2KfbjNix2qnYqtmI2LHbjCDYsduM2KrYsdmI2YfYp9ioJzsKICBjb25zdCBERVNDX0ZBID0KICAgICfZgdmH2LHYs9iqINmE24zZhtqp4oCM2YfYp9uMINiq2KPbjNuM2K/YtNiv2YfZlCDYqNin2LLbjNiMINmF2YjYryDZiCDZgdin2LHYs9uM4oCM2LPYp9iyINmH2YXYsdin2Ycg2KjYpyDYs9in24zYqiDZhdmG2KjYudiMINmG2KfZhSDZhdi52LHZgduM4oCM2qnZhtmG2K/ZhyDZiCDYqNix2LHYs9uMINm+24zYtCDYp9iyINin2YbYqti02KfYsdibINio2Kcg2YHbjNmE2KrYsSDZhtmI2LnYjCDZhdmG2KjYuSDZiCDYqNix2obYs9ioJzsKICBsZXQgdmlldyA9ICRkZXJpdmVkKGRvd25sb2Fkc1ZpZXcocGFnZS51cmwpKTsKICBsZXQgcGFnZUl0ZW1zID0gJGRlcml2ZWQoCiAgICAoaXRlbXMgYXMgYW55W10pLmZpbHRlcigoaXRlbSkgPT4gaXRlbT8uc2x1ZykubWFwKChpdGVtKSA9PiAoewogICAgICBuYW1lOiBTdHJpbmcoaXRlbS50aXRsZSA/PyAnJyksCiAgICAgIHBhdGg6IGAvZG93bmxvYWRzLyR7aXRlbS5zbHVnfWAsCiAgICAgIGltYWdlOiBpdGVtLmNvdmVyIHx8ICcnCiAgICB9KSkKICApOwoKICBhc3luYyBmdW5jdGlvbiB0b2dnbGVTYXZlKHNsdWc6IHN0cmluZykgewogICAgaWYgKGJ1c3lTbHVnKSByZXR1cm47CiAgICBidXN5U2x1ZyA9IHNsdWc7CiAgICBjb25zdCBiZWZvcmUgPSBpc1NhdmVkKChpdGVtcyBhcyBhbnlbXSkuZmluZCgoaXRlbTogYW55KSA9PiBpdGVtLnNsdWcgPT09IHNsdWcpID8/IHt9KTsKICAgIHNhdmVkTWFwID0geyAuLi5zYXZlZE1hcCwgW3NsdWddOiAhYmVmb3JlIH07CiAgICB0cnkgewogICAgICBjb25zdCByZXN1bHQgPSBhd2FpdCBhcGk8eyBpbl9saWJyYXJ5OiBib29sZWFuIH0+KGAvYXBpL2Rvd25sb2Fkcy8ke2VuY29kZVVSSUNvbXBvbmVudChzbHVnKX0vbGlicmFyeWAsIHsgbWV0aG9kOiAnUE9TVCcgfSk7CiAgICAgIHNhdmVkTWFwID0geyAuLi5zYXZlZE1hcCwgW3NsdWddOiBCb29sZWFuKHJlc3VsdC5pbl9saWJyYXJ5KSB9OwogICAgfSBjYXRjaCB7CiAgICAgIHNhdmVkTWFwID0geyAuLi5zYXZlZE1hcCwgW3NsdWddOiBiZWZvcmUgfTsKICAgIH0gZmluYWxseSB7CiAgICAgIGJ1c3lTbHVnID0gJyc7CiAgICB9CiAgfQo8L3NjcmlwdD4KCjxTZW8KICB0aXRsZT17bG9jYWxlID09PSAnZW4nID8gJ0Rvd25sb2FkcyBkaXJlY3Rvcnk6IGdhbWVzLCBtb2RzIGFuZCBsb2NhbGl6YXRpb25zIHdpdGggdGhlaXIgc291cmNlIHwgUml0cm8nIDogVElUTEVfRkF9CiAgZGVzY3JpcHRpb249e2xvY2FsZSA9PT0gJ2VuJyA/ICdBcHByb3ZlZCBkb3dubG9hZCBsaW5rcyBmb3IgZ2FtZXMsIG1vZHMgYW5kIFBlcnNpYW4gbG9jYWxpemF0aW9ucywgZWFjaCB3aXRoIGl0cyBzb3VyY2Ugc2l0ZSwgY29udHJpYnV0b3IgYW5kIGEgcmV2aWV3IGJlZm9yZSBwdWJsaXNoaW5nLicgOiBERVNDX0ZBfQogIHBhdGg9e3ZpZXcucGF0aH0KICByb2JvdHM9e3ZpZXcucm9ib3RzfQogIGtleXdvcmRzPSLYr9in2YbZhNmI2K8g2KjYp9iy24wsINiv2KfZhtmE2YjYryDZhdin2K8sINiv2KfZhtmE2YjYryDZgdin2LHYs9uM4oCM2LPYp9iyLCDYr9in2YbZhNmI2K8g2KfYqNiy2KfYsSDYqNin2LLbjCwg2K/Yp9mG2YTZiNivINio2KfYstuMINqp2KfZhdm+24zZiNiq2LEsINmG2LPYrtmHINqp2KfZhdm+24zZiNiq2LEsINiv2KfbjNix2qnYqtmI2LHbjCDYr9in2YbZhNmI2K8sINix24zYqtix2YjZh9in2KgiCiAge2xvY2FsZX0KICBqc29ubGQ9e1sKICAgIGNvbGxlY3Rpb25QYWdlTGQoeyBuYW1lOiBUSVRMRV9GQSwgZGVzY3JpcHRpb246IERFU0NfRkEsIHBhdGg6IHZpZXcucGF0aCwgaXRlbXM6IHBhZ2VJdGVtcywgYnJlYWRjcnVtYjogW3sgbmFtZTogJ9iv2KfZhtmE2YjYr+KAjNmH2KcnLCBwYXRoOiAnL2Rvd25sb2FkcycgfV0gfSksCiAgICBjb2xsZWN0aW9uSXRlbXNMZChUSVRMRV9GQSwgdmlldy5wYXRoLCBwYWdlSXRlbXMpLAogICAgYnJlYWRjcnVtYkxkKFt7IG5hbWU6ICfYr9in2YbZhNmI2K/igIzZh9inJywgcGF0aDogJy9kb3dubG9hZHMnIH1dKQogIF19Ci8+Cgo8R2xhc3NIdWIKICBtb2RlPSJjb21wYWN0IgogIHtsb2NhbGV9CiAgc3RhdHM9e2RsU3RhdHN9CiAgaXRlbXM9e2RsV2FsbEl0ZW1zfQogIHdhbGxFeWVicm93PSJSSVRSTyAvIFdBTEwiCiAgd2FsbFRpdGxlPXtsb2NhbGUgPT09ICdlbicgPyAnQ292ZXIgd2FsbCcgOiAn2K/bjNmI2KfYsSDaqdin2YjYsdmH2KcnfQovPgoKPERpcmVjdG9yeVZpZXcKICBleWVicm93PSJSSVRSTyAvIERPV05MT0FEUyIKICB0aXRsZT17bG9jYWxlID09PSAnZW4nID8gJ0Rvd25sb2FkcyBkaXJlY3RvcnknIDogJ9iv2KfbjNix2qnYqtmI2LHbjCDYr9in2YbZhNmI2K8nfQogIGRlc2NyaXB0aW9uPXtsb2NhbGUgPT09ICdlbicKICAgID8gJ0Rvd25sb2FkIGxpbmtzIGZvciBsb2NhbGl6YXRpb25zLCBtb2RzIGFuZCB0b29scywgZWFjaCB3aXRoIGl0cyBzb3VyY2Ugc2l0ZSBhbmQgY29udHJpYnV0b3IuIEV2ZXJ5IGxpbmsgaXMgcmV2aWV3ZWQgYmVmb3JlIGl0IGlzIHB1Ymxpc2hlZC4nCiAgICA6ICfZhNuM2YbaqSDYr9in2YbZhNmI2K8g2YHYp9ix2LPbjOKAjNiz2KfYstmH2KfYjCDZhdmI2K/igIzZh9inINmIINin2KjYstin2LHZh9in2Iwg2YfZhdix2KfZhyDYqNinINmF2YbYqNi5INin2LXZhNuMINmIINin2LPZhSDZhdi52LHZgduM4oCM2qnZhtmG2K/Zhy4g2YfYsSDZhNuM2YbaqSDZgtio2YQg2KfYsiDYp9mG2KrYtNin2LEg2KjYsdix2LPbjCDZhduM4oCM2LTZhyd9CiAgYmFzZVBhdGg9Ii9kb3dubG9hZHMiCiAgcT17ZGF0YS5xfQogIGtpbmQ9e2RhdGEua2luZH0KICBzb3VyY2U9e2RhdGEuc291cmNlfQogIHRhZz17ZGF0YS50YWd9CiAgY29tcGFueT17KGRhdGEgYXMgYW55KS5jb21wYW55ID8/ICcnfQogIHBsYXRmb3JtPXsoZGF0YSBhcyBhbnkpLnBsYXRmb3JtID8/ICd3aW4nfQogIHllYXJfZnJvbT17KGRhdGEgYXMgYW55KS55ZWFyX2Zyb20gPz8gJyd9CiAgeWVhcl90bz17KGRhdGEgYXMgYW55KS55ZWFyX3RvID8/ICcnfQogIG1pbl9yYXRpbmc9eyhkYXRhIGFzIGFueSkubWluX3JhdGluZyA/PyAnJ30KICBzaXplX21pbj17KGRhdGEgYXMgYW55KS5zaXplX21pbiA/PyAnJ30KICBzaXplX21heD17KGRhdGEgYXMgYW55KS5zaXplX21heCA/PyAnJ30KICBzb3J0PXtkYXRhLnNvcnR9CiAgZm9jdXM9e0Jvb2xlYW4oKGRhdGEgYXMgYW55KS5mb2N1cyl9CiAge2l0ZW1zfQogIHt0b3RhbH0KICB7c291cmNlc30KICB7Y29tcGFuaWVzfQogIHRvcFRhZ3M9e2RhdGEudG9wVGFncyA/PyBbXX0KICB7bG9jYWxlfQogIHtzaWduZWRJbn0KICBzYXZlZD17T2JqZWN0LmZyb21FbnRyaWVzKChpdGVtcyBhcyBhbnlbXSkubWFwKChpdGVtKSA9PiBbaXRlbS5zbHVnLCBpc1NhdmVkKGl0ZW0pXSkpfQogIG9uVG9nZ2xlPXt0b2dnbGVTYXZlfQogIGRvd25sb2FkSHJlZj17KGl0ZW0pID0+IGZpcnN0UGFydFVybChpdGVtIGFzIGFueSkgfHwgJyd9CiAgb25Eb3dubG9hZD17c3RhcnRDYXJkRG93bmxvYWR9CiAgYWRzPXsoKGRhdGEgYXMgYW55KS5zaXRlQ29udGVudD8uYWRzID8/IFtdKX0KLz4KCnsjaWYgZG93bmxvYWRQcm9tcHR9PHAgY2xhc3M9InBhZ2Utd3JhcCBzaWduaW4tbGluZSIgcm9sZT0iYWxlcnQiPntkb3dubG9hZFByb21wdH0gPGEgY2xhc3M9ImxpbmsiIGhyZWY9Ii9hdXRoIj7ZiNin2LHYryDYtNmIPC9hPjwvcD57L2lmfQp7I2lmIGRvd25sb2FkRXJyb3J9PHAgY2xhc3M9InBhZ2Utd3JhcCBlcnJvciIgcm9sZT0iYWxlcnQiPntkb3dubG9hZEVycm9yfTwvcD57L2lmfQo8RG93bmxvYWRTb29uIGJpbmQ6b3Blbj17ZG93bmxvYWRTb29ufSAvPg= 
+<script lang="ts">
+  /**
+   * /downloads — the whole directory through the shared DirectoryView: search, kind,
+   * source, company, tag and sort all on one filter bar, then the ListRow grid.
+   */
+  import { page } from '$app/state';
+  import DirectoryView from '$lib/components/DirectoryView.svelte';
+  import GlassHub from '$lib/components/GlassHub.svelte';
+  import Seo from '$lib/components/Seo.svelte';
+  import DownloadSoon from '$lib/components/DownloadSoon.svelte';
+  import { countDownload, firstPartUrl, requestDownload, DownloadRequestError } from '$lib/tracking';
+  import { api } from '$lib/api';
+  import { breadcrumbLd, collectionItemsLd, collectionPageLd, downloadsView } from '$lib/seo';
+
+  let { data } = $props();
+  let locale = $derived(data.locale === 'en' ? 'en' : 'fa');
+  let items = $derived(data.items);
+  let total = $derived(data.total);
+  let sources = $derived(data.sources);
+  let companies = $derived((data as any).companies ?? []);
+  let signedIn = $derived(Boolean(data.currentUser));
+  let savedMap = $state<Record<string, boolean>>({});
+  let busySlug = $state('');
+  let downloadBusySlug = $state('');
+  let downloadPrompt = $state('');
+  let downloadError = $state('');
+  let downloadSoon = $state(false);
+  const fa = (value: number) => Number(value || 0).toLocaleString('fa-IR');
+
+  let dlStats = $derived.by(() => {
+    const list = (items as any[]) ?? [];
+    const out: { label: string; value: number }[] = [];
+    if (Number(total || 0) > 0) out.push({ label: locale === 'en' ? 'approved links' : 'لینک تأییدشده', value: Number(total) });
+    if (sources.length) out.push({ label: locale === 'en' ? 'sources' : 'منبع', value: sources.length });
+    const downloads = list.reduce((sum, item) => sum + Number(item?.download_count || 0), 0);
+    if (downloads > 0) out.push({ label: locale === 'en' ? 'downloads' : 'دانلود', value: downloads });
+    return out;
+  });
+  let dlWallItems = $derived.by(() =>
+    ((items as any[]) ?? [])
+      .filter((item) => item && item.slug)
+      .slice(0, 48)
+      .map((item) => ({ ...item, href: `/downloads/${item.slug}` }))
+  );
+
+  async function startCardDownload(item: any) {
+    downloadPrompt = '';
+    downloadError = '';
+    if (item?.first_part_hosted) {
+      if (!signedIn) {
+        downloadPrompt = 'برای دانلود یه ورود کوچیک لازمه.';
+        return;
+      }
+      if (downloadBusySlug) return;
+      downloadBusySlug = String(item.slug ?? '');
+      try {
+        const result = await requestDownload(String(item.slug ?? ''), 1, null);
+        if (result.ready && result.url) {
+          if (result.external) window.open(result.url, '_blank', 'noopener,noreferrer');
+          else window.location.assign(result.url);
+        } else {
+          downloadSoon = true;
+        }
+      } catch (cause) {
+        if (cause instanceof DownloadRequestError && cause.status === 401) {
+          downloadPrompt = 'برای دانلود یه ورود کوچیک لازمه.';
+        } else {
+          downloadError = cause instanceof Error ? cause.message : 'دانلود شروع نشد؛ یه بار دیگه بزن';
+        }
+      } finally {
+        downloadBusySlug = '';
+      }
+      return;
+    }
+    countDownload(String(item?.slug ?? ''), 1);
+  }
+
+  const isSaved = (item: any) => savedMap[item.slug] ?? Boolean(item.in_library ?? item.favourite);
+
+  const TITLE_FA = 'دانلود بازی، مود و فارسی‌ساز با لینک سایت منبع | دایرکتوری ریتروهاب';
+  const DESC_FA =
+    'فهرست لینک‌های تأییدشدهٔ بازی، مود و فارسی‌ساز همراه با سایت منبع، نام معرفی‌کننده و بررسی پیش از انتشار؛ با فیلتر نوع، منبع و برچسب';
+  let view = $derived(downloadsView(page.url));
+  let pageItems = $derived(
+    (items as any[]).filter((item) => item?.slug).map((item) => ({
+      name: String(item.title ?? ''),
+      path: `/downloads/${item.slug}`,
+      image: item.cover || ''
+    }))
+  );
+
+  async function toggleSave(slug: string) {
+    if (busySlug) return;
+    busySlug = slug;
+    const before = isSaved((items as any[]).find((item: any) => item.slug === slug) ?? {});
+    savedMap = { ...savedMap, [slug]: !before };
+    try {
+      const result = await api<{ in_library: boolean }>(`/api/downloads/${encodeURIComponent(slug)}/library`, { method: 'POST' });
+      savedMap = { ...savedMap, [slug]: Boolean(result.in_library) };
+    } catch {
+      savedMap = { ...savedMap, [slug]: before };
+    } finally {
+      busySlug = '';
+    }
+  }
+</script>
+
+<Seo
+  title={locale === 'en' ? 'Downloads directory: games, mods and localizations with their source | Ritro' : TITLE_FA}
+  description={locale === 'en' ? 'Approved download links for games, mods and Persian localizations, each with its source site, contributor and a review before publishing.' : DESC_FA}
+  path={view.path}
+  robots={view.robots}
+  keywords="دانلود بازی, دانلود ماد, دانلود فارسی‌ساز, دانلود ابزار بازی, دانلود بازی کامپیوتر, نسخه کامپیوتر, دایرکتوری دانلود, ریتروهاب"
+  {locale}
+  jsonld={[
+    collectionPageLd({ name: TITLE_FA, description: DESC_FA, path: view.path, items: pageItems, breadcrumb: [{ name: 'دانلود‌ها', path: '/downloads' }] }),
+    collectionItemsLd(TITLE_FA, view.path, pageItems),
+    breadcrumbLd([{ name: 'دانلود‌ها', path: '/downloads' }])
+  ]}
+/>
+
+<GlassHub
+  mode="compact"
+  {locale}
+  stats={dlStats}
+  items={dlWallItems}
+  wallEyebrow="RITRO / WALL"
+  wallTitle={locale === 'en' ? 'Cover wall' : 'دیوار کاورها'}
+/>
+
+<DirectoryView
+  eyebrow="RITRO / DOWNLOADS"
+  title={locale === 'en' ? 'Downloads directory' : 'دایرکتوری دانلود'}
+  description={locale === 'en'
+    ? 'Download links for localizations, mods and tools, each with its source site and contributor. Every link is reviewed before it is published.'
+    : 'لینک دانلود فارسی‌سازها، مود‌ها و ابزارها، همراه با منبع اصلی و اسم معرفی‌کننده. هر لینک قبل از انتشار بررسی می‌شه'}
+  basePath="/downloads"
+  q={data.q}
+  kind={data.kind}
+  source={data.source}
+  tag={data.tag}
+  company={(data as any).company ?? ''}
+  platform={(data as any).platform ?? 'win'}
+  year_from={(data as any).year_from ?? ''}
+  year_to={(data as any).year_to ?? ''}
+  min_rating={(data as any).min_rating ?? ''}
+  size_min={(data as any).size_min ?? ''}
+  size_max={(data as any).size_max ?? ''}
+  sort={data.sort}
+  focus={Boolean((data as any).focus)}
+  {items}
+  {total}
+  {sources}
+  {companies}
+  topTags={data.topTags ?? []}
+  {locale}
+  {signedIn}
+  saved={Object.fromEntries((items as any[]).map((item) => [item.slug, isSaved(item)]))}
+  onToggle={toggleSave}
+  downloadHref={(item) => firstPartUrl(item as any) || ''}
+  onDownload={startCardDownload}
+  ads={((data as any).siteContent?.ads ?? [])}
+/>
+
+{#if downloadPrompt}<p class="page-wrap signin-line" role="alert">{downloadPrompt} <a class="link" href="/auth">وارد شو</a></p>{/if}
+{#if downloadError}<p class="page-wrap error" role="alert">{downloadError}</p>{/if}
+<DownloadSoon bind:open={downloadSoon} />

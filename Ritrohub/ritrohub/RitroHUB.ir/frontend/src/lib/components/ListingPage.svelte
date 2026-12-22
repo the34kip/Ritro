@@ -1634,9 +1634,6 @@
 .acc-item.is-open .acc-chev{transform:rotate(180deg)}
 .acc-panel{padding:0 12px 12px;border-top:0}
 .acc-panel[hidden]{display:none}
-/* release 107: the open build's panel eases in; closed rows still keep no parts in the DOM */
-.acc-panel-in{animation:acc-rise .22s var(--ease-out) both}
-@keyframes acc-rise{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .acc-notes{margin:10px 0 0}
 .acc-parts{margin-top:10px}
 .acc-empty{margin:10px 0 0}
@@ -1673,8 +1670,7 @@
   width:82%;max-width:100%;
   aspect-ratio:16/9;background:var(--paper);
 }
-.gallery-main img{width:100%;height:100%;object-fit:contain;object-position:center top;background:var(--paper);display:block;animation:gal-fade .24s ease both}
-@keyframes gal-fade{from{opacity:.2}to{opacity:1}}
+.gallery-main img{width:100%;height:100%;object-fit:contain;object-position:center top;background:var(--paper);display:block}
 .gallery-thumbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s2);width:82%;margin-inline:auto}
 .thumb{
   padding:0;border:0;border-radius:0;overflow:hidden;
@@ -1827,8 +1823,7 @@ button.part-btn:disabled{opacity:.5;cursor:default}
 .comments{border-top:0;padding-top:var(--s4);margin-top:var(--s4)}
 .comments h2{display:flex;align-items:center;gap:var(--s2);font-size:var(--fs-h3);margin:0 0 var(--s3)}
 .comment-list,.replies{list-style:none;margin:0;padding:0;display:grid;gap:var(--s3)}
-.comment-list>li{border-bottom:0;padding-bottom:var(--s3);animation:cm-rise .24s var(--ease-out) both}
-@keyframes cm-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.comment-list>li{border-bottom:0;padding-bottom:var(--s3)}
 .comment-list>li:last-child{border-bottom:0;padding-bottom:0}
 .comment-head{margin:0 0 3px;font-size:var(--fs-cap);display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
 .comment-rating{

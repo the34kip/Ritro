@@ -1,6 +1,7 @@
 <script lang="ts">
   import '../app.css';
   import '../card-hover.css';
+  import '../glass-dusk.css';
   import SiteHeader from '$lib/components/SiteHeader.svelte';
   import Dock from '$lib/components/Dock.svelte';
   import SiteFooter from '$lib/components/SiteFooter.svelte';
@@ -68,6 +69,74 @@
         }).catch(() => {});
       }
     } catch { /* counting never disturbs a navigation */ }
+  });
+  // Glass Dusk cover accent: on a listing page the cover sets the accent. The image is
+  // drawn into a 32x48 canvas, a nue histogram picks the strongest hue and --accent and
+  // --tint are set on .site-shell. A grey cover, a tainted canvas or no cover keeps the
+  // site accent (#EAEAEA fallback).
+  function applyCoverAccent(pathname: string) {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    const shell = document.querySelector<HTMLElement>('.site-shell');
+    if (!shell) return;
+    const reset = () => {
+      shell.style.setProperty('--accent', accent);
+      shell.style.setProperty('--accent-ink', accentInkColor);
+      shell.style.setProperty('--accent-icon-filter', accentIconFilter(accentInkColor));
+      shell.style.removeProperty('--tint');
+    };
+    const img = document.querySelector<HTMLImageElement>('.dl-page .dl-cover img') ?? document.querySelector<HTMLImageElement>('.dl-cover img');
+    if (!pathname.startsWith('/downloads/') || !img) {
+      reset();
+      return;
+    }
+    const apply = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 32;
+        canvas.height = 48;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) { reset(); return; }
+        ctx.drawImage(img, 0, 0, 32, 48);
+        const data = ctx.getImageData(0, 0, 32, 48).data;
+        const bins = new Array<number>(36).fill(0);
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+          if (a < 128) continue;
+          const max = Math.max(r, g, b), min = Math.min(r, g, b), chroma = max - min;
+          if (max < 24 || chroma / max < 0.18) continue;
+          let hue = 0;
+          if (max === r) hue = (60 * ((g - b) / chroma) + 360) % 360;
+          else if (max === g) hue = 60 * ((b - r) / chroma) + 120;
+          else hue = 60 * ((r - g) / chroma) + 240;
+          bins[Math.floor(hue / 10) % 36] += chroma / max;
+        }
+        let best = -1, bestScore = 0;
+        for (let i = 0; i < 36; i += 1) {
+          const score = bins[(i + 35) % 36] + bins[i] * 2 + bins[(i + 1) % 36];
+          if (score > bestScore) { bestScore = score; best = i; }
+        }
+        if (best < 0 || bestScore <= 0) { reset(); return; }
+        const hue = best * 10 + 5;
+        const tint = `hsl(${hue} 62% 64%)`;
+        shell.style.setProperty('--accent', tint);
+        shell.style.setProperty('--accent-ink', '#0b0b0b');
+        shell.style.setProperty('--accent-icon-filter', 'brightness(0)');
+        shell.style.setProperty('--tint', tint);
+      } catch { reset(); }
+    };
+    if (img.complete && img.naturalWidth) {
+      apply();
+    } else {
+      reset();
+      img.addEventListener('load', apply, { once: true });
+      img.addEventListener('error', reset, { once: true });
+    }
+  }
+  $effect(() => {
+    const pathname = page.url.pathname;
+    if (typeof window === 'undefined') return;
+    const timer = window.setTimeout(() => applyCoverAccent(pathname), 90);
+    return () => window.clearTimeout(timer);
   });
 </script>
 

@@ -51,7 +51,12 @@ jobs:
         run: |
           set -e
           mkdir -p ~/.ssh
-          echo "${{ secrets.SSH_PRIVATE_KEY_B64 }}" | base64 -d > ~/.ssh/id_ed25519
+          KEY="${{ secrets.SSH_PRIVATE_KEY_B64 }}"
+          [ -n "$KEY" ] || KEY="${{ secrets.SSH_PRIVATE_KEY }}"
+          case "$KEY" in
+            -----BEGIN*) printf '%s\n' "$KEY" > ~/.ssh/id_ed25519 ;;
+            *) printf '%s' "$KEY" | base64 -d > ~/.ssh/id_ed25519 ;;
+          esac
           chmod 600 ~/.ssh/id_ed25519
           for i in 1 2 3 4 5 6; do
             ssh-keyscan -T 10 -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && break || sleep 5

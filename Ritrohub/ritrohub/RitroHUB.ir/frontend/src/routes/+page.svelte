@@ -1,17 +1,11 @@
 <script lang="ts">
   /**
-   * Release 106: the homepage keeps the Steam-store arrangement from release 105 but with
-   * the owner's fixes: the duplicate search row is gone (the header search is enough), the
-   * genre chips and rows merge case-insensitive duplicates and only show Persian names,
-   * rows run games first (newest, most popular, games), then mods and Persian localizations
-   * (mods, mods for you, localizations, localization groups, tools) and then the
-   * recommendations and genre rows, with empty rows hidden and repeated cards skipped where
-   * possible. Row cards are portrait 2:3 tiles again (the pre-90 tile look) on the black
-   * ground with square corners and the site accent (mint from the logo).
+   * The homepage is the store front: a featured scene with the art and one main action,
+   * a store search bar, the featured side picks, deals, then the shelves (rows of games,
+   * mods and Persian localizations) in the owner's fixed order, with empty rows hidden and
+   * repeated cards skipped. Row cards are portrait 2:3 tiles on the black ground, square.
    */
-  import SteamHero from '$lib/components/SteamHero.svelte';
   import RecentViews from '$lib/components/RecentViews.svelte';
-  import GlassHub from '$lib/components/GlassHub.svelte';
   import SteamRow from '$lib/components/SteamRow.svelte';
   import Seo from '$lib/components/Seo.svelte';
   import { api, defaultSiteContent, siteLinks, type Feed, type SiteContent } from '$lib/api';
@@ -86,21 +80,24 @@
     seoTitle: 'Ritrohub — games, mods and Persian localizations in one directory',
     seoDesc: 'Popular and new games, mods and Persian localizations with their source link, star rating, personal library and direct downloads from Ritro.',
     listName: 'Popular and newest games, mods and Persian localizations on Ritro',
-    headEyebrow: 'RITROHUB',
-    headTitle: 'Ritrohub',
-    headLead: 'Games, mods and Persian localizations with a link to the source site; find, save and download them in one place.',
+    headEyebrow: 'RITROHUB STORE',
+    headTitle: 'Ritrohub store',
+    headLead: 'Games, mods and Persian localizations with a link to the source site; browse the shelves, save what you like and download from one place.',
+    storeSearch: 'Search games, mods and Persian localizations…',
+    storeSearchBtn: 'Search',
+    sceneAction: 'View & download',
+    sceneAll: 'Browse the store',
+    dealsTitle: 'Special offers',
+    picksTitle: 'Featured picks',
     categoriesLabel: 'Categories',
     genresLabel: 'Genres',
     allTags: 'All tags',
-    newestTitle: 'Newest',
-    popularTitle: 'Most popular',
     newestGames: 'Newest games',
     popularGames: 'Most popular games',
     gamesTitle: 'Games',
     modsTitle: 'Mods',
     modsForYou: 'Mods picked for you',
     locTitle: 'Persian localizations',
-    locForYou: 'Persian localizations picked for you',
     toolsTitle: 'Tools',
     ownTitle: 'Ours',
     forYouGames: 'Games picked for you',
@@ -116,21 +113,24 @@
     seoTitle: 'ریتروهاب | بازی، مود و فارسی‌ساز با لینک سایت منبع',
     seoDesc: 'بازی، مود و فارسی‌ساز محبوب و تازه با لینک سایت منبع، امتیاز ستاره، کتابخانه شخصی و دانلود مستقیم از سرور ریتروهاب.',
     listName: 'بازی‌ها، مود‌ها و فارسی‌سازهای محبوب و تازه‌ی ریتروهاب',
-    headEyebrow: 'RITROHUB',
-    headTitle: 'ریتروهاب',
-    headLead: 'بازی، مود و فارسی‌ساز با لینک سایت منبع؛ یه جا پیدا کن، ذخیره کن و دانلود کن.',
+    headEyebrow: 'فروشگاه ریتروهاب',
+    headTitle: 'فروشگاه ریتروهاب',
+    headLead: 'بازی، مود و فارسی‌ساز با لینک سایت منبع؛ قفسه‌ها رو ببین، ذخیره کن و دانلود کن.',
+    storeSearch: 'جست‌وجو در بازی‌ها، مود‌ها و فارسی‌سازها…',
+    storeSearchBtn: 'جست‌وجو',
+    sceneAction: 'مشاهده و دانلود',
+    sceneAll: 'دیدن همهٔ دانلود‌ها',
+    dealsTitle: 'پیشنهادهای ویژه',
+    picksTitle: 'انتخاب‌های برجسته',
     categoriesLabel: 'دسته‌بندی‌ها',
     genresLabel: 'ژانرها',
     allTags: 'همه‌ی برچسب‌ها',
-    newestTitle: 'تازه‌ترین‌ها',
-    popularTitle: 'محبوب‌ترین‌ها',
     newestGames: 'تازه‌ترین بازی‌ها',
     popularGames: 'محبوب‌ترین بازی‌ها',
     gamesTitle: 'بازی‌ها',
     modsTitle: 'مود‌ها',
     modsForYou: 'مودهای پیشنهادی برای تو',
     locTitle: 'فارسی‌سازها',
-    locForYou: 'فارسی‌سازهای پیشنهادی برای تو',
     toolsTitle: 'ابزارها',
     ownTitle: 'خودمون',
     forYouGames: 'بازی‌های پیشنهادی برای تو',
@@ -144,17 +144,8 @@
     note: 'فارسی‌سازها و مود‌ها روی سرور خود ریتروهاب هستن و مستقیم از همین‌جا دانلود می‌شن؛ بازی‌ها هنوز دانلودشون تو سایت منبع باز می‌شه و اسم سازنده و منبع هم رو‌ی هر مطلب می‌مونه.'
   });
 
-  // The rows drawn on the page. Fixed owner order:
-  //   1) three game rows: newest games, most popular games, games
-  //   2) up to five rows for mods and Persian localizations: mods, mods for you,
-  //      localizations, a localization group, tools (plus ours when present)
-  //   3) recommendations and genre rows (at most six distinct Persian genres)
-  // Empty rows drop out, so the order is fixed and rows appear once such listings exist.
-  // Cards already shown in an earlier row are skipped where possible (genre rows only show
-  // fresh cards and hide when fewer than three remain).
-  // The Steam-style featured block: the first card with a cover gets the big tall poster,
-  // and the next few unique cards fill the side list. Drawn from the raw feed lists first so
-  // the rows below can skip anything the hero already shows (one game, one place).
+  // The featured scene: the first card with a cover gets the big cinematic stage, and the
+  // next few unique cards fill the side list.
   let heroPool = $derived.by(() => {
     const rowItems = feedRows.flatMap((row: any) => asList(row?.items));
     return uniq([popularCards, newestCards, rowItems, asList((feed as any)?.top_picks), asList(sections.top_games)]);
@@ -166,7 +157,17 @@
   let sideCards = $derived.by(() => {
     if (!featuredCard) return [];
     const key = cardKey(featuredCard);
-    return (heroPool as any[]).filter((card) => cardKey(card) !== key).slice(0, 5);
+    return (heroPool as any[]).filter((card) => cardKey(card) !== key).slice(0, 4);
+  });
+
+  // Special offers: paid items and the feed's own top picks first, otherwise the best rated.
+  let dealsRow = $derived.by(() => {
+    const direct = asList((feed as any)?.deals);
+    const picks = asList((feed as any)?.top_picks);
+    const fromRows = feedRows.find((row: any) => ['deals', 'top_picks', 'special'].includes(String(row?.key ?? '')));
+    const paid = (heroPool as any[]).filter((card: any) => Boolean(card?.is_paid || Number(card?.price_toman || 0) > 0));
+    const rated = [...(heroPool as any[])].sort((a: any, b: any) => Number(b?.rating_avg || 0) - Number(a?.rating_avg || 0));
+    return uniq([direct, picks, asList(fromRows?.items), paid, rated]).slice(0, 12);
   });
 
   type BuiltRow = { key: string; title: string; eyebrow: string; more_href: string; items: any[] };
@@ -197,8 +198,8 @@
         const k = cardKey(card);
         return k && !seenItems.has(k);
       });
-      // Release 120: never back-fill a row with cards already shown (hero or earlier row);
-      // each game appears once on the page and a genre row needs three fresh cards.
+      // Never back-fill a row with cards already shown (hero or earlier row); each game
+      // appears once on the page and a genre row needs three fresh cards.
       if (!fresh.length) return null;
       if (opts.strict && fresh.length < 3) return null;
       const picked: any[] = fresh.slice(0, 12);
@@ -209,7 +210,6 @@
       return { key, title, eyebrow: opts.eyebrow, more_href: opts.more, items: picked };
     };
 
-    // --- 1) games -------------------------------------------------------------
     const gameRows = [
       makeRow({
         key: 'newest_games', title: txt.newestGames, eyebrow: 'NEW',
@@ -241,7 +241,6 @@
       })
     ].filter((row): row is BuiltRow => Boolean(row));
 
-    // --- 2) mods, Persian localizations and tools ------------------------------
     const secondRows: (BuiltRow | null)[] = [];
     secondRows.push(makeRow({
       key: 'mods', title: txt.modsTitle, eyebrow: 'MODS',
@@ -281,7 +280,6 @@
     }));
     const modsRows = secondRows.filter((row): row is BuiltRow => Boolean(row)).slice(0, 5);
 
-    // --- 3) recommendations and genre rows ------------------------------------
     const recRows: (BuiltRow | null)[] = [];
     recRows.push(makeRow({
       key: 'for_you_games', title: txt.forYouGames, eyebrow: 'FOR YOU',
@@ -289,7 +287,6 @@
       more: '/downloads?kind=game&sort=rating'
     }));
 
-    // Merge genre rows by canonical genre, keep Persian names only, one row per genre.
     type MergedGenre = { key: string; label: string; items: any[]; more: string };
     const mergedGenres = new Map<string, MergedGenre>();
     for (const row of rawGenreRows) {
@@ -376,13 +373,15 @@
     if (modRow && Number(modRow.count || 0) > 0) list.push({ label: locale === 'en' ? 'mods' : 'مود', value: Number(modRow.count) });
     return list.slice(0, 4);
   });
-  let wallItems = $derived.by(() =>
-    uniq([...newestCards, ...popularCards, ...pageRows.flatMap((row) => row.items)])
-      .filter((card: any) => card && card.slug)
-      .slice(0, 48)
-      .map((card: any) => ({ ...card, href: listingPath(card) }))
-  );
-  let hasAnything = $derived(pageRows.length > 0 || collectionGroups.length > 0);
+  let hasAnything = $derived(pageRows.length > 0 || collectionGroups.length > 0 || Boolean(featuredCard));
+  let featuredHi = $derived.by(() => {
+    const card: any = featuredCard;
+    if (!card) return '';
+    return [String(card.kind_label ?? ''), Number(card.rating_avg || 0) > 0 ? `${Number(card.rating_avg).toLocaleString(locale === 'en' ? 'en-US' : 'fa-IR', { maximumFractionDigits: 1 })} ★` : '', card.version ? `${locale === 'en' ? 'v' : 'نسخه '}${card.version}` : '']
+      .filter(Boolean)
+      .join(' · ');
+  });
+  let featuredLead = $derived<String>((featuredCard as any)?.summary || (featuredCard as any)?.description || txt.headLead);
 </script>
 
 <Seo
@@ -402,22 +401,65 @@
   ]}
 />
 
-<div class="page-wrap home-page">
-  <GlassHub
-    mode="full"
-    {locale}
-    eyebrow={txt.headEyebrow}
-    title={txt.headTitle}
-    lead={txt.headLead}
-    stats={heroStats}
-    items={wallItems}
-    kinds={kinds}
-    wallEyebrow="RITRO / WALL"
-    wallTitle={locale === 'en' ? 'Cover wall' : 'دیوار کاورها'}
-  />
+<div class="page-wrap home-page store-page">
+  <!-- store front: featured scene + search -->
+  <section class="store-scene" aria-labelledby="store-title">
+    <div class="store-scene-art" aria-hidden="true">
+      {#if (featuredCard as any)?.cover}
+        <img src={(featuredCard as any).cover} alt="" loading="eager" decoding="async" fetchpriority="high" />
+      {/if}
+      <span class="store-scene-fade"></span>
+    </div>
+    <div class="store-scene-copy">
+      <span class="store-scene-eyebrow"><span class="gd-eyebrow-line"></span>{txt.headEyebrow}</span>
+      <h1 id="store-title"><bdi dir="auto">{featuredCard ? displayTitle((featuredCard as any).title) : txt.headTitle}</bdi></h1>
+      <p class="store-scene-lead">{featuredLead}</p>
+      {#if featuredHi}<p class="store-scene-meta">{featuredHi}</p>{/if}
+      <div class="store-scene-actions">
+        {#if featuredCard}
+          <a class="gd-btn gd-btn-accent" href={listingPath(featuredCard)}>{txt.sceneAction}</a>
+        {/if}
+        <a class="gd-btn gd-btn-line" href="/downloads">{txt.sceneAll}</a>
+      </div>
+      {#if heroStats.length}
+        <ul class="store-stats">
+          {#each heroStats as stat (stat.label)}
+            <li><b>{fa(stat.value)}</b><span>{stat.label}</span></li>
+          {/each}
+        </ul>
+      {/if}
+    </div>
+    <form class="store-search" role="search" method="GET" action="/downloads">
+      <select name="kind" aria-label={txt.categoriesLabel}>
+        <option value="">{locale === 'en' ? 'Everything' : 'همه'}</option>
+        {#each kinds as item (item.kind)}
+          <option value={String(item.kind)}>{item.label}</option>
+        {/each}
+      </select>
+      <input type="search" name="q" maxlength="80" autocomplete="off"
+             placeholder={txt.storeSearch} aria-label={txt.storeSearch} />
+      <button class="store-search-btn" type="submit">{txt.storeSearchBtn}</button>
+    </form>
+  </section>
 
-  {#if kinds.length || genreChips.length || tags.length}
-    <nav class="home-chips" aria-label={txt.categoriesLabel}>
+  {#if sideCards.length}
+    <section class="store-picks" aria-label={txt.picksTitle}>
+      {#each sideCards as card, index (card.slug ?? index)}
+        <a class="store-pick" href={listingPath(card)}>
+          <span class="store-pick-cover">
+            {#if card.cover}<img src={card.cover} alt="" loading="lazy" decoding="async" />{/if}
+          </span>
+          <span class="store-pick-body">
+            <span class="store-pick-kind">{card.kind_label || card.kind || ''}</span>
+            <b dir="auto">{displayTitle(card.title)}</b>
+          </span>
+        </a>
+      {/each}
+    </section>
+  {/if}
+
+  {#if kinds.length || genreChips.length}
+    <nav class="home-chips store-shelves" aria-label={txt.categoriesLabel}>
       {#if kinds.length}
         <div class="chip-row">
           <span class="eyebrow">{txt.categoriesLabel}</span>
@@ -446,8 +488,10 @@
 
   {#if toggleError}<p class="error" role="alert">{toggleError}</p>{/if}
 
-  {#if featuredCard}
-    <SteamHero featured={featuredCard} side={sideCards} {saved} {signedIn} onToggle={toggleSaved} {locale} />
+  {#if dealsRow.length}
+    <SteamRow id="rh-deals" eyebrow="DEALS" title={txt.dealsTitle}
+      items={dealsRow} {saved} {signedIn} onToggle={toggleSaved}
+      moreHref="/downloads?sort=rating" moreLabel={txt.pagesMore} {locale} />
   {/if}
 
   <RecentViews {saved} {signedIn} onToggle={toggleSaved} {locale} />
@@ -496,6 +540,7 @@
 
 <style>
   .home-page{display:grid;gap:var(--s5)}
+  .store-page{gap:18px}
   .home-chips{display:grid;gap:var(--s2)}
   .chip-row{display:flex;align-items:center;gap:var(--s1);flex-wrap:wrap}
   .chip-row .eyebrow{flex:none;margin-inline-end:var(--s1)}

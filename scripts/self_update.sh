@@ -245,7 +245,12 @@ for i in $(seq 1 45); do
   [ "$API_CODE" = "200" ] && break
   sleep 2
 done
-WEB_CODE=$(curl -s -m 5 -o /dev/null -w '%{http_code}' http://127.0.0.1:3010/ 2>/dev/null || true)
+WEB_CODE=000
+for i in $(seq 1 30); do
+  WEB_CODE=$(curl -s -m 5 -o /dev/null -w '%{http_code}' http://127.0.0.1:3010/ 2>/dev/null || true)
+  [ -n "$WEB_CODE" ] && [ "$WEB_CODE" != "000" ] && break
+  sleep 2
+done
 echo "health: api=$API_CODE web=$WEB_CODE"
 if [ "$API_CODE" != "200" ]; then
   echo "API did not come back healthy"

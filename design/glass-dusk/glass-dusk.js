@@ -168,6 +168,87 @@
   </section>
 `;
 
+  var MOBILE_LIBRARY_HTML = `
+      <!-- phone: library -->
+      <div class="phone-wrap">
+        <div class="phone-label">کتابخانه</div>
+        <div class="phone" style="--tint:#7c8cff">
+          <div class="phone-screen">
+            <div class="m-status"><span>۱۲:۴۰</span><span>۶۲٪</span></div>
+            <header class="m-head">
+              <a class="brand" href="#" aria-label="ریتروهاب">
+                <img class="brand-mark" src="assets/brand/ritro-mark-on-dark-256.png" width="26" height="26" alt="">
+                <span class="brand-name">ریتروهاب</span>
+              </a>
+              <div class="m-head-actions">
+                <button class="icon-btn" type="button" aria-label="جستجو"><img class="px" src="assets/icons/search.png" width="18" height="18" alt=""></button>
+                <button class="btn btn-accent btn-xs" type="button">ورود</button>
+              </div>
+            </header>
+
+            <div class="m-content">
+              <div class="m-lib-greet">
+                <h1>خوش برگشتی</h1>
+                <p>سه بازی نیمه کاره داری.</p>
+              </div>
+
+              <ul class="m-lib-stats" aria-label="آمار کتابخانه">
+                <li><b>۸</b><span>بازی</span></li>
+                <li><b>۴۸.۵ ساعت</b><span>زمان بازی</span></li>
+                <li><b>۲۷ / ۶۴</b><span>دستاورد</span></li>
+              </ul>
+
+              <section class="m-lib-continue" aria-label="ادامه بازی">
+                <figure><img src="https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/110-378c85ff.jpg" alt="" loading="lazy"><span class="tint-bar"></span></figure>
+                <div class="m-lib-continue-body">
+                  <b>Little Nightmares III</b>
+                  <span class="game-sub">فصل ۲ · بخش ۱ از ۳</span>
+                  <div class="progress"><span style="width:42%"></span></div>
+                </div>
+                <button class="btn btn-accent btn-sm" type="button" aria-label="ادامه"><img class="px px-dark" src="assets/icons/play.png" width="14" height="14" alt=""></button>
+              </section>
+
+              <div class="m-section-head">
+                <h2>کتابخانه من</h2>
+                <span>۸ بازی</span>
+              </div>
+
+              <div class="m-lib-list">
+                <div class="m-lib-row">
+                  <figure><img src="https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/109-e58a0c97.jpg" alt="" loading="lazy"></figure>
+                  <span class="m-lib-row-info"><b>Rayman Legends Retold</b><span>دیروز</span></span>
+                  <em>۳۰٪</em>
+                </div>
+                <div class="m-lib-row">
+                  <figure><img src="https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/112-b015e995.jpg" alt="" loading="lazy"></figure>
+                  <span class="m-lib-row-info"><b>Solarpunk</b><span>۳ روز پیش</span></span>
+                  <em>۱۲٪</em>
+                </div>
+                <div class="m-lib-row">
+                  <figure><img src="https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/142-1e609bc1.jpg" alt="" loading="lazy"></figure>
+                  <span class="m-lib-row-info"><b>Slay the Spire 2</b><span>هفته پیش</span></span>
+                  <em>۱۰۰٪</em>
+                </div>
+                <div class="m-lib-row">
+                  <figure><img src="https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/4-d005231d.jpg" alt="" loading="lazy"></figure>
+                  <span class="m-lib-row-info"><b>Hollow Knight</b><span>۲ هفته پیش</span></span>
+                  <em>۱۰۰٪</em>
+                </div>
+              </div>
+            </div>
+
+            <nav class="m-dock" aria-label="منوی موبایل">
+              <button class="m-dock-item" type="button"><img class="px" src="assets/icons/home.png" width="20" height="20" alt=""><span>خانه</span></button>
+              <button class="m-dock-item" type="button"><img class="px" src="assets/icons/gamepad.png" width="20" height="20" alt=""><span>بازی ها</span></button>
+              <button class="m-dock-item" type="button"><img class="px" src="assets/icons/persian-maker.png" width="20" height="20" alt=""><span>فارسی ساز</span></button>
+              <button class="m-dock-item is-active" type="button"><img class="px" src="assets/icons/library.png" width="20" height="20" alt=""><span>کتابخانه</span></button>
+              <button class="m-dock-item" type="button"><img class="px" src="assets/icons/more.png" width="20" height="20" alt=""><span>بیشتر</span></button>
+            </nav>
+          </div>
+        </div>
+      </div>
+`;
+
   (function injectLibrary() {
     var gameSection = document.getElementById('view-game');
     if (!gameSection) return;
@@ -177,6 +258,13 @@
       siteTab.insertAdjacentHTML('afterend', '\n    <button class="proto-tab" type="button" role="tab" aria-selected="false" aria-controls="view-library" data-view="library">کتابخانه</button>');
     }
     gameSection.insertAdjacentHTML('beforebegin', '\n' + LIBRARY_HTML + '\n');
+
+    var mobileView = document.getElementById('view-mobile');
+    if (!mobileView) return;
+    var phones = mobileView.querySelector('.phones');
+    if (phones) phones.insertAdjacentHTML('beforeend', '\n' + MOBILE_LIBRARY_HTML);
+    var note = mobileView.querySelector('.stage-label i');
+    if (note) note.textContent = 'سه قاب ۳۹۰×۸۴۴: خانه، صفحه بازی و کتابخانه';
   })();
 
   // پیوندهای نمونه در پروتوتایپ جایی نمی روند

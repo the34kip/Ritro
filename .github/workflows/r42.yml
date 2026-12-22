@@ -12,7 +12,7 @@ on:
         default: ""
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: r42-pally
@@ -61,7 +61,7 @@ jobs:
           ensure_master
       - name: Run r42 script
         run: |
-          set -euo pipefail
+          set -uo pipefail
           source /tmp/r42-ssh.sh
           SCRIPT="${{ inputs.script }}"
           ARG_B64=$(printf '%s' "${{ inputs.arg }}" | base64 -w0)
@@ -79,5 +79,23 @@ jobs:
           exit $rc
           REMOTE
           try rscp -q /tmp/r42_remote.sh "${SSH_USER}@${SSH_HOST}:/tmp/r42_remote.sh"
-          try rssh "SCRIPT='$SCRIPT' ARG_B64='$ARG_B64' bash /tmp/r42_remote.sh"
+          set +e
+          RSH_OUT=$(rssh "SCRIPT='$SCRIPT' ARG_B64='$ARG_B64' bash /tmp/r42_remote.sh" 2>&1)
+          RC=$?
+          set -e
           rssh "rm -f /tmp/r42_remote.sh" || true
+          printf '%s' "$RSH_OUT" > /tmp/r42_out.txt
+          tail -c 2000 /tmp/r42_out.txt || true
+          # publish the script output on the side branch so it can be read back
+          git config user.name "pally-r42"
+          git config user.email "pally@ritrohub.ir"
+          git fetch --quiet origin pally-r42 || true
+          git checkout -B pally-r42 origin/pally-r42 --quiet || git checkout -B pally-r42 --quiet
+          mkdir -p tools/r42
+          cp /tmp/r42_out.txt "tools/r42/out_${SCRIPT}.txt"
+          printf 'rc=%s\n' "$RC" >> "tools/r42/out_${SCRIPT}.txt"
+          git add "tools/r42/out_${SCRIPT}.txt"
+          if git commit -q -m "r42: output of ${SCRIPT}" ; then
+            for i in 1 2 3 4 5; do git push --quiet origin HEAD:pally-r42 && break || sleep 5; done
+          fi
+          exit $RC

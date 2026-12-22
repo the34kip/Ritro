@@ -1,0 +1,69 @@
+SNAPSHOT raw=1068096 gz=149880 b64=199840
+APPROVED 63
+APP_GAME_NO_APPID [(10, 'NieR Automata Game of the YoRHa Edition')]
+APP_NO_PARTS [(165, 'game', '007 First Light'), (166, 'game', 'Mafia: The Old Country'), (167, 'game', 'DARK SOULS™ II'), (168, 'game', "Don't Starve Together")]
+HOSTS [('cdn-edge-3.pgupgame.com', 291), ('cdn-edge-1.pgupgame.com', 240), ('cdn-edge-2.pgupgame.com', 138), ('cdn-edge-4.pgupgame.com', 130), ('parsion.ir', 15), ('archive.org', 8), ('s20.mehrfile.com', 7), ('daramet.com', 6), ('dl9.pgupgame.com', 6), ('android.pgupgame.com', 5), ('www.mediafire.com', 5), ('dl6.dlget.ir', 4), ('dl2.pirategames.ir', 4), ('uploadkon.ir', 4), ('www.dl.farsroid.com', 3), ('dl2.dlget.ir', 3), ('dl5.dlget.ir', 2), ('dl5.dlhas.ir', 2), ('t.me', 2), ('dlb.thesuperboffers.com', 2), ('www.p30day.ir', 2), ('dl.magmovie.ir', 2), ('dl2.evagame.ir', 2), ('dl2.soft98.ir', 1), ('dn710909.ca.archive.org', 1)]
+ROW 3 game 3241660 None 2 0 2 .R.E.P.O | https://www.pirategames.ir
+ROW 4 game 367520 None 5 3 10 Hollow knight | https://par30games.net
+ROW 5 tool None None 2 0 2 پارسیون | https://parsion.ir
+ROW 6 game 413150 None 1 0 1 Stardew Valley | https://www.p30day.ir
+ROW 7 game 1030300 None 0 3 4 HollowKnight:SilkSong | https://par30games.net
+ROW 8 game 420530 None 2 2 4 OneShot | https://www.downloadha.com
+ROW 9 game 1369630 None 0 2 4 EnderLilies:Quietus of the Knights | https://par30games.net
+ROW 10 game None None 0 2 23 NieR Automata Game of the YoRHa Edition | https://par30games.net
+ROW 11 game 648800 None 0 1 1 Raft | https://www.pirategames.ir
+ROW 13 game 391540 None 0 2 2 Undertale | https://par30games.net
+ROW 14 game 4150720 None 0 1 1 Drunken Goddess Reflux | https://www.p30day.ir
+ROW 15 game 1671210 None 0 1 1 DELTARUNE | https://par30games.net
+ROW 16 game 383870 None 0 2 4 FireWatch | https://par30games.net
+ROW 17 game 1809540 None 0 1 4 NINE SOLS | https://par30games.net
+ROW 18 game 105600 None 0 2 2 TERRARIA | https://www.pirategames.ir
+ROW 20 game 504230 None 0 2 2 Celeste | https://www.downloadha.com
+ROW 22 localization None None 2 0 2 فارسی ساز بازی دارک سولز ریمستر Dark Souls R | https://www.p30day.ir/dark-souls-remastered-persian-subtitle-416279.ht
+ROW 24 game 2665680 None 1 1 2 Tower of Babel: Survivors of Chaos | https://par30games.net/433644/download-tower-of-babel-survivors-of-cha
+ROW 25 game 3654560 None 1 4 5 Plants vs. Zombies™: Replanted | https://par30games.net/390612/download-plants-vs-zombies-replanted-for
+ROW 26 game 2738170 None 13 2 36 Edge of Memories | https://par30games.net/490969/download-edge-of-memories-for-pc/
+ROW 27 game 5219010 None 2 1 4 NEOVERSE 2: Companion Star | https://par30games.net/496486/download-neoverse-2-companion-star-for-p
+ROW 28 game 936070 None 4 0 4 Apartment 327 | https://par30games.net/496219/download-apartment-327-for-pc/
+ROW 29 game 982540 None 3 0 3 Hyss | https://par30games.net/496209/download-hyss-for-pc/
+ROW 30 game 872470 None 7 0 7 Necro Mutex | https://par30games.net/496193/download-necro-mutex-for-pc/
+ROW 31 game 858880 None 2 0 2 Fragile Fighter | https://par30games.net/496106/download-fragile-fighter-for-pc/
+ROW 32 game 773440 None 1 0 1 Primal Pursuit | https://par30games.net/496094/download-primal-pursuit-for-pc/
+ROW 33 game 3522360 None 5 0 5 WARSHIFT 2 | https://par30games.net/451418/download-warshift-2-for-pc/
+ROW 34 game 2163330 None 10 0 10 Yet Another Zombie Survivors | https://par30games.net/219519/download-yet-another-zombie-survivors-fo
+ROW 35 game 3796990 None 47 0 47 Euro Truck Simulator 2 - Iceland | https://par30games.net/52764/download-euro-truck-simulator-2-game-for-
+ROW 36 tool None None 1 0 1 Pally کیه؟ | https://pally.com/
+ROW 108 game 381840 None 11 2 30 Trials Fusion - Awesome Level Max | https://par30games.net/63503/download-trials-fusion-awesome-level-max-
+ROW 109 game 4084710 None 8 4 43 Rayman Legends Retold | https://par30games.net/486344/download-rayman-legends-retold-for-pc/
+ROW 110 game 1392860 None 8 4 34 Little Nightmares III | https://par30games.net/385658/download-little-nightmares-iii-for-pc/
+ROW 111 game 3399660 None 1 0 1 Ant Mill Inc | https://par30games.net/496511/download-ant-mill-inc-for-pc/
+ROW 112 game 1805110 None 3 5 8 Solarpunk™ | https://par30games.net/437215/download-solarpunk-for-pc/
+ROW 113 game 1647310 None 3 2 6 Trench Lord: Eastern Front | https://par30games.net/428823/download-trench-lord-eastern-front-for-p
+ROW 114 game 3469910 None 4 2 10 Star Trek: Outposts Unknown | https://par30games.net/476419/download-star-trek-outposts-unknown-for-
+ROW 115 game 1166940 None 5 3 12 Dead Static Drive | https://par30games.net/395103/download-dead-static-drive-for-pc/
+ROW 119 localization 1627720 None 1 0 1 فارسی‌ساز Lies of P | https://farsiplaysub.ir/lies-of-p/
+ROW 120 localization 105600 18 2 0 2 فارسی‌ساز Terraria | https://farsiplaysub.ir/terraria/
+ROW 121 localization 391540 13 1 0 1 فارسی‌ساز Undertale | https://farsiplaysub.ir/undertale/
+ROW 122 localization 236430 167 3 0 3 فارسی‌ساز DARK SOULS™ II | https://farsiplaysub.ir/dark-souls-2/
+ROW 123 localization 954740 None 1 0 1 فارسی‌ساز Terminator: Resistance | https://farsiplaysub.ir/terminator-resistance/
+ROW 124 localization 2231380 None 1 0 1 فارسی‌ساز Tom Clancy's Ghost Recon® Breakpoi | https://poormaz.com/tom-clancys-ghost-recon-breakpoint-persian-subtitl
+ROW 125 localization 2229870 None 1 0 1 فارسی‌ساز Command & Conquer™ Generals | https://www.magbaazi.ir/145/command-conquer-general/
+ROW 126 localization 242050 None 1 0 1 فارسی‌ساز Assassin’s Creed® IV Black Flag™ | https://persianlingo.ir/product/assassins-creed-iv-black-flag/
+ROW 127 localization 427520 None 1 0 1 فارسی‌ساز Factorio | https://parsiquest.ir/games/factorio
+ROW 128 localization 3768760 165 8 0 8 فارسی‌ساز 007 First Light | https://evagame.ir/007first-light-farsisaz-audir
+ROW 129 localization 1941540 166 1 0 1 فارسی‌ساز Mafia: The Old Country | https://evagame.ir/mafia-the-old-country-farsisaz-rownr
+ROW 130 localization 322330 168 1 0 1 فارسی‌ساز Don't Starve Together | https://farsiplaysub.ir/dont-starve-together/
+ROW 131 localization 6900 None 1 0 1 فارسی‌ساز Hitman: Codename 47 | https://farsiplaysub.ir/hitman-codename-47/
+ROW 132 localization 2680010 None 1 0 1 فارسی‌ساز The First Berserker: Khazan | https://farsiplaysub.ir/the-first-berserker-khazan/
+ROW 133 localization 214490 None 1 0 1 فارسی‌ساز Alien: Isolation | https://farsiplaysub.ir/alien-isolation/
+ROW 134 localization 1017180 None 1 0 1 فارسی‌ساز The Long Drive | https://farsiplaysub.ir/the-long-drive/
+ROW 135 localization 3241660 3 1 0 1 فارسی‌ساز R.E.P.O. | https://farsiplaysub.ir/r-e-p-o/
+ROW 136 localization 521890 None 1 0 1 فارسی‌ساز Hello Neighbor | https://farsiplaysub.ir/2-hello-neighbor/
+ROW 139 localization 232890 None 1 0 1 فارسی‌ساز Stronghold Crusader 2 | https://www.magbaazi.ir/100/stronghold-crusader-1/
+ROW 142 game 2868840 None 1 0 1 Slay the Spire 2 | https://par30games.net/426275/download-slay-the-spire-2-for-pc/
+ROW 162 game 322170 None 2 1 4 Geometry Dash | https://par30games.net/197649/geometry-dash-subzero/
+ROW 165 game 3768760 None 0 0 0 007 First Light | https://store.steampowered.com/app/3768760/
+ROW 166 game 1941540 None 0 0 0 Mafia: The Old Country | https://store.steampowered.com/app/1941540/
+ROW 167 game 236430 None 0 0 0 DARK SOULS™ II | https://store.steampowered.com/app/236430/
+ROW 168 game 322330 None 0 0 0 Don't Starve Together | https://store.steampowered.com/app/322330/
+rc=0

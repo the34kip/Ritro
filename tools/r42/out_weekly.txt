@@ -1,0 +1,10 @@
+WEEKLY_START
+PHASE_STEAM
+PHASE_APPID
+PHASE_ART
+PHASE_HEALTH
+PHASE_SOURCES
+PHASE_GAMES
+PHASE_TAGS
+WEEKLY_JSON:{"dry_run": true, "started": "2026-12-23 00:37:34", "errors": ["tags: ImportError"], "phases": {"appid_fix": {"fixed": 0, "missing": 2, "fixed_sample": [], "missing_sample": [[5, "پارسیون"], [22, "فارسی ساز بازی دارک سولز ریمستر Dark Souls Remastered"]]}, "tags": {"merged_listings": 0, "removed": 0, "before": 84, "after": 0, "error": "cannot import name 'recount_tags' from 'app.services.downloads' (/app/app/services/downloads.py)"}}, "counts_before": {"unpublished": {"game": 5, "tool": 1}, "approved": {"tool": 1, "game": 36, "localization": 20}, "pending": {"game": 3}}, "counts_after": {"unpublished": {"game": 5, "tool": 1}, "approved": {"tool": 1, "game": 36, "localization": 20}, "pending": {"game": 3}}, "elapsed": 13}
+rc=0

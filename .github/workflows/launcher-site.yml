@@ -1,7 +1,7 @@
 name: publish-launcher-to-site
 
 env:
-  LAUNCHER_REPO: the34kip/Ritro-launcher-v2
+  LAUNCHER_REPO: the34kip/Ritro
 
 on:
   workflow_run:

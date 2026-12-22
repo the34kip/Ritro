@@ -17,9 +17,9 @@ on:
           - search
           - insights
       query:
-        description: "search mode: game name to test (e.g. ULTRAKILL)"
+        description: "search mode: game names to test, comma-separated (e.g. ULTRAKILL,Angel Engine)"
         required: false
-        default: "ULTRAKILL"
+        default: "ULTRAKILL,Angel Engine,سایبرپانک,جی تی ای شیش,دارک سولز"
         type: string
 
 permissions:
@@ -105,7 +105,15 @@ jobs:
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'search' }}
         env:
           QUERY: ${{ inputs.query }}
-        run: ./target/release/ritro-bot-rs --search "$QUERY"
+        run: |
+          set -e
+          IFS=',' read -ra QUERIES <<< "$QUERY"
+          for q in "${QUERIES[@]}"; do
+            q="$(printf '%s' "$q" | sed 's/^ *//;s/ *$//')"
+            if [ -z "$q" ]; then continue; fi
+            echo "=== search: $q"
+            ./target/release/ritro-bot-rs --search "$q"
+          done
 
       - name: Sync once
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'sync' }}

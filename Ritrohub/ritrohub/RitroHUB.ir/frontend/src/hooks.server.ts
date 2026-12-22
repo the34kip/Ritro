@@ -8,10 +8,16 @@ import { apiBase } from '$lib/server/apiBase';
  * instead of the site; admins (session cookie) and the bypass cookie/key still see the
  * full site. The state comes from GET /api/maintenance/status, which also answers whether
  * this visitor is allowed through.
+ *
+ * Release 121: /auth stays open. The API maintenance gate already lets the sign-in routes
+ * through so an admin can log in, but this page gate returned the 503 maintenance page for
+ * /auth itself — a signed-out admin (or anyone with a fresh browser) could never reach the
+ * login page while maintenance was on. The auth page only renders the GitHub/Steam buttons
+ * and asks /api/auth/options (which is open), so it exposes nothing while the site is closed.
  */
 const MAINT_COOKIE = 'ritro_maint';
 const MAINT_QUERY = 'maint_key';
-const OPEN_PREFIXES = ['/_app/', '/app/', '/assets/', '/favicon', '/manifest.webmanifest', '/sw.js', '/offline.html', '/robots.txt'];
+const OPEN_PREFIXES = ['/_app/', '/app/', '/assets/', '/favicon', '/manifest.webmanifest', '/sw.js', '/offline.html', '/robots.txt', '/auth'];
 
 function isOpenPath(pathname: string): boolean {
   return OPEN_PREFIXES.some((prefix) => pathname.startsWith(prefix));

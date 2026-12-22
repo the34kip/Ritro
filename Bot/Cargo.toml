@@ -2,7 +2,7 @@
 name = "ritro-bot-rs"
 version = "1.0.0"
 edition = "2021"
-description = "Ritro (ریت) Telegram bot - Rust port of the Python rیت bot of RitroHub"
+description = "Ritro (ریت) Telegram bot - Rust port of the Python ریت bot of RitroHub"
 license = "MIT"
 
 [dependencies]
@@ -17,4 +17,3 @@ opt-level = "s"
 lto = true
 strip = true
 codegen-units = 1
-panic = "abort"

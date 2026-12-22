@@ -165,7 +165,7 @@ impl App {
         let items: Vec<Value> = Self::items(&self.cfg.library_path())
             .into_iter()
             .filter(|v| !js(v.get("file_id")).trim().is_empty())
-            .take(2000)
+            .take(5000)
             .collect();
         let mut g = self.library.lock().unwrap();
         if !items.is_empty() || g.is_empty() { *g = items; }
@@ -197,7 +197,7 @@ impl App {
         let items: Vec<Value> = Self::items(&self.cfg.listings_path())
             .into_iter()
             .filter(|v| !js(v.get("title")).trim().is_empty())
-            .take(1000)
+            .take(5000)
             .collect();
         let mut g = self.listings.lock().unwrap();
         *g = items.clone();
@@ -279,8 +279,10 @@ impl App {
         let mut seen: HashMap<String, ()> = HashMap::new();
         let mut out: Vec<Hit> = Vec::new();
         for (_, _, _, hit) in scored {
-            let key = normalize(&hit.game);
-            let key = if key.is_empty() { normalize(&hit.title) } else { key };
+            let game_key = normalize(&hit.game);
+            let game_key = if game_key.is_empty() { normalize(&hit.title) } else { game_key };
+            let source_key = normalize(&hit.source);
+            let key = format!("{}|{}", game_key, source_key);
             if seen.contains_key(&key) { continue; }
             seen.insert(key, ());
             out.push(hit);
@@ -297,6 +299,8 @@ impl App {
         for h in &hits {
             lines.push(format!("- {} | {} | source={} | score={:.3} | file={}", h.title, h.link, h.source, h.score, h.has_file));
         }
+        lines.push("reply:".to_string());
+        lines.push(format_reply(self, &hits));
         (hits.len(), lines.join("\n"))
     }
     pub fn sync_with_site(&self) -> SyncReport {
@@ -320,8 +324,13 @@ fn format_reply(app: &App, hits: &[Hit]) -> String {
         let mut groups: HashMap<String, Vec<&Hit>> = HashMap::new();
         for hit in hits {
             let key = if hit.source.trim().is_empty() { "کانال تلگرام".to_string() } else { hit.source.trim().to_string() };
-            if !groups.contains_key(&key) { order.push(key.clone()); }
-            groups.get_mut(&key).unwrap().push(hit);
+            if !groups.contains_key(&key) {
+                order.push(key.clone());
+                groups.insert(key.clone(), Vec::new());
+            }
+            if let Some(list) = groups.get_mut(&key) {
+                list.push(hit);
+            }
         }
         for key in order {
             lines.push(format!("از {}:", key));
@@ -499,10 +508,15 @@ pub fn handle_update(app: &Arc<App>, api: &Api, update: &Value) -> Record {
     if !cmd.is_empty() { return Record::ignored("unknown_command"); }
     if text.trim().is_empty() { return Record::ignored("no_text"); }
     if text.chars().count() > 400 { return Record::ignored("too_long"); }
+    let clean_msg = strip_bot_mention(&text);
     let addressed = reply_bot(msg) || text.to_lowercase().contains(&format!("@{}", BOT_USERNAME.to_lowercase()));
     if in_group {
-        // گروه: فقط وقتی ریپلای یا منشن شده باشد (یا با /rit) جواب می‌دهد
-        if !addressed { return Record::ignored("not_addressed"); }
+        // گروه: با ریپلای یا منشن، یا وقتی پیام یک درخواست روشن فارسی‌ساز است
+        let requested = {
+            let (req, g) = analyse_message(&clean_msg);
+            req && !g.is_empty() && has_query_letters(&g)
+        };
+        if !addressed && !requested { return Record::ignored("not_addressed"); }
         let game = query_game(&text);
         if game.is_empty() || !has_query_letters(&game) {
             let talk = small_talk_answer(&text);
@@ -536,6 +550,14 @@ pub fn handle_update(app: &Arc<App>, api: &Api, update: &Value) -> Record {
         let body = "اسم بازی رو بنویس تا فارسی‌سازش رو پیدا کنم؛ مثلاً «فارسی ساز GTA رو داری؟» یا /rit Red Dead Redemption 2";
         let rec = send(app, api, &chat_id, body, mid, "", "private_help", None);
         app.note(&ct, &text, "", rec.ok, false, "private_help", 0);
+        return rec;
+    }
+    let (line_opt, retry_after) = deliver(app, api, &chat_id, &game, mid);
+    if let Some(line) = line_opt {
+        let mut rec = send(app, api, &chat_id, &line, mid, "", "private_query", Some(game.clone()));
+        rec.file_sent = true;
+        rec.retry_after = rec.retry_after.max(retry_after);
+        app.note(&ct, &text, &game, rec.ok, true, "private_query", 1);
         return rec;
     }
     let hits = app.search_site(&game, 5);
@@ -607,7 +629,13 @@ pub fn run_poll_loop(app: Arc<App>) {
         if let Some(arr) = o.result.as_ref().and_then(|r| r.as_array()) {
             for u in arr {
                 if let Some(id) = u.get("update_id").and_then(|v| ji(Some(v))) { if id + 1 > offset { offset = id + 1; } }
-                let rec = handle_update(&app, &api, u);
+                let rec = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| handle_update(&app, &api, u))) {
+                    Ok(rec) => rec,
+                    Err(_) => {
+                        println!("[rit-bot] handler panicked; continuing");
+                        Record::failed()
+                    }
+                };
                 if rec.action != "ignored" && rec.action != "failed" {
                     println!("[rit-bot] {} chat={:?} ok={} game={:?} file_sent={}", rec.action, rec.chat_id, rec.ok, rec.game, rec.file_sent);
                 }
@@ -625,6 +653,28 @@ pub fn run_poll_loop(app: Arc<App>) {
 mod tests {
     use super::*;
 
+    fn test_config(path: &std::path::Path) -> Config {
+        Config {
+            token: String::new(),
+            enabled: false,
+            proxy: String::new(),
+            site_base: "https://ritrohub.ir".to_string(),
+            library_chat: String::new(),
+            library_file: String::new(),
+            index_file: String::new(),
+            index_off: true,
+            extra_file: String::new(),
+            channels_extra: Vec::new(),
+            sync_url: String::new(),
+            sync_key: String::new(),
+            sync_interval: 300,
+            listings_file: path.to_string_lossy().to_string(),
+            groups_file: String::new(),
+            insights_file: String::new(),
+            insights_off: true,
+        }
+    }
+
     #[test]
     fn query_game_strips_fillers() {
         assert_eq!(query_game("فارسی ساز فلان بازی رو داری؟"), "فلان");
@@ -637,5 +687,42 @@ mod tests {
         assert_eq!(query_game("Red Dead Redemption 2"), "red dead redemption 2");
         assert_eq!(query_game("@Ritro_peak_bot فارسی ساز GTA رو داری؟"), "gta");
         assert_eq!(query_game("سلام"), "");
+    }
+
+    #[test]
+    fn format_reply_groups_sources_without_panicking() {
+        let hits = vec![
+            Hit { id: 1, title: "فارسی ساز Hollow Knight".into(), game: "Hollow Knight".into(), link: "https://t.me/Archatech_farsisaz/56".into(), site_url: "https://ritrohub.ir".into(), source: "ارچاتک".into(), score: 0.9, has_file: false },
+            Hit { id: 2, title: "فارسی ساز Hollow Knight".into(), game: "Hollow Knight".into(), link: "https://t.me/NexusGamesIR/2393".into(), site_url: "https://ritrohub.ir".into(), source: "نکسوس گیم".into(), score: 0.88, has_file: false },
+            Hit { id: 3, title: "فارسی ساز Hollow Knight".into(), game: "Hollow Knight".into(), link: "https://t.me/Archatech_farsisaz/57".into(), site_url: "https://ritrohub.ir".into(), source: "ارچاتک".into(), score: 0.85, has_file: false },
+        ];
+        let path = std::env::temp_dir().join(format!("ritro_bot_empty_{}.json", std::process::id()));
+        let app = App::new(test_config(&path));
+        let body = format_reply(&app, &hits);
+        assert!(body.contains("https://t.me/Archatech_farsisaz/56"));
+        assert!(body.contains("https://t.me/NexusGamesIR/2393"));
+        assert!(body.contains("از ارچاتک:"));
+        assert!(body.contains("از نکسوس گیم:"));
+    }
+
+    #[test]
+    fn search_returns_direct_links_from_every_source() {
+        let path = std::env::temp_dir().join(format!("ritro_bot_listings_{}.json", std::process::id()));
+        let data = json!({"items": [
+            {"id": 1, "title": "فارسی ساز Hollow Knight", "game": "Hollow Knight", "post_url": "https://t.me/Archatech_farsisaz/56", "source": "ارچاتک", "has_link": true, "is_release": true},
+            {"id": 2, "title": "فارسی ساز Hollow Knight", "game": "Hollow Knight", "post_url": "https://t.me/NexusGamesIR/2393", "source": "نکسوس گیم", "has_link": true, "is_release": true},
+            {"id": 3, "title": "فارسی ساز Stray", "game": "Stray", "post_url": "https://t.me/Archatech_farsisaz/140", "source": "ارچاتک", "has_link": true, "is_release": true}
+        ]});
+        std::fs::write(&path, data.to_string()).unwrap();
+        let app = App::new(test_config(&path));
+        let hits = app.search_hits("هالونایت", 5);
+        assert_eq!(hits.len(), 2);
+        let links: Vec<&str> = hits.iter().map(|h| h.link.as_str()).collect();
+        assert!(links.contains(&"https://t.me/Archatech_farsisaz/56"));
+        assert!(links.contains(&"https://t.me/NexusGamesIR/2393"));
+        let body = format_reply(&app, &hits);
+        assert!(body.contains("از ارچاتک:"));
+        assert!(body.contains("از نکسوس گیم:"));
+        let _ = std::fs::remove_file(&path);
     }
 }

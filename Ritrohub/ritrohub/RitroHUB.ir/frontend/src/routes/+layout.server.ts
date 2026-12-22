@@ -14,6 +14,8 @@ let siteContentCache: { value: SiteContent; at: number } | null = null;
 let sourcesCache: { value: SourceSite[]; at: number } | null = null;
 const fresh = <T>(entry: { value: T; at: number } | null): T | null =>
   entry && Date.now() - entry.at < SITE_DATA_TTL_MS ? entry.value : null;
+const AUTH_TTL_MS = 15_000;
+const authCache = new Map<string, { value: any; at: number }>();
 
 export const load: LayoutServerLoad = async ({ fetch, cookies, url }) => {
   const SERVER_API = await apiBase();
@@ -38,10 +40,21 @@ export const load: LayoutServerLoad = async ({ fetch, cookies, url }) => {
   // The same-origin server fetch forwards the incoming HttpOnly session cookie.
   // Never expose the session token to page JavaScript or layout data.
   try {
-    const response = await globalThis.fetch(SERVER_API + '/api/auth/me', { headers: withCookie({ accept: 'application/json' }) });
-    if (response.ok) {
-      const payload = await response.json();
-      currentUser = payload.user ?? null;
+    const cacheKey = cookieHeader || 'anon';
+    const cachedAuth = authCache.get(cacheKey);
+    let authPayload: any = null;
+    if (cachedAuth && Date.now() - cachedAuth.at < AUTH_TTL_MS) {
+      authPayload = cachedAuth.value;
+    } else {
+      const response = await globalThis.fetch(SERVER_API + '/api/auth/me', { headers: withCookie({ accept: 'application/json' }) });
+      if (response.ok) {
+        authPayload = await response.json();
+        if (authCache.size > 500) authCache.clear();
+        authCache.set(cacheKey, { value: authPayload, at: Date.now() });
+      }
+    }
+    if (authPayload) {
+      currentUser = authPayload.user ?? null;
       const sessionToken = cookies.get('ritro_session');
       if (sessionToken) {
         cookies.set('ritro_session', sessionToken, {

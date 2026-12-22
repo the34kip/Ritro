@@ -1,32 +1,44 @@
-/* Grow-Rotate hover for game cards (owner ask, 22 Dec): transition only, no keyframes.
-   Game cards on the homepage rows (article.scard) and the card grid (article.lrow,
-   article.ptile) scale a touch and tilt 1.5deg under the pointer, then settle back.
-   Square corners, no shadow; only hover-capable pointers; off for reduced motion. */
-
+/* One card hover for the whole site: the card alone scales and tilts; inner images never scale. */
 @media (hover:hover){
   article.scard[class],
   article.lrow[class],
-  article.ptile[class]{
+  article.ptile[class],
+  .gd-cover-card[class],
+  .swt[class]{
     transform-origin:center;
-    transition:transform 200ms ease-out,background-color .16s ease;
+    transition:transform 190ms ease-out;
+    will-change:transform;
+    backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;
   }
   article.scard[class]:hover,
   article.lrow[class]:hover,
-  article.ptile[class]:hover{
-    transform:scale(1.05) rotate(1.5deg);
+  article.ptile[class]:hover,
+  .gd-cover-card[class]:hover{
+    transform:translate3d(0,0,0) scale(1.045) rotate(1.2deg);
     position:relative;
-    z-index:2;
+    z-index:6;
   }
-  article.ptile[class]:hover .ptile-media img{transform:none;filter:brightness(1.08)}
+  .swt[class]:hover{transform:translate3d(0,0,0) scale(1.03) rotate(.8deg);position:relative;z-index:6}
+  article.scard[class] img,
+  article.lrow[class] img,
+  article.ptile[class] img,
+  article.scard[class] video,
+  article.ptile[class] video,
+  .swt[class] img,
+  .swt[class] video{transform:none !important;transition:none !important}
   .srow-track.srow-track[class]{padding-top:8px;padding-inline:2px}
   .tile-track.tile-track[class]{padding-top:8px;padding-inline:2px}
 }
 @media (prefers-reduced-motion:reduce){
   article.scard[class],
   article.lrow[class],
-  article.ptile[class]{transition:none}
+  article.ptile[class],
+  .gd-cover-card[class],
+  .swt[class]{transition:none;will-change:auto}
   article.scard[class]:hover,
   article.lrow[class]:hover,
-  article.ptile[class]:hover{transform:none}
-  article.ptile[class]:hover .ptile-media img{transform:none}
+  article.ptile[class]:hover,
+  .gd-cover-card[class]:hover,
+  .swt[class]:hover{transform:none}
 }

@@ -56,12 +56,36 @@
 
   let title = $derived(displayTitle(card.title));
   let hasRating = $derived(Number(card.rating_count ?? 0) > 0 && Number(card.rating_avg ?? 0) > 0);
+  let appid = $derived(String((card as any).steam_appid ?? (card as any).steam?.appid ?? '').replace(/\D/g, ''));
+  let canTrailer = $derived(Boolean(appid) && ['game', 'featured'].includes(String(card.kind ?? '')));
+  let trailerOn = $state(false);
+  let trailerUrl = $state('');
+  let trailerTimer: ReturnType<typeof setTimeout> | null = null;
+  function hoverStart() {
+    if (!canTrailer || adultHidden || trailerOn || trailerTimer) return;
+    const wanted = appid;
+    trailerTimer = setTimeout(async () => {
+      trailerTimer = null;
+      if (!wanted) return;
+      try {
+        const res = await fetch(`/api/steam-movie/${wanted}`);
+        if (!res.ok) return;
+        const payload = await res.json();
+        const url = String(payload?.url ?? '');
+        if (url && /^https:\/\//i.test(url) && appid === wanted) { trailerUrl = url; trailerOn = true; }
+      } catch { /* no trailer: the cover stays */ }
+    }, 3000);
+  }
+  function hoverEnd() {
+    if (trailerTimer) { clearTimeout(trailerTimer); trailerTimer = null; }
+    trailerOn = false;
+  }
 
   const rankText = (value: number) =>
     Number(value || 0).toLocaleString(locale === 'en' ? 'en-US' : 'fa-IR');
 </script>
 
-<article class="ptile">
+<article class="ptile" onmouseenter={hoverStart} onmouseleave={hoverEnd}>
   <a class="ptile-media" class:adult-host={adultHidden} href={href} aria-hidden="true" tabindex="-1" title={title}
      onclick={(event) => adultClickReveal(card.is_adult, image, event)}>
     {#if coverOk}
@@ -76,16 +100,19 @@
     {:else}
       <span class="ptile-letter">{initialFor(card.title)}</span>
     {/if}
-    {#if rank > 0}<span class="ptile-rank" aria-hidden="true">{rankText(rank)}</span>{/if}
-    {#if hasRating}
-      <span class="ptile-starplate" title={locale === 'en' ? `Rated ${Number(card.rating_avg ?? 0).toFixed(1)} of 5` : `امتیاز ${Number(card.rating_avg ?? 0).toFixed(1)} از ۵`}>
-        <StarRating avg={Number(card.rating_avg ?? 0)} count={Number(card.rating_count ?? 0)}
-                    size={17} variant="number" />
-      </span>
+    {#if trailerOn && trailerUrl}
+      <video class="ptile-trailer" src={trailerUrl} muted autoplay loop playsinline preload="none"></video>
     {/if}
+    {#if rank > 0}<span class="ptile-rank" aria-hidden="true">{rankText(rank)}</span>{/if}
   </a>
 
   <div class="ptile-body">
+    {#if hasRating}
+      <span class="ptile-rating" title={locale === 'en' ? `Rated ${Number(card.rating_avg ?? 0).toFixed(1)} of 5` : `امتیاز ${Number(card.rating_avg ?? 0).toFixed(1)} از ۵`}>
+        <StarRating avg={Number(card.rating_avg ?? 0)} count={Number(card.rating_count ?? 0)}
+                    size={15} variant="number" />
+      </span>
+    {/if}
     <a class="ptile-title" href={href}>{title}</a>
     <div class="ptile-meta">
       {#if !art.overlay}<span class="ptile-kind"><KindWord kind={card.kind} label={kindOf()} {locale} height={13} /></span>{/if}
@@ -107,4 +134,6 @@
 
 <style>
   .ptile-title{display:block;-webkit-line-clamp:unset;max-height:2.9em;overflow:hidden;overflow-wrap:anywhere}
+  .ptile-rating{display:inline-flex;align-items:center;gap:4px;color:var(--w-72);font-size:var(--fs-cap);line-height:1.4}
+  .ptile-trailer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:1;background:#000}
 </style>

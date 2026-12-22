@@ -35,6 +35,7 @@
   let displayName = $derived(currentUser ? String(currentUser.display_name || currentUser.username || '') : '');
   let initial = $derived((displayName || 'R').trim().slice(0, 1).toUpperCase());
   let isAccount = $derived(page.url.pathname.startsWith('/account'));
+  let showSearch = $derived(!page.url.pathname.startsWith('/downloads'));
 
   // Release 116: recent searches in this browser.
   let qValue = $state('');
@@ -82,6 +83,7 @@
       </picture>
     </a>
 
+    {#if showSearch}
     <div class="header-search-wrap" bind:this={searchWrap}>
       <form class="header-search" method="GET" action="/downloads" role="search" onsubmit={submitSearch}>
         <span class="search-glyph"><img decoding="async" class="px-icon" src="/assets/icons/pixel/search.png" width="16" height="16" alt="" aria-hidden="true" style="image-rendering:pixelated" /></span>
@@ -102,6 +104,7 @@
         </div>
       {/if}
     </div>
+    {/if}
 
     {#if currentUser}
       <a class="header-account" href="/account" aria-current={isAccount ? 'page' : undefined} title={displayName || (locale === 'en' ? 'Account' : 'حساب')}>

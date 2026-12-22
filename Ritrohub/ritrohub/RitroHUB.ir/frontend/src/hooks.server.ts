@@ -25,8 +25,14 @@ function isOpenPath(pathname: string): boolean {
 
 type MaintStatus = { maintenance: boolean; bypass: boolean };
 
+const MAINT_TTL_MS = 15_000;
+const maintCache = new Map<string, { value: MaintStatus; at: number }>();
+
 async function fetchMaintenanceStatus(url: URL, request: Request): Promise<MaintStatus | null> {
   try {
+    const key = `${url.searchParams.get(MAINT_QUERY) ?? ''}|${request.headers.get('cookie') ?? ''}`;
+    const hit = maintCache.get(key);
+    if (hit && Date.now() - hit.at < MAINT_TTL_MS) return hit.value;
     const base = await apiBase();
     const target = new URL('/api/maintenance/status', base);
     const key = url.searchParams.get(MAINT_QUERY);
@@ -40,7 +46,10 @@ async function fetchMaintenanceStatus(url: URL, request: Request): Promise<Maint
       const response = await globalThis.fetch(target.toString(), { headers, signal: controller.signal });
       if (!response.ok) return null;
       const data = (await response.json()) as Partial<MaintStatus>;
-      return { maintenance: !!data.maintenance, bypass: !!data.bypass };
+      const value = { maintenance: !!data.maintenance, bypass: !!data.bypass };
+      if (maintCache.size > 1000) maintCache.clear();
+      maintCache.set(key, { value, at: Date.now() });
+      return value;
     } finally {
       clearTimeout(timer);
     }

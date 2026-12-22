@@ -213,9 +213,10 @@
         rows.reduce((sum: number, item: any) => sum + Number(item?.count || 0), 0),
         matches.length
       );
+      const KIND_FA: Record<string, string> = { game: 'بازی', featured: 'بازی', localization: 'فارسی‌ساز', mod: 'مود', tool: 'ابزار' };
       const label = locale === 'en'
         ? entry.en
-        : (String(rows[0]?.label ?? '').trim() || entry.fa);
+        : (KIND_FA[entry.kind] ?? String(rows[0]?.label ?? '').trim() ?? entry.fa);
       return {
         kind: entry.kind,
         label,
@@ -257,6 +258,13 @@
       const title = opts.title.trim();
       const titleFold = title.replace(/\s+/g, ' ').trim().toLowerCase();
       if (!key || !title || out.some((row) => row.key === key)) return null;
+      const reserved = new Set(
+        [txt.featuredTitle, txt.shelfDealsTitle, txt.dealsTitle, txt.forYouTitle, txt.topSellersTitle,
+         txt.catTitle, txt.newReleasesTitle, txt.collectionsTitle]
+          .map((value) => String(value ?? '').replace(/\s+/g, ' ').trim().toLowerCase())
+          .filter(Boolean)
+      );
+      if (reserved.has(titleFold)) return null;
       if (out.some((row) => row.title.replace(/\s+/g, ' ').trim().toLowerCase() === titleFold)) return null;
       const list = asList(opts.source).slice(0, 12);
       if (!list.length) return null;
@@ -441,8 +449,10 @@
     for (const row of rawGenreRows) {
       const items = asList(row?.items);
       if (!items.length) continue;
-      const label = String(row?.title ?? '').replace(/^بازی\s*[‌]?\s*های\s*/u, '').trim();
-      const key = label.toLowerCase();
+      const rawLabel = String(row?.title ?? '').replace(/^بازی\s*[‌]?\s*های\s*/u, '').trim();
+      const info = genreInfo(rawLabel || (items[0]?.tags ? asList(items[0]?.tags)[0] : ''));
+      const label = info ? info.label : rawLabel;
+      const key = (info?.key ?? label).toLowerCase();
       if (!label || seen.has(key)) continue;
       seen.add(key);
       const covers = coverList(items, row?.covers);
@@ -565,6 +575,27 @@
       .join(' · ');
   });
   let featuredLead = $derived<String>((featuredCard as any)?.summary || (featuredCard as any)?.description || txt.headLead);
+  const STEAM_IMG = 'https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main';
+  let featuredKey = $derived(featuredCard ? cardKey(featuredCard) : '');
+  let featuredAppid = $derived(String((featuredCard as any)?.steam_appid ?? (featuredCard as any)?.steam?.appid ?? '').replace(/\D/g, ''));
+  let heroArtCandidates = $derived.by(() => {
+    const out: string[] = [];
+    if (featuredAppid) out.push(`${STEAM_IMG}/heroes/steam/${featuredAppid}.webp`);
+    if ((featuredCard as any)?.cover) out.push(String((featuredCard as any).cover));
+    return out;
+  });
+  let heroArtIdx = $state(0);
+  let heroArt = $derived(heroArtCandidates[heroArtIdx] || '');
+  let heroLogoCandidates = $derived(featuredAppid ? [`${STEAM_IMG}/logos/steam/${featuredAppid}.png`, `${STEAM_IMG}/logos/steam/${featuredAppid}.webp`] : []);
+  let heroLogoIdx = $state(0);
+  let heroLogo = $derived(heroLogoCandidates[heroLogoIdx] || '');
+  let lastHeroKey = '';
+  $effect(() => {
+    if (lastHeroKey === featuredKey) return;
+    lastHeroKey = featuredKey;
+    heroArtIdx = 0;
+    heroLogoIdx = 0;
+  });
 </script>
 
 <Seo
@@ -587,14 +618,22 @@
 <div class="page-wrap home-page store-page">
   <section class="store-scene gd-steam-scene" aria-labelledby="store-title">
     <div class="store-scene-art" aria-hidden="true">
-      {#if (featuredCard as any)?.cover}
-        <img src={(featuredCard as any).cover} alt="" loading="eager" decoding="async" fetchpriority="high" />
+      {#if heroArt}
+        <img src={heroArt} alt="" loading="eager" decoding="async" fetchpriority="high"
+             onerror={() => { if (heroArtIdx < heroArtCandidates.length - 1) heroArtIdx += 1; }} />
       {/if}
       <span class="store-scene-fade"></span>
     </div>
     <div class="store-scene-copy">
       <span class="store-scene-eyebrow"><span class="gd-eyebrow-line"></span>{txt.headEyebrow}</span>
-      <h1 id="store-title"><bdi dir="auto">{featuredCard ? displayTitle((featuredCard as any).title) : txt.headTitle}</bdi></h1>
+      <h1 id="store-title">
+        {#if heroLogo}
+          <img class="store-scene-logo" src={heroLogo} alt={featuredCard ? displayTitle((featuredCard as any).title) : txt.headTitle}
+               onerror={() => (heroLogoIdx += 1)} />
+        {:else}
+          <bdi dir="auto">{featuredCard ? displayTitle((featuredCard as any).title) : txt.headTitle}</bdi>
+        {/if}
+      </h1>
       <p class="store-scene-lead">{featuredLead}</p>
       {#if featuredHi}<p class="store-scene-meta">{featuredHi}</p>{/if}
       <div class="store-scene-actions">
@@ -738,6 +777,7 @@
 
 <style>
   .home-page{display:grid;gap:var(--s5)}
+  .store-scene-logo{display:block;max-height:92px;width:auto;max-width:min(440px,74vw);object-fit:contain;object-position:right center}
   .store-page{gap:18px}
   .home-chips{display:grid;gap:var(--s2)}
   .chip-row{display:flex;align-items:center;gap:var(--s1);flex-wrap:wrap}

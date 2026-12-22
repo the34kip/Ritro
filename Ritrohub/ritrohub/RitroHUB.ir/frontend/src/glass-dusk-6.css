@@ -74,24 +74,7 @@
     transform-origin: center;
     transition: transform 200ms ease-out;
   }
-  .site-shell article.scard:hover,
-  .site-shell article.ptile:hover,
-  .site-shell article.lrow:hover,
-  .site-shell .gd-cover-card:hover,
-  .site-shell .swt:hover {
-    position: relative;
-    z-index: 6;
-    transform: scale(1.05) rotate(1.5deg);
-  }
-  .site-shell .scard:hover {
-    transform: scale(1.05) rotate(1.5deg);
-  }
-  .site-shell .swt:hover {
-    transform: scale(1.03) rotate(.8deg);
-  }
-  .site-shell .swt:hover .swt-media img {
-    filter: brightness(1.08);
-  }
+  /* the card hover transform lives in card-hover.css only; no per-component zoom here */
 }
 @media (prefers-reduced-motion: reduce) {
   .site-shell article.scard,

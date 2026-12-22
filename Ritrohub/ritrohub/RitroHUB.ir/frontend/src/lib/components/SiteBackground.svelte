@@ -104,7 +104,9 @@
 </script>
 
 <div class="site-bg" class:is-fixed={fixed} data-preset={cleanPreset} aria-hidden="true">
-  {#if imageSrc}
+  {#if imageSrc && imageSrc === DEFAULT_BACKGROUND_IMAGE}
+    <div class="site-bg-layer site-bg-tile" style={`opacity:${Math.max(alpha, 0.5)}`}></div>
+  {:else if imageSrc}
     <img loading="lazy"
       class="site-bg-layer site-bg-img"
       class:is-pixelated={pixelated}
@@ -120,3 +122,7 @@
     <div class="site-bg-layer site-bg-noise" style={`opacity:${alpha};background-image:url(${noiseTile})`}></div>
   {/if}
 </div>
+
+<style>
+  .site-bg-tile{background-image:url('/assets/brand/bg-tile.jpg');background-repeat:repeat;background-position:0 0;background-size:300px 300px}
+</style>

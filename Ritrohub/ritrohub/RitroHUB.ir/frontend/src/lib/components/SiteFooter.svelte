@@ -44,7 +44,7 @@
         { href: '/about', fa: 'درباره', en: 'About' },
         { href: '/rules', fa: 'قوانین', en: 'Rules' },
         { href: '/support', fa: 'پشتیبانی', en: 'Support' },
-        { href: '/submit', fa: 'ارسال مطلب', en: 'Submit' },
+        { href: '/submit', fa: 'افزودن مود', en: 'Add mod' },
         { href: LAUNCHER_URL, fa: 'دانلود لانچر', en: 'Launcher download', external: true }
       ]
     },

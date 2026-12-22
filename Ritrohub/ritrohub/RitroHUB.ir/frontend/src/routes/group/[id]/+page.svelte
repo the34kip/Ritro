@@ -108,7 +108,7 @@
           </li>
         {/each}
       </ul>
-      <p class="g-cta">برای عضویت یا ثبت گروه، <a href="/submit?tab=upload">صفحهٔ بارگذاری</a> را ببین.</p>
+      <p class="g-cta">برای عضویت یا ثبت گروه، <a href="/submit">افزودن مود</a> را ببین.</p>
     </section>
 
     {#if group.can_edit}

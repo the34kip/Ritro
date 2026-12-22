@@ -24,7 +24,7 @@
   let isStaff = $derived(Boolean(currentUser && ['content_admin', 'admin', 'owner'].includes(String(currentUser.role || ''))));
   let moreItems = $derived<Tile[]>([
     { key: 'guides', href: '/guides', label: 'راهنما', labelEn: 'Guides', pixel: 'book' },
-    { key: 'submit', href: '/submit', label: 'ارسال مطلب', labelEn: 'Submit', pixel: 'submit' },
+    { key: 'submit', href: '/submit', label: 'افزودن مود', labelEn: 'Add mod', pixel: 'upload' },
     { key: 'bot', href: '/bot', label: 'ربات', labelEn: 'Bot', pixel: 'bot' },
     { key: 'about', href: '/about', label: 'درباره', labelEn: 'About', pixel: 'question' },
     { key: 'rules', href: '/rules', label: 'قوانین', labelEn: 'Rules', pixel: 'flag' },

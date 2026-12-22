@@ -402,7 +402,7 @@ export const defaultSiteContent: SiteContent = {
   navigation: [
     { label: 'خانه', href: '/' }, { label: 'دانلود‌ها', href: '/downloads' }, { label: 'برچسب‌ها', href: '/tags' },
     { label: 'راهنما', href: '/guides' }, { label: 'ربات', href: '/bot' }, { label: 'پشتیبانی', href: '/support' },
-    { label: 'دربارهٔ ریتروهاب', href: '/about' }, { label: 'قوانین', href: '/rules' }, { label: 'ارسال مطلب', href: '/submit' }
+    { label: 'دربارهٔ ریتروهاب', href: '/about' }, { label: 'قوانین', href: '/rules' }, { label: 'افزودن مود', href: '/submit' }
   ],
   home: { eyebrow: 'RITRO / GAMING ECOSYSTEM', title: 'دنیای بازی‌هات رو\nبه زبون خودت ببین.', description: 'بازی، مود و فارسی‌ساز از سایت‌های مختلف، همه یه جا؛ پیدا کن و دانلود کن.', primaryCta: 'دیدن دانلود‌ها', secondaryCta: 'Ritro چیه؟' },
   footer: { description: 'یه جای مستقل برای پیدا کردن و دانلود بازی، مود و فارسی‌ساز.', motto: 'منبع هر مطلب رو نشون بده؛ قبل از انتشار بررسی‌اش کن.' },

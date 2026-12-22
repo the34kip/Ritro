@@ -30,8 +30,8 @@ const maintCache = new Map<string, { value: MaintStatus; at: number }>();
 
 async function fetchMaintenanceStatus(url: URL, request: Request): Promise<MaintStatus | null> {
   try {
-    const key = `${url.searchParams.get(MAINT_QUERY) ?? ''}|${request.headers.get('cookie') ?? ''}`;
-    const hit = maintCache.get(key);
+    const ck = `${url.searchParams.get(MAINT_QUERY) ?? ''}|${request.headers.get('cookie') ?? ''}`;
+    const hit = maintCache.get(ck);
     if (hit && Date.now() - hit.at < MAINT_TTL_MS) return hit.value;
     const base = await apiBase();
     const target = new URL('/api/maintenance/status', base);
@@ -48,7 +48,7 @@ async function fetchMaintenanceStatus(url: URL, request: Request): Promise<Maint
       const data = (await response.json()) as Partial<MaintStatus>;
       const value = { maintenance: !!data.maintenance, bypass: !!data.bypass };
       if (maintCache.size > 1000) maintCache.clear();
-      maintCache.set(key, { value, at: Date.now() });
+      maintCache.set(ck, { value, at: Date.now() });
       return value;
     } finally {
       clearTimeout(timer);

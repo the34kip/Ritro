@@ -1,12 +1,9 @@
 <script lang="ts">
   /**
-   * Release 104: the list of listings as the shared ListRow grid, with up to two
-   * weighted ad rows inline (AdTile, row variant). Used by the directory, the library
-   * and the tag views; the old per-page list markup is gone.
+   * Release 104: the list of listings as the shared ListRow grid. Used by the directory,
+   * the library and the tag views; the old per-page list markup is gone.
    */
   import ListRow, { type RowItem } from '$lib/components/ListRow.svelte';
-  import AdTile from '$lib/components/AdTile.svelte';
-  import { pickInlineAds, randomPositions, type AdSlot } from '$lib/ads';
 
   let {
     id = '',
@@ -23,33 +20,11 @@
     downloadHref = null as ((item: RowItem) => string) | null,
     onDownload = null as ((item: RowItem) => void) | null,
     empty = 'هنوز چیزی این بخش منتشر نشده',
-    locale = 'fa',
-    ads = [] as AdSlot[]
+    locale = 'fa'
   } = $props();
 
   let shown = $derived(limit > 0 ? items.slice(0, limit) : items);
   let hasMore = $derived(Boolean(moreHref) && (limit > 0 ? items.length >= limit : true));
-
-  let inlineAds = $state<{ ad: AdSlot; before: number }[]>([]);
-  $effect(() => {
-    if (typeof window === 'undefined') return;
-    const count = shown.length;
-    if (count < 3 || !ads?.length) { inlineAds = []; return; }
-    const picked = pickInlineAds(ads, 2);
-    const positions = randomPositions(count, picked.length);
-    inlineAds = picked.slice(0, positions.length).map((ad, i) => ({ ad, before: positions[i] }));
-  });
-
-  let rows = $derived.by(() => {
-    const out: ({ kind: 'item'; item: RowItem } | { kind: 'ad'; ad: AdSlot })[] = [];
-    const adAt = new Map<number, AdSlot>();
-    for (const entry of inlineAds) adAt.set(entry.before, entry.ad);
-    shown.forEach((item, idx) => {
-      if (idx > 0 && adAt.has(idx)) out.push({ kind: 'ad', ad: adAt.get(idx) as AdSlot });
-      out.push({ kind: 'item', item });
-    });
-    return out;
-  });
 </script>
 
 <div class="sl-root">
@@ -68,16 +43,12 @@
 
   {#if shown.length}
     <div class="list-grid" id={id || undefined} role="list">
-      {#each rows as row, rowIndex (row.kind === 'ad' ? `ad-${rowIndex}` : (row.item.id ?? row.item.slug))}
-        {#if row.kind === 'ad'}
-          <AdTile ad={row.ad} variant="row" {locale} />
-        {:else}
-          <div role="listitem">
-            <ListRow item={row.item}
-                     saved={saved[row.item.slug ?? ''] ?? Boolean(row.item.in_library ?? row.item.favourite)}
-                     {signedIn} {onToggle} {downloadHref} {onDownload} {locale} eager={rowIndex < 2} />
-          </div>
-        {/if}
+      {#each shown as item, rowIndex (item.id ?? item.slug)}
+        <div role="listitem">
+          <ListRow {item}
+                   saved={saved[item.slug ?? ''] ?? Boolean(item.in_library ?? item.favourite)}
+                   {signedIn} {onToggle} {downloadHref} {onDownload} {locale} eager={rowIndex < 2} />
+        </div>
       {/each}
     </div>
     {#if hasMore && moreHref}

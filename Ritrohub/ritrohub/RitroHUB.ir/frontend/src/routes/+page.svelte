@@ -446,6 +446,7 @@
   let categories = $derived.by(() => {
     const out: { label: string; count: number; image: string; covers: string[]; href: string }[] = [];
     const seen = new Set<string>();
+    const indexByKey = new Map<string, number>();
     for (const row of rawGenreRows) {
       const items = asList(row?.items);
       if (!items.length) continue;
@@ -455,6 +456,7 @@
       const key = (info?.key ?? label).toLowerCase();
       if (!label || seen.has(key)) continue;
       seen.add(key);
+      indexByKey.set(key, out.length);
       const covers = coverList(items, row?.covers);
       out.push({
         label,
@@ -465,19 +467,29 @@
       });
     }
     for (const g of genreChips) {
-      const key = String(g.tag).toLowerCase();
-      if (seen.has(key)) continue;
-      seen.add(key);
+      // Canonical genre key + Persian label: Action/اکشن and Indie/ایندی never show twice.
+      const info = genreInfo(g.tag) ?? genreInfo(g.value);
+      if (!info) continue;
+      const existing = indexByKey.get(info.key);
       const matched = (heroPool as any[]).filter((c: any) =>
-        asList(c?.tags).some((t: any) => String(t).toLowerCase() === key)
+        asList(c?.tags).some((t: any) => (genreInfo(t)?.key ?? String(t).toLowerCase()) === info.key)
       );
       const covers = coverList(matched);
+      if (existing !== undefined) {
+        out[existing].count = Math.max(out[existing].count, Number(g.count || 0));
+        if (!out[existing].covers.length && covers.length) {
+          out[existing].covers = covers;
+          out[existing].image = covers[0] ?? '';
+        }
+        continue;
+      }
+      indexByKey.set(info.key, out.length);
       out.push({
-        label: g.tag,
+        label: info.label,
         count: Number(g.count || 0),
         image: covers[0] ?? '',
         covers,
-        href: `/downloads?tag=${encodeURIComponent(g.value ?? g.tag)}`
+        href: `/downloads?tag=${encodeURIComponent(g.value ?? info.label)}`
       });
     }
     return out.slice(0, 12);

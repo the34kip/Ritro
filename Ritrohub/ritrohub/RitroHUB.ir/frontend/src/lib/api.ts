@@ -297,7 +297,6 @@ export type SiteContent = {
   home: { eyebrow: string; title: string; description: string; primaryCta: string; secondaryCta: string };
   footer: { description: string; motto: string };
   labels: Record<string, string>;
-  ads?: { image_url: string; url: string; title?: string; text?: string; order?: number; active: boolean; published?: boolean }[];
   donation?: { url: string; label: string; enabled: boolean };
   /** Where to find Ritro and how to ask for a takedown. Empty means hidden, never a guess. */
   links?: SiteLinks;
@@ -407,7 +406,6 @@ export const defaultSiteContent: SiteContent = {
   home: { eyebrow: 'RITRO / GAMING ECOSYSTEM', title: 'دنیای بازی‌هات رو\nبه زبون خودت ببین.', description: 'بازی، مود و فارسی‌ساز از سایت‌های مختلف، همه یه جا؛ پیدا کن و دانلود کن.', primaryCta: 'دیدن دانلود‌ها', secondaryCta: 'Ritro چیه؟' },
   footer: { description: 'یه جای مستقل برای پیدا کردن و دانلود بازی، مود و فارسی‌ساز.', motto: 'منبع هر مطلب رو نشون بده؛ قبل از انتشار بررسی‌اش کن.' },
   labels: { downloads: 'دانلود‌ها', featured: 'پیشنهادی', games: 'بازی‌ها', mods: 'مود‌ها' },
-  ads: [],
   donation: { url: 'https://donito.me/ritro', label: 'حمایت از ریترو', enabled: true },
   links: { telegram: 'https://t.me/ritro_peak', support: '', contactEmail: '' },
   trust_badge_image: '',

@@ -159,7 +159,6 @@
   onToggle={toggleSave}
   downloadHref={(item) => firstPartUrl(item as any) || ''}
   onDownload={startCardDownload}
-  ads={((data as any).siteContent?.ads ?? [])}
 />
 
 {#if downloadPrompt}<p class="page-wrap signin-line" role="alert">{downloadPrompt} <a class="link" href="/auth">وارد شو</a></p>{/if}

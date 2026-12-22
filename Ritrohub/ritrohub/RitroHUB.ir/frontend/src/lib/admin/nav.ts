@@ -56,7 +56,7 @@ export const NAV: NavGroup[] = [
     items: [
       { key: 'sources', label: 'منابع و شرکت‌ها', href: '/admin/sources', hint: 'سایت‌های منبع، لوگوی کلاینت‌ها و شرکت‌ها' },
       { key: 'analytics', label: 'آمار بازدید', href: '/admin/analytics', cap: 'analytics', hint: 'بازدید روزانهٔ سایت، صفحه‌های پربازدید و پربازدیدترین مطلب‌ها' },
-      { key: 'identity', label: 'سایت و تبلیغات', href: '/admin/identity', cap: 'ads', hint: 'متن‌های سایت، جایگاه‌های تبلیغ، گالری تصاویر و پیش‌نویس‌ها' }
+      { key: 'identity', label: 'سایت', href: '/admin/identity', cap: 'ads', hint: 'متن‌های سایت، گالری تصاویر و پیش‌نویس‌ها' }
     ]
   },
   {

@@ -121,16 +121,22 @@
     </nav>
 
     <div class="ft-brandrow">
-      <a class="footer-brand" href="/" aria-label="ریتروهاب">
-        <picture>
-          <source srcset="/assets/brand/ritrohub-cat.webp?v=4" type="image/webp" />
-          <img class="footer-cat" src="/assets/brand/ritrohub-cat.png?v=4" alt="" width="512" height="512" loading="lazy" decoding="async" />
-        </picture>
-        <picture>
-          <source srcset="/assets/brand/ritrohub-logo.webp?v=4" type="image/webp" />
-          <img class="footer-logotype" src="/assets/brand/ritrohub-logo.png?v=4" alt="ریتروهاب" width="519" height="161" loading="lazy" decoding="async" />
-        </picture>
-      </a>
+      <div class="ft-brandpair">
+        <a class="footer-brand" href="/" aria-label="ریتروهاب">
+          <picture>
+            <source srcset="/assets/brand/ritrohub-cat.webp?v=4" type="image/webp" />
+            <img class="footer-cat" src="/assets/brand/ritrohub-cat.png?v=4" alt="" width="512" height="512" loading="lazy" decoding="async" />
+          </picture>
+          <picture>
+            <source srcset="/assets/brand/ritrohub-logo.webp?v=4" type="image/webp" />
+            <img class="footer-logotype" src="/assets/brand/ritrohub-logo.png?v=4" alt="ریتروهاب" width="519" height="161" loading="lazy" decoding="async" />
+          </picture>
+        </a>
+        <a class="powered-by" href="https://tcnl.ir/" target="_blank" rel="noopener">
+          <img src="/assets/brand/powered-by-technologist.png" alt="" width="22" height="26" loading="lazy" decoding="async" />
+          <span>{locale === 'en' ? 'Powered by Technologist' : 'قدرت‌گرفته از تکنولوژیست'}</span>
+        </a>
+      </div>
       {#if content.donation?.enabled && content.donation.url}
         <a class="footer-support" href={content.donation.url} target="_blank" rel="noopener noreferrer">♡ {locale === 'en' ? 'Support Ritro' : 'حمایت از ریترو'}</a>
       {/if}
@@ -200,13 +206,5 @@
       {/if}
     </div>
 
-    <div class="footer-bottom">
-      <div class="ft-powered">
-        <a class="powered-by" href="https://tcnl.ir/" target="_blank" rel="noopener">
-          <img src="/assets/brand/powered-by-technologist.png" alt="" width="22" height="26" loading="lazy" decoding="async" />
-          <span>قدرت گرفته از تکنولوژیست</span>
-        </a>
-      </div>
-    </div>
   </div>
 </footer>

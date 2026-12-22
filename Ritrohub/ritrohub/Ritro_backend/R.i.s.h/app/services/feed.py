@@ -40,6 +40,7 @@ from app.services.daily_top_picks import (
     TOP_PICKS_QUOTAS,
 )
 from app.services.downloads import KIND_LABELS_FA, tag_key
+from app.services.tags import canonical_tag_key, preferred_tag_label
 from app.services.ratings import strong_signals
 from app.services.sources import clients_lists, resolve, sources_lists, source_map
 
@@ -543,20 +544,26 @@ def build_feed(db, user=None) -> dict:
                     .filter(DownloadListing.status == PUBLIC,
                             DownloadListing.kind.in_(GAME_KINDS))
                     .order_by(*_steam_then_rating_order()).limit(200).all())
+    # Canonical genre key + Persian label (Action/اکشن, Adventure/ماجراجویی, Indie/ایندی
+    # merge into one bucket so the Browse-by-category row never repeats a genre).
     tag_counts: dict[str, int] = {}
     tag_labels: dict[str, str] = {}
+    row_keys: dict[int, set[str]] = {}
     for row in games_pool:
+        keys_for_row: set[str] = set()
         for tag in row.tags or []:
-            key = tag_key(tag)
+            key = canonical_tag_key(tag)
             if not key:
                 continue
+            keys_for_row.add(key)
             tag_counts[key] = tag_counts.get(key, 0) + 1
-            tag_labels.setdefault(key, str(tag).strip())
-    genre_keys = sorted(tag_counts, key=lambda key: (-tag_counts[key], tag_labels[key]))[:8]
+            if key not in tag_labels:
+                tag_labels[key] = preferred_tag_label(tag)
+        row_keys[int(row.id)] = keys_for_row
+    genre_keys = sorted(tag_counts, key=lambda key: (-tag_counts[key], tag_labels.get(key, '')))[:8]
     genre_rows: list[tuple[str, list[DownloadListing]]] = []
     for key in genre_keys:
-        rows_for_tag = [row for row in games_pool
-                        if key in {tag_key(tag) for tag in (row.tags or [])}]
+        rows_for_tag = [row for row in games_pool if key in row_keys.get(int(row.id), set())]
         if rows_for_tag:
             genre_rows.append((tag_labels[key], rows_for_tag[:ROW_LIMIT]))
 

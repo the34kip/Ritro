@@ -907,8 +907,8 @@
   display: grid;
   place-items: center;
   padding: 8px 6px;
-  background: rgba(0, 0, 0, .86);
-  border: 1px solid var(--gd-line-2);
+  background: transparent;
+  border: 0;
   color: #fff;
   font-family: var(--face-title);
   font-weight: 800;
@@ -916,6 +916,7 @@
   line-height: 1.25;
   text-align: center;
   overflow-wrap: anywhere;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .9), 0 0 10px rgba(0, 0, 0, .65);
 }
 .site-shell .scat-count {
   font-size: 11px;

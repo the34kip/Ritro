@@ -11,7 +11,6 @@
   import EmptySearch from '$lib/components/EmptySearch.svelte';
   import { initialFor } from '$lib/placeholders';
   import type { RowItem } from '$lib/components/ListRow.svelte';
-  import type { AdSlot } from '$lib/ads';
   import { onMount } from 'svelte';
   import { getRecentSearches, rememberSearch, clearRecentSearches, normalizeQuery } from '$lib/recent';
 
@@ -49,7 +48,6 @@
     onToggle = null as ((slug: string) => void) | null,
     downloadHref = null as ((item: RowItem) => string) | null,
     onDownload = null as ((item: RowItem) => void) | null,
-    ads = [] as AdSlot[],
     locale = 'fa'
   } = $props();
 
@@ -314,7 +312,7 @@
   <p class="muted result-count">{fa(total)} {locale === 'en' ? 'approved links' : 'لینک تأییدشده'}{#if q} · {locale === 'en' ? 'for' : 'برای'} «{q}»{/if}</p>
 
   {#if items.length}
-    <SteamList {items} {locale} {signedIn} {ads} {saved} {onToggle} {downloadHref} {onDownload} />
+    <SteamList {items} {locale} {signedIn} {saved} {onToggle} {downloadHref} {onDownload} />
   {:else}
     <EmptySearch {locale} q={q} kind={kind}
       tags={(topTags ?? []).map((row) => ({ label: String(row.tag ?? row.name ?? ''), slug: row.slug, count: row.count }))} />

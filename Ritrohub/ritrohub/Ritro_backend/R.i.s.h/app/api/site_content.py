@@ -13,11 +13,6 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 from app.api.deps import require_capability
-from app.services.ad_media import (
-    MAX_AD_ANIMATED_BYTES,
-    AdImageError,
-    convert_ad_image,
-)
 from app.db.session import get_db
 from app.models import SiteContentVersion, User
 from app.services.accounts import audit
@@ -41,7 +36,6 @@ DEFAULT_CONTENT = {
     "footer": {"description": "یه جای مستقل برای پیدا کردن و دانلود بازی، مود و فارسی‌ساز.", "motto": "منبع هر مطلب رو نشون بده؛ قبل از انتشار بررسی‌اش کن."},
     "labels": {"downloads": "دانلودها", "featured": "پیشنهادی", "games": "بازی‌ها", "mods": "مودها",
                "tools": "ابزارها"},
-    "ads": [],
     "donation": {"url": "https://donito.me/ritro", "label": "حمایت از Ritro", "enabled": True},
     "links": {"telegram": "https://t.me/ritro_peak", "support": "", "contactEmail": ""},
     # Optional e-trust badge (نماد اعتماد) for the footer: an image and the page it opens.
@@ -82,52 +76,6 @@ def _clean_media_path(value, field: str, *, max_length: int = 2048) -> str:
         raise ValueError(f"Invalid {field}")
     return text
 
-
-def _parse_ad_time(raw, *, end_of_day: bool = False):
-    """Parse an ad window value to an aware UTC datetime, or None when it is empty/bad."""
-    text = str(raw or "").strip()
-    if not text:
-        return None
-    try:
-        if AD_DATE_ONLY.match(text):
-            day = datetime.strptime(text, "%Y-%m-%d").replace(tzinfo=timezone.utc)
-            if end_of_day:
-                return day.replace(hour=23, minute=59, second=59)
-            return day
-        value = datetime.fromisoformat(text.replace("Z", "+00:00"))
-        if value.tzinfo is None:
-            value = value.replace(tzinfo=timezone.utc)
-        return value.astimezone(timezone.utc)
-    except ValueError:
-        return None
-
-
-def _ad_is_live(ad, now=None) -> bool:
-    """Whether one ad should be shown right now: active, published, filled and in window."""
-    if not isinstance(ad, dict) or not ad.get("active") or ad.get("published") is False:
-        return False
-    if not (str(ad.get("image_url") or "").strip() or str(ad.get("title") or "").strip()
-            or str(ad.get("text") or "").strip()):
-        return False
-    now = now or datetime.now(timezone.utc)
-    start = _parse_ad_time(ad.get("starts_at"))
-    end = _parse_ad_time(ad.get("ends_at"), end_of_day=True)
-    if start is not None and now < start:
-        return False
-    if end is not None and now > end:
-        return False
-    return True
-
-
-def _live_ads(content, now=None):
-    """A copy of the content whose ads list holds only the ads live right now."""
-    if not isinstance(content, dict):
-        return content
-    ads = content.get("ads")
-    if not isinstance(ads, list):
-        return content
-    now = now or datetime.now(timezone.utc)
-    return {**content, "ads": [ad for ad in ads if _ad_is_live(ad, now)]}
 
 # The channel and the contact address are the owner's to set. Nothing invents a second one:
 # every value that goes on the page comes from ``links`` in this content, and an empty value
@@ -191,58 +139,8 @@ class DraftIn(BaseModel):
             if not isinstance(appearance.get("pixelated", True), bool):
                 raise ValueError("appearance.pixelated must be boolean")
             appearance["accent"] = _clean_hex(appearance.get("accent"), "#EAEAEA", "appearance.accent")
-        # Release 75: several ads with a weight and an optional start/end window. Up to
-        # eight slots live in the same site-content JSON (no new table); the public site
-        # gets only the live ones and the strip rotates them by weight.
-        ad_count = value.get("ads", [])
-        if not isinstance(ad_count, list) or len(ad_count) > MAX_ADS:
-            raise ValueError(f"ads must contain at most {MAX_ADS} ad slots")
-        for ad in ad_count:
-            if not isinstance(ad, dict):
-                raise ValueError("Every ad slot must be an object")
-            image_url = ad.get("image_url", "")
-            href = ad.get("url", "")
-            parsed_image = urlparse(image_url) if isinstance(image_url, str) else None
-            if not isinstance(image_url, str) or len(image_url) > 2048:
-                raise ValueError("Ad image URL is too long")
-            local_ad_image = ((image_url.startswith("/data/ads/") or image_url.startswith("/data/uploads/"))
-                              and ".." not in image_url and not any(ch in image_url for ch in "\"'()<> "))
-            if image_url and not (local_ad_image or (parsed_image and parsed_image.scheme == "https" and parsed_image.netloc)):
-                raise ValueError("Ad images must be a /data/ads/ path or HTTPS URL")
-            parsed_ad = urlparse(href) if isinstance(href, str) else None
-            if href and (not isinstance(href, str) or len(href) > 2048 or not parsed_ad
-                         or parsed_ad.scheme not in {"http", "https"} or not parsed_ad.netloc):
-                raise ValueError("Ad links must be valid http(s) URLs")
-            title = ad.get("title", "")
-            body_text = ad.get("text", "")
-            if not isinstance(title, str) or len(title) > 80:
-                raise ValueError("Ad title must be at most 80 characters")
-            if not isinstance(body_text, str) or len(body_text) > 160:
-                raise ValueError("Ad text must be at most 160 characters")
-            order = ad.get("order", 0)
-            if isinstance(order, bool) or not isinstance(order, int) or not 0 <= order <= 9:
-                raise ValueError("Ad order must be an integer between 0 and 9")
-            if not isinstance(ad.get("active", True), bool):
-                raise ValueError("Ad active must be boolean")
-            if not isinstance(ad.get("published", False), bool):
-                raise ValueError("Ad published must be boolean")
-            weight = ad.get("weight", 10)
-            if isinstance(weight, bool) or not isinstance(weight, int) or not 1 <= weight <= 100:
-                raise ValueError("Ad weight must be an integer between 1 and 100")
-            starts_at = ad.get("starts_at", "")
-            ends_at = ad.get("ends_at", "")
-            if not isinstance(starts_at, str) or len(starts_at) > 40:
-                raise ValueError("Invalid ad starts_at")
-            if not isinstance(ends_at, str) or len(ends_at) > 40:
-                raise ValueError("Invalid ad ends_at")
-            start_at = _parse_ad_time(starts_at)
-            end_at = _parse_ad_time(ends_at, end_of_day=True)
-            if starts_at.strip() and start_at is None:
-                raise ValueError("Ad starts_at must be YYYY-MM-DD or an ISO date-time")
-            if ends_at.strip() and end_at is None:
-                raise ValueError("Ad ends_at must be YYYY-MM-DD or an ISO date-time")
-            if start_at is not None and end_at is not None and end_at < start_at:
-                raise ValueError("Ad ends_at must be after starts_at")
+        # Ads removed from the site (owner 2026-12-23); an old draft ads key is dropped.
+        value.pop("ads", None)
         donation = value.get("donation", {})
         if not isinstance(donation, dict):
             raise ValueError("donation must be an object")
@@ -342,6 +240,8 @@ def _with_defaults(content):
     merged.pop("gatto", None)
     # Release 88: the manual homepage hero pin is gone; the feed picks the hero itself.
     merged.pop("hero", None)
+    # Ads removed from the site (owner 2026-12-23).
+    merged.pop("ads", None)
     return merged
 
 
@@ -350,31 +250,6 @@ def _payload(row):
             "restored_from_id": row.restored_from_id,
             "created_at": row.created_at.isoformat() if row.created_at else None,
             "published_at": row.published_at.isoformat() if row.published_at else None}
-
-
-@router.post("/api/admin/site-content/ad-image")
-async def upload_ad_image(file: UploadFile = File(...), actor: User = Depends(require_capability("manage_ads"))):
-    """Store one ad banner under /data/ads and return its URL, size and frame count.
-
-    The shape rules live in ``app/services/ad_media.py``: a still becomes a 1800×500 WebP,
-    an animated GIF or WebP keeps its frames, timing and loop as an animated WebP, and a
-    file that is not an image is refused. Nothing needs ffmpeg or a video element.
-    """
-    raw = await file.read(MAX_AD_ANIMATED_BYTES + 1)
-    try:
-        converted = convert_ad_image(raw, Path(file.filename or "").suffix)
-    except AdImageError as exc:
-        raise HTTPException(exc.status, exc.message) from None
-
-    target_root = Path(os.getenv("FRONTEND_DIR") or "/app/site") / "data" / "ads"
-    target_root.mkdir(parents=True, exist_ok=True)
-    name = f"{uuid4().hex}.{converted['extension']}"
-    target = target_root / name
-    target.write_bytes(converted["data"])
-    return {"ok": True, "image_url": f"/data/ads/{name}",
-            "width": converted["width"], "height": converted["height"],
-            "frames": converted["frames"], "animated": converted["frames"] != 1,
-            "bytes": target.stat().st_size}
 
 
 MAX_BRAND_LOGO_BYTES = 256 * 1024
@@ -472,7 +347,7 @@ async def upload_background_image(file: UploadFile = File(...),
 def public_site_content(db: Session = Depends(get_db)):
     row = db.query(SiteContentVersion).filter(SiteContentVersion.status == "published").order_by(SiteContentVersion.id.desc()).first()
     content = _with_defaults(row.content) if row else DEFAULT_CONTENT
-    return _live_ads(content)
+    return content
 
 
 @router.get("/api/admin/site-content")
@@ -497,17 +372,7 @@ def _mirror_brand_images(content: dict) -> dict:
     A remote http(s) address becomes /data/uploads/mirrored/<sha256>.<ext> in the saved
     content, so the site never depends on the other host. A failed download leaves the
     original address in place instead of failing the save.
-
-    Release 75: an ad picture entered as an https URL is mirrored the same way (and stored
-    as WebP by the mirror), so the site never loads an ad image from a foreign origin.
     """
-    if isinstance(content.get("ads"), list):
-        ads_out = []
-        for ad in content["ads"]:
-            if isinstance(ad, dict) and image_mirror.is_remote_url(ad.get("image_url")):
-                ad = {**ad, "image_url": image_mirror.mirror_optional(ad["image_url"])}
-            ads_out.append(ad)
-        content = {**content, "ads": ads_out}
     brand = content.get("brand")
     if isinstance(brand, dict) and image_mirror.is_remote_url(brand.get("logo")):
         brand = dict(brand)

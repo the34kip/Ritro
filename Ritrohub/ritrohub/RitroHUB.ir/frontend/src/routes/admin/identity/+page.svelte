@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
-   * /admin/identity — the site-content panel: brand words, the home headline, the three ad
-   * slots, the donation link, the navigation JSON and the footer lines. Every save is a
+   * /admin/identity — the site-content panel: brand words, the home headline, the donation
+   * link, the navigation JSON and the footer lines. Every save is a
    * draft; publishing is a separate press, so the live site never changes by accident.
    *
    * The palette is not editable here on purpose: the owner locked black, white and one
@@ -20,7 +20,6 @@
   import { api, defaultSiteContent, resolveBackground, resolveAccent, accentInk, accentIconFilter, type BackgroundPreset, type SiteContent } from '$lib/api';
   import SiteBackground from '$lib/components/SiteBackground.svelte';
   import { faDate } from '$lib/dates';
-  import AdStrip from '$lib/components/AdStrip.svelte';
 
   let content = $state<SiteContent>(structuredClone(defaultSiteContent));
   let history = $state<any[]>([]);
@@ -76,8 +75,7 @@
     delete rest.hero;
     return {
       ...rest,
-      appearance: normalizeAppearance(base.appearance),
-      ads: normalizeAds(base.ads)
+      appearance: normalizeAppearance(base.appearance)
     } as SiteContent;
   }
   function updateAccent(value: string) {
@@ -178,56 +176,6 @@
     content = { ...content, footer: { ...content.footer, [key]: value } };
     draftId = null;
   }
-  type AdSlot = {
-    image_url: string; url: string; title?: string; text?: string; order?: number;
-    active: boolean; published?: boolean; weight?: number; starts_at?: string; ends_at?: string;
-  };
-  // Release 75: up to eight ads in one version. The strip draws three at a time and picks
-  // them by weight; an ad can also have a start/end window (empty = always on).
-  const MAX_ADS = 8;
-  function normalizeAds(raw: unknown): AdSlot[] {
-    const list = Array.isArray(raw) ? (raw as AdSlot[]) : [];
-    const count = Math.max(3, Math.min(MAX_ADS, list.length || 3));
-    return Array.from({ length: count }, (_, index) => {
-      const weight = Number(list[index]?.weight);
-      return {
-        image_url: String(list[index]?.image_url ?? ''),
-        url: String(list[index]?.url ?? ''),
-        title: String(list[index]?.title ?? ''),
-        text: String(list[index]?.text ?? ''),
-        order: Number.isFinite(Number(list[index]?.order)) ? Number(list[index]?.order) : index,
-        active: Boolean(list[index]?.active ?? false),
-        published: Boolean(list[index]?.published ?? false),
-        weight: Number.isFinite(weight) && weight > 0 ? Math.min(100, Math.round(weight)) : 10,
-        starts_at: String(list[index]?.starts_at ?? ''),
-        ends_at: String(list[index]?.ends_at ?? '')
-      };
-    });
-  }
-  type AdKey = 'image_url' | 'url' | 'title' | 'text' | 'order' | 'active' | 'published' | 'weight' | 'starts_at' | 'ends_at';
-  function updateAd(index: number, key: AdKey, value: string | boolean | number) {
-    const ads = normalizeAds(content.ads);
-    const next = key === 'order' ? Math.max(0, Math.min(9, Number(value) || 0))
-      : key === 'weight' ? Math.max(1, Math.min(100, Math.round(Number(value) || 10)))
-      : value;
-    ads[index] = { ...ads[index], [key]: next };
-    content = { ...content, ads };
-    draftId = null;
-  }
-  function addAdSlot() {
-    const ads = normalizeAds(content.ads);
-    if (ads.length >= MAX_ADS) return;
-    ads.push({ image_url: '', url: '', title: '', text: '', order: ads.length, active: false, published: true, weight: 10, starts_at: '', ends_at: '' });
-    content = { ...content, ads };
-    draftId = null;
-  }
-  function removeAdSlot(index: number) {
-    const ads = normalizeAds(content.ads);
-    if (index < 3 || ads.length <= 3) return;
-    ads.splice(index, 1);
-    content = { ...content, ads };
-    draftId = null;
-  }
   function updateDonation(key: 'url' | 'label' | 'enabled', value: string | boolean) {
     content = { ...content, donation: { ...(content.donation ?? defaultSiteContent.donation!), [key]: value } };
     draftId = null;
@@ -289,25 +237,6 @@
     } finally { input.value = ''; }
   }
 
-  async function uploadAdImage(index: number, event: Event) {
-    const input = event.currentTarget as HTMLInputElement;
-    const file = input.files?.[0];
-    if (!file) return;
-    error = ''; message = '';
-    try {
-      const form = new FormData();
-      form.append('file', file);
-      const result = await api<any>('/api/admin/site-content/ad-image', { method: 'POST', body: form });
-      updateAd(index, 'image_url', result.image_url);
-      message = result.frames > 1
-        ? `گیف ذخیره شد و به WebP متحرک تبدیل شد (${Number(result.frames).toLocaleString('fa-IR')} فریم، ${Math.round((result.bytes ?? 0) / 1024).toLocaleString('fa-IR')} کیلوبایت).`
-        : 'تصویر تبلیغ به WebP تبدیل شد و آماده‌ست';
-    } catch (cause) {
-      error = cause instanceof Error ? cause.message : 'تصویر بارگذاری نشد؛ یه بار دیگه بزن';
-    } finally {
-      input.value = '';
-    }
-  }
   let mediaTab = $derived(page.url.searchParams.get('tab') === 'media');
 </script>
 
@@ -318,10 +247,10 @@
   robots={ROBOTS_PRIVATE}
 />
 
-<AdminShell section="identity" title="سایت و تبلیغات"
+<AdminShell section="identity" title="سایت"
   description="متن‌ها و تنظیمات این بخش نسخه‌به‌نسخه ذخیره می‌شن. ذخیرهٔ پیش‌نویس سایت زنده رو تغییر نمی‌ده؛ با انتشار، نسخهٔ انتخاب‌شده عمومیه می‌شه.">
   <nav class="admin-tabs" aria-label="بخش‌های سایت">
-    <a class="chip" class:active={!mediaTab} href="/admin/identity">سایت و تبلیغات</a>
+    <a class="chip" class:active={!mediaTab} href="/admin/identity">سایت</a>
     <a class="chip" class:active={mediaTab} href="/admin/identity?tab=media">گالری تصاویر</a>
   </nav>
 {#if mediaTab}
@@ -450,84 +379,7 @@
   </div>
 
   <div class="simple-card">
-    <h2>نوار تبلیغاتی</h2>
-    <p class="muted">جایگاه‌های بالای صفحه (همان Ritro Bar در خانه)؛ هر جایگاه عنوان، یک خط متن، لینک، تصویر اختیاری، ترتیب نمایش، وزن نمایش، بازهٔ زمانی اختیاری و کلید فعال/منتشر دارد. روی سایت هر بار سه تبلیغ بر اساس وزن انتخاب و هر ۲۰ ثانیه عوض می‌شن؛ جایگاه خالی یا خارج از بازه دیده نمی‌شه و وقتی هیچ تبلیغی فعال نباشه نوار اصلا کشیده نمی‌شه.</p>
-    <p class="muted small">لینک‌ها باید http یا https باشند. تصویر: png، jpg یا webp تا ۴ مگابایت، یا گیف تا ۶ مگابایت (گیف به WebP متحرک تبدیل می‌شه). تصویر لینکی https هم موقع ذخیره روی سرور کپی و WebP می‌شه.</p>
-    {#each content.ads ?? [] as ad, index (index)}
-      <div class="ad-editor">
-        <div class="ad-editor-head">
-          <strong>جایگاه {index + 1}</strong>
-          <span class="row-sub">ترتیب: {ad?.order ?? index} · وزن: {ad?.weight ?? 10}</span>
-          {#if index >= 3}
-            <button class="link-btn" type="button" onclick={() => removeAdSlot(index)}>حذف این جایگاه</button>
-          {/if}
-        </div>
-        <div class="split">
-          <div class="field">
-            <label for={`ad-title-${index}`}>عنوان</label>
-            <input id={`ad-title-${index}`} value={ad?.title ?? ''} maxlength="80" oninput={(event) => updateAd(index, 'title', event.currentTarget.value)} placeholder="مثلاً جشنوارهٔ تخفیف" />
-          </div>
-          <div class="field">
-            <label for={`ad-text-${index}`}>متن کوتاه</label>
-            <input id={`ad-text-${index}`} value={ad?.text ?? ''} maxlength="160" oninput={(event) => updateAd(index, 'text', event.currentTarget.value)} placeholder="یک خط توضیح" />
-          </div>
-        </div>
-        <div class="split">
-          <div class="field">
-            <label for={`ad-url-${index}`}>لینک مقصد (http/https)</label>
-            <input id={`ad-url-${index}`} dir="ltr" type="url" value={ad?.url ?? ''} oninput={(event) => updateAd(index, 'url', event.currentTarget.value)} placeholder="https://…" />
-          </div>
-          <div class="split ad-numbers">
-            <div class="field">
-              <label for={`ad-order-${index}`}>ترتیب نمایش</label>
-              <input id={`ad-order-${index}`} type="number" min="0" max="9" value={ad?.order ?? index} oninput={(event) => updateAd(index, 'order', event.currentTarget.value)} />
-            </div>
-            <div class="field">
-              <label for={`ad-weight-${index}`}>وزن نمایش (۱ تا ۱۰۰)</label>
-              <input id={`ad-weight-${index}`} type="number" min="1" max="100" value={ad?.weight ?? 10} oninput={(event) => updateAd(index, 'weight', event.currentTarget.value)} />
-            </div>
-          </div>
-        </div>
-        <div class="split">
-          <div class="field">
-            <label for={`ad-start-${index}`}>شروع نمایش (اختیاری)</label>
-            <input id={`ad-start-${index}`} type="date" dir="ltr" value={ad?.starts_at ?? ''} oninput={(event) => updateAd(index, 'starts_at', event.currentTarget.value)} />
-          </div>
-          <div class="field">
-            <label for={`ad-end-${index}`}>پایان نمایش (اختیاری)</label>
-            <input id={`ad-end-${index}`} type="date" dir="ltr" value={ad?.ends_at ?? ''} oninput={(event) => updateAd(index, 'ends_at', event.currentTarget.value)} />
-          </div>
-        </div>
-        <div class="field">
-          <label for={`ad-image-${index}`}>تصویر (اختیاری)</label>
-          <input id={`ad-image-${index}`} type="file" accept="image/gif,image/webp,image/png,image/jpeg" onchange={(event) => uploadAdImage(index, event)} />
-          <input dir="ltr" value={ad?.image_url ?? ''} maxlength="2048" oninput={(event) => updateAd(index, 'image_url', event.currentTarget.value)} placeholder="/data/ads/banner.webp یا https://…" aria-label={`آدرس تصویر تبلیغ ${index + 1}`} />
-          {#if ad?.image_url}
-            <div class="ad-preview"><img src={ad.image_url} alt={`پیش‌نمایش تبلیغ ${index + 1}`} loading="lazy" decoding="async" /></div>
-          {/if}
-        </div>
-        <div class="ad-toggles">
-          <div class="check">
-            <Switch checked={ad?.active ?? false} label="فعال (نشون بده)" onchange={(value) => updateAd(index, 'active', value)} />
-          </div>
-          <div class="check">
-            <Switch checked={ad?.published ?? false} label="منتشر کن" onchange={(value) => updateAd(index, 'published', value)} />
-          </div>
-        </div>
-      </div>
-    {/each}
-    <div class="ad-actions">
-      <button class="btn secondary small" type="button" onclick={addAdSlot} disabled={(content.ads ?? []).length >= MAX_ADS}>افزودن جایگاه تبلیغ</button>
-      <span class="row-sub">{(content.ads ?? []).length} از {MAX_ADS} جایگاه</span>
-    </div>
-    <div class="ad-live">
-      <h3>پیش‌نمایش زندهٔ نوار</h3>
-      {#if (content.ads ?? []).some((ad: any) => ad?.active && ad?.published !== false && (ad?.image_url || ad?.title || ad?.text))}
-        <AdStrip ads={content.ads ?? []} />
-      {:else}
-        <p class="muted small">هنوز جایگاه فعال و منتشرشده‌ای با تصویر یا متن نیست؛ روی سایت نوار نمایش داده نمی‌شه.</p>
-      {/if}
-    </div>
+    <h2>لینک حمایت</h2>
     <div class="field">
       <label for="donation-url">لینک حمایت (HTTPS)</label>
       <input id="donation-url" dir="ltr" type="url" value={content.donation?.url ?? ''} oninput={(event) => updateDonation('url', event.currentTarget.value)} placeholder="https://donito.me/ritro" />

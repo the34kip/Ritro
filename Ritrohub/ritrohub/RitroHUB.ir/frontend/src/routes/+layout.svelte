@@ -13,7 +13,6 @@
   import SiteHeader from '$lib/components/SiteHeader.svelte';
   import Dock from '$lib/components/Dock.svelte';
   import SiteFooter from '$lib/components/SiteFooter.svelte';
-  import AdStrip from '$lib/components/AdStrip.svelte';
   import ToTop from '$lib/components/ToTop.svelte';
   import SiteBackground from '$lib/components/SiteBackground.svelte';
   import { page } from '$app/state';
@@ -32,10 +31,8 @@
   let accentStyle = $derived(`--accent:${accent};--accent-ink:${accentInkColor};--accent-icon-filter:${accentIconFilter(accentInkColor)}`);
   let bgSeed = $derived(Number(data.bgSeed) || 1);
   let locale = $derived(data.locale === 'en' ? 'en' : 'fa');
-  // Admin and auth render their own frame (AdminShell / the sign-in card): no site header, footer or ad strip.
+  // Admin and auth render their own frame (AdminShell / the sign-in card): no site header or footer.
   let bare = $derived(page.url.pathname.startsWith('/admin') || page.url.pathname.startsWith('/auth'));
-  // The homepage renders its own Ritro Bar with the same ads, so the global strip is skipped there.
-  let showAdStrip = $derived(page.url.pathname !== '/' && !bare);
   let sources = $derived(data.sources ?? []);
   // Release 49 (speed): mirror the layout data into the client layout store once per change,
   // so in-site navigation reads the cached site content / sources instead of fetching them.
@@ -160,7 +157,6 @@
   <a class="skip-link" href="#main">برو سر محتوای اصلی</a>
   <SiteHeader {content} currentUser={data.currentUser} locale={locale}/>
   <Dock currentUser={data.currentUser} {locale}/>
-  {#if showAdStrip}<AdStrip ads={content.ads ?? []} donation={content.donation ?? defaultSiteContent.donation ?? null} {locale}/>{/if}
   <main id="main" tabindex="-1">{@render children()}</main>
   <SiteFooter {content} locale={locale} {sources}/>
   <ToTop />

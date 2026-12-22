@@ -279,6 +279,7 @@ impl crate::App {
         pal: &Palette,
         base: &str,
     ) -> (f32, Option<(i64, String)>) {
+        let mut y = y;
         if self.search_mode {
             return (y, None);
         }

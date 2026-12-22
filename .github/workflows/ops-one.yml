@@ -22,20 +22,17 @@ jobs:
       - uses: actions/checkout@v4
       - name: Setup SSH
         env:
-          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          SSH_KEY_B64: ${{ secrets.SSH_PRIVATE_KEY_B64 }}
+          KEY_B64: ${{ secrets.SSH_PRIVATE_KEY_B64 }}
+          KEY_RAW: ${{ secrets.SSH_PRIVATE_KEY }}
           SSH_HOST: ${{ secrets.SSH_HOST }}
         run: |
+          set -e
           mkdir -p ~/.ssh
-          if [ -n "$SSH_KEY" ]; then
-            printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
-          elif [ -n "$SSH_KEY_B64" ]; then
-            printf '%s' "$SSH_KEY_B64" | base64 -d > ~/.ssh/id_ed25519
-          else
-            echo "No SSH key"; exit 1
-          fi
-          chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+          python3 .github/scripts/setup_ssh.py
+          for i in 1 2 3 4 5 6; do
+            ssh-keyscan -T 10 -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && break || sleep 5
+          done || true
+          touch ~/.ssh/known_hosts
       - name: Run ops script in API container
         env:
           SCRIPT: ${{ inputs.script }}
@@ -44,9 +41,9 @@ jobs:
           SSH_HOST: ${{ secrets.SSH_HOST }}
         run: |
           test -f "ops/${SCRIPT}.py" || { echo "missing ops/${SCRIPT}.py"; exit 1; }
-          scp -q "ops/${SCRIPT}.py" "${SSH_USER}@${SSH_HOST}:/tmp/ops_${SCRIPT}.py"
+          scp -q -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "ops/${SCRIPT}.py" "${SSH_USER}@${SSH_HOST}:/tmp/ops_${SCRIPT}.py"
           ARG_B64=$(printf '%s' "$ARG" | base64 -w0)
-          ssh "${SSH_USER}@${SSH_HOST}" "ARG_B64='$ARG_B64' SCRIPT='$SCRIPT' bash -s" <<'REMOTE'
+          ssh -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" "ARG_B64='$ARG_B64' SCRIPT='$SCRIPT' bash -s" <<'REMOTE'
           set -eu
           API=ritro1-api-1
           docker cp "/tmp/ops_${SCRIPT}.py" "$API:/tmp/ops_${SCRIPT}.py"

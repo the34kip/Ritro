@@ -515,16 +515,30 @@ def list_downloads(
 
     query = db.query(DownloadListing).filter(DownloadListing.status == PUBLIC_STATUS)
     if q.strip():
-        needle = f"%{q.strip()[:80]}%"
-        query = query.filter(or_(
-            DownloadListing.title.ilike(needle),
-            DownloadListing.summary.ilike(needle),
-            DownloadListing.body.ilike(needle),
-            DownloadListing.source_site_name.ilike(needle),
-            DownloadListing.contributor_name.ilike(needle),
-            cast(DownloadListing.tags, Text).ilike(needle),
-            cast(DownloadListing.tags_pending, Text).ilike(needle),
-        ))
+        # Tolerant search (owner 2026-12-23): Arabic/Persian letter variants and half-spaces
+        # fold together, every word must match, and a word without spaces matches a spaced
+        # title too. Digits match in both Persian and Latin.
+        from app.services.search_text import search_tokens
+        tokens = search_tokens(q)
+        compact_title = func.replace(func.replace(func.replace(DownloadListing.title, ' ', ''), '\u200c', ''), '-', '')
+        if tokens:
+            for variants in tokens:
+                clauses = []
+                for token in variants:
+                    like = f"%{token}%"
+                    compact_token = token.replace(' ', '')
+                    clauses.extend([
+                        DownloadListing.title.ilike(like),
+                        DownloadListing.slug.ilike(f"%{compact_token}%"),
+                        DownloadListing.summary.ilike(like),
+                        DownloadListing.body.ilike(like),
+                        DownloadListing.source_site_name.ilike(like),
+                        DownloadListing.contributor_name.ilike(like),
+                        cast(DownloadListing.tags, Text).ilike(like),
+                        cast(DownloadListing.tags_pending, Text).ilike(like),
+                        compact_title.ilike(f"%{compact_token}%"),
+                    ])
+                query = query.filter(or_(*clauses))
     if source.strip():
         name = source.strip()[:120]
         source_id = db.query(SourceSite.id).filter(SourceSite.name == name).scalar()

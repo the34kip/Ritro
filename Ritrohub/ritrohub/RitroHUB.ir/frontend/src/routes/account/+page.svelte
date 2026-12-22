@@ -351,17 +351,15 @@
       </div>
     </div>
 
-    <div class="tabs" role="tablist" aria-label="بخش‌های حساب">
-      <button class="tab" class:active={tab === 'library'} role="tab" aria-selected={tab === 'library'} type="button" onclick={() => (tab = 'library')}>کتابخانه</button>
-      <button class="tab" class:active={tab === 'profile'} role="tab" aria-selected={tab === 'profile'} type="button" onclick={() => (tab = 'profile')}>پروفایل</button>
-      <button class="tab" class:active={tab === 'security'} role="tab" aria-selected={tab === 'security'} type="button" onclick={() => (tab = 'security')}>امنیت</button>
-    </div>
+    <nav class="tabs account-jump" aria-label="بخش‌های حساب">
+      <a class="tab" href="#library">کتابخانه</a>
+      <a class="tab" href="#profile">پروفایل و اچیومنت‌ها</a>
+      <a class="tab" href="#security">امنیت</a>
+    </nav>
 
-    {#if tab === 'library'}
-      <div class="account-panel">
+    <div class="account-panel" id="library">
         <div class="section-head">
           <div class="titles"><h2>کتابخانهٔ من</h2></div>
-          <a class="more" href="/account/library">صفحهٔ کتابخانه</a>
         </div>
         {#if libraryError}<p class="error">{libraryError}</p>{/if}
         {#if libraryItems.length}
@@ -370,8 +368,7 @@
           <div class="empty-state ic-bookmark"><span>هنوز چیزی ذخیره نکردی؛ از دایرکتوری نشانک بزن.</span><a class="btn" href="/downloads">دیدن دانلود‌ها</a></div>
         {/if}
       </div>
-    {:else if tab === 'profile'}
-      <div class="account-panel">
+      <div class="account-panel" id="profile">
         {#if level}
           <div class="level-block" id="level-block">
             <h2 class="profile-title">پروفایل</h2>
@@ -569,8 +566,7 @@
           </div>
         {/if}
       </div>
-    {:else}
-      <div class="account-panel">
+      <div class="account-panel" id="security">
         <div class="devices simple-card">
           <h2>دستگاه‌های فعال</h2>
           <p class="muted">تا یک سال می‌مونی، مگه اینکه خودت از این‌جا خارج بشی. اگه دستگاه‌ی رو نمی‌شناسی، همین‌جا بندازش بیرون</p>
@@ -631,7 +627,6 @@
           </ul>
         </div>
       </div>
-    {/if}
     {#if error}<div class="error">{error}</div>{/if}
   {:else}
     <div class="empty-state ic-user"><p>{error}</p><a class="btn" href="/auth">وارد شو</a></div>

@@ -49,6 +49,9 @@ DEFAULT_CONTENT = {
 
 HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
 
+# Background presets the admin page offers (same list as frontend BG_PRESETS).
+BACKGROUND_PRESETS = {"plain", "checker", "dots", "scanlines", "grid", "glow", "image", "noise"}
+
 
 def _clean_hex(value, fallback: str, field: str) -> str:
     """A 6-digit hex colour, normalised to lower case; empty falls back to the default."""

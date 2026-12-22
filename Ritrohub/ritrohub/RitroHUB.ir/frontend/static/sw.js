@@ -14,7 +14,7 @@
  *
  * Bump VERSION to drop every old cache on the next visit.
  */
-const VERSION = 'ritro-v4';
+const VERSION = 'ritro-v5';
 const STATIC_CACHE = `ritro-static-${VERSION}`;
 const PAGE_CACHE = `ritro-pages-${VERSION}`;
 const PAGE_CACHE_LIMIT = 20;
@@ -89,8 +89,9 @@ async function cacheFirstStatic(request) {
 async function networkFirstPage(request) {
   const cache = await caches.open(PAGE_CACHE);
   try {
-    const response = await fetch(request);
-    if (response && response.ok && response.type === 'basic') {
+    const response = await fetch(request, { cache: 'no-store' });
+    // Only a clean 200 page is kept: maintenance (503) and errors never become the cached page.
+    if (response && response.ok && response.status === 200 && response.type === 'basic') {
       cache.put(request, response.clone()).then(() => trimPageCache(cache)).catch(() => {});
     }
     return response;

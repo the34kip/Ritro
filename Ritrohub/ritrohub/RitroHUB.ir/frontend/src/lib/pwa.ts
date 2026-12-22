@@ -19,7 +19,23 @@ export function registerServiceWorker(pathname: string): void {
   if (isPrivateRoute(pathname)) return;
   if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
   started = true;
-  navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {
-    /* Offline use is a bonus: a refused registration must never break the page. */
-  });
+  navigator.serviceWorker
+    .register('/sw.js', { scope: '/', updateViaCache: 'none' })
+    .then((registration) => {
+      // Pick up a new worker straight away and check for updates on every load.
+      registration.update().catch(() => {});
+    })
+    .catch(() => {
+      /* Offline use is a bonus: a refused registration must never break the page. */
+    });
+  // After a deploy a fresh worker takes over: reload once so an old cached bundle can
+  // never leave the page dark (owner 2026-12-23: black page in Opera).
+  if (!window.sessionStorage.getItem('ritro_sw_reloaded')) {
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      try {
+        window.sessionStorage.setItem('ritro_sw_reloaded', '1');
+        window.location.reload();
+      } catch { /* storage blocked: keep the page as it is */ }
+    });
+  }
 }

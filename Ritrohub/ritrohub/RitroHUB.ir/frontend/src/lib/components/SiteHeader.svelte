@@ -43,6 +43,48 @@
   let recentSearches = $state<string[]>([]);
   let searchWrap: HTMLDivElement | undefined = $state();
 
+  // Live search (owner 2026-12-23): typing two or more letters asks the directory for the
+  // best matching games, mods and فارسی‌سازها and lists them right under the field.
+  type Suggestion = { slug: string; title: string; kind: string; cover: string };
+  let suggestions = $state<Suggestion[]>([]);
+  let suggestTotal = $state(0);
+  let suggestBusy = $state(false);
+  let suggestSeq = 0;
+  const KIND_FA: Record<string, string> = { game: 'بازی', mod: 'مود', localization: 'فارسی‌ساز', tool: 'ابزار', featured: 'ویژه' };
+  function kindLabel(kind: string): string {
+    if (locale === 'en') return ({ game: 'Game', mod: 'Mod', localization: 'Localization', tool: 'Tool', featured: 'Featured' } as Record<string, string>)[kind] ?? kind;
+    return KIND_FA[kind] ?? kind;
+  }
+  $effect(() => {
+    const term = normalizeQuery(qValue);
+    if (typeof window === 'undefined' || !searchFocused || term.length < 2) {
+      suggestions = []; suggestTotal = 0; suggestBusy = false;
+      return;
+    }
+    const seq = ++suggestSeq;
+    suggestBusy = true;
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/downloads?q=${encodeURIComponent(term)}&limit=6&sort=popular`);
+        if (!res.ok) throw new Error('search');
+        const payload = await res.json();
+        if (seq !== suggestSeq) return;
+        suggestions = (payload.items ?? []).map((it: any) => ({
+          slug: String(it.slug ?? ''),
+          title: String(it.title ?? ''),
+          kind: String(it.kind ?? ''),
+          cover: String(it.cover ?? (Array.isArray(it.images) ? it.images[0] : '') ?? '')
+        })).filter((it: Suggestion) => it.slug);
+        suggestTotal = Number(payload.total ?? suggestions.length);
+      } catch {
+        if (seq === suggestSeq) { suggestions = []; suggestTotal = 0; }
+      } finally {
+        if (seq === suggestSeq) suggestBusy = false;
+      }
+    }, 180);
+    return () => clearTimeout(timer);
+  });
+
   function loadRecent() {
     recentSearches = getRecentSearches();
   }
@@ -89,7 +131,30 @@
         <span class="search-glyph"><img decoding="async" class="px-icon" src="/assets/icons/pixel/search.png" width="16" height="16" alt="" aria-hidden="true" style="image-rendering:pixelated" /></span>
         <input type="search" name="q" maxlength="80" bind:value={qValue} onfocus={() => (searchFocused = true)} placeholder={locale === 'en' ? 'Search a game, mod or localization' : 'دنبال بازی، مود یا فارسی‌ساز بگرد'} aria-label={locale === 'en' ? 'Search Ritro' : 'جست‌وجو در ریتروهاب'} autocomplete="off" />
       </form>
-      {#if searchFocused && !qValue.trim() && recentSearches.length}
+      {#if searchFocused && qValue.trim().length >= 2}
+        <div class="recent-search-panel live-search-panel" role="listbox" aria-label={locale === 'en' ? 'Search suggestions' : 'پیشنهاد جست‌وجو'}>
+          {#if suggestions.length}
+            {#each suggestions as item (item.slug)}
+              <a class="live-search-item" href={`/downloads/${item.slug}`} role="option" aria-selected="false" onclick={() => (searchFocused = false)}>
+                {#if item.cover}
+                  <img class="live-search-cover" src={item.cover} alt="" width="28" height="42" loading="lazy" decoding="async" />
+                {:else}
+                  <span class="live-search-cover live-search-blank" aria-hidden="true">{(item.title || 'R').slice(0, 1)}</span>
+                {/if}
+                <span class="live-search-title"><bdi dir="auto">{item.title}</bdi></span>
+                <span class="live-search-kind">{kindLabel(item.kind)}</span>
+              </a>
+            {/each}
+            <a class="live-search-all" href={`/downloads?q=${encodeURIComponent(normalizeQuery(qValue))}`} onclick={() => (searchFocused = false)}>
+              {locale === 'en' ? `All ${suggestTotal} results` : `همهٔ ${suggestTotal.toLocaleString('fa-IR')} نتیجه`}
+            </a>
+          {:else if !suggestBusy}
+            <div class="live-search-empty">{locale === 'en' ? 'Nothing matched — try another word' : 'چیزی پیدا نشد، یه عبارت دیگه امتحان کن'}</div>
+          {:else}
+            <div class="live-search-empty">{locale === 'en' ? 'Searching…' : 'داره می‌گرده…'}</div>
+          {/if}
+        </div>
+      {:else if searchFocused && !qValue.trim() && recentSearches.length}
         <div class="recent-search-panel" role="listbox" aria-label={locale === 'en' ? 'Recent searches' : 'جستجوهای اخیر'}>
           <div class="recent-search-head">
             <span class="eyebrow">{locale === 'en' ? 'Recent searches' : 'جستجوهای اخیر'}</span>
@@ -129,6 +194,16 @@
   .recent-search-clear:hover{color:var(--accent)}
   .recent-search-item{display:flex;align-items:center;gap:6px;padding:7px 10px;color:var(--ink);text-decoration:none;font-size:var(--fs-meta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .recent-search-item:hover,.recent-search-item:focus-visible{background:var(--surface-3);color:var(--accent)}
+  .live-search-panel{gap:0;padding:4px 0;max-width:420px}
+  .live-search-item{display:flex;align-items:center;gap:8px;padding:6px 10px;color:var(--ink);text-decoration:none;min-width:0}
+  .live-search-item:hover,.live-search-item:focus-visible{background:var(--surface-3);color:var(--accent)}
+  .live-search-cover{flex:none;width:28px;height:42px;object-fit:cover;background:var(--surface-3)}
+  .live-search-blank{display:grid;place-items:center;font-family:var(--face-display);font-weight:800;color:var(--accent)}
+  .live-search-title{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-meta)}
+  .live-search-kind{flex:none;font-size:var(--fs-cap);color:var(--w-56)}
+  .live-search-all{display:flex;align-items:center;justify-content:center;padding:8px 10px;font-size:var(--fs-cap);color:var(--accent);text-decoration:none}
+  .live-search-all:hover{background:var(--surface-3)}
+  .live-search-empty{padding:10px;font-size:var(--fs-cap);color:var(--w-56)}
   @media (hover:none) and (pointer:coarse){
     .recent-search-panel{display:none}
   }

@@ -38,3 +38,11 @@
 5. نیم‌فاصله در فایل‌های فارسی نه. لانچر دست من و تو نیست.
 
 **من (the34kip) الان**: صفحهٔ تعمیر زنده شد (r119، 12:32). دارم مشکل فرمت کلید SSH را در ورک‌فلوهای ops درست می‌کنم و بعد بات را با `RIT_SYNC_KEY` تست می‌کنم.
+
+### 2026-12-22 14:10 (تهران) — Pally (the34kip) — فیکس نصب‌کننده در حالت per-user
+- در `Launcher/installer/installer.iss` کلید پروتکل ritro:// با `Root: HKA` و Subkey `Software\Classes\ritro` ثبت شد: در نصب per-user در `HKCU\Software\Classes\ritro` و در all-users در `HKLM\Software\Classes\ritro`؛ هیچ‌جا HKCR نیست. با `uninsdeletekey` در حذف پاک می‌شود. کلید Uninstall هم در per-user توسط خود Inno در HKCU ساخته می‌شود.
+- آدرس آپدیت در installer.iss به `the34kip/Ritro` تغییر کرد (قبلاً به `the34kip/oled` اشاره می‌کرد).
+- در `Ritro-launcher-v2` این فیکس از قبل هست (کامیت 06115eb، ریلیز launcher-v1.0.18) و ریلیز جداگانه ساخته شد؛ نسخه منبع v2 دست نخورد.
+- ورک‌فلو `build-launcher` روی ریپوی عمومی: اورلی آرشیو r115 فقط وقتی اجرا می‌شود که سورس r117 موجود نباشد (تا رونویسی نشود)، نسخه از روی آخرین ریلیز `launcher-v*` در Ritro و Ritro-launcher-v2 بعدی می‌شود، آدرس چک آپدیت در main.rs به همین ریپو اشاره می‌کند و یک اسموک‌تست نصب و حذف per-user دارد.
+- خروجی: ریلیز `launcher-v1.0.19` در `the34kip/Ritro` (Setup + exe).
+- نکته: `launcher-site.yml` هنوز `LAUNCHER_REPO` را `the34kip/Ritro-launcher-v2` می‌خواند؛ اگر سایت باید از ریلیزهای Ritro بردارد، آن خط باید عوض شود.

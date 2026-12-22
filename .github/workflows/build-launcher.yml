@@ -16,23 +16,30 @@ jobs:
     defaults:
       run:
         working-directory: Launcher
-    env:
-      RITRO_BUILD_VERSION: 1.0.${{ github.run_number }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Apply launcher source (sync/launcher2)
+      - name: Ensure launcher source present
         shell: bash
         working-directory: .
-        run: python scripts/apply_launcher.py
+        run: |
+          if [ -f Launcher/src/main.rs ] && grep -q "mod steam;" Launcher/src/main.rs && grep -q "mod library;" Launcher/src/main.rs; then
+            echo "repo launcher source is current (r117); skipping the r115 archive overlay"
+          else
+            python scripts/apply_launcher.py
+            python scripts/patch_launcher_r116.py
+            python scripts/patch_launcher_r116_mut.py
+          fi
 
-      - name: Apply r116 launcher patches
+      - name: Point update check at this repo
         shell: bash
         working-directory: .
-        run: python scripts/patch_launcher_r116.py && python scripts/patch_launcher_r116_mut.py
+        run: |
+          sed -i 's#the34kip/oled/releases/latest#the34kip/Ritro/releases/latest#g' Launcher/src/main.rs
+          grep -n "api.github.com/repos/the34kip/Ritro/releases" Launcher/src/main.rs
 
-      - name: Commit patched launcher source back
+      - name: Commit launcher source changes back
         shell: bash
         working-directory: .
         run: |
@@ -42,7 +49,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "launcher source already up to date"
           else
-            git commit -m "ci(launcher): record r116 patched launcher source"
+            git commit -m "ci(launcher): point update check at the34kip/Ritro releases"
             git push origin HEAD:main || (git pull --rebase origin main && git push origin HEAD:main)
           fi
 
@@ -54,20 +61,54 @@ jobs:
         with:
           workspaces: Launcher -> target
 
-      - name: cargo build --release
-        run: cargo build --release
-
-      - name: Resolve version and installed size
+      - name: Resolve version
         id: meta
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $version = $env:RITRO_BUILD_VERSION
+          $headers = @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = "application/vnd.github+json" }
+          $latest = 0
+          foreach ($repo in @("the34kip/Ritro", "the34kip/Ritro-launcher-v2")) {
+            try {
+              $rels = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases?per_page=100" -Headers $headers
+              foreach ($r in $rels) {
+                if ($r.draft -or $r.prerelease) { continue }
+                $t = [string]$r.tag_name
+                if ($t -match '^launcher-v(\d+)\.(\d+)\.(\d+)$') {
+                  $n = [int]$Matches[1] * 1000000 + [int]$Matches[2] * 1000 + [int]$Matches[3]
+                  if ($n -gt $latest) { $latest = $n }
+                }
+              }
+            } catch {
+              Write-Host "release lookup failed for $repo : $_"
+            }
+          }
+          if ($latest -gt 0) {
+            $major = [math]::Floor($latest / 1000000)
+            $minor = [math]::Floor(($latest % 1000000) / 1000)
+            $patch = ($latest % 1000) + 1
+          } else {
+            $major = 1; $minor = 0; $patch = 1
+          }
+          $version = "$major.$minor.$patch"
+          "version=$version" >> $env:GITHUB_OUTPUT
+          Write-Host "version=$version"
+
+      - name: cargo build --release
+        env:
+          RITRO_BUILD_VERSION: ${{ steps.meta.outputs.version }}
+        run: cargo build --release
+
+      - name: Resolve installed size
+        id: size
+        shell: pwsh
+        run: |
           $exe = Get-Item "target\release\ritro-launcher.exe"
           $readme = Get-Item "README-RS-FA.md"
           $size = [int64]$exe.Length + [int64]$readme.Length + 65536
-          "version=$version" >> $env:GITHUB_OUTPUT
           "size_bytes=$size" >> $env:GITHUB_OUTPUT
-          Write-Host "version=$version size_bytes=$size"
+          Write-Host "size_bytes=$size"
 
       - name: Install Inno Setup
         shell: pwsh
@@ -82,8 +123,45 @@ jobs:
           ) | Where-Object { Test-Path $_ } | Select-Object -First 1
           if (-not $iscc) { throw "ISCC.exe not found" }
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          & $iscc "/DMyAppVersion=${{ steps.meta.outputs.version }}" "/DMyAppSizeBytes=${{ steps.meta.outputs.size_bytes }}" "installer\installer.iss"
+          & $iscc "/DMyAppVersion=${{ steps.meta.outputs.version }}" "/DMyAppSizeBytes=${{ steps.size.outputs.size_bytes }}" "installer\installer.iss"
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+
+      - name: Smoke test per-user install
+        shell: pwsh
+        run: |
+          $setup = (Resolve-Path "dist\RitroLauncher-Setup.exe").Path
+          $testDir = Join-Path $env:RUNNER_TEMP "RitroLauncherPerUser"
+          if (Test-Path $testDir) { Remove-Item -Recurse -Force $testDir }
+          foreach ($k in @("HKCU:\Software\Classes\ritro", "HKCU:\Software\RitroHub", "HKLM:\Software\Classes\ritro", "HKLM:\Software\RitroHub")) {
+            if (Test-Path $k) { Remove-Item -Recurse -Force $k -ErrorAction SilentlyContinue }
+          }
+          $p = Start-Process -FilePath $setup -ArgumentList "/CURRENTUSER","/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/DIR=`"$testDir`"" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "per-user install exited with $($p.ExitCode)" }
+          if (-not (Test-Path (Join-Path $testDir "ritro-launcher.exe"))) { throw "launcher exe missing after per-user install" }
+          if (-not (Test-Path "HKCU:\Software\Classes\ritro")) { throw "HKCU\Software\Classes\ritro missing after per-user install" }
+          $proto = (Get-ItemProperty -Path "HKCU:\Software\Classes\ritro").'(default)'
+          if ($proto -ne "URL:Ritro Protocol") { throw "protocol value wrong: $proto" }
+          $cmd = (Get-ItemProperty -Path "HKCU:\Software\Classes\ritro\shell\open\command").'(default)'
+          if ($cmd -notlike "*ritro-launcher.exe*%1*") { throw "protocol command wrong: $cmd" }
+          if (Test-Path "HKLM:\Software\Classes\ritro") { throw "HKLM\Software\Classes\ritro written during per-user install" }
+          $appKey = Get-ItemProperty -Path "HKCU:\Software\RitroHub\Ritro Launcher" -ErrorAction SilentlyContinue
+          if (-not $appKey -or $appKey.InstallDir -ne $testDir) { throw "HKCU app key missing or wrong" }
+          $uninsKey = Get-ChildItem "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall" | Where-Object { $_.PSChildName -like "*8B6D3B34*" } | Select-Object -First 1
+          if (-not $uninsKey) { throw "HKCU uninstall key missing" }
+          Write-Host "OK per-user install: dir=$testDir uninstallKey=$($uninsKey.PSChildName) DisplayName=$((Get-ItemProperty -Path $uninsKey.PSPath).DisplayName)"
+
+      - name: Smoke test per-user uninstall
+        shell: pwsh
+        run: |
+          $testDir = Join-Path $env:RUNNER_TEMP "RitroLauncherPerUser"
+          $unins = Join-Path $testDir "unins000.exe"
+          if (-not (Test-Path $unins)) { throw "uninstaller missing" }
+          $p = Start-Process -FilePath $unins -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "uninstall exited with $($p.ExitCode)" }
+          if (Test-Path "HKCU:\Software\Classes\ritro") { throw "HKCU protocol key left after uninstall" }
+          $uninsKey = Get-ChildItem "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall" | Where-Object { $_.PSChildName -like "*8B6D3B34*" } | Select-Object -First 1
+          if ($uninsKey) { throw "HKCU uninstall key left after uninstall" }
+          Write-Host "OK per-user uninstall"
 
       - name: List outputs
         shell: pwsh
@@ -121,9 +199,8 @@ jobs:
 
             - Installer: `RitroLauncher-Setup.exe` (per-user or all-users, Start Menu, optional desktop shortcut, uninstaller)
             - Silent install: `RitroLauncher-Setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART` (optional: `/ALLUSERS`, `/CURRENTUSER`, `/DIR="..."`, `/TASKS="desktopicon"`, `/LAUNCH=1`)
-            - Update check URL: https://api.github.com/repos/the34kip/oled/releases/latest
+            - Update check URL: https://api.github.com/repos/the34kip/Ritro/releases/latest
             - App version: ${{ steps.meta.outputs.version }}
-            - Release 116: library search + sort, run installed game with playtime, queue pause/resume/clear controls
           files: |
             Launcher/target/release/ritro-launcher.exe
             Launcher/dist/RitroLauncher-Setup.exe

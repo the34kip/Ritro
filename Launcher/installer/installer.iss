@@ -11,8 +11,12 @@
 ; Auto-update hook (read by the app / a future updater):
 ;   - Uninstall metadata: DisplayName, DisplayVersion, Publisher, URLUpdateInfo
 ;   - {app}\update.json and HKA\Software\RitroHub\Ritro Launcher (Version, UpdateUrl)
-;   - Update check URL: https://api.github.com/repos/the34kip/oled/releases/latest
-;     (human page: https://github.com/the34kip/oled/releases/latest)
+;   - Update check URL: https://api.github.com/repos/the34kip/Ritro/releases/latest
+;     (human page: https://github.com/the34kip/Ritro/releases/latest)
+;   - Registry uses HKA only (HKLM in all-users mode, HKCU in per-user mode), never HKCR,
+;     so a per-user install (PrivilegesRequired=lowest) needs no administrator rights:
+;     ritro:// lives at HKCU\Software\Classes\ritro in per-user mode and
+;     HKLM\Software\Classes\ritro in all-users mode.
 
 #ifndef MyAppVersion
   #define MyAppVersion "1.0.0"
@@ -25,8 +29,8 @@
 #define MyAppPublisher "RitroHub"
 #define MyAppURL "https://ritrohub.ir"
 #define MyAppSupportURL "https://ritrohub.ir"
-#define MyAppUpdatesPage "https://github.com/the34kip/oled/releases/latest"
-#define MyAppUpdatesAPI "https://api.github.com/repos/the34kip/oled/releases/latest"
+#define MyAppUpdatesPage "https://github.com/the34kip/Ritro/releases/latest"
+#define MyAppUpdatesAPI "https://api.github.com/repos/the34kip/Ritro/releases/latest"
 #define MyAppExeName "ritro-launcher.exe"
 #define MyAppIcon "..\assets\icon.ico"
 
@@ -91,6 +95,10 @@ Root: HKA; Subkey: "Software\RitroHub\Ritro Launcher"; ValueType: string; ValueN
 Root: HKA; Subkey: "Software\RitroHub\Ritro Launcher"; ValueType: string; ValueName: "UpdateUrl"; ValueData: "{#MyAppUpdatesPage}"
 Root: HKA; Subkey: "Software\RitroHub\Ritro Launcher"; ValueType: string; ValueName: "UpdateApiUrl"; ValueData: "{#MyAppUpdatesAPI}"
 Root: HKA; Subkey: "Software\RitroHub\Ritro Launcher"; ValueType: string; ValueName: "ExeName"; ValueData: "{#MyAppExeName}"
+Root: HKA; Subkey: "Software\Classes\ritro"; ValueType: string; ValueName: ""; ValueData: "URL:Ritro Protocol"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\ritro"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\ritro\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#MyAppExeName},0"
+Root: HKA; Subkey: "Software\Classes\ritro\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent

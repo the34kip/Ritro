@@ -19,7 +19,8 @@
     moreHref = '',
     moreLabel = '',
     empty = '',
-    locale = 'fa'
+    locale = 'fa',
+    overlay = ''
   } = $props();
 
   let track: HTMLDivElement | undefined = $state();
@@ -60,7 +61,7 @@
   {#if shown.length}
     <div class="srow-track" bind:this={track}>
       {#each shown as card, index (card.id ?? card.slug ?? index)}
-        <SteamCard {card} {index} {saved} {signedIn} {onToggle} {locale} />
+        <SteamCard {card} {index} {saved} {signedIn} {onToggle} {locale} {overlay} />
       {/each}
     </div>
   {:else}

@@ -85,9 +85,9 @@
   .srow-arrow:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
   /* The icons are drawn for RTL (prev points right, next points left); mirror them in LTR. */
   :global([dir="ltr"]) .srow-arrow .px-icon{transform:scaleX(-1)}
-  .srow-track{display:flex;gap:calc(var(--s2) + 8px);overflow-x:auto;overflow-y:hidden;overscroll-behavior-y:auto;touch-action:pan-x pan-y;scroll-snap-type:x proximity;padding-bottom:var(--s2);scrollbar-width:none}
+  .srow-track{display:flex;gap:calc(var(--s2) + 8px);overflow-x:auto;overflow-y:hidden;overscroll-behavior-y:auto;touch-action:pan-x pan-y;overflow-anchor:none;padding-bottom:var(--s2);scrollbar-width:none}
   .srow-track::-webkit-scrollbar{display:none}
-  .srow-track > :global(.scard){flex:0 0 clamp(140px,12.5vw,176px);scroll-snap-align:start}
+  .srow-track > :global(.scard){flex:0 0 clamp(140px,12.5vw,176px)}
   @media (max-width:700px){
     .srow-track > :global(.scard){flex-basis:clamp(128px,39vw,156px)}
   }

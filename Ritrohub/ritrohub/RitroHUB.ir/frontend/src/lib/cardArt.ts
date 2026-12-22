@@ -17,12 +17,15 @@ export function kindOverlayLabel(kind: unknown, locale: 'fa' | 'en' = 'fa'): str
 export function cardArt(card: any, locale: 'fa' | 'en' = 'fa', _rowLabel = ''): CardArt {
   const kind = String(card?.kind ?? '');
   const own = String(card?.cover ?? '');
-  const game = String(card?.related_game?.cover ?? '');
-  if (kind === 'mod') {
-    return { image: game || own, label: kindOverlayLabel('mod', locale), overlay: true };
+    if (kind === 'mod') {
+    return { image: own, label: kindOverlayLabel('mod', locale), overlay: true };
   }
   if (kind === 'localization') {
-    return { image: own || game, label: '', overlay: false };
+    return {
+      image: own,
+      label: locale === 'en' ? 'Persian localization' : 'فارسی‌ساز',
+      overlay: true
+    };
   }
   return { image: own, label: '', overlay: false };
 }

@@ -164,6 +164,52 @@
   let tagLinks = $derived<{ name: string; slug: string }[]>(listing.tag_links ?? []);
   let pendingTags = $derived<string[]>(listing.tags_pending ?? []);
   let allImages = $derived<string[]>(listing.images ?? []);
+  // Release 123: game page hero uses Steam's library_hero (ritro-images heroes/steam/<appid>.webp)
+  // and the game logo when it exists; falls back to any library_hero in the listing images,
+  // then to the cover. The title text shows whenever no logo loads.
+  const RITRO_IMG = 'https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main';
+  let steamAppid = $derived(String((listing as any)?.steam_appid ?? (steam as any)?.appid ?? (steam as any)?.app_id ?? '').replace(/\D/g, ''));
+  let listingHero = $derived(allImages.find((src) => /library[_-]?hero/i.test(String(src))) || '');
+  let heroCandidates = $derived.by(() => {
+    const out: string[] = [];
+    if (listingHero) out.push(listingHero);
+    if (steamAppid) out.push(`${RITRO_IMG}/heroes/steam/${steamAppid}.webp`);
+    if (listing?.cover) out.push(String(listing.cover));
+    for (const src of allImages) if (src && !out.includes(String(src))) out.push(String(src));
+    return out;
+  });
+  let heroIdx = $state(0);
+  let heroSrc = $derived(heroCandidates[heroIdx] || listing?.cover || '');
+  let logoCandidates = $derived.by(() => {
+    const out: string[] = [];
+    const fromListing = allImages.find((src) => /(^|\/)logo\.(png|webp)(\?|$)/i.test(String(src)) || /steamstatic.*\/logo\.png/i.test(String(src)));
+    if (fromListing) out.push(String(fromListing));
+    if (steamAppid) {
+      out.push(`${RITRO_IMG}/logos/steam/${steamAppid}.png`);
+      out.push(`${RITRO_IMG}/logos/steam/${steamAppid}.webp`);
+    }
+    return Array.from(new Set(out));
+  });
+  let logoIdx = $state(0);
+  let logoShown = $state(false);
+  let logoSrc = $derived(logoCandidates[logoIdx] || '');
+  let heroListingId = $state(0);
+  $effect(() => {
+    const id = Number(listing?.id ?? 0);
+    if (id === heroListingId) return;
+    heroListingId = id;
+    heroIdx = 0;
+    logoIdx = 0;
+    logoShown = false;
+  });
+  function nextHero() { if (heroIdx < heroCandidates.length - 1) heroIdx += 1; }
+  function nextLogo() { logoShown = false; if (logoIdx < logoCandidates.length - 1) logoIdx += 1; }
+  let heroKindLabel = $derived.by(() => {
+    const kind = String(listing?.kind ?? '');
+    if (kind === 'mod') return locale === 'en' ? 'Mod' : 'مود';
+    if (kind === 'localization') return locale === 'en' ? 'Persian localization' : 'فارسی‌ساز';
+    return '';
+  });
   // The cover is its own slot; the gallery shows the rest (no duplicate first image).
   let gallery = $derived<string[]>(
     listing.cover ? allImages.filter((src) => src !== listing.cover) : allImages.slice(1)
@@ -724,15 +770,19 @@
   <!-- 2) hero: cover, title, one-line intro, meta, kind chip, rating summary and save in one card -->
   <header class="dl-hero dsk-dl-hero" aria-label="مشخصات مطلب">
     <div class="dl-art">
-      <span class="dl-cover" class:adult-host={adultBlurred(listing.is_adult, listing.cover)} style={`--tone:${toneFor(listing.title)}`}
-            onclick={(event) => adultClickReveal(listing.is_adult, listing.cover, event)}>
-        {#if listing.cover}
-          <img class:adult-blur={adultBlurred(listing.is_adult, listing.cover)} src={listing.cover} alt={adultBlurred(listing.is_adult, listing.cover) ? 'محتوای +۱۸' : `کاور ${listing.title}`} width="112" height="112" loading="eager" decoding="async" />
-          {#if adultBlurred(listing.is_adult, listing.cover)}<span class="adult-badge">محتوای +۱۸</span>{/if}
+      <span class="dl-cover" class:adult-host={adultBlurred(listing.is_adult, heroSrc)} style={`--tone:${toneFor(listing.title)}`}
+            onclick={(event) => adultClickReveal(listing.is_adult, heroSrc, event)}>
+        {#if heroSrc}
+          <img class="dl-hero-art" class:adult-blur={adultBlurred(listing.is_adult, heroSrc)} src={heroSrc} alt={adultBlurred(listing.is_adult, heroSrc) ? 'محتوای +۱۸' : `کاور ${listing.title}`} width="1200" height="675" loading="eager" decoding="async" fetchpriority="high" onerror={nextHero} />
+          {#if adultBlurred(listing.is_adult, heroSrc)}<span class="adult-badge">محتوای +۱۸</span>{/if}
           {#if listing.ai_made}<span class="ai-corner">ساخته شده با هوش مصنوعی</span>{/if}
         {:else}
           <span class="dl-cover-blank" aria-hidden="true">{initialFor(listing.title)}</span>
         {/if}
+        {#if logoSrc && !logoShown}
+          <img class="dl-hero-logo" src={logoSrc} alt={listing.title} loading="eager" decoding="async" onload={() => (logoShown = true)} onerror={nextLogo} />
+        {/if}
+        {#if heroKindLabel}<span class="dl-hero-kind" dir="auto">{heroKindLabel}</span>{/if}
         {#if ratingAvg > 0}
           <span class="dl-cover-rating" title={`امتیاز ${ratingLabel(ratingAvg)} از ۵`}>{ratingLabel(ratingAvg)}</span>
         {/if}
@@ -769,7 +819,7 @@
 
     <div class="dl-headings">
       <div class="dl-title-row">
-        <h1 class="title">{listing.title}</h1>
+        <h1 class="title" class:sr-only={logoShown && Boolean(logoSrc)}>{listing.title}</h1>
         <span class="save-wrap">
           {#if signedIn}
             <SaveButton active={savedState} size={16} variant="pill"
@@ -1980,20 +2030,20 @@ button.part-btn:disabled{opacity:.5;cursor:default}
      rating plate on its corner), the words beside it — the same cover-as-row presentation
      the rest of the site uses (release41) */
   .dl-hero{
-    display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:start;
+    display:grid;grid-template-columns:74px minmax(0,1fr);gap:12px;align-items:start;
     margin:0 0 12px ;padding:12px ;
     border:0 ;border-radius:0 ;
     background-color:var(--surface-2) ;
   }
-  .dl-art{display:block;width:112px}
+  .dl-art{display:block;width:74px}
   .dl-cover{
-    position:relative;width:112px;height:112px;aspect-ratio:auto;border:0 ;
+    position:relative;width:74px;height:111px;aspect-ratio:2/3;border:0 ;
     border-radius:0 ;overflow:hidden;background:var(--paper);
   }
-  .dl-cover img{width:100%;height:100%;object-fit:contain;object-position:center;background:var(--paper)}
+  .dl-cover img{width:100%;height:100%;object-fit:cover;object-position:center top;background:var(--paper)}
   .dl-cover-blank{font-size:var(--fs-h1)}
   .dl-cover-rating{font-size:var(--fs-cap);padding:4px 6px}
-  .dl-plat{max-width:112px;padding:8px 0 0;flex-wrap:wrap;gap:5px;overflow:visible}
+  .dl-plat{max-width:74px;padding:8px 0 0;flex-wrap:wrap;gap:5px;overflow:visible}
   .dl-headings{padding:0 ;gap:4px;min-width:0}
   .dl-title-row{display:grid;gap:8px;justify-items:start}
   .title{font-size:var(--fs-h2);line-height:1.35;font-weight:800}
@@ -2060,4 +2110,11 @@ button.part-btn:disabled{opacity:.5;cursor:default}
   .thumb:active,.part-btn:active{transform:none}
   .thumb:hover img{transform:none}
 }
+
+  /* Release 123: hero art, logo and readable text on the game page */
+  .dl-cover > img.dl-hero-art{object-fit:cover;object-position:center 28%;filter:saturate(.88) brightness(.72)}
+  .dl-cover > img.dl-hero-logo{position:absolute;z-index:2;inset-inline-start:clamp(14px,3vw,32px);bottom:96px;width:auto;height:auto;max-width:min(46%,360px);max-height:118px;object-fit:contain;object-position:center;background:transparent;filter:drop-shadow(0 2px 10px rgba(0,0,0,.7))}
+  .dl-hero-kind{position:absolute;z-index:2;top:12px;inset-inline-end:12px;padding:4px 9px;background:rgba(0,0,0,.78);border:1px solid var(--gd-line-2,#2c2c2c);color:#fff;font-family:var(--face-title);font-weight:800;font-size:clamp(16px,1.8vw,24px);line-height:1.2}
+  .dl-page .body-text,.dl-page .body-text p,.dl-page .lead,.dl-page .dl-seo-lead,.dl-page .dl-meta,.dl-page .dl-version,.dl-page .dl-publisher,.dl-page .dl-badges *,.dl-page .downloads,.dl-page .downloads *,.dl-page .info,.dl-page .info *,.dl-page .updates,.dl-page .updates *,.dl-page .comments,.dl-page .comments *{font-family:'Ritro Estedad','Ritro Klavika',Tahoma,system-ui,sans-serif}
+  .dl-page .body-text h2,.dl-page .downloads h2,.dl-page .info h2,.dl-page .updates h2{font-family:var(--face-title)}
 </style>

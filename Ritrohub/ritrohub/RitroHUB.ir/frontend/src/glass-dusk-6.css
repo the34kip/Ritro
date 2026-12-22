@@ -173,7 +173,7 @@
   pointer-events: none;
   background: linear-gradient(180deg, rgba(0, 0, 0, .25), rgba(0, 0, 0, .45));
   color: #fff;
-  font-family: 'Ritro Sorena', var(--face-display);
+  font-family: var(--face-title);
   font-weight: 800;
   font-size: clamp(24px, 3vw, 44px);
   line-height: 1.2;
@@ -306,21 +306,27 @@
   display: grid;
   gap: 10px;
   min-width: 0;
+  background: #000;
 }
 .site-shell .sfeat-stage {
   position: relative;
   display: block;
   min-width: 0;
+  background: #000;
+  overflow: visible;
 }
 .site-shell .sfeat-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
   min-width: 0;
+  background: #000;
 }
 .site-shell .sfeat-card {
   min-width: 0;
   display: block;
+  background: #000;
+  overflow: hidden;
 }
 .site-shell .sfeat-media {
   position: relative;
@@ -328,9 +334,11 @@
   width: 100%;
   aspect-ratio: 2 / 3;
   overflow: hidden;
-  background: var(--surface-3);
-  border: 1px solid var(--gd-line-2);
+  background: #000;
+  border: 0;
   color: #fff;
+  box-shadow: none;
+  outline: none;
 }
 .site-shell .sfeat-media > img {
   position: absolute;
@@ -387,7 +395,7 @@
   position: absolute;
   inset: 0;
   z-index: 3;
-  display: none;
+  display: flex;
   flex-direction: column;
   justify-content: flex-end;
   gap: 8px;
@@ -395,11 +403,17 @@
   background: rgba(0, 0, 0, .9);
   color: #fff;
   text-align: start;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .16s ease;
 }
 @media (hover: hover) {
   .site-shell .sfeat-card:hover .sfeat-panel,
   .site-shell .sfeat-media:focus-visible .sfeat-panel {
-    display: flex;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
   }
   .site-shell .sfeat-card:hover .sfeat-base {
     opacity: 0;
@@ -863,7 +877,8 @@
   overflow-y: hidden;
   overscroll-behavior-y: auto;
   touch-action: pan-x pan-y;
-  scroll-snap-type: x proximity;
+  scroll-snap-type: none;
+  overflow-anchor: none;
   padding: 6px 2px 10px;
   scrollbar-width: none;
 }
@@ -873,7 +888,6 @@
   display: grid;
   gap: 5px;
   min-width: 0;
-  scroll-snap-align: start;
   color: var(--ink);
 }
 .site-shell .scat-media {
@@ -913,7 +927,7 @@
   background: rgba(0, 0, 0, .86);
   border: 1px solid var(--gd-line-2);
   color: #fff;
-  font-family: 'Ritro Sorena', var(--face-display);
+  font-family: var(--face-title);
   font-weight: 800;
   font-size: 17px;
   line-height: 1.25;
@@ -1043,4 +1057,52 @@
 .site-shell .collection-card:hover .collage-plane {
   transform: translate(-50%, -50%) rotate(-24deg) scale(1.06);
   filter: brightness(1.08);
+}
+
+
+/* ---- readable list titles, safe card frames ---- */
+.site-shell .lrow-title,
+.site-shell .lrow-title:hover {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.site-shell .swt {
+  background: var(--surface-2);
+  border: 0;
+}
+.site-shell .sbigrow-grid,
+.site-shell .swgrid-grid,
+.site-shell .srow-track,
+.site-shell .tile-track {
+  background: #000;
+  overflow-anchor: none;
+}
+.site-shell .swt:hover,
+.site-shell .scard:hover,
+.site-shell .ptile:hover,
+.site-shell .gd-cover-card:hover {
+  position: relative;
+  z-index: 8;
+}
+
+.site-shell .ptile-media .cc-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 10%;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .25), rgba(0, 0, 0, .45));
+  color: #fff;
+  font-family: var(--face-title);
+  font-weight: 800;
+  font-size: clamp(15px, 1.35vw, 22px);
+  line-height: 1.25;
+  letter-spacing: 0;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
 }

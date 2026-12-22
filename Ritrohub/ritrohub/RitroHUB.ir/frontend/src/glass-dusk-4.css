@@ -8,6 +8,13 @@
 :root {
   --face-title: 'Pixelify Sans', 'Ritro Sorena', 'Ritro Estedad', Tahoma, system-ui, sans-serif;
 }
+/* only big titles and card/category labels keep the pixel face; body and meta use the readable face */
+.site-shell .store-pick-body b,
+.site-shell .gd-continue-body b,
+.site-shell .shero-side-title {
+  font-family: var(--face-title);
+  font-weight: 600;
+}
 
 .site-shell .store-scene-copy h1,
 .site-shell .store-pick-body b,

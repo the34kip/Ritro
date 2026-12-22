@@ -75,8 +75,8 @@
   --dock-h:96px;
   --dock-gap:14px;
 
-  --face-display:'Ritro Klavika','Ritro Sorena','Ritro Estedad',Tahoma,system-ui,sans-serif;
-  --face-body:'Ritro Estedad','Ritro Klavika',Tahoma,system-ui,sans-serif;
+  --face-display:'Ritro Klavika','Ritro Estedad',Tahoma,system-ui,sans-serif;
+  --face-body:'Ritro Estedad','Ritro Klavika',Tahoma,sans-serif;
 
   font-family:var(--face-body);
   font-size:var(--fs-body);
@@ -105,6 +105,7 @@ hr{border:0;border-top:0;margin:var(--s5) 0}
 
 /* ------------------------------------------------------------- type ---- */
 h1,h2,h3,h4{margin:0;font-family:var(--face-display);font-weight:800;line-height:var(--lh-tight);letter-spacing:0;color:var(--ink)}
+h1,h2{font-family:var(--face-title,var(--face-display))}
 h1{font-size:var(--fs-h1)}
 h2{font-size:var(--fs-h2)}
 h3{font-size:var(--fs-h3)}
@@ -331,9 +332,9 @@ select{padding-inline-end:28px}
 
 /* cards shared across discovery and directory */
 .tile-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s4) var(--s3)}
-.tile-track{display:flex;gap:var(--s3);overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:var(--s2);scrollbar-width:none}
+.tile-track{display:flex;gap:var(--s3);overflow-x:auto;scroll-snap-type:none;overflow-anchor:none;padding-bottom:var(--s2);scrollbar-width:none}
 .tile-track::-webkit-scrollbar{display:none}
-.tile-track > *{flex:0 0 clamp(64px,8.6vw,109px);scroll-snap-align:start}
+.tile-track > *{flex:0 0 clamp(64px,8.6vw,109px)}
 .list-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:var(--s3)}
 .ptile{min-width:0;display:flex;flex-direction:column;gap:6px}
 .ptile-media{position:relative;display:block;width:100%;aspect-ratio:2/3;overflow:hidden;background:var(--paper)}
@@ -361,7 +362,7 @@ select{padding-inline-end:28px}
 
 .lrow{min-width:0;display:flex;gap:var(--s3);align-items:flex-start;background:var(--surface-2);padding:var(--s3);transition:background .12s ease}
 .lrow:hover{background:var(--surface-3)}
-.lrow-cover{position:relative;flex:none;width:96px;height:96px;overflow:hidden;background:var(--paper);display:grid;place-items:center}
+.lrow-cover{position:relative;flex:none;width:64px;height:96px;aspect-ratio:2/3;overflow:hidden;background:var(--surface-2);display:grid;place-items:center}
 .lrow-cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .22s var(--ease-out),filter .22s ease}
 @media (hover:hover){
   .lrow:hover .lrow-cover img:not(.adult-blur){transform:scale(1.07);filter:brightness(1.08)}
@@ -369,7 +370,7 @@ select{padding-inline-end:28px}
 .lrow-cover .px-icon{width:28px;height:28px}
 .lrow-letter{font-family:var(--face-display);font-weight:800;font-size:28px;line-height:1;color:var(--accent)}
 .lrow-main{min-width:0;flex:1;display:grid;gap:4px}
-.lrow-title{font-family:var(--face-display);font-weight:800;font-size:var(--fs-h3);line-height:1.35;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow-title{font-family:var(--face-title,var(--face-display));font-weight:800;font-size:var(--fs-h3);line-height:1.35;color:var(--ink);overflow-wrap:anywhere;word-break:normal}
 .lrow-title:hover{color:var(--accent)}
 .lrow-meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:var(--fs-cap);color:var(--w-56);line-height:1.6;min-width:0}
 .lrow-meta b{color:var(--w-80);font-weight:700}
@@ -482,7 +483,7 @@ html.pro-hide-brand .site-footer .footer-brand{display:none}
     --fs-body:21px;--fs-meta:19px;--fs-cap:17.5px;--fs-h3:23px;--fs-h2:27px;
     --fs-h1:clamp(32px,7.6vw,40px);--fs-display:clamp(36px,8.6vw,48px);
     --tap:56px;--s4:24px;--s3:18px;--s2:12px;
-    --header-h:56px;--dock-h:96px;--dock-gap:14px;--gutter:14px;
+    --header-h:56px;--dock-h:68px;--dock-gap:12px;--gutter:14px;
   }
   html{font-size:21px}
   body{font-size:var(--fs-body);line-height:1.85}
@@ -503,11 +504,11 @@ html.pro-hide-brand .site-footer .footer-brand{display:none}
   .header-account{padding:0 10px}
 
   /* the dock becomes the bottom bar, five tiles with icon and label */
-  .dock{left:12px;right:12px;bottom:calc(var(--dock-gap) + env(safe-area-inset-bottom,0px));top:auto;transform:none;display:block;padding:0}
-  .dock-list{flex-direction:row;gap:4px;justify-content:space-between;width:100%;padding:8px 6px}
-  .dock-tile{flex:1 1 0;width:auto;min-width:0;height:var(--dock-h);gap:7px;padding:6px 2px}
-  .dock-tile .px-icon{width:36px;height:36px}
-  .dock-label{display:block;font-size:15px;line-height:1.1;font-weight:700;color:var(--w-56);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .dock{left:10px;right:10px;bottom:calc(var(--dock-gap) + env(safe-area-inset-bottom,0px));top:auto;transform:none;display:block;padding:0;background:var(--surface-2);border:1px solid var(--gd-line-2,#2c2c2c)}
+  .dock-list{flex-direction:row;gap:4px;justify-content:space-between;align-items:stretch;width:100%;padding:5px 5px;box-sizing:border-box}
+  .dock-tile{flex:1 1 0;width:auto;min-width:0;height:calc(var(--dock-h) - 10px);min-height:0;gap:3px;padding:4px 2px;align-items:center;justify-content:center;box-sizing:border-box}
+  .dock-tile .px-icon{width:24px;height:24px;display:block;margin:0 auto;opacity:.78}
+  .dock-label{display:block;font-size:11.5px;line-height:1.2;font-weight:700;color:var(--w-56);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;text-align:center}
   .dock-tile.is-active .dock-label{color:var(--accent-ink)}
   .dock-popover{position:fixed;left:8px;right:8px;top:auto;bottom:calc(var(--dock-h) + var(--dock-gap) + 8px + env(safe-area-inset-bottom,0px));min-width:0;grid-template-columns:repeat(2,minmax(0,1fr));max-height:min(60vh,420px);overflow:auto;padding:var(--s2);background:var(--paper)}
   .dock-more-row{min-height:48px;white-space:normal;background:var(--surface-3)}
@@ -530,7 +531,7 @@ html.pro-hide-brand .site-footer .footer-brand{display:none}
   .ptile-title{font-size:var(--fs-cap)}
   .list-grid{grid-template-columns:1fr;gap:var(--s2)}
   .lrow{padding:12px}
-  .lrow-cover{width:72px;height:72px}
+  .lrow-cover{width:48px;height:72px}
   .lrow-title{font-size:var(--fs-meta);white-space:normal;line-height:1.4}
   .lrow-act{min-height:44px;font-size:16px}
   .lrow-ad-media{width:72px;height:72px}

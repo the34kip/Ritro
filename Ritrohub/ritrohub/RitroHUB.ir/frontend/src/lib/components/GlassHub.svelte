@@ -184,45 +184,18 @@
     </div>
   </section>
 {:else}
-  <section class="gd-dlhead" aria-label={locale === 'en' ? 'At a glance' : 'یه نگاه'}>
-    {#if cont}
-      <a class="gd-continue" href={cont.url}>
-        <span class="gd-continue-cover">
-          {#if cont.cover}
-            <img src={cont.cover} alt="" loading="lazy" decoding="async" />
-          {:else}
-            <span class="gd-cc-blank" aria-hidden="true">{initial(cont.title)}</span>
-          {/if}
-          <span class="gd-cc-tint"></span>
-        </span>
-        <span class="gd-continue-body">
-          <span class="gd-continue-label">{locale === 'en' ? 'Continue where you left off' : 'ادامه از جایی که رفتی'}</span>
-          <b dir="auto">{cont.title}</b>
-          <span class="gd-continue-meta">{cont.kind_label || cont.kind}</span>
-        </span>
-      </a>
-    {/if}
-    <div class="gd-week">
-      <div class="gd-week-head">
-        <span>{locale === 'en' ? 'Published in the last 14 days' : 'منتشرشده در ۱۴ روز اخیر'}</span>
-        <b>{fa(weekTotal)}</b>
-      </div>
-      <div class="gd-week-bars" aria-hidden="true">
-        {#each weekBars as bar, index (index)}
-          <span style={`height:${bar.pct}%`}></span>
-        {/each}
-      </div>
-    </div>
-    {#if stats.length}
+  {#if stats.length}
+    <section class="gd-dlhead gd-dl-slim" aria-label={locale === 'en' ? 'At a glance' : 'یه نگاه'}>
       <ul class="gd-hero-stats gd-dl-stats">
         {#each stats as stat (stat.label)}
           <li><b>{fa(stat.value)}</b><span>{stat.label}</span></li>
         {/each}
       </ul>
-    {/if}
-  </section>
+    </section>
+  {/if}
 {/if}
 
+{#if mode === 'full'}
 <section class="gd-wall-block" id="cover-wall" aria-label={wallTitle || (locale === 'en' ? 'Cover wall' : 'دیوار کاورها')}>
   <header class="gd-wall-head">
     <div>
@@ -282,9 +255,10 @@
     <p class="muted gd-wall-empty">{locale === 'en' ? 'Nothing matches that filter.' : 'چیزی با این فیلتر پیدا نشد.'}</p>
   {/if}
 </section>
+{/if}
 
 <style>
   .gd-cc-media img.darkened{filter:brightness(.5)}
-  .gd-hub-label{position:absolute;inset:0;z-index:1;display:grid;place-items:center;padding:10%;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.45));color:#fff;font-family:'Ritro Sorena',var(--face-display);font-weight:800;font-size:clamp(17px,1.5vw,26px);line-height:1.2;letter-spacing:0;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+  .gd-hub-label{position:absolute;inset:0;z-index:1;display:grid;place-items:center;padding:10%;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.45));color:#fff;font-family:var(--face-title);font-weight:800;font-size:clamp(17px,1.5vw,26px);line-height:1.2;letter-spacing:0;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.6)}
   @media (max-width:700px){.gd-hub-label{font-size:clamp(15px,4.2vw,22px)}}
 </style>

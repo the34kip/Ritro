@@ -33,7 +33,7 @@
     favourite?: boolean;
     is_adult?: boolean;
   is_paid?: boolean; price_toman?: number | null;
-    is_paid?: boolean; price_toman?: number | null;
+    images?: string[];
     url?: string;
     first_part_url?: string;
     first_part_hosted?: boolean;
@@ -61,11 +61,39 @@
   } = $props();
 
   let broken = $state(false);
+  let coverIdx = $state(0);
+  let coverKey = $state('');
   let href = $derived(listingPath(item));
   let dl = $derived(downloadHref ? downloadHref(item) : '');
   let dlHosted = $derived(Boolean(item.first_part_hosted));
-  let adultHidden = $derived(adultBlurred(item.is_adult, item.cover));
-  let coverOk = $derived(Boolean(item.cover) && !broken);
+  let coverCandidates = $derived.by(() => {
+    const out: string[] = [];
+    for (const src of [item.cover, ...(Array.isArray(item.images) ? item.images : [])]) {
+      const text = String(src ?? '').trim();
+      if (text && !out.includes(text)) out.push(text);
+    }
+    return out;
+  });
+  let coverSrc = $derived(coverCandidates[coverIdx] || '');
+  let adultHidden = $derived(adultBlurred(item.is_adult, coverSrc));
+  let coverOk = $derived(Boolean(coverSrc) && !broken);
+  let cardLabel = $derived.by(() => {
+    const kind = String(item.kind ?? '');
+    if (kind === 'mod') return locale === 'en' ? 'Mod' : 'مود';
+    if (kind === 'localization') return locale === 'en' ? 'Persian localization' : 'فارسی‌ساز';
+    return '';
+  });
+  $effect(() => {
+    const key = String(item.slug ?? item.id ?? '');
+    if (key === coverKey) return;
+    coverKey = key;
+    coverIdx = 0;
+    broken = false;
+  });
+  function nextCover() {
+    if (coverIdx < coverCandidates.length - 1) coverIdx += 1;
+    else broken = true;
+  }
   let savedOn = $derived(saved || Boolean(item.in_library ?? item.favourite));
   let hasRating = $derived(Number(item.rating_count ?? 0) > 0 && Number(item.rating_avg ?? 0) > 0);
 
@@ -85,8 +113,9 @@
   <a class="lrow-cover" class:adult-host={adultHidden} href={href} aria-hidden="true" tabindex="-1" title={displayTitle(item.title)}
      onclick={(event) => adultClickReveal(item.is_adult, item.cover, event)}>
     {#if coverOk}
-      <img class:adult-blur={adultHidden} src={item.cover} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async"
-           onerror={() => (broken = true)} />
+      <img class:adult-blur={adultHidden} src={coverSrc} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async"
+           onerror={nextCover} />
+      {#if cardLabel}<span class="lrow-label" class:is-long={cardLabel.length > 4} dir="auto">{cardLabel}</span>{/if}
       {#if adultHidden}<span class="adult-badge">محتوای +۱۸</span>{/if}
       {#if item.is_paid && item.price_toman}<span class="paid-corner">پولی — {Number(item.price_toman).toLocaleString('en-US')} تومان</span>{/if}
     {:else}
@@ -133,4 +162,6 @@
 
 <style>
   .lrow-title{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.35}
+  .lrow-label{position:absolute;inset:0;z-index:1;display:grid;place-items:center;padding:4px;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.48));color:#fff;font-family:var(--face-title);font-weight:800;font-size:20px;line-height:1.2;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.65)}
+  .lrow-label.is-long{font-size:11px}
 </style>

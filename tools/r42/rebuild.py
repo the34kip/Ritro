@@ -116,6 +116,13 @@ try:
     for tag in db.query(M.Tag).all():
         tag.usage_count = cnt.get(tag.name, 0)
     db.commit()
+    # tag cleanup: delete zero-use tags and merge bilingual duplicates (Indie / ایندی)
+    try:
+        from app.services.tags import purge_unused_tags
+        removed_tags = purge_unused_tags(db, grace_hours=0.0)
+        db.commit()
+    except Exception:
+        removed_tags = 0
 
     by = Counter("%s/%s" % (n["kind"], n["status"]) for n, _, _ in keep)
     report = {
@@ -127,6 +134,7 @@ try:
         "flagged_unpublished": [n["id"] for n, _, _ in keep if n["status"] == "unpublished"],
         "approved": [n["id"] for n, _, _ in keep if n["status"] == "approved"],
         "jsdelivr_reachable": js_ok,
+        "removed_tags": removed_tags,
     }
     row = db.get(M.AppSetting, "r42_report_v1")
     if row is None:

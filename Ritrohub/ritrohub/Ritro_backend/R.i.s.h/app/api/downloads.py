@@ -119,7 +119,7 @@ from app.services import urls as site_urls
 from app.services.directory_filters import matches_platform, matches_size, parse_directory_filters
 from app.services.public_cards import cards_for
 from app.services.recommend import rank_similar
-from app.services.tags import recount_tags, register_tags, tag_slug
+from app.services.tags import recount_tags, register_tags, tag_slug, dedupe_tags
 
 router = APIRouter(prefix="/api", tags=["downloads"])
 share_router = APIRouter(tags=["share"])
@@ -311,10 +311,10 @@ def _payload(row: DownloadListing, *, include_private: bool = False, full: bool 
         # Release 108: tagged gallery media (image orientation + external trailer links).
         "gallery_media": list(getattr(row, "gallery_media", None) or []),
         "cover": (row.images or [""])[0] if row.images else "",
-        "tags": list(row.tags or []),
+        "tags": dedupe_tags(row.tags or []),
         # Each tag with its registry slug, so a chip links to /tags/<slug> without the
         # frontend having to re-implement the slug rule.
-        "tag_links": [{"name": str(name), "slug": tag_slug(str(name))} for name in (row.tags or []) if name is not None],
+        "tag_links": [{"name": str(name), "slug": tag_slug(str(name))} for name in dedupe_tags(row.tags or []) if name is not None],
         "file_size_label": row.file_size_label,
         # One metadata line on the card and the page head: «RAR · ۲۶ مگابایت».
         "file_format": row.file_format or "",
@@ -959,7 +959,7 @@ def _similar_dict(row: DownloadListing, company: dict | None = None) -> dict:
     return {
         "id": row.id,
         "kind": row.kind,
-        "tags": list(row.tags or []),
+        "tags": dedupe_tags(row.tags or []),
         "game_listing_id": int(row.game_listing_id) if getattr(row, "game_listing_id", None) else None,
         "company": company,
         "company_id": getattr(row, "company_id", None),
@@ -1759,7 +1759,7 @@ def admin_update_listing(listing_id: int, data: DownloadAdminUpdateIn, request: 
             "requirements_recommended": row.requirements_recommended,
             "companies": list(row.companies or []),
             "download_parts": list(row.download_parts or []),
-            "archive_password": row.archive_password, "tags": list(row.tags or []),
+            "archive_password": row.archive_password, "tags": dedupe_tags(row.tags or []),
             "contributor_name": row.contributor_name, "file_size_label": row.file_size_label,
             "file_format": row.file_format or "", "version": row.version or "",
             "video_url": row.video_url or "", "game_listing_id": row.game_listing_id,

@@ -145,6 +145,7 @@ def card(row: DownloadListing, favourites: set[int], registry: dict, *,
     The registry lists and the editions summary are passed in for a whole page at once, so a
     section of twelve cards costs one query each rather than thirty-six.
     """
+    from app.services.tags import dedupe_tags
     summary = summary or {}
     out = {
         "id": row.id,
@@ -158,7 +159,7 @@ def card(row: DownloadListing, favourites: set[int], registry: dict, *,
         "game_listing_id": int(row.game_listing_id) if getattr(row, "game_listing_id", None) else None,
         "related_game": related_game,
         "cover": (row.images or [""])[0] if row.images else "",
-        "tags": list((row.tags or [])[:3]),
+        "tags": dedupe_tags(row.tags or [])[:3],
         "view_count": row.view_count or 0,
         "download_count": row.download_count or 0,
         "file_format": row.file_format or "",
@@ -199,38 +200,58 @@ def card(row: DownloadListing, favourites: set[int], registry: dict, *,
 
 
 def top_tags(db, *, limit: int = 14, kind: str | None = None) -> list[dict]:
-    """The tag strip: approved registry tags by usage, with a count each.
+    """The tag strip: approved registry tags that real approved listings actually carry.
 
-    The registry is the authority (see app/services/tags.py), so a tag a contributor
-    invented and staff has not approved never appears here. While the registry is still
-    empty — a database published before the registry existed — the tags are counted from
-    the listings instead, so the strip is never blank for no reason.
+    Counts are recounted from the listings themselves (not trusted from a stale
+    usage_count), bilingual duplicates are merged to one Persian label, and hash-like
+    junk tags are left out. The strip is capped at ``limit`` (default 14).
     """
-    from app.models import Tag
+    import re
+    from app.models import Tag, DownloadListing as DL
+    from app.services.tags import (
+        canonical_tag_key, preferred_tag_label, tag_slug, recounted_counts
+    )
+    from app.services.downloads import tag_key
 
-    registered = (db.query(Tag).filter(Tag.approved.is_(True))
-                    .order_by(Tag.usage_count.desc(), Tag.name.asc()).limit(limit).all())
-    strip = [{"tag": row.name, "slug": row.slug, "count": int(row.usage_count or 0)}
-             for row in registered if int(row.usage_count or 0) > 0]
-    if strip:
-        return strip
+    limit = max(1, min(int(limit or 14), 24))
+    junk = re.compile(r"^(?:[0-9a-f]{8,}|[0-9]+|[a-z0-9]{16,})$", re.I)
+    counts = recounted_counts(db)
+    rows = db.query(Tag).filter(Tag.approved.is_(True)).all()
+    picked: dict[str, dict] = {}
+    for row in rows:
+        name = str(row.name or "").strip()
+        if not name or junk.match(name) or len(name) > 40:
+            continue
+        c = int(counts.get(tag_key(name), 0) or 0)
+        if c <= 0:
+            for alias in (row.aliases or []):
+                c += int(counts.get(tag_key(str(alias)), 0) or 0)
+        if c <= 0:
+            continue
+        key = canonical_tag_key(name)
+        label = preferred_tag_label(name)
+        prev = picked.get(key)
+        if prev is None or c > prev["count"]:
+            picked[key] = {"tag": label, "slug": row.slug or tag_slug(label), "count": c}
+    if picked:
+        out = sorted(picked.values(), key=lambda item: (-item["count"], item["tag"]))
+        return out[:limit]
 
-    query = db.query(DownloadListing.tags).filter(DownloadListing.status == PUBLIC)
+    query = db.query(DL.tags).filter(DL.status == PUBLIC)
     if kind:
-        query = query.filter(DownloadListing.kind == kind)
-    counts: dict[str, int] = {}
+        query = query.filter(DL.kind == kind)
+    counts2: dict[str, int] = {}
     labels: dict[str, str] = {}
     for (tags,) in query.limit(400).all():
         for tag in tags or []:
-            key = tag_key(tag)
+            key = canonical_tag_key(tag)
             if not key:
                 continue
-            counts[key] = counts.get(key, 0) + 1
-            labels.setdefault(key, str(tag).strip())
-    ordered = sorted(counts, key=lambda key: -counts[key])[:limit]
-    from app.services.tags import tag_slug
-    return [{"tag": labels[key], "slug": tag_slug(labels[key]), "count": counts[key]} for key in ordered]
-
+            counts2[key] = counts2.get(key, 0) + 1
+            labels.setdefault(key, preferred_tag_label(tag))
+    ordered = sorted(counts2, key=lambda key: -counts2[key])[:limit]
+    return [{"tag": labels[key], "slug": tag_slug(labels[key]), "count": counts2[key]}
+            for key in ordered if labels.get(key) and not junk.match(labels[key])]
 
 def _library_rows(db, user) -> list[tuple[int, str]]:
     """The account's library as (listing_id, kind), newest save first."""

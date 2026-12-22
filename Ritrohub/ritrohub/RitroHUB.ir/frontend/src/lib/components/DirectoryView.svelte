@@ -153,8 +153,8 @@
         slug: String(row.slug ?? ''),
         count: Number(row.count ?? 0)
       }))
-      .filter((row) => row.label)
-      .slice(0, 14)
+      .filter((row) => row.label && row.count > 0)
+      .slice(0, 12)
   );
 </script>
 
@@ -197,7 +197,7 @@
   </form>
 
   <datalist id="dir-suggest">
-    {#each (topTags ?? []).slice(0, 14) as row}
+    {#each (topTags ?? []).filter((row) => Number(row.count ?? 0) > 0).slice(0, 12) as row}
       <option value={String(row.tag ?? row.name ?? '')}></option>
     {/each}
     {#each companies.slice(0, 18) as row}

@@ -266,13 +266,13 @@
 .bare-shell {
   background: #000;
   color: #c9c9c9;
-  font-family: 'Ritro Sorena', 'Ritro Estedad', Tahoma, system-ui, sans-serif;
+  font-family: 'Ritro Estedad', 'Ritro Klavika', Tahoma, sans-serif;
 }
 .bare-shell button,
 .bare-shell input,
 .bare-shell textarea,
 .bare-shell select {
-  font-family: 'Ritro Sorena', 'Ritro Estedad', Tahoma, system-ui, sans-serif;
+  font-family: 'Ritro Estedad', 'Ritro Klavika', Tahoma, sans-serif;
 }
 .bare-shell .auth-page {
   max-width: 540px;
@@ -287,7 +287,7 @@
   gap: 10px;
 }
 .bare-shell .auth-card h1 {
-  font-family: 'Ritro Sorena', 'Ritro Estedad', Tahoma, sans-serif;
+  font-family: 'Ritro Estedad', 'Ritro Klavika', Tahoma, sans-serif;
   font-weight: 600;
   font-size: 28px;
   line-height: 1.3;

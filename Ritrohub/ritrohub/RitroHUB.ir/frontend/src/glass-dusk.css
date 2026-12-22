@@ -15,8 +15,8 @@
   --accent: #EAEAEA;
   --accent-ink: #0b0b0b;
   --tint: var(--accent);
-  --face-body: 'Ritro Sorena', 'Ritro Estedad', Tahoma, system-ui, sans-serif;
-  --face-display: 'Ritro Sorena', 'Ritro Klavika', Tahoma, system-ui, sans-serif;
+  --face-body: 'Ritro Estedad', 'Ritro Klavika', Tahoma, sans-serif;
+  --face-display: 'Ritro Klavika', 'Ritro Estedad', Tahoma, sans-serif;
 }
 
 /* Sorena for the Persian UI, right to left as the shell already sets */
@@ -25,7 +25,7 @@
 [dir="rtl"] .site-shell input,
 [dir="rtl"] .site-shell textarea,
 [dir="rtl"] .site-shell select {
-  font-family: 'Ritro Sorena', 'Ritro Estedad', Tahoma, sans-serif;
+  font-family: 'Ritro Estedad', 'Ritro Klavika', Tahoma, sans-serif;
 }
 
 /* square, matte, no glass anywhere in the site frame */
@@ -87,45 +87,67 @@
     top: var(--header-h);
     bottom: 0;
     transform: none;
-    width: 72px;
-    display: block;
+    width: 76px;
+    display: flex;
+    align-items: stretch;
     background: var(--surface-2);
     border-inline-end: 1px solid var(--gd-line);
     padding: 0;
+    z-index: 60;
   }
   .site-shell .dock-list {
-    width: 72px;
+    width: 76px;
     min-height: 100%;
-    padding: 12px 6px;
-    gap: 6px;
-    justify-content: flex-start;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 14px 8px;
+    gap: 8px;
+    justify-content: center;
     align-items: center;
   }
   .site-shell .dock-tile {
     position: relative;
+    box-sizing: border-box;
     width: 58px;
-    height: 58px;
-    min-height: 58px;
+    height: 62px;
+    min-height: 62px;
     flex: none;
+    display: flex;
     flex-direction: column;
-    gap: 4px;
-    padding: 4px 0;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 6px 2px;
     background: var(--surface-3);
-    border: 1px solid var(--gd-line-2);
-    color: var(--gd-muted);
-    font-size: 10px;
-    line-height: 1;
+    border: 1px solid var(--gd-line-2, #2c2c2c);
+    color: var(--w-72);
+    font-size: 10.5px;
+    line-height: 1.1;
+    text-align: center;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .site-shell .dock-tile .dock-ico {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    line-height: 0;
+    flex: none;
   }
   .site-shell .dock-tile .px-icon {
     width: 20px;
     height: 20px;
-    opacity: .7;
+    display: block;
+    margin: 0 auto;
+    opacity: .72;
   }
   .site-shell .dock-label {
     display: block;
-    font-size: 10px;
-    line-height: 1;
+    width: 100%;
     max-width: 100%;
+    font-size: 10.5px;
+    line-height: 1.2;
+    text-align: center;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -135,6 +157,9 @@
     border-color: #4a4a4a;
     color: var(--ink);
     transform: none;
+  }
+  .site-shell .dock-tile:active {
+    transform: scale(.96);
   }
   .site-shell .dock-tile.is-active,
   .site-shell .dock-tile.is-active:hover {
@@ -147,20 +172,29 @@
     opacity: 1;
     filter: var(--accent-icon-filter, brightness(0));
   }
+  .site-shell .dock-tile.is-active .dock-label {
+    color: var(--accent-ink);
+  }
   .site-shell .dock-more.is-open {
     background: var(--surface-3);
-    border-color: var(--gd-line-2);
+    border-color: var(--gd-line-2, #2c2c2c);
     color: var(--ink);
   }
   .site-shell .dock-popover {
     left: calc(100% + 1px);
-    top: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 70;
     background: var(--surface-2);
-    border: 1px solid var(--gd-line-2);
+    border: 1px solid var(--gd-line-2, #2c2c2c);
   }
   .site-shell .dock-more-row:hover {
     background: var(--surface-3);
     color: var(--ink);
+  }
+  .site-shell .gd-dl-slim {
+    display: block;
+    margin-bottom: 12px;
   }
 }
 

@@ -32,7 +32,7 @@ PUBLIC_STATUS = "approved"
 MAX_ALIASES = 20
 # A tag row younger than this is never removed by the automatic sweep: a tag typed into an
 # edit form whose listing is not saved yet must survive. 0 means an immediate purge.
-DEFAULT_TAG_GRACE_HOURS = 24.0
+DEFAULT_TAG_GRACE_HOURS = 0.0
 
 
 def tag_slug(name: str) -> str:
@@ -59,6 +59,85 @@ def clean_tag_name(name: str) -> str:
     text = unicodedata.normalize("NFC", str(name or ""))
     text = " ".join(text.split())
     return text[:60]
+
+
+# Bilingual genre pairs and common duplicates: one canonical key per tag, Persian label preferred.
+GENRE_PAIRS = {
+    "action": "اکشن", "adventure": "ماجراجویی", "rpg": "نقش آفرینی",
+    "role playing": "نقش آفرینی", "role-playing": "نقش آفرینی", "roleplaying": "نقش آفرینی",
+    "indie": "ایندی", "metroidvania": "مترویدوانیا", "shooter": "شوتر",
+    "strategy": "استراتژی", "simulation": "شبیه سازی", "sim": "شبیه سازی",
+    "horror": "ترسناک", "puzzle": "پازل", "platformer": "پلتفرمر",
+    "open world": "جهان باز", "open-world": "جهان باز", "survival": "بقا",
+    "racing": "مسابقه ای", "sports": "ورزشی", "fighting": "مبارزه ای",
+    "casual": "سرگرمی", "sandbox": "سندباکس", "roguelike": "روگ لایک",
+    "roguelite": "روگ لایک", "visual novel": "ویژوال ناول", "stealth": "مخفی کاری",
+    "mmo": "ام ام او", "multiplayer": "چند نفره", "singleplayer": "تک نفره",
+    "single player": "تک نفره", "story rich": "داستان محور", "anime": "انیمه",
+    "pixel graphics": "پیکسل آرت", "music": "موسیقی", "sci-fi": "علمی تخیلی",
+    "science fiction": "علمی تخیلی", "fantasy": "فانتزی", "mystery": "معمایی",
+    "comedy": "کمدی", "arcade": "آرکید", "crafting": "ساخت و ساز",
+    "exploration": "اکتشاف", "pvp": "جی پی پی", "zombie": "زامبی",
+    "cyberpunk": "سایبرپانک", "western": "وسترن", "military": "نظامی",
+    "physics": "فیزیک", "detective": "کارآگاهی", "card game": "بازی کارتی",
+    "gore": "خونین", "violence": "خشن", "mature": "بزرگسال",
+    "early access": "دسترسی زودهنگام", "free to play": "رایگان", "story": "داستانی",
+    "dungeon crawler": "دانجن کرالر", "souls-like": "سولزلایک", "soulslike": "سولزلایک",
+    "hack and slash": "هک اند اسلش", "beat em up": "بیت ام آپ",
+    "tower defense": "تاور دیفنس", "turn based": "نوبتی", "real time": "زمان واقعی",
+    "atmospheric": "جوی", "funny": "طنز", "cute": "بامزه",
+    "relaxing": "آرامش بخش", "dark": "تاریک", "colorful": "رنگی",
+    "difficult": "سخت", "fast-paced": "سریع", "female protagonist": "قهرمان زن",
+    "multiple endings": "پایان چندگانه", "choices matter": "انتخاب موثر",
+}
+
+
+def _tag_fold(name: str) -> str:
+    text = unicodedata.normalize("NFKC", str(name or "")).lower()
+    text = text.replace("\u200c", " ").replace("-", " ").replace("_", " ")
+    text = text.replace("ي", "ی").replace("ك", "ک")
+    return " ".join(text.split())
+
+
+# canonical key -> Persian label (both directions, plus the Persian label's own key)
+_CANON: dict[str, str] = {}
+for _en, _fa in GENRE_PAIRS.items():
+    _k = _tag_fold(_en)
+    _fk = _tag_fold(_fa)
+    _CANON[_k] = _fa
+    _CANON[_fk] = _fa
+
+
+def canonical_tag_key(name: str) -> str:
+    folded = _tag_fold(name)
+    if not folded:
+        return ""
+    if folded in _CANON:
+        return "genre:" + _tag_fold(_CANON[folded])
+    return "tag:" + folded
+
+
+def preferred_tag_label(name: str) -> str:
+    folded = _tag_fold(name)
+    if folded in _CANON:
+        return _CANON[folded]
+    return clean_tag_name(name)
+
+
+def dedupe_tags(names: Iterable[str]) -> list[str]:
+    """Drop bilingual duplicates (Indie / ایندی), keeping one label (Persian preferred)."""
+    out: list[str] = []
+    seen: set[str] = set()
+    for raw in names or []:
+        name = clean_tag_name(raw)
+        if not name:
+            continue
+        key = canonical_tag_key(name)
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        out.append(preferred_tag_label(name))
+    return out
 
 
 def find_tag(db: Session, name_or_slug: str) -> Tag | None:
@@ -251,6 +330,23 @@ def purge_unused_tags(db: Session, grace_hours: float = 0.0, *,
             continue
         db.delete(row)
         removed += 1
+    # Bilingual/duplicate registry rows: keep one per canonical tag (Persian label preferred).
+    groups: dict[str, list[Tag]] = {}
+    for row in db.query(Tag).all():
+        key = canonical_tag_key(row.name)
+        if key:
+            groups.setdefault(key, []).append(row)
+    for group in groups.values():
+        if len(group) < 2:
+            continue
+        def _is_farsi_row(row):
+            return any('\u0600' <= ch <= '\u06ff' for ch in str(row.name or ''))
+        keep = max(group, key=lambda r: (_is_farsi_row(r), int(r.usage_count or 0), -int(r.id or 0)))
+        for row in group:
+            if row is keep or row.id in join_ids:
+                continue
+            db.delete(row)
+            removed += 1
     if removed:
         db.flush()
     return removed

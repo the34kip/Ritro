@@ -95,3 +95,7 @@
     </div>
   </div>
 </article>
+
+<style>
+  .ptile-title{display:block;-webkit-line-clamp:unset;max-height:2.9em;overflow:hidden;overflow-wrap:anywhere}
+</style>

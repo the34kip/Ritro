@@ -9,7 +9,7 @@
   import KindWord from '$lib/components/KindWord.svelte';
   import { initialFor } from '$lib/placeholders';
   import { listingPath } from '$lib/urls';
-  import { displayTitle } from '$lib/display';
+  import { displayTitle, normalizeSize } from '$lib/display';
   import { adultBlurred, adultClickReveal } from '$lib/adult.svelte';
 
   export type RowItem = {
@@ -75,7 +75,7 @@
     const bits: string[] = [];
     if ((item.version ?? '').trim()) bits.push(`${locale === 'en' ? 'v' : 'نسخه'} ${String(item.version).trim()}`);
     if (item.related_game?.title) bits.push(`${locale === 'en' ? 'for' : 'برای'} ${item.related_game.title}`);
-    if ((item.file_size_label ?? '').trim()) bits.push(String(item.file_size_label).trim());
+    if ((item.file_size_label ?? '').trim()) bits.push(normalizeSize(item.file_size_label));
     return bits;
   });
 </script>
@@ -131,3 +131,7 @@
     </div>
   </div>
 </article>
+
+<style>
+  .lrow-title{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.35}
+</style>

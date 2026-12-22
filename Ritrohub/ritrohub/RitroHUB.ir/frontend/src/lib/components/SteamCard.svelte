@@ -13,7 +13,7 @@
   import StarRating from '$lib/components/StarRating.svelte';
   import { initialFor } from '$lib/placeholders';
   import { listingPath } from '$lib/urls';
-  import { displayTitle } from '$lib/display';
+  import { displayTitle, normalizeSize } from '$lib/display';
   import type { FeedCard } from '$lib/api';
   import { adultBlurred, adultClickReveal } from '$lib/adult.svelte';
 
@@ -50,7 +50,7 @@
   }
   const fa = (value: number) => Number(value || 0).toLocaleString(locale === 'en' ? 'en-US' : 'fa-IR');
   let sizeLabel = $derived.by(() => {
-    if (card.file_size_label) return String(card.file_size_label);
+    if (card.file_size_label) return normalizeSize(card.file_size_label);
     if (card.version) return `${locale === 'en' ? 'v' : 'نسخه'} ${card.version}`;
     return '';
   });
@@ -111,7 +111,7 @@
 </article>
 
 <style>
-  .scard{min-width:0;display:flex;flex-direction:column;gap:6px;background:var(--surface-2);transition:background .16s ease}
+  .scard{min-width:0;display:flex;flex-direction:column;gap:6px;background:var(--surface-2);transform-origin:center;transition:transform 200ms ease-out,background-color .16s ease}
   .scard-capsule{position:relative;display:block;width:100%;aspect-ratio:2/3;overflow:hidden;background:var(--paper);transition:transform .18s var(--ease-out)}
   .scard:active .scard-capsule{transform:scale(.985)}
   .scard-capsule:after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to top,var(--k-80),transparent 58%);opacity:0;transition:opacity .18s ease;pointer-events:none}
@@ -121,7 +121,7 @@
   .scard-hover{position:absolute;z-index:2;inset-block-start:0;inset-inline-end:0;padding:4px 8px;background:var(--k-80);color:var(--accent);font-size:var(--fs-cap);font-weight:700;line-height:1.5;opacity:0;transition:opacity .18s ease}
   .scard-edge{position:absolute;z-index:2;inset-inline:0;inset-block-end:0;height:3px;background:var(--accent);transform:scaleX(0);transform-origin:center;transition:transform .2s var(--ease-out)}
   .scard-body{display:grid;gap:4px;padding:0 8px 8px;min-width:0}
-  .scard-title{font-family:var(--face-display);font-weight:700;font-size:var(--fs-meta);line-height:1.45;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;transition:color .16s ease}
+  .scard-title{font-family:var(--face-display);font-weight:700;font-size:var(--fs-meta);line-height:1.45;color:var(--ink);display:block;max-height:2.9em;overflow:hidden;overflow-wrap:anywhere;transition:color .16s ease}
   .scard-rating{display:flex;align-items:center;min-height:20px}
   .scard-meta{display:flex;align-items:flex-start;gap:5px;min-width:0;font-size:var(--fs-cap);line-height:1.5;color:var(--w-56)}
   .scard-meta-lines{display:grid;gap:1px;min-width:0;flex:1 1 auto}
@@ -129,8 +129,8 @@
   .scard-size{color:var(--accent);font-weight:700}
   .scard-save{margin-inline-start:auto;flex:none;display:inline-flex;align-items:center}
   @media (hover:hover){
-    .scard:hover{background:var(--surface-3)}
-    .scard:hover .scard-capsule img{transform:scale(1.06);filter:brightness(1.1)}
+    .scard:hover{background:var(--surface-3);transform:scale(1.05) rotate(1.5deg)}
+    .scard:hover .scard-capsule img{transform:scale(1.03);filter:brightness(1.08)}
     .scard:hover .scard-capsule:after{opacity:1}
     .scard:hover .scard-title{color:var(--accent)}
     .scard:hover .scard-edge{transform:scaleX(1)}
@@ -139,6 +139,7 @@
   @media (prefers-reduced-motion:reduce){
     .scard,.scard-capsule,.scard-capsule:after,.scard-capsule img,.scard-hover,.scard-edge,.scard-title{transition:none}
     .scard:hover .scard-capsule img{transform:none}
+    .scard:hover{transform:none}
     .scard:active .scard-capsule{transform:none}
   }
 </style>

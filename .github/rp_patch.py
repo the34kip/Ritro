@@ -70,11 +70,11 @@ def patch_front() -> None:
   });
 
 """
-    anchor = "  type BuiltRow = { key: string; title: string; eyebrow: string; more_href: string; items: any[] };"
-    s = must_replace(s, anchor, hero_block + anchor, name="+page.svelte hero insert")
     start = s.index("  // The Steam-style featured block:")
     end = s.index("  $effect(() => {", start)
     s = s[:start] + s[end:]
+    anchor = "  type BuiltRow = { key: string; title: string; eyebrow: string; more_href: string; items: any[] };"
+    s = must_replace(s, anchor, hero_block + anchor, name="+page.svelte hero insert")
     s = must_replace(
         s,
         "    const seenItems = new Set<string>();",

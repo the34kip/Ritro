@@ -133,16 +133,16 @@
   font-variant-numeric: tabular-nums;
   text-shadow: 0 1px 2px rgba(0, 0, 0, .7);
 }
-.site-shell .scard-starplate :global(.rating-number),
-.site-shell .ptile-starplate :global(.rating-number),
-.site-shell .lrow-starplate :global(.rating-number) {
+.site-shell .scard-starplate .rating-number,
+.site-shell .ptile-starplate .rating-number,
+.site-shell .lrow-starplate .rating-number {
   font-size: 19px;
   color: #fff;
   font-weight: 800;
 }
-.site-shell .scard-starplate :global(.star-px),
-.site-shell .ptile-starplate :global(.star-px),
-.site-shell .lrow-starplate :global(.star-px) {
+.site-shell .scard-starplate .star-px,
+.site-shell .ptile-starplate .star-px,
+.site-shell .lrow-starplate .star-px {
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .7));
 }
 .site-shell .lrow-starplate {
@@ -151,7 +151,7 @@
   inset-inline-end: 6px;
   padding: 2px 5px;
 }
-.site-shell .lrow-starplate :global(.rating-number) { font-size: 16px; }
+.site-shell .lrow-starplate .rating-number { font-size: 16px; }
 .site-shell .scard-body .scard-rating,
 .site-shell .ptile-body .ptile-star {
   display: none;
@@ -250,7 +250,7 @@
   background: rgba(0, 0, 0, .82);
   border: 1px solid var(--gd-line-2);
 }
-.site-shell .swt-star :global(.rating-number) {
+.site-shell .swt-star .rating-number {
   font-size: 16px;
   color: #fff;
 }
@@ -1031,8 +1031,8 @@
     font-size: 16px;
     padding: 2px 5px;
   }
-  .site-shell .scard-starplate :global(.rating-number),
-  .site-shell .ptile-starplate :global(.rating-number) {
+  .site-shell .scard-starplate .rating-number,
+  .site-shell .ptile-starplate .rating-number {
     font-size: 17px;
   }
 }

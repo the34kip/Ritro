@@ -1,0 +1,96 @@
+name: ritro-weekly
+on:
+  schedule:
+    - cron: "30 20 * * 4"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "dry run (report only, no DB writes)"
+        required: false
+        default: "true"
+      max_new_games:
+        description: "max new Steam-popular drafts"
+        required: false
+        default: "6"
+      max_per_source:
+        description: "max posts per source site"
+        required: false
+        default: "4"
+      art_limit:
+        description: "max Steam art uploads"
+        required: false
+        default: "12"
+      budget:
+        description: "seconds budget"
+        required: false
+        default: "2100"
+permissions:
+  contents: write
+concurrency:
+  group: ritro-weekly
+  cancel-in-progress: false
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup SSH
+        env:
+          KEY_RAW: ${{ secrets.SSH_PRIVATE_KEY }}
+          KEY_B64: ${{ secrets.SSH_PRIVATE_KEY_B64 }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          set -e
+          mkdir -p ~/.ssh
+          python3 .github/scripts/setup_ssh.py
+          for i in 1 2 3 4 5 6; do
+            ssh-keyscan -T 10 -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && break || sleep 5
+          done || true
+          touch ~/.ssh/known_hosts; chmod 600 ~/.ssh/known_hosts
+      - name: Run weekly crawler on server
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          DRY: ${{ inputs.dry_run }}
+          MNG: ${{ inputs.max_new_games }}
+          MPS: ${{ inputs.max_per_source }}
+          ART: ${{ inputs.art_limit }}
+          BUD: ${{ inputs.budget }}
+        run: |
+          set -uo pipefail
+          ARG_JSON=$(python3 -c 'import json,os; print(json.dumps({"dry_run": os.environ.get("DRY","true").lower() in ("1","true","yes"), "max_new_games": int(os.environ.get("MNG") or 6), "max_per_source": int(os.environ.get("MPS") or 4), "art_limit": int(os.environ.get("ART") or 12), "budget": float(os.environ.get("BUD") or 2100)}))')
+          ARG_B64=$(printf '%s' "$ARG_JSON" | base64 -w0)
+          for f in ops/weekly_crawler.py ops/crawlsrc.py; do
+            for i in 1 2 3 4 5; do
+              timeout 45 ssh -o ConnectTimeout=25 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" "cat > /tmp/$(basename $f)" < "$f" && break || sleep 5
+            done
+          done
+          set +e
+          timeout 2400 ssh -o ConnectTimeout=20 -o ServerAliveInterval=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" \
+            "docker cp /tmp/weekly_crawler.py ritro1-api-1:/tmp/weekly_crawler.py && docker cp /tmp/crawlsrc.py ritro1-api-1:/tmp/crawlsrc.py && docker exec -e WEEKLY_ARG_B64='${ARG_B64}' -w /app ritro1-api-1 python /tmp/weekly_crawler.py; rc=\$?; docker exec ritro1-api-1 rm -f /tmp/weekly_crawler.py /tmp/crawlsrc.py; exit \$rc" > /tmp/weekly_out.txt 2>&1
+          RC=$?
+          set -e
+          printf 'rc=%s\n' "$RC" >> /tmp/weekly_out.txt
+          tail -c 4000 /tmp/weekly_out.txt || true
+          python3 - <<'PY' || echo publish_failed
+          import base64, json, os, urllib.request
+          data = open("/tmp/weekly_out.txt", "rb").read()
+          path = "tools/r42/out_weekly.txt"
+          api = "https://api.github.com/repos/the34kip/Ritro/contents/" + path
+          hdr = {"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json", "User-Agent": "pally"}
+          sha = None
+          try:
+              req = urllib.request.Request(api + "?ref=pally-r42b", headers=hdr)
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  sha = json.loads(r.read().decode()).get("sha")
+          except Exception:
+              sha = None
+          body = {"message": "weekly crawler output", "content": base64.b64encode(data).decode(), "branch": "pally-r42b"}
+          if sha:
+              body["sha"] = sha
+          req = urllib.request.Request(api, data=json.dumps(body).encode(), headers=hdr, method="PUT")
+          with urllib.request.urlopen(req, timeout=30) as r:
+              print("published")
+          PY
+          exit $RC

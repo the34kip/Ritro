@@ -135,5 +135,5 @@
 <style>
   .ptile-title{display:block;-webkit-line-clamp:unset;max-height:2.9em;overflow:hidden;overflow-wrap:anywhere}
   .ptile-rating{display:inline-flex;align-items:center;gap:4px;color:var(--w-72);font-size:var(--fs-cap);line-height:1.4}
-  .ptile-trailer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:1;background:#000}
+  .ptile-trailer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;z-index:1;background:#000}
 </style>

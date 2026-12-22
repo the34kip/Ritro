@@ -5,8 +5,8 @@
    * readable spacing (displayTitle: «HollowKnight:SilkSong» reads «Hollow Knight: Silk
    * Song» without touching stored data), then a clean rating line (pixel star + number) and
    * a meta line with the size and the download count (the download count hides on narrow
-   * phones so the size never truncates). Square corners, the site accent; hover effects
-   * only on hover-capable devices and fast (160ms), no shadow, no rounding.
+   * phones so the size never truncates). Square corners, the site accent; hover is only
+   * the grow-rotate motion on hover-capable devices, no shadow, no rounding.
    */
   import SaveButton from '$lib/components/SaveButton.svelte';
   import KindWord from '$lib/components/KindWord.svelte';
@@ -75,8 +75,6 @@
       <span class="scard-letter">{initialFor(card.title)}</span>
     {/if}
     {#if kindOf()}<span class="scard-badge"><KindWord kind={card.kind} label={kindOf()} {locale} height={14} /></span>{/if}
-    <span class="scard-hover">{locale === 'en' ? 'View page' : 'مشاهده'}</span>
-    <span class="scard-edge" aria-hidden="true"></span>
   </a>
 
   <div class="scard-body">
@@ -111,17 +109,14 @@
 </article>
 
 <style>
-  .scard{min-width:0;display:flex;flex-direction:column;gap:6px;background:var(--surface-2);transform-origin:center;transition:transform 200ms ease-out,background-color .16s ease}
+  .scard{min-width:0;display:flex;flex-direction:column;gap:6px;background:var(--surface-2);transform-origin:center;transition:transform 200ms ease-out}
   .scard-capsule{position:relative;display:block;width:100%;aspect-ratio:2/3;overflow:hidden;background:var(--paper);transition:transform .18s var(--ease-out)}
   .scard:active .scard-capsule{transform:scale(.985)}
-  .scard-capsule:after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to top,var(--k-80),transparent 58%);opacity:0;transition:opacity .18s ease;pointer-events:none}
-  .scard-capsule img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block;transition:transform .2s var(--ease-out),filter .2s ease}
+  .scard-capsule img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
   .scard-letter{display:grid;place-items:center;width:100%;height:100%;background:var(--paper);font-family:var(--face-display);font-weight:800;font-size:var(--fs-h1);color:var(--accent)}
   .scard-badge{position:absolute;z-index:2;inset-block-start:0;inset-inline-start:0;padding:3px 7px;background:var(--paper);color:var(--ink);font-size:var(--fs-cap);line-height:1.5}
-  .scard-hover{position:absolute;z-index:2;inset-block-start:0;inset-inline-end:0;padding:4px 8px;background:var(--k-80);color:var(--accent);font-size:var(--fs-cap);font-weight:700;line-height:1.5;opacity:0;transition:opacity .18s ease}
-  .scard-edge{position:absolute;z-index:2;inset-inline:0;inset-block-end:0;height:3px;background:var(--accent);transform:scaleX(0);transform-origin:center;transition:transform .2s var(--ease-out)}
   .scard-body{display:grid;gap:4px;padding:0 8px 8px;min-width:0}
-  .scard-title{font-family:var(--face-display);font-weight:700;font-size:var(--fs-meta);line-height:1.45;color:var(--ink);display:block;max-height:2.9em;overflow:hidden;overflow-wrap:anywhere;transition:color .16s ease}
+  .scard-title{font-family:var(--face-display);font-weight:700;font-size:var(--fs-meta);line-height:1.45;color:var(--ink);display:block;max-height:2.9em;overflow:hidden;overflow-wrap:anywhere}
   .scard-rating{display:flex;align-items:center;min-height:20px}
   .scard-meta{display:flex;align-items:flex-start;gap:5px;min-width:0;font-size:var(--fs-cap);line-height:1.5;color:var(--w-56)}
   .scard-meta-lines{display:grid;gap:1px;min-width:0;flex:1 1 auto}
@@ -129,16 +124,10 @@
   .scard-size{color:var(--accent);font-weight:700}
   .scard-save{margin-inline-start:auto;flex:none;display:inline-flex;align-items:center}
   @media (hover:hover){
-    .scard:hover{background:var(--surface-3);transform:scale(1.05) rotate(1.5deg)}
-    .scard:hover .scard-capsule img{transform:scale(1.03);filter:brightness(1.08)}
-    .scard:hover .scard-capsule:after{opacity:1}
-    .scard:hover .scard-title{color:var(--accent)}
-    .scard:hover .scard-edge{transform:scaleX(1)}
-    .scard:hover .scard-hover{opacity:1}
+    .scard:hover{transform:scale(1.05) rotate(1.5deg)}
   }
   @media (prefers-reduced-motion:reduce){
-    .scard,.scard-capsule,.scard-capsule:after,.scard-capsule img,.scard-hover,.scard-edge,.scard-title{transition:none}
-    .scard:hover .scard-capsule img{transform:none}
+    .scard,.scard-capsule{transition:none}
     .scard:hover{transform:none}
     .scard:active .scard-capsule{transform:none}
   }

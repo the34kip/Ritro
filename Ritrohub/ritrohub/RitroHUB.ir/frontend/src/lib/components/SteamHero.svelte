@@ -74,8 +74,6 @@
     {:else}
       <span class="shero-letter">{initialFor(featured.title)}</span>
     {/if}
-    <span class="shero-hover">{locale === 'en' ? 'View page' : 'مشاهده'}</span>
-    <span class="shero-edge" aria-hidden="true"></span>
   </a>
 
   <div class="shero-info">
@@ -141,8 +139,6 @@
   .shero-poster img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block;transition:transform .22s var(--ease-out),filter .22s ease}
   .shero-letter{display:grid;place-items:center;width:100%;height:100%;background:var(--paper);font-family:var(--face-display);font-weight:800;font-size:var(--fs-h1);color:var(--accent)}
   .shero-badge{position:absolute;inset-block-start:0;inset-inline-start:0;padding:3px 7px;background:var(--paper);color:var(--ink);font-size:var(--fs-cap);line-height:1.5}
-  .shero-hover{position:absolute;inset-block-end:0;inset-inline-start:0;padding:4px 8px;background:var(--k-80);color:var(--accent);font-size:var(--fs-cap);font-weight:700;line-height:1.5;opacity:0;transition:opacity .16s ease}
-  .shero-edge{position:absolute;inset-inline:0;inset-block-end:0;height:3px;background:var(--accent);transform:scaleX(0);transform-origin:center;transition:transform .16s ease}
   .shero-info{display:flex;flex-direction:column;justify-content:center;gap:var(--s3);min-width:0;padding:var(--s2) var(--s1);overflow:hidden}
   .shero-head{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
   .shero-kind{display:inline-flex;align-items:center;padding:2px 6px;background:var(--surface-3);color:var(--ink);font-size:var(--fs-cap);line-height:1.6}
@@ -162,8 +158,6 @@
   .shero-side-label{font-size:11px;line-height:1.5;color:var(--accent);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   @media (hover:hover){
     .shero-poster:hover img{transform:scale(1.06);filter:brightness(1.1)}
-    .shero-poster:hover .shero-hover{opacity:1}
-    .shero-poster:hover .shero-edge{transform:scaleX(1)}
     .shero-title a:hover,.shero-title a:focus-visible{color:var(--accent)}
     .shero-side-item:hover{background:var(--surface-3);transform:translateX(-3px)}
     .shero-side-item:hover .shero-side-thumb img:not(.adult-blur){transform:scale(1.09)}
@@ -185,7 +179,7 @@
     .shero-side-item:nth-child(n+4){display:none}
   }
   @media (prefers-reduced-motion:reduce){
-    .shero-poster,.shero-poster img,.shero-hover,.shero-edge,.shero-title a,.shero-side-item,.shero-side-thumb img,.shero-side-title{transition:none;animation:none}
+    .shero-poster,.shero-poster img,.shero-title a,.shero-side-item,.shero-side-thumb img,.shero-side-title{transition:none;animation:none}
     .shero-poster:hover img{transform:none}
     .shero-side-item:hover,.shero-side-item:active{transform:none}
     .shero-side-item:hover .shero-side-thumb img{transform:none}

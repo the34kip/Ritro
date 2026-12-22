@@ -8,6 +8,7 @@
    */
   import { onMount } from 'svelte';
   import { getRecentViews, type RecentView } from '$lib/recent';
+  import { cardArt } from '$lib/cardArt';
 
   type Item = {
     slug?: string;
@@ -257,13 +258,15 @@
   {#if filtered.length}
     <div class="gd-cover-grid">
       {#each filtered as item, index (item.slug || item.href || index)}
+        {@const art = cardArt(item, locale)}
         <article class="gd-cover-card">
           <a class="gd-cc-media" href={item.href || `/downloads/${item.slug}`} aria-label={item.title || ''}>
-            {#if item.cover}
-              <img src={item.cover} alt="" loading="lazy" decoding="async" />
+            {#if art.image}
+              <img class:darkened={art.overlay} src={art.image} alt="" loading="lazy" decoding="async" />
             {:else}
               <span class="gd-cc-blank" aria-hidden="true">{initial(item.title)}</span>
             {/if}
+            {#if art.overlay}<span class="gd-hub-label" dir="auto">{art.label}</span>{/if}
             <span class="gd-cc-tint"></span>
           </a>
           <h3><bdi dir="auto">{item.title || ''}</bdi></h3>
@@ -279,3 +282,9 @@
     <p class="muted gd-wall-empty">{locale === 'en' ? 'Nothing matches that filter.' : 'چیزی با این فیلتر پیدا نشد.'}</p>
   {/if}
 </section>
+
+<style>
+  .gd-cc-media img.darkened{filter:brightness(.5)}
+  .gd-hub-label{position:absolute;inset:0;z-index:1;display:grid;place-items:center;padding:10%;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.45));color:#fff;font-family:'Ritro Sorena',var(--face-display);font-weight:800;font-size:clamp(17px,1.5vw,26px);line-height:1.2;letter-spacing:0;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+  @media (max-width:700px){.gd-hub-label{font-size:clamp(15px,4.2vw,22px)}}
+</style>

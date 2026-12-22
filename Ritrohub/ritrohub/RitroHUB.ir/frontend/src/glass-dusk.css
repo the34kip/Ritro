@@ -728,7 +728,7 @@
 
 /* ------------------------------------------------------------------ mobile */
 @media (max-width: 900px) {
-  .gd-homeohead {
+  .gd-homehead {
     grid-template-columns: 1fr;
     gap: 22px;
     align-items: start;

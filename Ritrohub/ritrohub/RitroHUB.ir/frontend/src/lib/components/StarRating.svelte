@@ -10,7 +10,8 @@
    *
    * Two variants: `number` for cards and feed rows (one star + the average), `stars` for the
    * detail page header (five stars; clickable for a signed-in account, plus the sign-in hint
-   * for a guest). Rating is *not* saving: the library bookmark is a different control.
+   * for a guest). 22 Dec (owner 21:11): the star and its number are bigger and clearer;
+   * the minimum star size is 16px so old small call sites grow too.
    */
   import { onMount } from 'svelte';
   import { ratingCardLabel, ratingFilled, ratingLabel, ratingValue } from '$lib/rating';
@@ -57,11 +58,10 @@
   let average = $derived(ratingValue(avg));
   let votes = $derived(Number(count || 0));
   let mine = $derived(Number(my || 0));
+  /** The number variant never shrinks below 16px (owner 21:11: bigger, clearer star). */
+  let starSize = $derived(variant === 'number' ? Math.max(16, Number(size) || 16) : Math.max(8, Number(size) || 14));
   /** Filled stars for the average; half stars are not drawn, the number carries precision. */
   let filled = $derived(ratingFilled(average));
-  // The five stars always show the listing's average (what the homepage card shows too);
-  // only a hover previews the value a click would save. The account's own vote stays in
-  // the text line under the stars, not in the fill, so the two pages can never disagree.
   let shownFill = $derived(variant === 'stars' && hover ? hover : filled);
 
   const LABELS = ['۱ ستاره', '۲ ستاره', '۳ ستاره', '۴ ستاره', '۵ ستاره'];
@@ -73,14 +73,14 @@
 
 {#snippet shape(fill: boolean)}
   <img loading="lazy" decoding="async" class="star-px {star(fill)}" src="/assets/icons/pixel/star.png"
-       style={`--star-size:${size}px`} width={size} height={size} alt="" aria-hidden="true" />
+       style={`--star-size:${starSize}px`} width={starSize} height={starSize} alt="" aria-hidden="true" />
 {/snippet}
 
 {#if variant === 'number'}
-  <span class="rating-inline" style={`--star-size:${size}px`}
+  <span class="rating-inline" style={`--star-size:${starSize}px`}
         title={votes > 0 ? `امتیاز ${num(average)} از ۵، از ${whole(votes)} رأی` : 'هنوز کسی امتیاز نداده'}>
     <img loading="lazy" decoding="async" class="star-px {average > 0 ? 'on' : 'off'}" src="/assets/icons/pixel/star.png"
-         style={`--star-size:${size}px`} width={size} height={size} alt="" aria-hidden="true" />
+         style={`--star-size:${starSize}px`} width={starSize} height={starSize} alt="" aria-hidden="true" />
     <b class="rating-number">{average > 0 ? fig(average) : '—'}</b>
   </span>
 {:else}
@@ -123,37 +123,24 @@
 <style>
 /* The rating star: the owner's pixel star from his icon set, drawn without smoothing
    so it always shows on every device (no font glyph, no CSS mask). */
-.star-shape{
-  display:inline-block;width:var(--star-size,14px);height:var(--star-size,14px);flex:none;
-  background-color:currentColor;
-  -webkit-mask-image:url('/assets/rating-star.png');
-  mask-image:url('/assets/rating-star.png');
-  -webkit-mask-size:contain;mask-size:contain;
-  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
-  -webkit-mask-position:center;mask-position:center;
-  transition:opacity .14s ease;
-}
-.star-glyph{display:inline-block;width:var(--star-size,14px);height:var(--star-size,14px);flex:none}
 .star-px{display:inline-block;width:var(--star-size,14px);height:var(--star-size,14px);flex:none;
   image-rendering:pixelated;object-fit:contain}
 .star-px.off{opacity:.2}
 .star-px.on{opacity:1}
-.star-shape.on{opacity:1}
-.star-shape.off{opacity:.24}
 
-/* card variant: the pixel star in the accent colour and the plain number */
-.rating-inline{display:inline-flex;align-items:center;gap:5px;line-height:1;color:var(--ink)}
-.rating-inline .star-px{filter:none}
+/* card variant: the pixel star and the plain number, bigger and clearer */
+.rating-inline{display:inline-flex;align-items:center;gap:6px;line-height:1;color:#fff}
+.rating-inline .star-px{filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
 .rating-number{
   font-family:var(--face-display);font-weight:800;
-  font-size:calc(var(--star-size,12px) * 1.5);letter-spacing:0;color:var(--ink);
+  font-size:calc(var(--star-size,16px) * 1.25);letter-spacing:0;color:#fff;
   font-variant-numeric:tabular-nums;
 }
 
 /* detail variant: five stars, clickable when signed in */
 .rating-block{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
 .rating-stars{display:inline-flex;align-items:center;gap:2px;color:var(--ink)}
-.rating-stars .star-shape.off{color:var(--ink);opacity:.2}
+.rating-stars .star-px.off{opacity:.2}
 .star-hit{
   display:grid;place-items:center;padding:4px;border:0;background:none;color:inherit;
   cursor:pointer;line-height:0;border-radius:0;min-width:26px;min-height:26px;

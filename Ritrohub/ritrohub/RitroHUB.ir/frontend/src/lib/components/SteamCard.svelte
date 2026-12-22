@@ -1,20 +1,21 @@
 <script lang="ts">
   /**
    * Release 106: the homepage row card is the portrait 2:3 tile: the cover fills a 2:3
-   * tile on the black ground, the title sits under it, then a clean rating line and a meta
-   * line with the size and the download count. Square corners, the site accent; hover is
-   * only the grow-rotate motion on hover-capable devices, no shadow, no rounding.
+   * tile on the black ground, the title sits under it, then a clean meta line with the
+   * size, the download count and the save button. Square corners, the site accent; hover
+   * is only the grow-rotate motion on hover-capable devices, no shadow, no rounding.
+   *
+   * 22 Dec (owner 21:11 + 21:16): the cover is placed absolutely inside its 2:3 frame
+   * with object-fit: cover, so a cover never grows its frame or pushes a neighbour; the
+   * rating star moved INSIDE the card cover (corner plate, bigger); only mod covers keep
+   * the big white «مود» word.
    *
    * Steam-like hover trailer (owner 20:58): if the cursor rests on a card for more than 5
    * seconds and the listing has a Steam App ID (or an explicit trailer_url), the cover is
-   * replaced by the Steam microtrailer, muted and looped. The movie address is only asked
-   * for after the 5s rest (lazy), and leaving the card stops it and brings the cover back.
+   * replaced by the Steam microtrailer, muted and looped.
    *
    * Steam-style hover info card (owner 21:01): while the pointer is on the card a matte panel
-   * sits on its bottom edge with the summary and a row of avatars of the user's friends who
-   * own/have the listing. The friends list comes from the card payload when the server sends
-   * one (friends_who_have / friends_own / friends / owners, items with name and avatar or
-   * public_id); with no data the block stays hidden.
+   * sits on its bottom edge with the summary and the friends-who-have-it row.
    */
   import SaveButton from '$lib/components/SaveButton.svelte';
   import KindWord from '$lib/components/KindWord.svelte';
@@ -49,10 +50,10 @@
   let broken = $state(false);
   let hovered = $state(false);
   let href = $derived(listingPath(card));
-  let art = $derived(cardArt(card, locale, overlay));
+  let art = $derived(cardArt(card, locale));
   let coverOk = $derived(Boolean(art.image) && !broken);
   let overlayLabel = $derived(art.overlay ? art.label : '');
-  let adultHidden = $derived(adultBlurred(card.is_adult, card.cover));
+  let adultHidden = $derived(adultBlurred(card.is_adult, art.image || card.cover));
   let isSaved = $derived(saved[card.slug ?? ''] ?? Boolean(card.in_library ?? card.favourite));
   let title = $derived(displayTitle(card.title));
 
@@ -133,7 +134,7 @@
 
 <article class="scard" onmouseenter={startHover} onmouseleave={endHover}>
   <a class="scard-capsule" class:adult-host={adultHidden} href={href} tabindex="-1" aria-hidden="true" title={title}
-     onclick={(event) => adultClickReveal(card.is_adult, card.cover, event)}>
+     onclick={(event) => adultClickReveal(card.is_adult, art.image || card.cover, event)}>
     {#if trailer}
       <!-- svelte-ignore a11y_media_has_caption -->
       <video class="scard-trailer" src={trailer} autoplay muted loop playsinline preload="auto"
@@ -149,6 +150,12 @@
       <span class="scard-letter">{initialFor(card.title)}</span>
     {/if}
     {#if kindOf() && !overlayLabel}<span class="scard-badge"><KindWord kind={card.kind} label={kindOf()} {locale} height={14} /></span>{/if}
+    {#if hasRating}
+      <span class="scard-starplate" title={locale === 'en' ? `Rated ${Number(card.rating_avg ?? 0).toFixed(1)} of 5` : `امتیاز ${Number(card.rating_avg ?? 0).toFixed(1)} از ۵`}>
+        <StarRating avg={Number(card.rating_avg ?? 0)} count={Number(card.rating_count ?? 0)}
+                    size={18} variant="number" />
+      </span>
+    {/if}
     {#if showInfo}
       <span class="scard-info" aria-hidden="true">
         {#if summary}<span class="scard-info-sum" dir="auto">{summary}</span>{/if}
@@ -174,12 +181,6 @@
 
   <div class="scard-body">
     <a class="scard-title" href={href}>{title}</a>
-    {#if hasRating}
-      <div class="scard-rating">
-        <StarRating avg={Number(card.rating_avg ?? 0)} count={Number(card.rating_count ?? 0)}
-                    size={12} variant="number" />
-      </div>
-    {/if}
     <div class="scard-meta">
       <div class="scard-meta-lines">
         {#if sizeLabel}
@@ -207,9 +208,9 @@
   .scard{min-width:0;display:flex;flex-direction:column;gap:6px;background:var(--surface-2);transform-origin:center;transition:transform 200ms ease-out}
   .scard-capsule{position:relative;display:block;width:100%;aspect-ratio:2/3;overflow:hidden;background:var(--paper);transition:transform .18s var(--ease-out)}
   .scard:active .scard-capsule{transform:scale(.985)}
-  .scard-capsule img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
-  .scard-trailer{width:100%;height:100%;object-fit:cover;display:block;background:#000;pointer-events:none}
-  .scard-letter{display:grid;place-items:center;width:100%;height:100%;background:var(--paper);font-family:var(--face-display);font-weight:800;font-size:var(--fs-h1);color:var(--accent)}
+  .scard-capsule img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center top;display:block}
+  .scard-trailer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#000;pointer-events:none}
+  .scard-letter{position:absolute;inset:0;display:grid;place-items:center;width:100%;height:100%;background:var(--paper);font-family:var(--face-display);font-weight:800;font-size:var(--fs-h1);color:var(--accent)}
   .scard-capsule img.darkened{filter:brightness(.5)}
   .cc-overlay{position:absolute;inset:0;z-index:1;display:grid;place-items:center;padding:10%;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.45));color:#fff;font-family:'Ritro Sorena',var(--face-display);font-weight:800;font-size:clamp(17px,1.5vw,26px);line-height:1.2;letter-spacing:0;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.6)}
   .scard-badge{position:absolute;z-index:2;inset-block-start:0;inset-inline-start:0;padding:3px 7px;background:var(--paper);color:var(--ink);font-size:var(--fs-cap);line-height:1.5}
@@ -222,7 +223,6 @@
   .scard-friend img{width:100%;height:100%;object-fit:cover;display:block}
   .scard-body{display:grid;gap:4px;padding:0 8px 8px;min-width:0}
   .scard-title{font-family:var(--face-display);font-weight:700;font-size:var(--fs-meta);line-height:1.45;color:var(--ink);display:block;max-height:2.9em;overflow:hidden;overflow-wrap:anywhere}
-  .scard-rating{display:flex;align-items:center;min-height:20px}
   .scard-meta{display:flex;align-items:flex-start;gap:5px;min-width:0;font-size:var(--fs-cap);line-height:1.5;color:var(--w-56)}
   .scard-meta-lines{display:grid;gap:1px;min-width:0;flex:1 1 auto}
   .scard-size,.scard-dl{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

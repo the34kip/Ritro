@@ -3,6 +3,7 @@
    * Release 104: the one list row of the directory, tags, library and related blocks —
    * a 96px square cover, one-line title, one meta line and the actions. A flagged cover
    * stays blurred behind a «محتوای +۱۸» badge until the visitor reveals it.
+   * 22 Dec (owner 21:16): the rating star moved inside the cover corner and got bigger.
    */
   import SaveButton from '$lib/components/SaveButton.svelte';
   import StarRating from '$lib/components/StarRating.svelte';
@@ -31,7 +32,7 @@
     in_library?: boolean;
     favourite?: boolean;
     is_adult?: boolean;
-  is_paid?: boolean; price_toman?: number | null;
+    is_paid?: boolean; price_toman?: number | null;
     url?: string;
     first_part_url?: string;
     first_part_hosted?: boolean;
@@ -65,10 +66,9 @@
   let adultHidden = $derived(adultBlurred(item.is_adult, item.cover));
   let coverOk = $derived(Boolean(item.cover) && !broken);
   let savedOn = $derived(saved || Boolean(item.in_library ?? item.favourite));
+  let hasRating = $derived(Number(item.rating_count ?? 0) > 0 && Number(item.rating_avg ?? 0) > 0);
 
   const fa = (value: number) => Number(value || 0).toLocaleString(locale === 'en' ? 'en-US' : 'fa-IR');
-  const ratingText = (value: number) =>
-    Number(value).toLocaleString(locale === 'en' ? 'en-US' : 'fa-IR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
   let kindText = $derived((item.kind_label ?? '').trim() || item.kind || '');
   let metaBits = $derived.by(() => {
@@ -91,6 +91,12 @@
     {:else}
       <span class="lrow-letter" aria-hidden="true">{initialFor(item.title)}</span>
     {/if}
+    {#if hasRating}
+      <span class="lrow-starplate" title={locale === 'en' ? `Rated ${Number(item.rating_avg ?? 0).toFixed(1)} of 5` : `امتیاز ${Number(item.rating_avg ?? 0).toFixed(1)} از ۵`}>
+        <StarRating avg={Number(item.rating_avg ?? 0)} count={Number(item.rating_count ?? 0)}
+                    size={15} variant="number" />
+      </span>
+    {/if}
   </a>
 
   <div class="lrow-main">
@@ -98,11 +104,6 @@
     <div class="lrow-meta">
       {#if kindText}<span class="ptile-kind"><KindWord kind={String(item.kind ?? '')} label={kindText} {locale} height={13} /></span>{/if}
       {#if item.is_paid && item.price_toman}<span class="paid-tag">پولی — {Number(item.price_toman).toLocaleString('en-US')} تومان</span>{/if}
-      {#if Number(item.rating_avg ?? 0) > 0}
-        <span class="ptile-star">
-          <StarRating avg={Number(item.rating_avg ?? 0)} count={Number(item.rating_count ?? 0)} size={11} variant="number" />
-        </span>
-      {/if}
       {#each metaBits as bit, i (i)}
         <span><bdi dir="auto">{bit}</bdi></span>
       {/each}
@@ -124,9 +125,6 @@
                     onToggle={() => onToggle?.(item.slug as string)} disabled={!signedIn} />
       {:else if !signedIn}
         <SaveButton active={false} href="/auth" label={locale === 'en' ? 'Sign in to save' : 'برای ذخیره کردن وارد شو'} />
-      {/if}
-      {#if !onDownload && !dl && Number(item.rating_avg ?? 0) > 0}
-        <span class="lrow-meta"><b>{ratingText(Number(item.rating_avg ?? 0))}</b></span>
       {/if}
     </div>
   </div>

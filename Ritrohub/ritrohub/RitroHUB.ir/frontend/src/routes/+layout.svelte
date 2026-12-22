@@ -9,6 +9,7 @@
   import '../glass-dusk-3.css';
   import '../glass-dusk-4.css';
   import '../glass-dusk-5.css';
+  import '../glass-dusk-6.css';
   import SiteHeader from '$lib/components/SiteHeader.svelte';
   import Dock from '$lib/components/Dock.svelte';
   import SiteFooter from '$lib/components/SiteFooter.svelte';
@@ -60,7 +61,8 @@
     if (!pathname || pathname.startsWith('/admin') || pathname.startsWith('/auth') || pathname.startsWith('/api')) return;
     const now = Date.now();
     if (lastPing.path === pathname && now - lastPing.at < 1500) return;
-    lastPing = { path: pathname, at: now };
+    lastPing.path = pathname;
+    lastPing.at = now;
     const body = JSON.stringify({ path: pathname });
     try {
       if (navigator.sendBeacon) {

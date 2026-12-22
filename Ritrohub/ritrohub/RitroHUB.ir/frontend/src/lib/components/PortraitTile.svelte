@@ -1,9 +1,12 @@
 <script lang="ts">
   /**
    * Release 104: the one portrait 2:3 discovery tile (home top picks and rows).
-   * Cover on the black page, no frame, two-line title, one meta line with kind, star
-   * rating and the library bookmark. A flagged cover stays blurred behind a
-   * «محتوای +۱۸» badge until the visitor reveals it.
+   * Cover on the black page, no frame, two-line title, one meta line with kind and the
+   * library bookmark. 22 Dec (owner 21:16): the rating star sits inside the cover corner
+   * (corner plate, bigger) instead of under the title; the cover is placed absolutely in
+   * its 2:3 frame with object-fit: cover so it never spills out or pushes a neighbour;
+   * only mod covers keep the big white «مود» word (no genre/style overlay labels).
+   * A flagged cover stays blurred behind a «محتوای +۱۸» badge until the visitor opens it.
    */
   import SaveButton from '$lib/components/SaveButton.svelte';
   import KindWord from '$lib/components/KindWord.svelte';
@@ -11,6 +14,7 @@
   import { initialFor } from '$lib/placeholders';
   import { listingPath } from '$lib/urls';
   import { displayTitle } from '$lib/display';
+  import { cardArt } from '$lib/cardArt';
   import type { FeedCard } from '$lib/api';
   import { adultBlurred, adultClickReveal } from '$lib/adult.svelte';
 
@@ -34,8 +38,10 @@
 
   let broken = $state(false);
   let href = $derived(listingPath(card));
-  let coverOk = $derived(Boolean(card.cover) && !broken);
-  let adultHidden = $derived(adultBlurred(card.is_adult, card.cover));
+  let art = $derived(cardArt(card, locale));
+  let image = $derived(art.image || card.cover || '');
+  let coverOk = $derived(Boolean(image) && !broken);
+  let adultHidden = $derived(adultBlurred(card.is_adult, image));
   let isSaved = $derived(saved[card.slug ?? ''] ?? Boolean(card.in_library ?? card.favourite));
 
   const KIND_EN: Record<string, string> = {
@@ -49,6 +55,7 @@
   }
 
   let title = $derived(displayTitle(card.title));
+  let hasRating = $derived(Number(card.rating_count ?? 0) > 0 && Number(card.rating_avg ?? 0) > 0);
 
   const rankText = (value: number) =>
     Number(value || 0).toLocaleString(locale === 'en' ? 'en-US' : 'fa-IR');
@@ -56,11 +63,13 @@
 
 <article class="ptile">
   <a class="ptile-media" class:adult-host={adultHidden} href={href} aria-hidden="true" tabindex="-1" title={title}
-     onclick={(event) => adultClickReveal(card.is_adult, card.cover, event)}>
+     onclick={(event) => adultClickReveal(card.is_adult, image, event)}>
     {#if coverOk}
-      <img class:adult-blur={adultHidden} src={card.cover} alt="" loading={index < 4 ? 'eager' : 'lazy'} decoding="async"
+      <img class:adult-blur={adultHidden} class:darkened={Boolean(art.overlay && art.label)} src={image} alt=""
+           loading={index < 4 ? 'eager' : 'lazy'} decoding="async"
            fetchpriority={index < 2 ? 'high' : 'low'}
            onerror={() => (broken = true)} />
+      {#if art.overlay && art.label}<span class="cc-overlay" dir="auto">{art.label}</span>{/if}
       {#if adultHidden}<span class="adult-badge">محتوای +۱۸</span>{/if}
       {#if card.ai_made}<span class="ai-corner">ساخته شده با هوش مصنوعی</span>{/if}
       {#if card.is_paid && card.price_toman}<span class="paid-corner">پولی — {Number(card.price_toman).toLocaleString('en-US')} تومان</span>{/if}
@@ -68,18 +77,18 @@
       <span class="ptile-letter">{initialFor(card.title)}</span>
     {/if}
     {#if rank > 0}<span class="ptile-rank" aria-hidden="true">{rankText(rank)}</span>{/if}
+    {#if hasRating}
+      <span class="ptile-starplate" title={locale === 'en' ? `Rated ${Number(card.rating_avg ?? 0).toFixed(1)} of 5` : `امتیاز ${Number(card.rating_avg ?? 0).toFixed(1)} از ۵`}>
+        <StarRating avg={Number(card.rating_avg ?? 0)} count={Number(card.rating_count ?? 0)}
+                    size={17} variant="number" />
+      </span>
+    {/if}
   </a>
 
   <div class="ptile-body">
     <a class="ptile-title" href={href}>{title}</a>
     <div class="ptile-meta">
-      <span class="ptile-kind"><KindWord kind={card.kind} label={kindOf()} {locale} height={13} /></span>
-      {#if Number(card.rating_count ?? 0) > 0 && Number(card.rating_avg ?? 0) > 0}
-        <span class="ptile-star">
-          <StarRating avg={Number(card.rating_avg ?? 0)} count={Number(card.rating_count ?? 0)}
-                      size={11} variant="number" />
-        </span>
-      {/if}
+      {#if !art.overlay}<span class="ptile-kind"><KindWord kind={card.kind} label={kindOf()} {locale} height={13} /></span>{/if}
       <span class="ptile-save">
         {#if signedIn}
           <SaveButton active={isSaved} size={15}

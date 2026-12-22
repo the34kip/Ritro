@@ -1,15 +1,29 @@
 <script lang="ts">
   /**
-   * The homepage is the store front: a Steam-store-style hero with featured game artwork,
-   * the title and buttons sitting on a dark gradient; a store search bar; then Steam-like
-   * category tiles for the four kinds (بازی، فارسی‌ساز، مود، ابزار) each with a background
-   * image from that kind's own content; then the shelves (rows of games, mods and Persian
-   * localizations) in the owner's fixed order, with empty rows hidden and repeated cards
-   * skipped. Row cards are portrait 2:3 tiles on the black ground, square.
+   * The homepage is the store front (owner 19:57): a Steam-store-style hero with featured
+   * game artwork behind the title and buttons; a store search bar; then Steam-like kind
+   * tiles for the four kinds; then the Steam store sections (owner 21:10):
+   *   (a) featured big 2:3 carousel with arrows, pager dots and hover panel,
+   *   (b) boxed shelf with three wide 16:9 tiles, arrows and dots,
+   *   (c) a grid of 16:9 tiles with a «مشاهده همه» button,
+   *   (d) «پرفروش‌ترین‌ها» chart with tabs, ranked rows and a preview panel,
+   *   (e) «مرور بر اساس دسته‌بندی» cover tiles with a dark pill label,
+   *   (g) «تازه‌ترین‌ها» with a month chip,
+   *   (i) genre rows with 2–3 big 16:9 cards,
+   * then the portrait 2:3 shelves, collections and the footer note.
+   * No prices anywhere: games are free downloads, so tiles and rows carry the file size
+   * (حجم), the kind and the download count, and buttons say «دانلود». Only mod covers
+   * keep the big white «مود» word (owner 21:19 + 21:22); no genre overlay labels.
    */
   import RecentViews from '$lib/components/RecentViews.svelte';
   import SteamRow from '$lib/components/SteamRow.svelte';
   import Seo from '$lib/components/Seo.svelte';
+  import StoreCarousel from '$lib/components/StoreCarousel.svelte';
+  import StoreBoxShelf from '$lib/components/StoreBoxShelf.svelte';
+  import StoreWideGrid from '$lib/components/StoreWideGrid.svelte';
+  import StoreTopChart from '$lib/components/StoreTopChart.svelte';
+  import StoreCategoryRow from '$lib/components/StoreCategoryRow.svelte';
+  import StoreBigRow from '$lib/components/StoreBigRow.svelte';
   import { api, defaultSiteContent, siteLinks, type Feed, type SiteContent } from '$lib/api';
   import { itemListLd, organizationLd, webSiteLd } from '$lib/seo';
   import { listingPath } from '$lib/urls';
@@ -106,18 +120,25 @@
     pageEmpty: 'No listings have been published yet.',
     sendLink: 'Send the first link',
     allDownloads: 'All downloads',
+    featuredTitle: 'Featured on Ritrohub',
+    shelfDealsTitle: 'Special picks',
+    shelfDealsSub: 'Ritrohub picks, free to download',
+    forYouTitle: 'For you',
+    topSellersTitle: 'Top sellers',
+    catTitle: 'Browse by category',
+    newReleasesTitle: 'Top new releases',
     note: 'Persian localizations and mods live on Ritro\'s own server and download straight from here; games still open at their source site, and the maker and source stay on every listing.'
   } : {
     seoTitle: 'ریتروهاب | بازی، مود و فارسی‌ساز با لینک سایت منبع',
     seoDesc: 'بازی، مود و فارسی‌ساز محبوب و تازه با لینک سایت منبع، امتیاز ستاره، کتابخانه شخصی و دانلود مستقیم از سرور ریتروهاب.',
-    listName: 'بازی‌ها، مود‌ها و فارسی‌سازهای محبوب و تازه‌ی ریتروهاب',
+    listName: 'بازی‌ها، مودها و فارسی‌سازهای محبوب و تازه‌ی ریتروهاب',
     headEyebrow: 'فروشگاه ریتروهاب',
     headTitle: 'فروشگاه ریتروهاب',
     headLead: 'بازی، مود و فارسی‌ساز با لینک سایت منبع؛ قفسه‌ها رو ببین، ذخیره کن و دانلود کن.',
-    storeSearch: 'جست‌وجو در بازی‌ها، مود‌ها و فارسی‌سازها…',
+    storeSearch: 'جست‌وجو در بازی‌ها، مودها و فارسی‌سازها…',
     storeSearchBtn: 'جست‌وجو',
     sceneAction: 'مشاهده و دانلود',
-    sceneAll: 'دیدن همهٔ دانلود‌ها',
+    sceneAll: 'دیدن همهٔ دانلودها',
     dealsTitle: 'پیشنهادهای ویژه',
     picksTitle: 'انتخاب‌های برجسته',
     categoriesLabel: 'دسته‌بندی‌ها',
@@ -126,7 +147,7 @@
     newestGames: 'تازه‌ترین بازی‌ها',
     popularGames: 'محبوب‌ترین بازی‌ها',
     gamesTitle: 'بازی‌ها',
-    modsTitle: 'مود‌ها',
+    modsTitle: 'مودها',
     modsForYou: 'مودهای پیشنهادی برای تو',
     locTitle: 'فارسی‌سازها',
     toolsTitle: 'ابزارها',
@@ -138,8 +159,15 @@
     pagesMore: 'مشاهده همه',
     pageEmpty: 'هنوز مطلبی منتشر نشده؛ اولین لینک رو از فرم پشتیبانی بفرست.',
     sendLink: 'فرم پشتیبانی',
-    allDownloads: 'همهٔ دانلود‌ها',
-    note: 'فارسی‌سازها و مود‌ها روی سرور خود ریتروهاب هستن و مستقیم از همین‌جا دانلود می‌شن؛ بازی‌ها هنوز دانلودشون تو سایت منبع باز می‌شه و اسم سازنده و منبع هم رو‌ی هر مطلب می‌مونه.'
+    allDownloads: 'همهٔ دانلودها',
+    featuredTitle: 'ویژه‌های ریتروهاب',
+    shelfDealsTitle: 'پیشنهادهای ویژه',
+    shelfDealsSub: 'منتخب ریتروهاب، رایگان برای دانلود',
+    forYouTitle: 'برای تو',
+    topSellersTitle: 'پرفروش‌ترین‌ها',
+    catTitle: 'مرور بر اساس دسته‌بندی',
+    newReleasesTitle: 'تازه‌ترین‌ها',
+    note: 'فارسی‌سازها و مودها روی سرور خود ریتروهاب هستن و مستقیم از همین‌جا دانلود می‌شن؛ بازی‌ها هنوز دانلودشون تو سایت منبع باز می‌شه و اسم سازنده و منبع هم روی هر مطلب می‌مونه.'
   });
 
   let heroPool = $derived.by(() => {
@@ -325,7 +353,7 @@
         source: genre.items,
         more: genre.more,
         strict: true,
-        overlay: genre.label
+        overlay: ''
       });
       if (!row) continue;
       recRows.push(row);
@@ -334,6 +362,101 @@
 
     out.push(...gameRows, ...modsRows, ...recRows.filter((row): row is BuiltRow => Boolean(row)));
     return out;
+  });
+
+  // Regular portrait shelves (everything that is not a genre row)
+  let regularRows = $derived(pageRows.filter((row) => !row.key.startsWith('genre_')).slice(0, 8));
+  // Genre rows drawn as big 16:9 cards (2–3 per row)
+  let genreBigRows = $derived(pageRows.filter((row) => row.key.startsWith('genre_')).slice(0, 4));
+
+  // (a) Featured big 2:3 carousel: top picks, most popular, newest and row heads with art.
+  let featuredCarousel = $derived(
+    uniq([
+      asList((feed as any)?.top_picks),
+      popularCards,
+      newestCards,
+      feedRows.flatMap((row: any) => asList(row?.items))
+    ]).filter((card: any) => Boolean(card?.cover)).slice(0, 9)
+  );
+  // (b) Boxed shelf: the picks (3 wide tiles a page)
+  let shelfDeals = $derived((dealsRow ?? []).filter((card: any) => Boolean(card?.cover)).slice(0, 9));
+  // (c) Wide tiles grid
+  let forYouCards = $derived.by(() => {
+    const rowByKey = new Map<string, any>();
+    for (const row of feedRows) if (row?.key) rowByKey.set(String(row.key), row);
+    const rowItems = (key: string) => asList(rowByKey.get(key)?.items);
+    return uniq([
+      rowItems('for_you_games'),
+      rowItems('for_you_mods'),
+      asList(sections.for_you_games),
+      asList(sections.for_you_mods),
+      popularCards.slice(2),
+      newestCards
+    ]).filter((card: any) => Boolean(card?.cover)).slice(0, 8);
+  });
+  // (d) Top-sellers chart pool: top sellers first, then popular, top games/mods/localizations/tools
+  let chartPool = $derived.by(() => {
+    const rowByKey = new Map<string, any>();
+    for (const row of feedRows) if (row?.key) rowByKey.set(String(row.key), row);
+    const rowItems = (key: string) => asList(rowByKey.get(key)?.items);
+    const pool = uniq([
+      rowItems('steam_top_sellers'),
+      rowItems('steam_popular'),
+      popularCards,
+      rowItems('top_games'),
+      rowItems('top_mods'),
+      rowItems('localizations'),
+      rowItems('tools')
+    ]).filter((card: any) => Boolean(card?.slug));
+    return pool.sort((a: any, b: any) => {
+      const sa = Number(a.download_count || 0) * 2 + Number(a.view_count || 0);
+      const sb = Number(b.download_count || 0) * 2 + Number(b.view_count || 0);
+      return sb - sa;
+    }).slice(0, 40);
+  });
+  // (g) Top new releases with the current month chip
+  let newestBig = $derived(
+    uniq([newestCards, asList(sections.new_items_row)]).filter((card: any) => Boolean(card?.cover)).slice(0, 6)
+  );
+  let monthChip = $derived.by(() => {
+    try {
+      return new Date().toLocaleDateString(locale === 'en' ? 'en-US' : 'fa-IR', { month: 'long', year: 'numeric' });
+    } catch { return ''; }
+  });
+  // (e) Browse by category: genres with a cover from the first game of that genre
+  let categories = $derived.by(() => {
+    const out: { label: string; count: number; image: string; href: string }[] = [];
+    const seen = new Set<string>();
+    for (const row of rawGenreRows) {
+      const items = asList(row?.items);
+      if (!items.length) continue;
+      const label = String(row?.title ?? '').replace(/^بازی\s*[‌]?\s*های\s*/u, '').trim();
+      const key = label.toLowerCase();
+      if (!label || seen.has(key)) continue;
+      seen.add(key);
+      const cover = String(items.find((card: any) => card?.cover)?.cover ?? '');
+      out.push({
+        label,
+        count: items.length,
+        image: cover,
+        href: String(row?.more_href ?? `/downloads?kind=game&tag=${encodeURIComponent(label)}`)
+      });
+    }
+    for (const g of genreChips) {
+      const key = String(g.tag).toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const card = (heroPool as any[]).find((c: any) =>
+        asList(c?.tags).some((t: any) => String(t).toLowerCase() === key)
+      );
+      out.push({
+        label: g.tag,
+        count: Number(g.count || 0),
+        image: String(card?.cover ?? ''),
+        href: `/downloads?tag=${encodeURIComponent(g.value ?? g.tag)}`
+      });
+    }
+    return out.slice(0, 12);
   });
 
   type KindCollection = { kind: string; label: string; count: number; href: string; image: string };
@@ -355,7 +478,7 @@
       const art = card ? cardArt(card, locale) : null;
       out.push({
         kind,
-        label: kindOverlayLabel(kind, locale),
+        label: kind === 'mod' ? kindOverlayLabel('mod', locale) : (locale === 'en' ? 'Persian localizations' : 'فارسی‌ساز'),
         count,
         href: `/downloads?kind=${kind}`,
         image: art?.image ?? ''
@@ -517,19 +640,47 @@
 
   {#if toggleError}<p class="error" role="alert">{toggleError}</p>{/if}
 
-  {#if dealsRow.length}
-    <SteamRow id="rh-deals" eyebrow="DEALS" title={txt.dealsTitle}
-      items={dealsRow} {saved} {signedIn} onToggle={toggleSaved}
-      moreHref="/downloads?sort=rating" moreLabel={txt.pagesMore} {locale} />
+  {#if featuredCarousel.length}
+    <StoreCarousel items={featuredCarousel} title={txt.featuredTitle} eyebrow="FEATURED"
+      moreHref="/downloads?sort=popular" moreLabel={txt.pagesMore} {locale} />
+  {/if}
+
+  {#if shelfDeals.length}
+    <StoreBoxShelf id="rh-picks" title={txt.shelfDealsTitle} subtitle={txt.shelfDealsSub}
+      items={shelfDeals} moreHref="/downloads?sort=rating" moreLabel={txt.pagesMore} {locale} />
+  {/if}
+
+  {#if forYouCards.length}
+    <StoreWideGrid title={txt.forYouTitle} eyebrow="FOR YOU" items={forYouCards}
+      moreHref="/downloads?sort=popular" moreLabel={txt.pagesMore} {locale} limit={8} />
+  {/if}
+
+  {#if chartPool.length}
+    <StoreTopChart items={chartPool} title={txt.topSellersTitle} eyebrow="TOP SELLERS" {locale} />
+  {/if}
+
+  {#if categories.length}
+    <StoreCategoryRow items={categories} title={txt.catTitle} eyebrow="CATEGORIES" {locale} />
+  {/if}
+
+  {#if newestBig.length}
+    <StoreBigRow id="rh-new-releases" title={txt.newReleasesTitle} eyebrow="NEW RELEASES"
+      chip={monthChip} items={newestBig} moreHref="/downloads?sort=newest"
+      moreLabel={txt.pagesMore} {locale} limit={3} />
   {/if}
 
   <RecentViews {saved} {signedIn} onToggle={toggleSaved} {locale} />
 
   {#if hasAnything}
-    {#each pageRows as row, index (row.key || index)}
+    {#each regularRows as row, index (row.key || index)}
       <SteamRow id={`rh-${row.key || index}`} eyebrow={row.eyebrow} title={row.title}
         items={row.items} {saved} {signedIn} onToggle={toggleSaved}
-        moreHref={row.more_href} moreLabel={txt.pagesMore} {locale} overlay={row.overlay ?? ''} />
+        moreHref={row.more_href} moreLabel={txt.pagesMore} {locale} overlay="" />
+    {/each}
+
+    {#each genreBigRows as row, index (row.key)}
+      <StoreBigRow id={`rh-genre-${index}`} title={row.title} eyebrow={row.eyebrow}
+        items={row.items} moreHref={row.more_href} moreLabel={txt.pagesMore} {locale} limit={3} />
     {/each}
 
     {#if kindCollections.length}
@@ -545,9 +696,13 @@
             <a class="collection-card kind-collection" href={col.href}>
               <span class="collection-art">
                 {#if col.image}
-                  <img class="darkened" src={col.image} alt="" loading="lazy" decoding="async" />
+                  <img class:darkened={col.kind === 'mod'} src={col.image} alt="" loading="lazy" decoding="async" />
                 {/if}
-                <span class="collection-label" dir="auto">{col.label}</span>
+                {#if col.kind === 'mod'}
+                  <span class="collection-label" dir="auto">{col.label}</span>
+                {:else}
+                  <span class="collection-tag" dir="auto">{col.label}</span>
+                {/if}
               </span>
               <span class="collection-count">{fa(col.count)} {locale === 'en' ? 'items' : 'مورد'}</span>
             </a>
@@ -580,6 +735,7 @@
   .collection-art img{width:100%;height:100%;object-fit:cover;display:block}
   .collection-art img.darkened{filter:brightness(.5)}
   .collection-label{position:absolute;inset:0;z-index:1;display:grid;place-items:center;padding:12px;text-align:center;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.45));color:#fff;font-family:'Ritro Sorena',var(--face-display);font-weight:800;font-size:clamp(22px,2.4vw,34px);line-height:1.2;letter-spacing:0;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+  .collection-tag{position:absolute;z-index:1;inset-inline-start:8px;bottom:8px;padding:3px 8px;background:rgba(0,0,0,.82);border:1px solid var(--gd-line-2);color:#fff;font-size:12px;line-height:1.6}
   .collection-count{font-size:var(--fs-cap);color:var(--accent);font-weight:700}
   .home-note a{color:var(--accent)}
   .home-note p{max-width:var(--measure);font-size:var(--fs-cap);line-height:var(--lh-body)}

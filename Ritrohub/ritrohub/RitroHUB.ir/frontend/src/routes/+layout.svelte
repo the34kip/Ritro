@@ -1,5 +1,6 @@
 <script lang="ts">
   import '../app.css';
+  import '../card-hover.css';
   import SiteHeader from '$lib/components/SiteHeader.svelte';
   import Dock from '$lib/components/Dock.svelte';
   import SiteFooter from '$lib/components/SiteFooter.svelte';

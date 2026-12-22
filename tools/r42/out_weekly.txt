@@ -1,2 +1,7 @@
-ssh: connect to host 185.26.33.227 port 22: Connection timed out
+WEEKLY_START
+PHASE_STEAM
+PHASE_APPID
+PHASE_ART
+PHASE_HEALTH
+Timeout, server 185.26.33.227 not responding.
 rc=255

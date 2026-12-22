@@ -1,16 +1,19 @@
 <script lang="ts">
+  import '@fontsource/pixelify-sans/400.css';
+  import '@fontsource/pixelify-sans/500.css';
+  import '@fontsource/pixelify-sans/600.css';
   import '../app.css';
   import '../card-hover.css';
   import '../glass-dusk.css';
   import '../glass-dusk-2.css';
   import '../glass-dusk-3.css';
+  import '../glass-dusk-4.css';
   import SiteHeader from '$lib/components/SiteHeader.svelte';
   import Dock from '$lib/components/Dock.svelte';
   import SiteFooter from '$lib/components/SiteFooter.svelte';
   import AdStrip from '$lib/components/AdStrip.svelte';
   import ToTop from '$lib/components/ToTop.svelte';
   import SiteBackground from '$lib/components/SiteBackground.svelte';
-  import LauncherDownload from '$lib/components/LauncherDownload.svelte';
   import { page } from '$app/state';
   import { afterNavigate } from '$app/navigation';
   import { defaultSiteContent, resolveBackground, resolveAccent, accentInk, accentIconFilter, type SiteContent } from '$lib/api';
@@ -155,7 +158,7 @@
   <SiteHeader {content} currentUser={data.currentUser} locale={locale}/>
   <Dock currentUser={data.currentUser} {locale}/>
   {#if showAdStrip}<AdStrip ads={content.ads ?? []} donation={content.donation ?? defaultSiteContent.donation ?? null} {locale}/>{/if}
-  <main id="main" tabindex="-1">{@render children()}{#if page.url.pathname === '/'}<LauncherDownload {locale} />{/if}</main>
+  <main id="main" tabindex="-1">{@render children()}</main>
   <SiteFooter {content} locale={locale} {sources}/>
   <ToTop />
 </div>

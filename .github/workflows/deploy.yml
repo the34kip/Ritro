@@ -51,13 +51,22 @@ jobs:
         run: |
           set -e
           mkdir -p ~/.ssh
-          KEY="${{ secrets.SSH_PRIVATE_KEY_B64 }}"
-          [ -n "$KEY" ] || KEY="${{ secrets.SSH_PRIVATE_KEY }}"
-          case "$KEY" in
-            -----BEGIN*) printf '%s\n' "$KEY" > ~/.ssh/id_ed25519 ;;
-            *) printf '%s' "$KEY" | base64 -d > ~/.ssh/id_ed25519 ;;
-          esac
+          RAW="${{ secrets.SSH_PRIVATE_KEY_B64 }}"
+          [ -n "$RAW" ] || RAW="${{ secrets.SSH_PRIVATE_KEY }}"
+          printf '%s' "$RAW" > /tmp/key.raw
+          if ! grep -q "PRIVATE KEY" /tmp/key.raw; then
+            base64 -d /tmp/key.raw > /tmp/key.dec 2>/dev/null && mv /tmp/key.dec /tmp/key.raw || true
+          fi
+          sed -i 's/\\n/\n/g' /tmp/key.raw
+          tr -d '\r' < /tmp/key.raw > ~/.ssh/id_ed25519
+          printf '\n' >> ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
+          if ssh-keygen -y -f ~/.ssh/id_ed25519 > ~/.ssh/id_ed25519.pub 2>/dev/null; then
+            echo "ssh key ok: $(ssh-keygen -lf ~/.ssh/id_ed25519.pub | awk '{print $2}')"
+          else
+            echo "ssh key could not be parsed (bytes=$(wc -c < ~/.ssh/id_ed25519))"
+            exit 1
+          fi
           for i in 1 2 3 4 5 6; do
             ssh-keyscan -T 10 -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && break || sleep 5
           done || true
@@ -68,7 +77,9 @@ jobs:
             for i in 1 2 3 4 5 6 7 8; do
               ssh -o ControlMaster=yes -o ControlPath="$SOCK" -o ControlPersist=1800 \
                   -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=8 \
-                  -o StrictHostKeyChecking=accept-new -fN "$SSH_USER@$SSH_HOST" && return 0
+                  -o StrictHostKeyChecking=accept-new -o IdentitiesOnly=yes \
+                  -o PreferredAuthentications=publickey -o BatchMode=yes -i ~/.ssh/id_ed25519 \
+                  -fN "$SSH_USER@$SSH_HOST" && return 0
               echo "ssh master attempt $i failed"; sleep 10
             done
             return 1
@@ -78,7 +89,7 @@ jobs:
             local src="$1" dst="$2" attempt
             for attempt in 1 2 3 4 5 6; do
               ensure_master || true
-              if rsync -az --delete --timeout=120 -e "ssh -S $SOCK -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=8" "$src" "$SSH_USER@$SSH_HOST:$dst"; then
+              if rsync -az --delete --timeout=120 -e "ssh -S $SOCK -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=8 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519" "$src" "$SSH_USER@$SSH_HOST:$dst"; then
                 echo "rsynced $src -> $dst (attempt $attempt)"; return 0
               fi
               echo "rsync $src failed (attempt $attempt), retrying in 10s"; sleep 10

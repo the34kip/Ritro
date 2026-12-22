@@ -4,9 +4,13 @@
    * look): the cover fills a 2:3 tile on the black ground, the title sits under it with
    * readable spacing (displayTitle: «HollowKnight:SilkSong» reads «Hollow Knight: Silk
    * Song» without touching stored data), then a clean rating line (pixel star + number) and
-   * a meta line with the size and the download count (the download count hides on narrow
-   * phones so the size never truncates). Square corners, the site accent; hover is only
-   * the grow-rotate motion on hover-capable devices, no shadow, no rounding.
+   * a meta line with the size and the download count. Square corners, the site accent;
+   * hover is only the grow-rotate motion on hover-capable devices, no shadow, no rounding.
+   *
+   * Steam-like hover trailer (owner 20:58): if the cursor rests on a card for more than 5
+   * seconds and the listing has a Steam App ID (or an explicit trailer_url), the cover is
+   * replaced by the Steam microtrailer, muted and looped. The movie address is only asked
+   * for after the 5s rest (lazy), and leaving the card stops it and brings the cover back.
    */
   import SaveButton from '$lib/components/SaveButton.svelte';
   import KindWord from '$lib/components/KindWord.svelte';
@@ -16,7 +20,6 @@
   import { displayTitle, normalizeSize } from '$lib/display';
   import type { FeedCard } from '$lib/api';
   import { adultBlurred, adultClickReveal } from '$lib/adult.svelte';
-  import { cardArt } from '$lib/cardArt';
 
   let {
     card,
@@ -38,12 +41,50 @@
 
   let broken = $state(false);
   let href = $derived(listingPath(card));
-  let art = $derived(cardArt(card, locale, overlay));
-  let coverOk = $derived(Boolean(art.image) && !broken);
-  let overlayLabel = $derived(art.overlay ? art.label : '');
+  let coverOk = $derived(Boolean(card.cover) && !broken);
   let adultHidden = $derived(adultBlurred(card.is_adult, card.cover));
   let isSaved = $derived(saved[card.slug ?? ''] ?? Boolean(card.in_library ?? card.favourite));
   let title = $derived(displayTitle(card.title));
+
+  // Hover trailer: 5 seconds of rest before anything is fetched or played.
+  let trailer = $state('');
+  let trailerTried = $state(false);
+  let hoverTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function canHover(): boolean {
+    return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover)').matches;
+  }
+  function trailerSource(): string {
+    const raw: any = card as any;
+    return String(raw?.trailer_url ?? raw?.movie_url ?? raw?.steam_trailer ?? '');
+  }
+  async function loadTrailer() {
+    if (trailer || trailerTried || adultHidden) return;
+    trailerTried = true;
+    const direct = trailerSource();
+    if (direct && /^https:\/\//i.test(direct)) {
+      trailer = direct;
+      return;
+    }
+    const appid = String((card as any)?.steam_appid ?? '').replace(/\D/g, '');
+    if (!appid) return;
+    try {
+      const res = await fetch(`/api/steam-movie/${appid}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data?.url && /^https:\/\//i.test(String(data.url))) trailer = String(data.url);
+    } catch { /* no trailer: the card keeps its cover */ }
+  }
+  function startHover() {
+    if (!canHover() || adultHidden || trailer) return;
+    if (hoverTimer) clearTimeout(hoverTimer);
+    hoverTimer = setTimeout(() => { loadTrailer(); }, 5000);
+  }
+  function endHover() {
+    if (hoverTimer) { clearTimeout(hoverTimer); hoverTimer = undefined; }
+    trailer = '';
+    trailerTried = false;
+  }
 
   const KIND_EN: Record<string, string> = {
     game: 'Game', featured: 'Featured', mod: 'Mod',
@@ -67,20 +108,23 @@
   let hasRating = $derived(Number(card.rating_count ?? 0) > 0 && Number(card.rating_avg ?? 0) > 0);
 </script>
 
-<article class="scard">
+<article class="scard" onmouseenter={startHover} onmouseleave={endHover}>
   <a class="scard-capsule" class:adult-host={adultHidden} href={href} tabindex="-1" aria-hidden="true" title={title}
      onclick={(event) => adultClickReveal(card.is_adult, card.cover, event)}>
-    {#if coverOk}
-      <img class:adult-blur={adultHidden} class:darkened={Boolean(overlayLabel)} src={art.image} alt="" loading={index < 3 ? 'eager' : 'lazy'} decoding="async"
+    {#if trailer}
+      <!-- svelte-ignore a11y_media_has_caption -->
+      <video class="scard-trailer" src={trailer} autoplay muted loop playsinline preload="auto"
+             onerror={() => { trailer = ''; }}></video>
+    {:else if coverOk}
+      <img class:adult-blur={adultHidden} src={card.cover} alt="" loading={index < 3 ? 'eager' : 'lazy'} decoding="async"
            fetchpriority={index < 2 ? 'high' : 'low'} onerror={() => (broken = true)} />
-      {#if overlayLabel}<span class="cc-overlay" dir="auto">{overlayLabel}</span>{/if}
       {#if adultHidden}<span class="adult-badge">محتوای +۱۸</span>{/if}
       {#if card.ai_made}<span class="ai-corner">ساخته شده با هوش مصنوعی</span>{/if}
       {#if card.is_paid && card.price_toman}<span class="paid-corner">پولی — {Number(card.price_toman).toLocaleString('en-US')} تومان</span>{/if}
     {:else}
       <span class="scard-letter">{initialFor(card.title)}</span>
     {/if}
-    {#if kindOf() && !overlayLabel}<span class="scard-badge"><KindWord kind={card.kind} label={kindOf()} {locale} height={14} /></span>{/if}
+    {#if kindOf()}<span class="scard-badge"><KindWord kind={card.kind} label={kindOf()} {locale} height={14} /></span>{/if}
   </a>
 
   <div class="scard-body">
@@ -119,9 +163,8 @@
   .scard-capsule{position:relative;display:block;width:100%;aspect-ratio:2/3;overflow:hidden;background:var(--paper);transition:transform .18s var(--ease-out)}
   .scard:active .scard-capsule{transform:scale(.985)}
   .scard-capsule img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+  .scard-trailer{width:100%;height:100%;object-fit:cover;display:block;background:#000;pointer-events:none}
   .scard-letter{display:grid;place-items:center;width:100%;height:100%;background:var(--paper);font-family:var(--face-display);font-weight:800;font-size:var(--fs-h1);color:var(--accent)}
-  .scard-capsule img.darkened{filter:brightness(.5)}
-  .cc-overlay{position:absolute;inset:0;z-index:1;display:grid;place-items:center;padding:10%;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.45));color:#fff;font-family:'Ritro Sorena',var(--face-display);font-weight:800;font-size:clamp(17px,1.5vw,26px);line-height:1.2;letter-spacing:0;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.6)}
   .scard-badge{position:absolute;z-index:2;inset-block-start:0;inset-inline-start:0;padding:3px 7px;background:var(--paper);color:var(--ink);font-size:var(--fs-cap);line-height:1.5}
   .scard-body{display:grid;gap:4px;padding:0 8px 8px;min-width:0}
   .scard-title{font-family:var(--face-display);font-weight:700;font-size:var(--fs-meta);line-height:1.45;color:var(--ink);display:block;max-height:2.9em;overflow:hidden;overflow-wrap:anywhere}

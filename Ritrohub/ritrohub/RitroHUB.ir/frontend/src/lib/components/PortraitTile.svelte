@@ -13,7 +13,6 @@
   import { displayTitle } from '$lib/display';
   import type { FeedCard } from '$lib/api';
   import { adultBlurred, adultClickReveal } from '$lib/adult.svelte';
-  import { reveal } from '$lib/reveal';
 
   let {
     card,
@@ -55,7 +54,7 @@
     Number(value || 0).toLocaleString(locale === 'en' ? 'en-US' : 'fa-IR');
 </script>
 
-<article class="ptile" use:reveal={Math.min(index, 5) * 50}>
+<article class="ptile">
   <a class="ptile-media" class:adult-host={adultHidden} href={href} aria-hidden="true" tabindex="-1" title={title}
      onclick={(event) => adultClickReveal(card.is_adult, card.cover, event)}>
     {#if coverOk}
@@ -96,3 +95,7 @@
     </div>
   </div>
 </article>
+
+<style>
+  .ptile-title{display:block;-webkit-line-clamp:unset;max-height:2.9em;overflow:hidden;overflow-wrap:anywhere}
+</style>

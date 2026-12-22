@@ -27,6 +27,7 @@ from app.api import (
     auto_import,
     analytics,
     backup_admin,
+    bot_files,
     bot_sync,
     auth,
     collections as collections_api,
@@ -385,6 +386,7 @@ app.include_router(analytics.router)
 app.include_router(visits.router)
 app.include_router(telegram_admin.router)
 app.include_router(bot_sync.router)
+app.include_router(bot_files.router)
 app.include_router(backup_admin.router)
 app.include_router(pally_ops.router)
 

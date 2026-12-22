@@ -113,7 +113,7 @@ def register(data: RegisterIn, response: Response, request: Request, db: Session
     if settings.email_verification_required:
         try:
             raw = create_action_token(db, user, "verify")
-            link = f"{settings.public_base_url.rstrip('/')}/auth.html?verify={raw}"
+            link = f"{settings.public_base_url.rstrip('/')}/auth?verify={raw}"
             send_email(user.email, "Verify your Ritro account", f"Verify your Ritro account using this one-time link (expires in {settings.token_expiry_minutes} minutes):\n\n{link}\n\nIf you did not create this account, ignore this email.")
         except HTTPException:
             db.delete(user); db.commit()
@@ -143,7 +143,7 @@ def resend_verification(data: EmailRequest, request: Request, db: Session = Depe
     if user and not user.email_verified:
         try:
             raw = create_action_token(db, user, "verify")
-            link = f"{settings.public_base_url.rstrip('/')}/auth.html?verify={raw}"
+            link = f"{settings.public_base_url.rstrip('/')}/auth?verify={raw}"
             send_email(user.email, "Verify your Ritro account", f"One-time verification link (expires in {settings.token_expiry_minutes} minutes):\n\n{link}")
         except Exception:
             log.exception("could not send verification email")   # same response either way: no account enumeration
@@ -156,7 +156,7 @@ def forgot_password(data: EmailRequest, request: Request, db: Session = Depends(
     if user:
         try:
             raw = create_action_token(db, user, "reset")
-            link = f"{settings.public_base_url.rstrip('/')}/auth.html?reset={raw}"
+            link = f"{settings.public_base_url.rstrip('/')}/auth?reset={raw}"
             send_email(user.email, "Reset your Ritro password", f"Use this one-time link to set a new password (expires in {settings.token_expiry_minutes} minutes):\n\n{link}\n\nIf you did not request this, ignore this email.")
         except Exception:
             log.exception("could not send reset email")

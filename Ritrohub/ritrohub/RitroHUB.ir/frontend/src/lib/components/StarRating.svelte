@@ -4,11 +4,9 @@
    *
    * A rating is a number from 1 to 5, and the number is what the site shows: the average
    * as a Persian decimal («۴٫۲ از ۵ · ۱۲۳ رأی») next to the stars. The star shape is the
-   * owner's file `/assets/rating-star.png`, drawn as a CSS mask over `currentColor` so it
-   * follows the theme and the filled/unfilled state — the file itself is dark artwork and
-   * would vanish on the dark UI as an <img>. If that file ever cannot load, the two hand-made
-   * glyphs of the palette take over (`star-filled.svg` / `star-empty.svg`), so a control never
-   * ends up with a broken image.
+   * owner's pixel star `/assets/icons/pixel/star.png`, drawn as an <img> so it always
+   * shows (no font glyph and no mask that can render empty) and follows the theme with
+   * its on/off opacity.
    *
    * Two variants: `number` for cards and feed rows (one star + the average), `stars` for the
    * detail page header (five stars; clickable for a signed-in account, plus the sign-in hint
@@ -81,7 +79,8 @@
 {#if variant === 'number'}
   <span class="rating-inline" style={`--star-size:${size}px`}
         title={votes > 0 ? `امتیاز ${num(average)} از ۵، از ${whole(votes)} رأی` : 'هنوز کسی امتیاز نداده'}>
-    <span class="star-mask {average > 0 ? 'on' : 'off'}" aria-hidden="true"></span>
+    <img loading="lazy" decoding="async" class="star-px {average > 0 ? 'on' : 'off'}" src="/assets/icons/pixel/star.png"
+         style={`--star-size:${size}px`} width={size} height={size} alt="" aria-hidden="true" />
     <b class="rating-number">{average > 0 ? fig(average) : '—'}</b>
   </span>
 {:else}
@@ -122,9 +121,8 @@
 {/if}
 
 <style>
-/* The rating star. One artwork file, drawn as a mask over currentColor, so it follows the
-   monochrome palette: on a card it sits in the off-white tile beside a large black number;
-   on the detail page the five stars are white, and dimmed where they are not earned. */
+/* The rating star: the owner's pixel star from his icon set, drawn without smoothing
+   so it always shows on every device (no font glyph, no CSS mask). */
 .star-shape{
   display:inline-block;width:var(--star-size,14px);height:var(--star-size,14px);flex:none;
   background-color:currentColor;
@@ -136,7 +134,6 @@
   transition:opacity .14s ease;
 }
 .star-glyph{display:inline-block;width:var(--star-size,14px);height:var(--star-size,14px);flex:none}
-/* the owner's own pixel star from his icon set, drawn without smoothing */
 .star-px{display:inline-block;width:var(--star-size,14px);height:var(--star-size,14px);flex:none;
   image-rendering:pixelated;object-fit:contain}
 .star-px.off{opacity:.2}
@@ -146,14 +143,7 @@
 
 /* card variant: the pixel star in the accent colour and the plain number */
 .rating-inline{display:inline-flex;align-items:center;gap:5px;line-height:1;color:var(--ink)}
-.star-mask{
-  display:inline-block;flex:none;width:var(--star-size,12px);height:var(--star-size,12px);
-  background-color:var(--accent,var(--ink));
-  -webkit-mask:url('/assets/icons/pixel/star.png') center/contain no-repeat;
-  mask:url('/assets/icons/pixel/star.png') center/contain no-repeat;
-  image-rendering:pixelated;
-}
-.star-mask.off{background-color:var(--w-38);opacity:.5}
+.rating-inline .star-px{filter:none}
 .rating-number{
   font-family:var(--face-display);font-weight:800;
   font-size:calc(var(--star-size,12px) * 1.5);letter-spacing:0;color:var(--ink);

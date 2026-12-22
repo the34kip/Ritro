@@ -13,6 +13,7 @@ from app.core.security import digest_token
 def test_login_sets_persistent_http_only_cookie_and_me_refreshes_it(monkeypatch):
     monkeypatch.setattr(settings, "email_verification_required", False)
     monkeypatch.setattr(settings, "session_days", 30)
+    monkeypatch.setattr(settings, "session_absolute_days", 30)
     suffix = uuid.uuid4().hex[:10]
     payload = {
         "email": f"persistent-{suffix}@example.com",

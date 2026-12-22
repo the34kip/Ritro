@@ -19,6 +19,7 @@ from html.parser import HTMLParser
 from urllib.parse import unquote, urljoin, urlsplit
 
 from app.services import steam_import as steam
+from app.services import url_guard
 from app.services.downloads import (
     BANNED_HOST_SUFFIXES,
     BANNED_HOSTS,
@@ -68,12 +69,14 @@ def clip(text, limit: int) -> str:
     return cut.rstrip()
 
 
-def _host_public(host: str) -> bool:
+def _host_public(host: str, *, resolve: bool = True) -> bool:
     host = (host or "").strip().lower().rstrip(".")
     if not host or "." not in host:
         return False
     if host in BANNED_HOSTS or host.endswith(BANNED_HOST_SUFFIXES):
         return False
+    if resolve:
+        return url_guard.host_is_public(host)
     try:
         from ipaddress import ip_address
         if not ip_address(host).is_global:
@@ -281,7 +284,7 @@ def _safe_image_url(value: str, base_url: str) -> str:
         return ""
     if (parts.scheme or "").lower() not in {"http", "https"}:
         return ""
-    if not _host_public(parts.hostname or ""):
+    if not _host_public(parts.hostname or "", resolve=False):
         return ""
     return resolved
 
@@ -386,13 +389,17 @@ def fetch_page(url: str, *, timeout: float = FETCH_TIMEOUT_SECONDS,
     parts = urlsplit(url)
     if parts.scheme not in {"http", "https"} or not _host_public(parts.hostname or ""):
         raise LinkImportError("لینک باید به یک سایت عمومی اشاره کند.", "bad_host")
+    try:
+        url_guard.validate_public_url(url)
+    except url_guard.BlockedUrlError:
+        raise LinkImportError("لینک باید به یک سایت عمومی اشاره کند.", "bad_host") from None
     request = urllib.request.Request(url, headers={
         "User-Agent": _USER_AGENT,
         "Accept": "text/html,application/xhtml+xml,application/json;q=0.8,*/*;q=0.5",
         "Accept-Language": "fa,en;q=0.7",
     })
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+        with url_guard.open_public(request, timeout=timeout) as response:
             final_url = response.geturl() or url
             content_type = response.headers.get("Content-Type", "") or ""
             raw = response.read(max_bytes + 1)
@@ -402,6 +409,8 @@ def fetch_page(url: str, *, timeout: float = FETCH_TIMEOUT_SECONDS,
         raise LinkImportError("این سایت به درخواست جواب درست نداد؛ یه بار دیگه امتحان کن.", "http_error") from None
     except LinkImportError:
         raise
+    except url_guard.BlockedUrlError:
+        raise LinkImportError("این لینک به یک آدرس داخلی هدایت شد و خوانده نشد.", "bad_host") from None
     except Exception:
         raise LinkImportError("به این لینک وصل نشدیم؛ اتصال یا آدرسش رو چک کن.", "network") from None
     if len(raw) > max_bytes:

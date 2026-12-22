@@ -1,0 +1,32 @@
+/* Grow-Rotate hover for game cards (owner ask, 22 Dec): transition only, no keyframes.
+   Game cards on the homepage rows (article.scard) and the card grid (article.lrow,
+   article.ptile) scale a touch and tilt 1.5deg under the pointer, then settle back.
+   Square corners, no shadow; only hover-capable pointers; off for reduced motion. */
+
+@media (hover:hover){
+  article.scard[class],
+  article.lrow[class],
+  article.ptile[class]{
+    transform-origin:center;
+    transition:transform 200ms ease-out,background-color .16s ease;
+  }
+  article.scard[class]:hover,
+  article.lrow[class]:hover,
+  article.ptile[class]:hover{
+    transform:scale(1.05) rotate(1.5deg);
+    position:relative;
+    z-index:2;
+  }
+  article.ptile[class]:hover .ptile-media img{transform:none;filter:brightness(1.08)}
+  .srow-track.srow-track[class]{padding-top:8px;padding-inline:2px}
+  .tile-track.tile-track[class]{padding-top:8px;padding-inline:2px}
+}
+@media (prefers-reduced-motion:reduce){
+  article.scard[class],
+  article.lrow[class],
+  article.ptile[class]{transition:none}
+  article.scard[class]:hover,
+  article.lrow[class]:hover,
+  article.ptile[class]:hover{transform:none}
+  article.ptile[class]:hover .ptile-media img{transform:none}
+}

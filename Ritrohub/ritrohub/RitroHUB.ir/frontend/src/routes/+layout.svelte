@@ -1,11 +1,11 @@
 <script lang="ts">
   import '../app.css';
+  import '../card-hover.css';
   import SiteHeader from '$lib/components/SiteHeader.svelte';
   import Dock from '$lib/components/Dock.svelte';
   import SiteFooter from '$lib/components/SiteFooter.svelte';
   import AdStrip from '$lib/components/AdStrip.svelte';
   import ToTop from '$lib/components/ToTop.svelte';
-  import LoadingScreen from '$lib/components/LoadingScreen.svelte';
   import SiteBackground from '$lib/components/SiteBackground.svelte';
   import LauncherDownload from '$lib/components/LauncherDownload.svelte';
   import { page } from '$app/state';
@@ -69,18 +69,8 @@
       }
     } catch { /* counting never disturbs a navigation */ }
   });
-  // Release 107: a short fade + lift on <main> after each in-site navigation (the first
-  // load is covered by the loading screen, so it is skipped). CSS does the animation.
-  let mainEl = $state<HTMLElement | null>(null);
-  afterNavigate(({ from }) => {
-    if (!from || typeof window === 'undefined' || !mainEl) return;
-    mainEl.classList.remove('page-enter');
-    void mainEl.offsetWidth;
-    mainEl.classList.add('page-enter');
-  });
 </script>
 
-<LoadingScreen />
 <!-- The head belongs to each page (see $lib/components/Seo.svelte): a brand title
      here as well would put two <title> tags in the document, and the browser shows the first. -->
 
@@ -94,7 +84,7 @@
   <SiteHeader {content} currentUser={data.currentUser} locale={locale}/>
   <Dock currentUser={data.currentUser} {locale}/>
   {#if showAdStrip}<AdStrip ads={content.ads ?? []} donation={content.donation ?? defaultSiteContent.donation ?? null} {locale}/>{/if}
-  <main id="main" tabindex="-1" bind:this={mainEl}>{@render children()}{#if page.url.pathname === '/'}<LauncherDownload {locale} />{/if}</main>
+  <main id="main" tabindex="-1">{@render children()}{#if page.url.pathname === '/'}<LauncherDownload {locale} />{/if}</main>
   <SiteFooter {content} locale={locale} {sources}/>
   <ToTop />
 </div>

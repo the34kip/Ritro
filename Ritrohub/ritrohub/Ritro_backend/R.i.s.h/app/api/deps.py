@@ -14,7 +14,7 @@ def current_user(request: Request, response: Response, db: Session = Depends(get
     session = db.query(SessionToken).filter(SessionToken.token_hash == digest_token(token)).first()
     if not session:
         raise HTTPException(status_code=401, detail="Invalid session")
-    # Absolute (365 days) and idle (90 days) bounds both live in app/services/sessions.py.
+    # Absolute (365 days) and idle (120 days) bounds both live in app/services/sessions.py.
     # A visit on the device restarts the idle clock — at most once an hour, so a busy site
     # does not write a row per request, and someone who is using the site is never signed out.
     from app.services import sessions as session_service

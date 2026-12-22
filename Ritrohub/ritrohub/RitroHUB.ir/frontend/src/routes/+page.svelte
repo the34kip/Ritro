@@ -78,6 +78,8 @@
   );
   // Chips: case-insensitive merge, Persian names only (untranslated English tags are hidden).
   let genreChips = $derived(normalizeGenres(rawGenres.length ? rawGenres : tags));
+  // Only collections whose tag maps to a known Persian genre are drawn.
+  let collectionGroups = $derived(collections.filter((group: any) => Boolean(genreInfo(group?.tag))));
 
   let txt = $derived(locale === 'en' ? {
     seoTitle: 'Ritrohub — games, mods and Persian localizations in one directory',
@@ -149,10 +151,27 @@
   // Empty rows drop out, so the order is fixed and rows appear once such listings exist.
   // Cards already shown in an earlier row are skipped where possible (genre rows only show
   // fresh cards and hide when fewer than three remain).
+  // The Steam-style featured block: the first card with a cover gets the big tall poster,
+  // and the next few unique cards fill the side list. Drawn from the raw feed lists first so
+  // the rows below can skip anything the hero already shows (one game, one place).
+  let heroPool = $derived.by(() => {
+    const rowItems = feedRows.flatMap((row: any) => asList(row?.items));
+    return uniq([popularCards, newestCards, rowItems, asList((feed as any)?.top_picks), asList(sections.top_games)]);
+  });
+  let featuredCard = $derived.by(() => {
+    const pool = heroPool as any[];
+    return pool.find((card) => Boolean(card?.cover)) ?? pool[0] ?? null;
+  });
+  let sideCards = $derived.by(() => {
+    if (!featuredCard) return [];
+    const key = cardKey(featuredCard);
+    return (heroPool as any[]).filter((card) => cardKey(card) !== key).slice(0, 5);
+  });
+
   type BuiltRow = { key: string; title: string; eyebrow: string; more_href: string; items: any[] };
   let pageRows: BuiltRow[] = $derived.by(() => {
     const out: BuiltRow[] = [];
-    const seenItems = new Set<string>();
+    const seenItems = new Set<string>([featuredCard, ...sideCards].map((card: any) => cardKey(card)).filter(Boolean));
     const seenOrders = new Set<string>();
     const rowByKey = new Map<string, any>();
     for (const row of feedRows) {
@@ -168,22 +187,20 @@
     }): BuiltRow | null => {
       const key = opts.key;
       const title = opts.title.trim();
+      const titleFold = title.replace(/\s+/g, ' ').trim().toLowerCase();
       if (!key || !title || out.some((row) => row.key === key)) return null;
+      if (out.some((row) => row.title.replace(/\s+/g, ' ').trim().toLowerCase() === titleFold)) return null;
       const list = asList(opts.source).slice(0, 12);
       if (!list.length) return null;
       const fresh = list.filter((card) => {
         const k = cardKey(card);
         return k && !seenItems.has(k);
       });
-      let picked: any[];
-      if (opts.strict) {
-        if (fresh.length < 3) return null;
-        picked = fresh.slice(0, 12);
-      } else {
-        if (!fresh.length) return null;
-        if (fresh.length >= 3) picked = fresh.slice(0, 12);
-        else picked = [...fresh, ...list.filter((card) => seenItems.has(cardKey(card)))].slice(0, 12);
-      }
+      // Release 120: never back-fill a row with cards already shown (hero or earlier row);
+      // each game appears once on the page and a genre row needs three fresh cards.
+      if (!fresh.length) return null;
+      if (opts.strict && fresh.length < 3) return null;
+      const picked: any[] = fresh.slice(0, 12);
       const signature = picked.map(cardKey).join('|');
       if (!signature || seenOrders.has(signature)) return null;
       seenOrders.add(signature);
@@ -306,23 +323,6 @@
     return out;
   });
 
-  // The Steam-style featured block: the first card with a cover gets the big tall poster,
-  // and the next few unique cards fill the side list. Everything is drawn from the feed the
-  // page already has, so no extra request is made.
-  let heroPool = $derived.by(() => {
-    const rowItems = pageRows.flatMap((row) => row.items);
-    return uniq([popularCards, newestCards, ...rowItems]);
-  });
-  let featuredCard = $derived.by(() => {
-    const pool = heroPool as any[];
-    return pool.find((card) => Boolean(card?.cover)) ?? pool[0] ?? null;
-  });
-  let sideCards = $derived.by(() => {
-    if (!featuredCard) return [];
-    const key = cardKey(featuredCard);
-    return (heroPool as any[]).filter((card) => cardKey(card) !== key).slice(0, 5);
-  });
-
   $effect(() => {
     const next: Record<string, boolean> = {};
     for (const row of pageRows) {
@@ -364,7 +364,7 @@
   });
 
   let total = $derived(Number((feed as any)?.total ?? 0));
-  let hasAnything = $derived(pageRows.length > 0 || collections.length > 0);
+  let hasAnything = $derived(pageRows.length > 0 || collectionGroups.length > 0);
 </script>
 
 <Seo
@@ -434,7 +434,7 @@
         moreHref={row.more_href} moreLabel={txt.pagesMore} {locale} />
     {/each}
 
-    {#if collections.length}
+    {#if collectionGroups.length}
       <section class="home-collections" id="collections" aria-labelledby="collections-title">
         <header class="section-head">
           <div class="titles">
@@ -444,14 +444,14 @@
           <a class="more" href="/downloads?kind=localization">{txt.collectionsMore}</a>
         </header>
         <div class="collection-grid">
-          {#each collections as group (group.tag)}
+          {#each collectionGroups as group (group.tag)}
             <a class="collection-card" href={`/downloads?kind=localization&tag=${encodeURIComponent(String(group.tag))}`}>
               <span class="collection-covers">
                 {#each asList(group.covers).slice(0, 3) as cover, cIndex (cover + cIndex)}
                   <img src={cover} alt="" loading="lazy" decoding="async" />
                 {/each}
               </span>
-              <span class="collection-tag"><bdi dir="auto">{genreInfo(group.tag)?.label ?? group.tag}</bdi></span>
+              <span class="collection-tag"><bdi dir="auto">{genreInfo(group.tag)?.label ?? ''}</bdi></span>
               <span class="collection-count">{fa(Number(group.count || 0))} {locale === 'en' ? 'items' : 'مورد'}</span>
             </a>
           {/each}

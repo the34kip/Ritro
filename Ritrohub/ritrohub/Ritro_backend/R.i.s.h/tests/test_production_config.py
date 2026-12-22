@@ -10,7 +10,8 @@ from app.core.production import (
 def valid_config(**overrides):
     values = {
         "database_url": "postgresql+psycopg://ritro:secret@db:5432/ritro",
-        "session_days": 30,
+        "session_days": 365,
+        "session_absolute_days": 365,
         "secret_key": "a" * 48,
         "cookie_secure": True,
         "public_base_url": "https://ritrohub.ir",
@@ -115,12 +116,17 @@ def test_application_startup_refuses_sqlite_when_environment_is_production(monke
             pass
 
 
-def test_production_requires_origin_only_public_url_and_30_day_sessions():
+def test_production_requires_origin_only_public_url_and_365_day_sessions():
     errors = production_configuration_errors(valid_config(
         public_base_url="https://ritrohub.ir/subpath", session_days=14,
     ))
     assert any("HTTPS origin" in error for error in errors)
-    assert any("SESSION_DAYS must be 30" in error for error in errors)
+    assert any("SESSION_ABSOLUTE_DAYS must be 365" in error for error in errors)
+
+
+def test_production_accepts_legacy_30_day_setting_with_one_year_absolute_sessions():
+    errors = production_configuration_errors(valid_config(session_days=30, session_absolute_days=365))
+    assert not any("SESSION" in error for error in errors)
 
 
 def test_production_rejects_incomplete_postgres_url():

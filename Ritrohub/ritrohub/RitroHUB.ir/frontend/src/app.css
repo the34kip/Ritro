@@ -71,7 +71,8 @@
   --gutter:clamp(14px,3.4vw,32px);
   --tap:40px;
   --header-h:56px;
-  --dock-space:88px;
+  --dock-space:180px;
+  --dock-w:164px;
   --dock-h:96px;
   --dock-gap:14px;
 
@@ -186,20 +187,45 @@ small{font-size:var(--fs-cap)}
 .account-name{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ------------------------------------------------------------- dock ---- */
-.dock{position:fixed;left:14px;top:50%;transform:translateY(-50%);z-index:60;display:flex;align-items:flex-start;background:var(--paper)}
-.dock-list{display:flex;flex-direction:column;align-items:center;gap:var(--s2);width:64px;padding:var(--s3) 9px}
-.dock-tile{position:relative;width:44px;height:44px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:var(--surface-2);color:var(--w-72);transition:background-color .15s ease,color .15s ease,transform .16s var(--ease-out)}
-.dock-tile:hover{background:var(--surface-3);color:var(--ink)}
-.dock-tile:active{transform:scale(.94)}
-.dock-tile.is-active{background:var(--accent);color:var(--accent-ink);animation:r-pop .22s var(--ease-out)}
-.dock-tile.is-active .px-icon{filter:var(--accent-icon-filter,brightness(0))}
-.dock-ico{display:grid;place-items:center;line-height:0}
-.dock-label{display:none}
-.dock-popover{position:absolute;left:calc(100% + 10px);top:16px;min-width:164px;padding:var(--s2);display:grid;gap:2px;background:var(--paper);animation:r-drop .16s var(--ease-out) both}
+/* release 119 (APEX rail): desktop gets one long, narrow vertical side rail, edge to edge,
+   on a subtle surface step. Pixel brand at the top, search and panel icons, then every
+   section as a flat icon+text row. The active row is marked with four corner brackets and
+   its shortcut key; other rows carry no box. Colour only on hover, no shadows, no borders.
+   On a phone the dock stays the bottom bar (the mobile layer below). */
+.dock{position:fixed;left:0;top:0;bottom:0;width:var(--dock-w);z-index:60;display:flex;flex-direction:column;background:var(--surface-2)}
+.dock-rail{display:flex;flex-direction:column;gap:10px;min-height:0;height:100%;padding:14px 0 12px}
+.dock-logo{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;margin:0 auto}
+.dock-logo img{width:34px;height:34px;object-fit:contain;image-rendering:pixelated}
+.dock-quick{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;flex:none;padding-bottom:4px}
+.dock-quick-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;color:var(--w-72);transition:color .14s ease}
+.dock-quick-btn:hover,.dock-quick-btn.is-active{color:var(--ink)}
+.dock-quick-btn .px-icon{width:18px;height:18px}
+.dock-quick-btn .dock-key{display:inline-grid;position:absolute;inset-block-start:-4px;inset-inline-end:-6px;min-width:14px;height:14px;padding:0 3px;font-size:9px}
+.dock-nav{display:flex;flex-direction:column;gap:2px;flex:1;min-height:0;padding:0 8px;overflow-y:auto;scrollbar-width:none}
+.dock-nav::-webkit-scrollbar{display:none}
+.dock-tile{position:relative;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;flex:none;width:100%;min-height:34px;padding:0 10px;background:transparent;color:var(--w-72);font-size:var(--fs-meta);line-height:1.4;text-align:start;transition:color .14s ease}
+.dock-tile:hover{background:transparent;color:var(--ink)}
+.dock-tile:active{color:var(--ink)}
+.dock-tile.is-active{background:transparent;color:var(--ink);font-weight:700}
+.dock-tile.is-active:before{content:"";position:absolute;inset:0;pointer-events:none;background:
+  linear-gradient(var(--accent),var(--accent)) left top/7px 1px no-repeat,
+  linear-gradient(var(--accent),var(--accent)) left top/1px 7px no-repeat,
+  linear-gradient(var(--accent),var(--accent)) right top/7px 1px no-repeat,
+  linear-gradient(var(--accent),var(--accent)) right top/1px 7px no-repeat,
+  linear-gradient(var(--accent),var(--accent)) left bottom/7px 1px no-repeat,
+  linear-gradient(var(--accent),var(--accent)) left bottom/1px 7px no-repeat,
+  linear-gradient(var(--accent),var(--accent)) right bottom/7px 1px no-repeat,
+  linear-gradient(var(--accent),var(--accent)) right bottom/1px 7px no-repeat}
+.dock-ico{display:grid;place-items:center;line-height:0;flex:none}
+.dock-tile .px-icon,.dock-more-row .px-icon{width:18px;height:18px}
+.dock-label{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dock-key{display:none;flex:none;margin-inline-start:auto;min-width:16px;height:16px;padding:0 4px;place-items:center;background:var(--surface-3);color:var(--w-56);font-family:var(--face-body);font-size:10px;font-weight:600;line-height:1}
+.dock-tile.is-active .dock-key{display:inline-grid}
+.dock-list{display:none}
+.dock-popover{position:absolute;inset-inline-start:calc(100% + 10px);top:16px;min-width:164px;padding:var(--s2);display:grid;gap:2px;background:var(--paper)}
 .dock-more-row{display:flex;align-items:center;gap:var(--s2);min-height:38px;padding:0 10px;font-size:var(--fs-meta);color:var(--w-72);white-space:nowrap;transition:background-color .14s ease,color .14s ease}
 .dock-more-row:hover{background:var(--surface-3);color:var(--ink)}
 .dock-more-row.is-active{color:var(--ink);font-weight:700;background:var(--w-08)}
-.dock-more-row .px-icon{width:18px;height:18px}
 
 /* ----------------------------------------------------------- footer ---- */
 .site-footer{margin-top:var(--s7);padding:var(--s6) 0 var(--s5)}
@@ -246,10 +272,9 @@ small{font-size:var(--fs-cap)}
 .to-top:hover{background:var(--surface-3);color:var(--ink)}
 .to-top:active{transform:scale(.94)}
 
-/* desktop: the vertical dock floats at the left edge (14px + 64px wide), so keep
-   the page from sliding under it on common laptop widths */
+/* desktop: the dock is the side rail down the left edge, so the whole shell keeps clear of it */
 @media (hover:hover) and (pointer:fine){
-  .site-shell main{padding-left:var(--dock-space)}
+  .site-shell{padding-left:var(--dock-space)}
 }
 
 /* -------------------------------------------------------- primitives ---- */
@@ -268,7 +293,7 @@ small{font-size:var(--fs-cap)}
 .chip:hover,.tab:hover,.gallery-tab:hover{color:var(--ink);background:var(--surface-3)}
 .chip:active,.tab:active,.gallery-tab:active,.tag:active{transform:scale(.95)}
 .chip.active,.tab.active,.kind.active,.gallery-tab.is-active{background:var(--accent);color:var(--accent-ink);font-weight:700}
-.chip.active .px-icon,.kind.active .px-icon,.tab.active .px-icon,.gallery-tab.is-active .px-icon,.btn:not(.secondary) .px-icon,.dl-plate .px-icon,.plate .px-icon,.lrow-act.primary .px-icon,.part-btn.primary .px-icon,.dl-pin-btn .px-icon,.dock-tile.is-active .px-icon,.state-pill.on .px-icon,.side-link[aria-current="page"] .px-icon{filter:var(--accent-icon-filter,brightness(0))}
+.chip.active .px-icon,.kind.active .px-icon,.tab.active .px-icon,.gallery-tab.is-active .px-icon,.btn:not(.secondary) .px-icon,.dl-plate .px-icon,.plate .px-icon,.lrow-act.primary .px-icon,.part-btn.primary .px-icon,.dl-pin-btn .px-icon,.state-pill.on .px-icon,.side-link[aria-current="page"] .px-icon{filter:var(--accent-icon-filter,brightness(0))}
 .chip small,.tab small{color:inherit;opacity:.8;font-variant-numeric:tabular-nums}
 
 .field{display:grid;gap:6px;margin-bottom:var(--s3)}
@@ -462,42 +487,19 @@ img.adult-blur,.adult-blur img{filter:blur(14px) saturate(.65);transform:scale(1
 html.pro-hide-brand .site-header .brand,
 html.pro-hide-brand .site-footer .footer-brand{display:none}
 
-/* the loading screen card */
-.load-screen{position:fixed;inset:0;z-index:9999;background:var(--paper);display:grid;place-items:center;transition:opacity .3s ease;opacity:1}
-.load-screen.is-hidden{opacity:0;pointer-events:none}
-.load-video{width:min(62vw,320px);height:auto;display:block;pointer-events:none}
 
 /* --------------------------------------------------------- motion ---- */
-/* Release 107: the one motion layer. CSS-first, transform/opacity only, no layout
-   shift. Every rule here is switched off by the reduced-motion block at the bottom. */
+/* No entrance animations (release 119): pages, cards, panels, comments and rows simply
+   appear. Interaction keeps only short colour/opacity feedback. */
 :root{
   --ease-out:cubic-bezier(.22,.61,.36,1);
-  --dur-fast:140ms;
-  --dur:220ms;
 }
-
-/* scroll-reveal: the action in $lib/reveal adds .reveal and then .is-in once */
-.reveal{opacity:0}
-.reveal.is-in{opacity:1;animation:r-reveal .46s var(--ease-out) var(--reveal-delay,0ms) both}
-@keyframes r-reveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-/* page change: the layout replays this on <main> after each in-site navigation */
-.page-enter{animation:r-page .22s var(--ease-out) both}
-@keyframes r-page{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes r-pop{0%{transform:scale(.9)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
-@keyframes r-drop{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
-@keyframes r-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-/* skeleton blocks: square shimmer while a list or feed loads */
-.skeleton{display:block;background:linear-gradient(90deg,var(--surface-2) 20%,var(--surface-3) 45%,var(--surface-2) 70%);background-size:200% 100%;animation:r-shimmer 1.15s linear infinite}
+/* static loading placeholders: one quiet surface block, no shimmer */
+.skeleton{display:block;background:var(--surface-2)}
 .skeleton.line{height:14px;width:100%}
 .skeleton.line.short{width:38%}
 .skeleton.square{width:100%;aspect-ratio:2/3}
 .skeleton.box{width:100%;aspect-ratio:16/9}
-@keyframes r-shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
-/* gentle life on the hero poster and the dock tiles (hover-capable devices only) */
-@keyframes r-float{from{transform:translateY(0)}to{transform:translateY(-4px)}}
-@media (hover:hover){
-  .dock-tile:hover{transform:translateY(-2px)}
-}
 
 /* ------------------------------------------------------- mobile layer ---- */
 @media (hover:none) and (pointer:coarse){
@@ -526,12 +528,19 @@ html.pro-hide-brand .site-footer .footer-brand{display:none}
   .header-account{padding:0 10px}
 
   /* the dock becomes the bottom bar, five tiles with icon and label */
-  .dock{left:12px;right:12px;bottom:calc(var(--dock-gap) + env(safe-area-inset-bottom,0px));top:auto;transform:none;display:block;padding:0}
-  .dock-list{flex-direction:row;gap:4px;justify-content:space-between;width:100%;padding:8px 6px}
-  .dock-tile{flex:1 1 0;width:auto;min-width:0;height:var(--dock-h);gap:7px;padding:6px 2px}
+  .dock{left:12px;right:12px;bottom:calc(var(--dock-gap) + env(safe-area-inset-bottom,0px));top:auto;transform:none;display:block;width:auto;padding:0;background:var(--paper)}
+  .dock-rail{display:none}
+  .dock-list{display:flex;flex-direction:row;gap:4px;justify-content:space-between;width:100%;padding:8px 6px}
+  .dock-tile{flex:1 1 0;width:auto;min-width:0;height:var(--dock-h);flex-direction:column;justify-content:center;gap:7px;padding:6px 2px;background:var(--surface-2);text-align:center}
+  .dock-tile:hover{background:var(--surface-2)}
+  .dock-tile:active{color:var(--ink)}
+  .dock-tile.is-active{background:var(--accent);color:var(--accent-ink)}
+  .dock-tile.is-active:before{display:none}
   .dock-tile .px-icon{width:36px;height:36px}
   .dock-label{display:block;font-size:15px;line-height:1.1;font-weight:700;color:var(--w-56);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .dock-tile.is-active .dock-label{color:var(--accent-ink)}
+  .dock-tile.is-active .px-icon{filter:var(--accent-icon-filter,brightness(0))}
+  .dock-key{display:none!important}
   .dock-popover{position:fixed;left:8px;right:8px;top:auto;bottom:calc(var(--dock-h) + var(--dock-gap) + 8px + env(safe-area-inset-bottom,0px));min-width:0;grid-template-columns:repeat(2,minmax(0,1fr));max-height:min(60vh,420px);overflow:auto;padding:var(--s2);background:var(--paper)}
   .dock-more-row{min-height:48px;white-space:normal;background:var(--surface-3)}
 
@@ -611,7 +620,6 @@ html.pro-hide-brand .site-footer .footer-brand{display:none}
   .split{grid-template-columns:1fr;gap:12px}
   p,li,dd,dt,h1,h2,h3,h4,.title,.row-title,.lead{overflow-wrap:anywhere}
   .split>*{min-width:0}
-  .load-video{display:none}
 }
 
 @media (prefers-reduced-motion:reduce){
@@ -619,7 +627,5 @@ html.pro-hide-brand .site-footer .footer-brand{display:none}
   *,*:before,*:after{transition:none;animation:none}
   .ptile:hover .ptile-media img{transform:none}
   .btn:active{transform:none}
-  .load-video{display:none}
-  .reveal,.reveal.is-in{opacity:1;transform:none}
   .to-top{transform:none}
 }

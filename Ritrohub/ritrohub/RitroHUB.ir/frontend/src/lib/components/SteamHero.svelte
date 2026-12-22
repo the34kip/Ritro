@@ -13,7 +13,7 @@
   import StarRating from '$lib/components/StarRating.svelte';
   import { initialFor } from '$lib/placeholders';
   import { listingPath } from '$lib/urls';
-  import { displayTitle } from '$lib/display';
+  import { displayTitle, normalizeSize } from '$lib/display';
   import type { FeedCard } from '$lib/api';
   import { adultBlurred, adultClickReveal } from '$lib/adult.svelte';
 
@@ -52,7 +52,7 @@
   }
   const fa = (value: number) => Number(value || 0).toLocaleString(locale === 'en' ? 'en-US' : 'fa-IR');
   function sizeLabel(card: FeedCard): string {
-    if (card.file_size_label) return String(card.file_size_label);
+    if (card.file_size_label) return normalizeSize(card.file_size_label);
     if (card.version) return `${locale === 'en' ? 'v' : 'نسخه'} ${card.version}`;
     return '';
   }
@@ -158,14 +158,8 @@
   .shero-side-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s var(--ease-out)}
   .shero-side-letter{display:grid;place-items:center;width:100%;height:100%;font-family:var(--face-display);font-weight:800;font-size:var(--fs-meta);color:var(--accent)}
   .shero-side-text{display:grid;gap:1px;min-width:0}
-  .shero-side-title{font-family:var(--face-display);font-weight:700;font-size:var(--fs-cap);line-height:1.4;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color .16s ease}
+  .shero-side-title{font-family:var(--face-display);font-weight:700;font-size:var(--fs-cap);line-height:1.4;color:var(--ink);display:block;max-height:2.8em;overflow:hidden;overflow-wrap:anywhere;transition:color .16s ease}
   .shero-side-label{font-size:11px;line-height:1.5;color:var(--accent);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  @media (hover:hover) and (prefers-reduced-motion: no-preference){
-    /* a slow breath on the poster: alive, not busy; it pauses while the pointer is on the block */
-    .shero-poster{animation:sh-float 7s ease-in-out infinite alternate}
-    .shero:hover .shero-poster{animation-play-state:paused}
-  }
-  @keyframes sh-float{from{transform:translateY(0)}to{transform:translateY(-5px)}}
   @media (hover:hover){
     .shero-poster:hover img{transform:scale(1.06);filter:brightness(1.1)}
     .shero-poster:hover .shero-hover{opacity:1}

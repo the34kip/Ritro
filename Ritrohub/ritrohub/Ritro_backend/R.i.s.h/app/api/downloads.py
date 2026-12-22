@@ -585,7 +585,7 @@ def list_downloads(
         from app.models import Company
         linked_company = db.query(Company).filter(Company.slug == wanted_company).first()
         legacy_ids = []
-        for row in query.filter(DownloadListing.companies.isnot(None)).limit(TAG_SCAN_LIMIT).all():
+        for row in query.filter(DownloadListing.companies.isnot(None)).all():
             names = [str((item or {}).get("name") or "") for item in (row.companies or []) if isinstance(item, dict)]
             if any(company_service.company_slug(name) == wanted_company for name in names):
                 legacy_ids.append(int(row.id))
@@ -603,7 +603,8 @@ def list_downloads(
         # Tags, platform (from a listing's editions) and the publisher-typed size label are
         # not plain columns on every row. Filter the whole window in order, then page it, so
         # an active filter never leaves an empty page while matching rows exist further down.
-        scan = query.limit(TAG_SCAN_LIMIT).all()
+        # Release 120: filter the whole result window, not only the first 600 rows.
+        scan = query.all()
         if wanted_tag:
             scan = [row for row in scan
                     if wanted_tag in {tag_key(value) for value in (row.tags or [])}]

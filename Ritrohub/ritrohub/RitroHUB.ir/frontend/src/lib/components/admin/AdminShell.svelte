@@ -121,7 +121,7 @@
   .crumb-panel{display:inline-flex;align-items:center;gap:6px}
   .side-name .px-icon{width:15px;height:15px;vertical-align:0}
   .admin-shell{min-width:0}
-  @media(min-width:1024px){.admin-shell{padding-left:calc(var(--dock-space,88px) + var(--gutter))}}
+  @media (hover:hover) and (pointer:fine){.admin-shell{padding-left:calc(var(--dock-space,180px) + var(--gutter))}}
   .admin-layout{min-width:0}
   .admin-main{min-width:0}
   .admin-page-body{min-width:0;overflow-wrap:anywhere}

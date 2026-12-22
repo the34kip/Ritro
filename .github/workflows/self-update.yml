@@ -28,8 +28,7 @@ jobs:
         with:
           sparse-checkout: |
             .github/scripts
-            scripts/self_update.sh
-            scripts/server
+            scripts
           fetch-depth: 1
       - name: Setup SSH
         env:
@@ -45,43 +44,7 @@ jobs:
           done || true
           touch ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
-      - name: Install self-update script on server
-        env:
-          SSH_USER: ${{ secrets.SSH_USER }}
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-        run: |
-          set -e
-          SSH_OPTS="-o ConnectTimeout=20 -o IdentitiesOnly=yes -i $HOME/.ssh/id_ed25519"
-          scp -q $SSH_OPTS scripts/self_update.sh "${SSH_USER}@${SSH_HOST}:/tmp/ritro-self-update.sh"
-          scp -q $SSH_OPTS scripts/server/ritro-self-update.service "${SSH_USER}@${SSH_HOST}:/tmp/ritro-self-update.service"
-          scp -q $SSH_OPTS scripts/server/ritro-self-update.timer "${SSH_USER}@${SSH_HOST}:/tmp/ritro-self-update.timer"
-          ssh $SSH_OPTS "${SSH_USER}@${SSH_HOST}" 'set -e; mkdir -p /opt/ritro-deploy/backups; install -m 755 /tmp/ritro-self-update.sh /opt/ritro-deploy/self-update.sh; rm -f /tmp/ritro-self-update.sh; echo script-installed'
-      - name: Ensure 5-minute auto-update timer
-        if: ${{ inputs.mode == 'update' }}
-        env:
-          SSH_USER: ${{ secrets.SSH_USER }}
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-        run: |
-          set -e
-          ssh -o ConnectTimeout=20 -o IdentitiesOnly=yes -i "$HOME/.ssh/id_ed25519" "${SSH_USER}@${SSH_HOST}" "bash -s" <<'REMOTE'
-          set -e
-          touch /opt/ritro-deploy/self-update.auto
-          if [ "$(cat /proc/1/comm 2>/dev/null)" = "systemd" ] && command -v systemctl >/dev/null 2>&1; then
-            install -m 644 /tmp/ritro-self-update.service /etc/systemd/system/ritro-self-update.service
-            install -m 644 /tmp/ritro-self-update.timer /etc/systemd/system/ritro-self-update.timer
-            systemctl daemon-reload
-            systemctl enable --now ritro-self-update.timer
-            systemctl is-active ritro-self-update.timer || true
-            systemctl list-timers ritro-self-update.timer --no-pager | tail -3 || true
-          elif command -v crontab >/dev/null 2>&1; then
-            ( crontab -l 2>/dev/null | grep -v 'ritro-self-update.sh' || true; echo '*/5 * * * * /opt/ritro-deploy/self-update.sh --if-changed --cron >>/var/log/ritro-self-update.log 2>&1' ) | crontab -
-            echo "cron installed"
-          else
-            echo "no systemd or cron on server; timer not installed"
-          fi
-          rm -f /tmp/ritro-self-update.service /tmp/ritro-self-update.timer
-          REMOTE
-      - name: Run self-update
+      - name: Install script + timer and run self-update
         env:
           SSH_USER: ${{ secrets.SSH_USER }}
           SSH_HOST: ${{ secrets.SSH_HOST }}
@@ -97,6 +60,34 @@ jobs:
             ARGS="--if-changed"
             if [ "$FORCE" = "true" ]; then ARGS="--force"; fi
           fi
-          echo "mode=$MODE args=$ARGS"
-          ssh -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=40 -o IdentitiesOnly=yes -i "$HOME/.ssh/id_ed25519" \
-            "${SSH_USER}@${SSH_HOST}" "/opt/ritro-deploy/self-update.sh $ARGS </dev/null"
+          INSTALL_TIMER=0
+          if [ "$MODE" = "update" ]; then INSTALL_TIMER=1; fi
+          SELF_UPDATE_B64=$(base64 -w0 scripts/self_update.sh)
+          SERVICE_B64=$(base64 -w0 scripts/server/ritro-self-update.service)
+          TIMER_B64=$(base64 -w0 scripts/server/ritro-self-update.timer)
+          echo "mode=$MODE args=$ARGS install_timer=$INSTALL_TIMER"
+          ssh -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=40 -o IdentitiesOnly=yes -i "$HOME/.ssh/id_ed25519" \
+            "${SSH_USER}@${SSH_HOST}" "bash -s" <<EOF
+          set -e
+          mkdir -p /opt/ritro-deploy/backups
+          printf '%s' '$SELF_UPDATE_B64' | base64 -d > /opt/ritro-deploy/self-update.sh
+          chmod 755 /opt/ritro-deploy/self-update.sh
+          if [ '$INSTALL_TIMER' = '1' ]; then
+            printf '%s' '$SERVICE_B64' | base64 -d > /etc/systemd/system/ritro-self-update.service
+            printf '%s' '$TIMER_B64' | base64 -d > /etc/systemd/system/ritro-self-update.timer
+            touch /opt/ritro-deploy/self-update.auto
+            if [ "$(cat /proc/1/comm 2>/dev/null)" = "systemd" ] && command -v systemctl >/dev/null 2>&1; then
+              systemctl daemon-reload
+              systemctl enable --now ritro-self-update.timer
+              systemctl is-active ritro-self-update.timer || true
+              systemctl list-timers ritro-self-update.timer --no-pager | tail -3 || true
+            elif command -v crontab >/dev/null 2>&1; then
+              ( crontab -l 2>/dev/null | grep -v 'ritro-self-update.sh' || true; echo '*/5 * * * * /opt/ritro-deploy/self-update.sh --if-changed --cron >>/var/log/ritro-self-update.log 2>&1' ) | crontab -
+              echo "cron installed"
+            else
+              echo "no systemd or cron on server; timer not installed"
+            fi
+          fi
+          echo "script-installed sha=$(sha256sum /opt/ritro-deploy/self-update.sh | cut -c1-12)"
+          /opt/ritro-deploy/self-update.sh $ARGS </dev/null
+          EOF

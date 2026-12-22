@@ -11,6 +11,7 @@
    */
   import SteamHero from '$lib/components/SteamHero.svelte';
   import RecentViews from '$lib/components/RecentViews.svelte';
+  import GlassHub from '$lib/components/GlassHub.svelte';
   import SteamRow from '$lib/components/SteamRow.svelte';
   import Seo from '$lib/components/Seo.svelte';
   import { api, defaultSiteContent, siteLinks, type Feed, type SiteContent } from '$lib/api';
@@ -364,6 +365,23 @@
   });
 
   let total = $derived(Number((feed as any)?.total ?? 0));
+  let heroStats = $derived.by(() => {
+    const list: { label: string; value: number }[] = [];
+    if (total > 0) list.push({ label: locale === 'en' ? 'entries' : 'مورد', value: total });
+    const gameRow = kinds.find((item: any) => item?.kind === 'game' || item?.kind === 'featured');
+    if (gameRow && Number(gameRow.count || 0) > 0) list.push({ label: locale === 'en' ? 'games' : 'بازی', value: Number(gameRow.count) });
+    const locRow = kinds.find((item: any) => item?.kind === 'localization');
+    if (locRow && Number(locRow.count || 0) > 0) list.push({ label: locale === 'en' ? 'localizations' : 'فارسی‌ساز', value: Number(locRow.count) });
+    const modRow = kinds.find((item: any) => item?.kind === 'mod');
+    if (modRow && Number(modRow.count || 0) > 0) list.push({ label: locale === 'en' ? 'mods' : 'مود', value: Number(modRow.count) });
+    return list.slice(0, 4);
+  });
+  let wallItems = $derived.by(() =>
+    uniq([...newestCards, ...popularCards, ...pageRows.flatMap((row) => row.items)])
+      .filter((card: any) => card && card.slug)
+      .slice(0, 48)
+      .map((card: any) => ({ ...card, href: listingPath(card) }))
+  );
   let hasAnything = $derived(pageRows.length > 0 || collectionGroups.length > 0);
 </script>
 
@@ -385,11 +403,18 @@
 />
 
 <div class="page-wrap home-page">
-  <header class="page-head">
-    <span class="eyebrow">{txt.headEyebrow}</span>
-    <h1>{txt.headTitle}</h1>
-    <p class="lead">{txt.headLead}</p>
-  </header>
+  <GlassHub
+    mode="full"
+    {locale}
+    eyebrow={txt.headEyebrow}
+    title={txt.headTitle}
+    lead={txt.headLead}
+    stats={heroStats}
+    items={wallItems}
+    kinds={kinds}
+    wallEyebrow="RITRO / WALL"
+    wallTitle={locale === 'en' ? 'Cover wall' : 'دیوار کاورها'}
+  />
 
   {#if kinds.length || genreChips.length || tags.length}
     <nav class="home-chips" aria-label={txt.categoriesLabel}>

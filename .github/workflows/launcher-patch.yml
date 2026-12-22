@@ -17,6 +17,21 @@ jobs:
       - uses: actions/checkout@v4
       - name: Apply Steam UI patch
         run: python3 scripts/apply_steam_ui.py
+      - name: Fix store hero y mutability
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("Launcher/src/steamui.rs")
+          t = p.read_text(encoding="utf-8")
+          old = "    ) -> (f32, Option<(i64, String)>) {\n        if self.search_mode {"
+          new = "    ) -> (f32, Option<(i64, String)>) {\n        let mut y = y;\n        if self.search_mode {"
+          if new not in t:
+              assert old in t, "anchor missing"
+              p.write_text(t.replace(old, new, 1), encoding="utf-8")
+              print("steamui y mut fixed")
+          else:
+              print("already fixed")
+          PY
       - name: Commit launcher source changes
         run: |
           git config user.name "pally-launcher"

@@ -235,8 +235,10 @@ def _create_draft_from_steam(db: Session, actor: User, appid: int, lookup: dict,
     # Par30Games pages carry a Persian description, requirements and versioned download
     # links; merge them when the page can be read (failure leaves Steam's own data).
     post: dict = {}
-    if str(match.get("site_key") or "") == "par30games" or steam_crawl.is_par30_url(post_url):
-        post = steam_crawl.par30_page_info(post_url)
+    try:
+        post = steam_crawl.page_info(post_url, str(match.get("site_key") or ""))
+    except Exception:
+        post = {}
     post_description = str(post.get("description") or "").strip()
     if post_description:
         description = link_import.clip(post_description, 600)
@@ -306,7 +308,7 @@ def _create_draft_from_steam(db: Session, actor: User, appid: int, lookup: dict,
         label = clip_words(base, 60 - len(suffix)) + suffix
         parts.append({"label": label, "url": part_url})
     if not parts:
-        parts = [{"label": clip_words(f"دانلود از {site_name}", 60), "url": post_url}]
+        return None
     meta = post.get("metadata") if isinstance(post.get("metadata"), dict) else {}
     file_size = str(meta.get("file_size") or "").strip()[:40]
     version = str(post.get("version") or "").strip()[:40]
@@ -348,7 +350,7 @@ def _worker(actor_id: int | None, run_db_id: int, options: dict,
             stop_event: threading.Event, trigger: str) -> None:
     db = SessionLocal()
     counts = {"total": 0, "processed": 0, "created": 0, "skipped": 0,
-              "failed": 0, "no_match": 0, "already": 0}
+              "failed": 0, "no_match": 0, "already": 0, "no_download": 0}
     items: list[dict] = []
     errors: list[str] = []
     sites_report: list[dict] = []
@@ -541,6 +543,15 @@ def _worker(actor_id: int | None, run_db_id: int, options: dict,
                     continue
                 draft = _create_draft_from_steam(db, actor, effective_appid, lookup, match,
                                                  build_cover=build_cover)
+                if draft is None:
+                    counts["skipped"] += 1
+                    counts["no_download"] = int(counts.get("no_download") or 0) + 1
+                    add_error(f"{title}: لینک دانلود زنده پیدا نشد")
+                    save_run()
+                    if delay > 0 and stop_event.wait(delay):
+                        stopped = True
+                        break
+                    continue
                 counts["created"] += 1
                 steam_crawl.add_to_dedupe_index(index, appid=effective_appid, title=draft.title,
                                                 urls=[post_url])
@@ -630,7 +641,7 @@ def start_run(db: Session, actor_id: int | None, *, options: dict | None = None,
         started_at=_now(),
         payload={
             "counts": {"total": 0, "processed": 0, "created": 0,
-                       "skipped": 0, "failed": 0, "no_match": 0, "already": 0},
+                       "skipped": 0, "failed": 0, "no_match": 0, "already": 0, "no_download": 0},
             "current": "", "items": [], "errors": [], "sites": [],
             "options": dict(opts), "trigger": trigger, "error": "",
         },

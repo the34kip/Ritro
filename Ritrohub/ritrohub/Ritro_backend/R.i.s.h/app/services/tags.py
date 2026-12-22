@@ -467,3 +467,35 @@ def clear_pending_for(db: Session, tag: Tag) -> int:
         row.tags_pending = keep_pending
         changed += 1
     return changed
+
+
+def merge_bilingual_listings(db: Session, *, dry_run: bool = False) -> dict:
+    """Rewrite every listing's tags through dedupe_tags (Indie/ایندی -> one label).
+
+    Registry rows that become unused are then merged/deleted by purge_unused_tags.
+    Returns {"listings_changed", "tags_changed"}.
+    """
+    from app.services.downloads import recount_tags as _recount  # noqa: F401
+    changed_listings = 0
+    changed_tags = 0
+    for row in db.query(DownloadListing).limit(SCAN_LIMIT).all():
+        touched = False
+        for field in ("tags", "tags_pending"):
+            values = list(getattr(row, field) or [])
+            if not values:
+                continue
+            merged = dedupe_tags(values)
+            if merged != values:
+                changed_tags += len(values) - len(merged) if len(merged) < len(values) else 0
+                changed_listings += 0 if touched else 1
+                touched = True
+                if not dry_run:
+                    setattr(row, field, merged)
+    if changed_listings and not dry_run:
+        db.flush()
+        try:
+            recount_tags(db, names=None, purge_grace_hours=0.0)
+        except Exception:
+            pass
+    return {"listings_changed": changed_listings, "tags_changed": changed_tags, "dry_run": bool(dry_run)}
+

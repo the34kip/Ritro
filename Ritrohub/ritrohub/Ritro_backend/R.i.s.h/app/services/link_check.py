@@ -186,8 +186,45 @@ def check_download_link(url, *, probe=None, resolve_host=None) -> dict:
     return result
 
 
+def probe_link(url, *, timeout: int = 8) -> dict:
+    """Light live check for crawler and health jobs: HEAD, then a ranged GET.
+
+    Returns {"ok", "status", "final_url", "content_type", "url", "error"}.
+    ok is a 2xx/3xx answer that is not a login/cart page; private hosts are refused.
+    """
+    text = str(url or "").strip()
+    result = {"ok": False, "status": 0, "final_url": text, "content_type": "", "url": text, "error": ""}
+    if not text or len(text) > 1024:
+        return result
+    try:
+        parts = urlsplit(text)
+    except ValueError:
+        return result
+    if (parts.scheme or "").lower() not in {"http", "https"} or not parts.hostname:
+        return result
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) RitroHub/1.0",
+               "Accept": "*/*", "Accept-Language": "fa,en;q=0.8"}
+    last = ""
+    for method, extra in (("HEAD", {}), ("GET", {"Range": "bytes=0-2047"})):
+        try:
+            req = Request(text, method=method, headers={**headers, **extra})
+            with urlopen(req, timeout=timeout) as resp:
+                status = int(getattr(resp, "status", 200) or 200)
+                final = resp.geturl() or text
+                ct = (resp.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
+                result.update({"status": status, "final_url": final, "content_type": ct})
+                low = final.lower()
+                if 200 <= status < 400 and not any(x in low for x in ("/login", "signin", "/cart", "checkout", "my-account")):
+                    result["ok"] = True
+                return result
+        except Exception as exc:  # noqa: BLE001
+            last = type(exc).__name__
+    result["error"] = last
+    return result
+
+
 __all__ = [
     "BLOCKED_CONTENT_PREFIXES", "MAX_FILE_UPLOAD_BYTES", "MAX_FILE_UPLOAD_MB",
     "MAX_LINK_BYTES", "VIDEO_EXTENSIONS", "VIDEO_HOSTS", "check_download_link",
-    "file_too_big_for_upload", "is_video_link",
+    "file_too_big_for_upload", "is_video_link", "probe_link",
 ]

@@ -603,3 +603,104 @@ __all__ = [
     "scheduler_decision", "search_iranian_sites", "search_url_for", "site_public",
     "squeeze_steam_list", "steam_popular_appids", "title_score", "window_allows",
 ]
+
+
+def extract_download_links(raw, content_type: str = "", base_url: str = "", *, limit: int = 5) -> list[dict]:
+    """Live-checked download parts from a matched post page (generic adapter)."""
+    from urllib.parse import urljoin, urlsplit
+    from app.services import link_import, link_check
+    text = link_import.decode_html(raw or b"", content_type or "")
+    parsed = link_import.parse_html(raw or b"", content_type or "", base_url or "")
+    cands: list[tuple[str, str]] = []
+    for anchor in parsed.get("anchors") or []:
+        href = str(anchor.get("href") or "").strip()
+        if href:
+            cands.append((urljoin(base_url or "", href), str(anchor.get("text") or "")))
+    import re as _re
+    for m in _re.finditer(r'<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', text or "", _re.I | _re.S):
+        label = _re.sub(r"<[^>]+>", " ", m.group(2))
+        cands.append((urljoin(base_url or "", m.group(1)), " ".join(label.split())[:80]))
+    host0 = (urlsplit(base_url or "").hostname or "").lower().replace("www.", "")
+    scored, seen = [], set()
+    for full, label in cands:
+        low = full.lower()
+        if not low.startswith(("http://", "https://")) or low.endswith((".jpg", ".jpeg", ".png", ".webp", ".gif", ".css", ".js", ".svg", ".mp4")):
+            continue
+        if any(x in low for x in ("wp-login", "add-to-cart", "wp-json", "/feed", "instagram.com", "facebook.com", "twitter.com", "t.me/share", "youtube.com", "aparat.com", "google.com")):
+            continue
+        if normalize_site_url(full) == normalize_site_url(base_url or ""):
+            continue
+        h = (urlsplit(full).hostname or "").lower()
+        score = 0
+        if any(d in h for d in ("drive.google", "mediafire", "mega.nz", "dropbox", "dl.", "download", "cdn", "s3.", "storage", "upload", "file", "pgupgame", "dlget", "dlhas", "mehrfile", "archive.org", "daramet", "pirategames", "farsroid", "soft98")):
+            score += 5
+        if any(low.split("?")[0].endswith(e) for e in (".zip", ".rar", ".7z", ".apk", ".iso", ".part", ".bin")):
+            score += 4
+        if _re.search(r"(دانلود|Download|\bDL\b|پارت|قسمت|Direct)", label or "", _re.I):
+            score += 3
+        if _re.search(r"(/download|/dl/|/dl\.|\?dl=|/get/|/file/|/go/|/redirect|/f/|/downloads/)", (urlsplit(full).path or "").lower()):
+            score += 3
+        if h == host0 and score < 3:
+            score = 0
+        if score <= 0:
+            continue
+        key = normalize_site_url(full)
+        if key in seen:
+            continue
+        seen.add(key)
+        scored.append((score, full, label))
+    scored.sort(key=lambda x: -x[0])
+    parts: list[dict] = []
+    for _score, full, label in scored[:14]:
+        res = link_check.probe_link(full) if hasattr(link_check, "probe_link") else {"ok": False}
+        if not res.get("ok"):
+            continue
+        parts.append({"label": (label or "دانلود مستقیم")[:54], "url": full})
+        if len(parts) >= max(1, int(limit or 5)):
+            break
+    return parts
+
+
+def page_info(url: str, site_key: str = "", *, fetch_page=None) -> dict:
+    """Read one matched post page (Par30 / GameQ / P30Day / generic): description + live parts.
+
+    Never raises: an unreadable page comes back as ``{}``.
+    """
+    from app.services import link_import
+    if fetch_page is None:
+        fetch_page = link_import.fetch_page
+    try:
+        raw, content_type, final_url = fetch_page(url)
+    except Exception:
+        return {}
+    final_url = final_url or url
+    if not raw:
+        return {}
+    post: dict = {}
+    try:
+        if is_par30_url(url):
+            post = link_import.read_par30_post(raw, content_type, final_url)
+    except Exception:
+        post = {}
+    if not post:
+        try:
+            key = str(site_key or "")
+            if key == "gameq":
+                g = link_import.read_gameq_post(raw, content_type, final_url)
+                post = {"title": g.get("title") or "", "description": g.get("description") or g.get("summary") or "",
+                        "body": g.get("body") or "", "tags": g.get("tags") or []}
+            else:
+                parsed = link_import.parse_html(raw, content_type, final_url)
+                post = {"title": parsed.get("title") or "", "description": parsed.get("description") or parsed.get("summary") or "",
+                        "body": parsed.get("body") or parsed.get("description") or "", "tags": parsed.get("tags") or []}
+        except Exception:
+            post = {}
+    if not post:
+        return {}
+    if not post.get("download_parts"):
+        try:
+            post["download_parts"] = extract_download_links(raw, content_type, final_url)
+        except Exception:
+            post["download_parts"] = []
+    return post
+

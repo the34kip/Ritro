@@ -1,0 +1,30 @@
+name: launcher-patch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: launcher-patch
+  cancel-in-progress: false
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply Steam UI patch
+        run: python3 scripts/apply_steam_ui.py
+      - name: Commit launcher source changes
+        run: |
+          git config user.name "pally-launcher"
+          git config user.email "pally-launcher@users.noreply.github.com"
+          git add Launcher/src
+          if git diff --cached --quiet; then
+            echo "launcher source already up to date"
+          else
+            git commit -m "feat(launcher): Steam-like shell, library home, store hero, profile and community pages"
+            git push origin HEAD:main || (git pull --rebase origin main && git push origin HEAD:main)
+          fi

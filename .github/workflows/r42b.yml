@@ -42,9 +42,10 @@ jobs:
         run: |
           set -uo pipefail
           test -f "tools/r42/${SCRIPT}.py" || { echo "missing script"; exit 1; }
-          timeout 30 scp -o ConnectTimeout=20 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "tools/r42/${SCRIPT}.py" "${SSH_USER}@${SSH_HOST}:/tmp/r42_${SCRIPT}.py"
+          for i in 1 2 3 4 5; do timeout 45 ssh -o ConnectTimeout=25 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" "cat > /tmp/r42_${SCRIPT}.py" < "tools/r42/${SCRIPT}.py" && break || sleep 5; done
           set +e
-          timeout 600 ssh -o ConnectTimeout=20 -o ServerAliveInterval=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" "docker cp /tmp/r42_${SCRIPT}.py ritro1-api-1:/tmp/r42_${SCRIPT}.py && docker exec -w /app ritro1-api-1 python /tmp/r42_${SCRIPT}.py; rc=\$?; docker exec ritro1-api-1 rm -f /tmp/r42_${SCRIPT}.py; exit \$rc" > /tmp/r42_out.txt 2>&1
+          timeout 600 ssh -o ConnectTimeout=20 -o ServerAliveInterval=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" \
+            "docker cp /tmp/r42_${SCRIPT}.py ritro1-api-1:/tmp/r42_${SCRIPT}.py && docker exec -w /app ritro1-api-1 python /tmp/r42_${SCRIPT}.py; rc=\$?; docker exec ritro1-api-1 rm -f /tmp/r42_${SCRIPT}.py; exit \$rc" > /tmp/r42_out.txt 2>&1
           RC=$?
           set -e
           printf 'rc=%s\n' "$RC" >> /tmp/r42_out.txt

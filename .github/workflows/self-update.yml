@@ -67,14 +67,14 @@ jobs:
           TIMER_B64=$(base64 -w0 scripts/server/ritro-self-update.timer)
           echo "mode=$MODE args=$ARGS install_timer=$INSTALL_TIMER"
           ssh -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=40 -o IdentitiesOnly=yes -i "$HOME/.ssh/id_ed25519" \
-            "${SSH_USER}@${SSH_HOST}" "bash -s" <<EOF
+            "${SSH_USER}@${SSH_HOST}" "SELF_UPDATE_B64='$SELF_UPDATE_B64' SERVICE_B64='$SERVICE_B64' TIMER_B64='$TIMER_B64' INSTALL_TIMER='$INSTALL_TIMER' ARGS='$ARGS' bash -s" <<'REMOTE'
           set -e
           mkdir -p /opt/ritro-deploy/backups
-          printf '%s' '$SELF_UPDATE_B64' | base64 -d > /opt/ritro-deploy/self-update.sh
+          printf '%s' "$SELF_UPDATE_B64" | base64 -d > /opt/ritro-deploy/self-update.sh
           chmod 755 /opt/ritro-deploy/self-update.sh
-          if [ '$INSTALL_TIMER' = '1' ]; then
-            printf '%s' '$SERVICE_B64' | base64 -d > /etc/systemd/system/ritro-self-update.service
-            printf '%s' '$TIMER_B64' | base64 -d > /etc/systemd/system/ritro-self-update.timer
+          if [ "$INSTALL_TIMER" = "1" ]; then
+            printf '%s' "$SERVICE_B64" | base64 -d > /etc/systemd/system/ritro-self-update.service
+            printf '%s' "$TIMER_B64" | base64 -d > /etc/systemd/system/ritro-self-update.timer
             touch /opt/ritro-deploy/self-update.auto
             if [ "$(cat /proc/1/comm 2>/dev/null)" = "systemd" ] && command -v systemctl >/dev/null 2>&1; then
               systemctl daemon-reload
@@ -90,4 +90,4 @@ jobs:
           fi
           echo "script-installed sha=$(sha256sum /opt/ritro-deploy/self-update.sh | cut -c1-12)"
           /opt/ritro-deploy/self-update.sh $ARGS </dev/null
-          EOF
+          REMOTE

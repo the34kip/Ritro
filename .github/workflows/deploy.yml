@@ -9,6 +9,7 @@ on:
       - "scripts/apply_sync.py"
       - "scripts/apply_paid.py"
       - "scripts/apply_paid.b64"
+      - "scripts/self_update.sh"
       - "scripts/deploy.sh"
       - ".github/workflows/deploy.yml"
   workflow_dispatch:
@@ -132,45 +133,26 @@ jobs:
             return 1
           }
           rssh() { ssh -S "$SOCK" -o ConnectTimeout=15 "$SSH_USER@$SSH_HOST" "$@"; }
-          sync_dir() {
-            local src="$1" dst="$2" attempt
-            for attempt in 1 2 3 4 5 6; do
-              ensure_master || true
-              if rsync -az --delete --timeout=120 -e "ssh -S $SOCK -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=8 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519" "$src" "$SSH_USER@$SSH_HOST:$dst"; then
-                echo "rsynced $src -> $dst (attempt $attempt)"; return 0
-              fi
-              echo "rsync $src failed (attempt $attempt), retrying in 10s"; sleep 10
-            done
-            return 1
-          }
           HELPER
           source /tmp/ritro-ssh-helper.sh
           ensure_master
-      - name: Sync backend
+      - name: Install self-update script
         run: |
           source /tmp/ritro-ssh-helper.sh
           ensure_master
-          sync_dir Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/ /opt/ritro-deploy/app/
-          sync_dir Ritrohub/ritrohub/Ritro_backend/R.i.s.h/alembic/ /opt/ritro-deploy/alembic/
-          sync_dir Ritrohub/ritrohub/Ritro_backend/R.i.s.h/scripts/ /opt/ritro-deploy/scripts/
-      - name: Sync frontend
-        run: |
-          source /tmp/ritro-ssh-helper.sh
-          ensure_master
-          sync_dir Ritrohub/ritrohub/RitroHUB.ir/frontend/src/ /opt/ritro-deploy/frontend-src/
-          sync_dir Ritrohub/ritrohub/RitroHUB.ir/frontend/static/ /opt/ritro-deploy/frontend-static/
-      - name: Sync deploy script
-        run: |
-          source /tmp/ritro-ssh-helper.sh
-          ensure_master
-          sync_dir scripts/deploy.sh /opt/ritro-deploy/deploy.sh
-      - name: Apply on server
+          SELF_UPDATE_B64=$(base64 -w0 scripts/self_update.sh)
+          for attempt in 1 2 3; do
+            if rssh "printf '%s' '$SELF_UPDATE_B64' | base64 -d > /opt/ritro-deploy/self-update.sh && chmod 755 /opt/ritro-deploy/self-update.sh && mkdir -p /opt/ritro-deploy/backups"; then exit 0; fi
+            echo "install attempt $attempt failed"; sleep 5
+          done
+          exit 1
+      - name: Self-update on server (git pull + build + restart)
         run: |
           source /tmp/ritro-ssh-helper.sh
           ensure_master
           for attempt in 1 2 3; do
-            if rssh 'chmod +x /opt/ritro-deploy/deploy.sh && bash /opt/ritro-deploy/deploy.sh </dev/null'; then exit 0; fi
-            echo "apply attempt $attempt failed"; sleep 10
+            if rssh '/opt/ritro-deploy/self-update.sh --if-changed </dev/null'; then exit 0; fi
+            echo "self-update attempt $attempt failed"; sleep 10
           done
           exit 1
       - name: Verify on server
@@ -180,6 +162,8 @@ jobs:
           rssh '
             echo "== containers ==";
             docker ps --format "{{.Names}} {{.Status}}" | grep -E "ritro1-(api|web)" || true;
+            echo "== self-update state ==";
+            cat /opt/ritro-deploy/self-update.state 2>/dev/null || true;
             echo "== source files ==";
             ls -l /opt/ritro1/ritrohub/RitroHUB.ir/frontend/src/lib/components/SteamHero.svelte \
                   /opt/ritro1/ritrohub/RitroHUB.ir/frontend/static/assets/brand/ritrohub-cat.png \

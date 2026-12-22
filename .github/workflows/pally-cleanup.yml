@@ -1,0 +1,68 @@
+name: pally-cleanup
+on:
+  workflow_dispatch:
+    inputs:
+      cmd:
+        description: "Shell command to run on the RitroHub server over SSH"
+        required: true
+      timeout_sec:
+        description: "Timeout in seconds (5-600, default 120)"
+        required: false
+        default: "120"
+permissions:
+  contents: read
+concurrency:
+  group: pally-cleanup-ritro
+  cancel-in-progress: false
+jobs:
+  cmd:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+          fetch-depth: 1
+      - name: Setup SSH
+        env:
+          KEY_B64: ${{ secrets.SSH_PRIVATE_KEY_B64 }}
+          KEY_RAW: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          set -e
+          mkdir -p ~/.ssh
+          python3 .github/scripts/setup_ssh.py
+          for i in 1 2 3 4 5 6; do
+            ssh-keyscan -T 10 -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && break || sleep 5
+          done || true
+          touch ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+      - name: Run command on server
+        env:
+          CMD_TEXT: ${{ inputs.cmd }}
+          TIMEOUT_SEC: ${{ inputs.timeout_sec }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          set -uo pipefail
+          CMD_B64=$(printf '%s' "$CMD_TEXT" | base64 -w0)
+          T=$(printf '%s' "${TIMEOUT_SEC:-120}" | tr -cd '0-9')
+          [ -z "$T" ] && T=120
+          if [ "$T" -lt 5 ]; then T=5; fi
+          if [ "$T" -gt 600 ]; then T=600; fi
+          OUT=/tmp/pally_cmd_out.txt
+          set +e
+          ssh -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=8 -o IdentitiesOnly=yes -i "$HOME/.ssh/id_ed25519" \
+            "${SSH_USER}@${SSH_HOST}" "CMD_B64='$CMD_B64' TIMEOUT_SEC='$T' bash -s" > "$OUT" 2>&1 <<'REMOTE'
+          set -uo pipefail
+          CMD=$(printf '%s' "$CMD_B64" | base64 -d)
+          echo "== server: $(hostname) $(date -u +%FT%TZ)"
+          timeout --kill-after=5 "$TIMEOUT_SEC" bash -lc "$CMD"
+          rc=$?
+          echo "== exit code: $rc"
+          exit "$rc"
+          REMOTE
+          RC=$?
+          set -e
+          head -c 60000 "$OUT"
+          exit $RC

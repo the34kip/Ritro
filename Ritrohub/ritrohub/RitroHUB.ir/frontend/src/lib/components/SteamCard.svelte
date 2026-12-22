@@ -16,7 +16,6 @@
   import { displayTitle } from '$lib/display';
   import type { FeedCard } from '$lib/api';
   import { adultBlurred, adultClickReveal } from '$lib/adult.svelte';
-  import { reveal } from '$lib/reveal';
 
   let {
     card,
@@ -63,7 +62,7 @@
   let hasRating = $derived(Number(card.rating_count ?? 0) > 0 && Number(card.rating_avg ?? 0) > 0);
 </script>
 
-<article class="scard" use:reveal={Math.min(index, 5) * 55}>
+<article class="scard">
   <a class="scard-capsule" class:adult-host={adultHidden} href={href} tabindex="-1" aria-hidden="true" title={title}
      onclick={(event) => adultClickReveal(card.is_adult, card.cover, event)}>
     {#if coverOk}
@@ -134,15 +133,12 @@
     .scard:hover .scard-capsule img{transform:scale(1.06);filter:brightness(1.1)}
     .scard:hover .scard-capsule:after{opacity:1}
     .scard:hover .scard-title{color:var(--accent)}
-    .scard:hover .scard-rating{animation:sc-pop .32s var(--ease-out)}
     .scard:hover .scard-edge{transform:scaleX(1)}
     .scard:hover .scard-hover{opacity:1}
   }
-  @keyframes sc-pop{0%{transform:scale(1)}45%{transform:scale(1.14)}100%{transform:scale(1)}}
   @media (prefers-reduced-motion:reduce){
     .scard,.scard-capsule,.scard-capsule:after,.scard-capsule img,.scard-hover,.scard-edge,.scard-title{transition:none}
     .scard:hover .scard-capsule img{transform:none}
-    .scard:hover .scard-rating{animation:none}
     .scard:active .scard-capsule{transform:none}
   }
 </style>

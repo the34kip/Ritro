@@ -160,12 +160,6 @@
   .shero-side-text{display:grid;gap:1px;min-width:0}
   .shero-side-title{font-family:var(--face-display);font-weight:700;font-size:var(--fs-cap);line-height:1.4;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color .16s ease}
   .shero-side-label{font-size:11px;line-height:1.5;color:var(--accent);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  @media (hover:hover) and (prefers-reduced-motion: no-preference){
-    /* a slow breath on the poster: alive, not busy; it pauses while the pointer is on the block */
-    .shero-poster{animation:sh-float 7s ease-in-out infinite alternate}
-    .shero:hover .shero-poster{animation-play-state:paused}
-  }
-  @keyframes sh-float{from{transform:translateY(0)}to{transform:translateY(-5px)}}
   @media (hover:hover){
     .shero-poster:hover img{transform:scale(1.06);filter:brightness(1.1)}
     .shero-poster:hover .shero-hover{opacity:1}

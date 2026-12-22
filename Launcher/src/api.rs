@@ -241,6 +241,7 @@ pub struct Card {
     pub format: String,
     pub tags: Vec<String>,
     pub download_count: i64,
+    pub steam_appid: i64,
     pub is_adult: bool,
 }
 
@@ -284,6 +285,7 @@ impl Card {
             format: vs(v, "file_format"),
             tags,
             download_count: vi(v, "download_count"),
+            steam_appid: vi(v, "steam_appid"),
             is_adult: vb(v, "is_adult"),
         }
     }

@@ -6,10 +6,12 @@ mod api;
 mod covers;
 mod detect;
 mod download;
+mod gamecfg;
 mod install;
 mod library;
 mod shaping;
 mod steam;
+mod steamui;
 mod store;
 
 use api::{ApiClient, Card, Detail, FeedData, Part, UserInfo};
@@ -23,8 +25,8 @@ use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-const TOP_H: f32 = 64.0;
-const DOCK_W: f32 = 72.0;
+const TOP_H: f32 = 48.0;
+const DOCK_W: f32 = 64.0;
 const PAD: f32 = 16.0;
 const APP_VERSION: &str = match option_env!("RITRO_BUILD_VERSION") { Some(v) => v, None => "1.0.0" };
 // Release 105 tiles: a 2:3 portrait cover with title and meta lines under it.
@@ -70,16 +72,16 @@ impl Palette {
         let [r, g, b] = parse_hex(hex);
         let lum = 0.299 * r as f32 + 0.587 * g as f32 + 0.114 * b as f32;
         Palette {
-            // Fluent dark (mica-like) surfaces with the site accent on top.
-            bg: Color32::from_rgb(0x0f, 0x0f, 0x0f),
-            surface: Color32::from_rgb(0x19, 0x19, 0x19),
-            surface2: Color32::from_rgb(0x23, 0x23, 0x23),
-            hover: Color32::from_rgb(0x2f, 0x2f, 0x2f),
+            // Glass Dusk: matte black, #0b0b0b/#121212 surfaces, accent on top.
+            bg: Color32::from_rgb(0x00, 0x00, 0x00),
+            surface: Color32::from_rgb(0x0b, 0x0b, 0x0b),
+            surface2: Color32::from_rgb(0x12, 0x12, 0x12),
+            hover: Color32::from_rgb(0x1c, 0x1c, 0x1c),
             title: Color32::from_rgb(255, 255, 255),
-            text: Color32::from_rgb(0xd6, 0xd6, 0xd6),
-            muted: Color32::from_rgb(0x9c, 0x9c, 0x9c),
-            faint: Color32::from_rgb(0x6c, 0x6c, 0x6c),
-            line: Color32::from_rgb(0x2c, 0x2c, 0x2c),
+            text: Color32::from_rgb(0xc9, 0xc9, 0xc9),
+            muted: Color32::from_rgb(0x8f, 0x8f, 0x8f),
+            faint: Color32::from_rgb(0x58, 0x58, 0x58),
+            line: Color32::from_rgb(0x1e, 0x1e, 0x1e),
             accent: Color32::from_rgb(r, g, b),
             accent_ink: if lum > 150.0 { Color32::from_rgb(0, 0, 0) } else { Color32::from_rgb(255, 255, 255) },
         }
@@ -115,13 +117,13 @@ fn apply_style(ctx: &egui::Context, pal: &Palette) {
     vis.widgets.active.weak_bg_fill = pal.accent;
     vis.widgets.active.bg_stroke = Stroke::NONE;
     vis.widgets.active.fg_stroke = Stroke::new(1.0, pal.accent_ink);
-    vis.window_rounding = egui::Rounding::same(10.0);
-    vis.menu_rounding = egui::Rounding::same(8.0);
-    vis.widgets.inactive.rounding = egui::Rounding::same(6.0);
-    vis.widgets.hovered.rounding = egui::Rounding::same(6.0);
-    vis.widgets.active.rounding = egui::Rounding::same(6.0);
-    vis.widgets.noninteractive.rounding = egui::Rounding::same(6.0);
-    vis.widgets.open.rounding = egui::Rounding::same(6.0);
+    vis.window_rounding = egui::Rounding::same(0.0);
+    vis.menu_rounding = egui::Rounding::same(0.0);
+    vis.widgets.inactive.rounding = egui::Rounding::same(0.0);
+    vis.widgets.hovered.rounding = egui::Rounding::same(0.0);
+    vis.widgets.active.rounding = egui::Rounding::same(0.0);
+    vis.widgets.noninteractive.rounding = egui::Rounding::same(0.0);
+    vis.widgets.open.rounding = egui::Rounding::same(0.0);
     ctx.all_styles_mut(|style| style.visuals = vis.clone());
     ctx.style_mut(|style| {
         style.spacing.item_spacing = vec2(8.0, 8.0);
@@ -284,10 +286,7 @@ fn button(
         BtnStyle::Ghost => (if hovered { pal.hover } else { pal.surface2 }, if hovered { pal.title } else { pal.text }),
         BtnStyle::Danger => (if hovered { Color32::from_rgb(0x3a, 0x18, 0x18) } else { Color32::from_rgb(0x26, 0x12, 0x12) }, Color32::from_rgb(0xff, 0x8a, 0x8a)),
     };
-    p.rect_filled(rect, 6.0, fill);
-    if style == BtnStyle::Ghost {
-        p.rect_stroke(rect, 6.0, Stroke::new(1.0, pal.line));
-    }
+    p.rect_filled(rect, 0.0, fill);
     let cp = p.with_clip_rect(rect);
     let galley = cp.layout_no_wrap(fa(label), font(13.0), fg);
     let icon_sz = 16.0;
@@ -305,10 +304,10 @@ fn button(
 }
 
 fn progress_bar(p: &egui::Painter, rect: Rect, frac: f32, pal: &Palette) {
-    p.rect_filled(rect, 3.0, pal.surface2);
+    p.rect_filled(rect, 0.0, pal.surface2);
     let f = frac.clamp(0.0, 1.0);
     if f > 0.0 {
-        p.rect_filled(Rect::from_min_size(rect.min, vec2((rect.width() * f).max(2.0), rect.height())), 3.0, pal.accent);
+        p.rect_filled(Rect::from_min_size(rect.min, vec2((rect.width() * f).max(2.0), rect.height())), 0.0, pal.accent);
     }
 }
 
@@ -518,13 +517,18 @@ enum Msg {
     PickedFolder(Result<Option<String>, String>, PendingInstall),
     InstallDone(u64, Result<(String, String), String>),
     Restore(Result<String, String>, String),
+    AchScan(Vec<achievements::AchRow>),
+    GithubSaves(Result<String, String>),
 }
 
 #[derive(Clone, Copy, PartialEq)]
 enum Screen {
     Store,
     Detail,
+    LibraryHome,
     Library,
+    Community,
+    Profile,
     Account,
     Settings,
 }
@@ -620,6 +624,10 @@ struct App {
     wishlist: Vec<store::WishItem>,
     install_jobs: Vec<InstallJob>,
     job_seq: u64,
+    ach_rows: Vec<achievements::AchRow>,
+    gc: gamecfg::GameConfig,
+    gc_key: String,
+    gc_msg: String,
 }
 
 impl App {
@@ -658,7 +666,7 @@ impl App {
             icons,
             covers,
             cfg,
-            screen: Screen::Store,
+            screen: Screen::LibraryHome,
             lib_tab: LibTab::Downloading,
             tx,
             rx,
@@ -719,6 +727,10 @@ impl App {
             wishlist: store::load_wishlist(),
             install_jobs: Vec::new(),
             job_seq: 0,
+            ach_rows: Vec::new(),
+            gc: gamecfg::GameConfig::default(),
+            gc_key: String::new(),
+            gc_msg: String::new(),
         };
 
         // Restore paused downloads from the previous run (resume continues from .part file).
@@ -737,6 +749,7 @@ impl App {
         app.load_feed();
         app.handle_ritro_args();
         app.check_update();
+        app.scan_ach_rows();
         if !app.cfg.cookie.is_empty() || !app.cfg.token.is_empty() {
             app.check_me();
         }
@@ -1762,6 +1775,9 @@ impl App {
                             self.comment_input.clear();
                             self.rating_value = 0;
                             self.load_extra(&slug);
+                            if let Some(d) = self.detail.clone() {
+                                self.load_game_cfg(&d);
+                            }
                         }
                         Err(e) => self.detail_err = e,
                     }
@@ -1839,6 +1855,7 @@ impl App {
                             self.ach_note = text.clone();
                             self.say(&text);
                             self.install_aw_preset();
+                            self.scan_ach_rows();
                         }
                         Err(e) => {
                             let text = format!("فرستادن اچیومنت‌ها نشد: {}", e);
@@ -1973,6 +1990,21 @@ impl App {
                         }
                     }
                 }
+                Msg::AchScan(rows) => {
+                    self.ach_rows = rows;
+                }
+                Msg::GithubSaves(res) => match res {
+                    Ok(msg) => {
+                        self.gc_msg = msg.clone();
+                        self.gc.last_sync = library::now_unix();
+                        gamecfg::save(&self.gc_key, &self.gc);
+                        self.say(&msg);
+                    }
+                    Err(e) => {
+                        self.gc_msg = format!("خطا: {}", e);
+                        self.say(&format!("فرستادن سیو نشد: {}", e));
+                    }
+                },
                 Msg::Restore(res, backup) => match res {
                     Ok(msg) => {
                         self.installed.retain(|i| i.backup != backup);
@@ -2210,6 +2242,13 @@ impl App {
         let mut y = content.top() + PAD - self.scroll;
         let clip = content;
 
+        // Steam-style store hero (featured game + special picks) above the rows.
+        let (hy, hclick) = self.draw_store_hero(ui, &p, clip, left, right, y, &pal, &base);
+        y = hy;
+        if let Some(c) = hclick {
+            self.pending_open = Some(c);
+        }
+
         // filter chips row
         let chips: [(&str, &str); 5] = [
             ("همه", ""),
@@ -2408,6 +2447,9 @@ impl App {
         let width = right - left;
         let mut y = content.top() + PAD - self.scroll;
         let clip = content;
+
+        // Steam-style full-bleed hero art on top of the game page.
+        y += self.draw_game_hero(ui, &p, clip, left, right, y, &pal, &base);
 
         // Back button (right side, RTL back arrow points right)
         let back = Rect::from_min_size(pos2(right - 108.0, y), vec2(108.0, 34.0));
@@ -2887,6 +2929,9 @@ impl App {
             ft(&p, pos2(right, y), Align2::RIGHT_TOP, "هنوز نظری ثبت نشده.", 12.0, pal.muted);
             y += 24.0;
         }
+
+        // Achievements, per-game config, crack/patch management and GitHub saves.
+        y = self.draw_game_extras(ui, &p, clip, left, right, y, &pal, &detail);
 
         self.content_height = (y + self.scroll - content.top() + PAD).max(0.0);
     }
@@ -3748,6 +3793,14 @@ impl App {
         );
         y += 40.0;
 
+        ft(&p, pos2(right, y), Align2::RIGHT_TOP, "توکن گیت‌هاب برای پشتیبان سیو بازی‌ها", 13.0, pal.muted);
+        y += 22.0;
+        ui.put(
+            Rect::from_min_size(pos2(right - fw, y), vec2(fw, 34.0)),
+            egui::TextEdit::singleline(&mut self.cfg.github_saves_token).desired_width(fw).password(true),
+        );
+        y += 44.0;
+
         let save = Rect::from_min_size(pos2(right - 150.0, y), vec2(150.0, 36.0));
         if button(ui, &p, clip, save, "ذخیره تنظیمات", Some("check"), BtnStyle::Primary, &pal, &self.icons, "set_save") {
             self.cfg.base_url = self.base_edit.trim().trim_end_matches('/').to_string();
@@ -3837,10 +3890,7 @@ fn card_clicked(
     // Site SteamCard look: a #121212 block, sharp corners, a 2:3 cover on top, title and
     // meta lines under it, no border or shadow.
     let bg = if hovered { mix(pal.surface2, pal.title, 0.055) } else { pal.surface2 };
-    cp.rect_filled(rect, 8.0, bg);
-    if hovered {
-        cp.rect_stroke(rect, 8.0, Stroke::new(1.0, pal.line));
-    }
+    cp.rect_filled(rect, 0.0, bg);
     let cover_h = (rect.width() * 1.5).min(rect.height() - 44.0).max(40.0);
     let cover_rect = Rect::from_min_size(rect.min, vec2(rect.width(), cover_h));
     cp.rect_filled(cover_rect, 0.0, pal.bg);
@@ -3959,7 +4009,7 @@ impl eframe::App for App {
 
         // wheel scrolling over content
         let screen_rect = ctx.screen_rect();
-        let content = Rect::from_min_max(pos2(screen_rect.left(), screen_rect.top() + TOP_H), pos2(screen_rect.right() - DOCK_W, screen_rect.bottom()));
+        let content = Rect::from_min_max(pos2(screen_rect.left() + DOCK_W, screen_rect.top() + TOP_H), pos2(screen_rect.right(), screen_rect.bottom()));
         let pointer_pos = ctx.input(|i| i.pointer.hover_pos());
         if let Some(pos) = pointer_pos {
             if content.contains(pos) {
@@ -3982,14 +4032,17 @@ impl eframe::App for App {
                 ..Default::default()
             })
             .show(ctx, |ui| {
-                self.draw_top(ui);
+                self.draw_steam_top(ui);
                 let area = ui.max_rect();
-                self.draw_dock(ui, area);
-                let content = self.draw_update_bar(ui, Rect::from_min_max(pos2(area.left(), area.top() + TOP_H), pos2(area.right() - DOCK_W, area.bottom())));
+                self.draw_steam_dock(ui, area);
+                let content = self.draw_update_bar(ui, Rect::from_min_max(pos2(area.left() + DOCK_W, area.top() + TOP_H), pos2(area.right(), area.bottom())));
                 match self.screen {
                     Screen::Store => self.draw_store(ui, content),
                     Screen::Detail => self.draw_detail(ui, content),
+                    Screen::LibraryHome => self.draw_library_home(ui, content),
                     Screen::Library => self.draw_library(ui, content),
+                    Screen::Community => self.draw_community(ui, content),
+                    Screen::Profile => self.draw_profile(ui, content),
                     Screen::Account => self.draw_account(ui, content),
                     Screen::Settings => self.draw_settings(ui, content),
                 }

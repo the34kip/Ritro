@@ -30,6 +30,9 @@ pub struct Config {
     /// How many parts download at the same time (default 3).
     #[serde(default = "default_parallel")]
     pub parallel_downloads: u8,
+    /// GitHub personal token for per-game saves backup (kept on this machine).
+    #[serde(default)]
+    pub github_saves_token: String,
 }
 
 fn default_base() -> String {
@@ -109,6 +112,7 @@ impl Default for Config {
             username: String::new(),
             accent_version: 2,
             parallel_downloads: default_parallel(),
+            github_saves_token: String::new(),
         }
     }
 }

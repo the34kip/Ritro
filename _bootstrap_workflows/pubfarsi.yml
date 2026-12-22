@@ -1,0 +1,91 @@
+name: botdata
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ops/pubfarsi2/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pubfarsi-v3
+  cancel-in-progress: false
+
+jobs:
+  pub:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KEY_B64: ${{ secrets.SSH_PRIVATE_KEY_B64 }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          if [ -n "$SSH_KEY" ]; then
+            printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          elif [ -n "$SSH_KEY_B64" ]; then
+            printf '%s' "$SSH_KEY_B64" | base64 -d > ~/.ssh/id_ed25519
+          else
+            echo "No SSH key"; exit 1
+          fi
+          chmod 600 ~/.ssh/id_ed25519
+          for i in 1 2 3 4 5; do
+            ssh-keyscan -T 10 -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && break || sleep 3
+          done || true
+          touch ~/.ssh/known_hosts
+      - name: Dump pending farsi-saz listings
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          set -euo pipefail
+          SB64=$(base64 -w0 ops/pubfarsi.py)
+          OUT=/tmp/pending.json
+          for i in 1 2 3 4 5 6 7 8; do
+            if ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=10 "${SSH_USER}@${SSH_HOST}" "SB64='$SB64' bash -s" > "$OUT" <<'REMOTE'
+          set -eu
+          API=ritro1-api-1
+          printf '%s' "$SB64" | base64 -d > /tmp/ops_pubfarsi.py
+          docker cp /tmp/ops_pubfarsi.py "$API:/tmp/ops_pubfarsi.py" >/dev/null
+          docker exec -w /app "$API" python /tmp/ops_pubfarsi.py --dump-pending /tmp/pubfarsi_pending.json >/dev/null
+          docker exec "$API" cat /tmp/pubfarsi_pending.json
+          REMOTE
+            then break; fi
+            if [ "$i" = "8" ]; then echo "ssh dump failed"; exit 1; fi
+            sleep 8
+          done
+          head -c 200 "$OUT"
+      - name: Verify download posts (runner has internet)
+        run: |
+          set -euo pipefail
+          python3 tools/verify_tg.py /tmp/pending.json /tmp/verified.json
+      - name: Build bot data (no site publishing)
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          set -euo pipefail
+          SB64=$(base64 -w0 ops/botdata.py)
+          VB64=$(base64 -w0 /tmp/verified.json)
+          for i in 1 2 3 4 5 6 7 8; do
+            if ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=10 "${SSH_USER}@${SSH_HOST}" "SB64='$SB64' VB64='$VB64' bash -s" <<'REMOTE'
+          set -eu
+          API=ritro1-api-1
+          printf '%s' "$SB64" | base64 -d > /tmp/ops_botdata.py
+          printf '%s' "$VB64" | base64 -d > /tmp/pubfarsi_verified.json
+          docker cp /tmp/ops_botdata.py "$API:/tmp/ops_botdata.py" >/dev/null
+          docker cp /tmp/pubfarsi_verified.json "$API:/tmp/pubfarsi_verified.json" >/dev/null
+          docker exec -w /app "$API" python /tmp/ops_botdata.py /tmp/pubfarsi_verified.json
+          docker exec "$API" rm -f /tmp/ops_botdata.py /tmp/ops_pubfarsi.py /tmp/pubfarsi_pending.json /tmp/pubfarsi_verified.json || true
+          rm -f /tmp/ops_botdata.py /tmp/pubfarsi_verified.json
+          REMOTE
+            then exit 0; fi
+            echo "ssh botdata attempt $i failed"
+            if [ "$i" = "8" ]; then exit 1; fi
+            sleep 8
+          done

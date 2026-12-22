@@ -1,0 +1,102 @@
+# Ritro main server (2 GB RAM / 25 GB NVMe VPS). Run from the project root:
+#   docker compose --env-file Ritro_backend/R.i.s.h/.env -f Ritro_backend/R.i.s.h/docker-compose.yml up -d --build
+# NEVER run "docker compose down -v": it deletes the database volume.
+#
+# Iranian hosts: set IMAGE_REGISTRY in .env (e.g. IMAGE_REGISTRY=docker.ir) and every image below is
+# pulled from that mirror. Leave it empty for the public registry; the file works unchanged.
+# Redis is OPTIONAL and off by default: start it only when you want shared rate limits:
+#   docker compose ... --profile redis up -d
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  redis:
+    # Opt-in: `--profile redis`. The API boots and rate-limits without it.
+    profiles: ["redis"]
+    image: ${IMAGE_REGISTRY:-docker.io}/library/redis:7-alpine
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 96m
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "noeviction"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 2s
+      retries: 20
+
+  db:
+    image: ${IMAGE_REGISTRY:-docker.io}/library/postgres:16-alpine
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 384m
+    shm_size: 64m
+    environment:
+      TZ: ${TZ:-Asia/Tehran}
+      POSTGRES_DB: ritro
+      POSTGRES_USER: ritro
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    command:
+      - postgres
+      - -c
+      - shared_buffers=64MB
+      - -c
+      - effective_cache_size=192MB
+      - -c
+      - work_mem=2MB
+      - -c
+      - maintenance_work_mem=24MB
+      - -c
+      - max_connections=20
+      - -c
+      - max_wal_size=256MB
+      - -c
+      - min_wal_size=32MB
+      - -c
+      - wal_compression=on
+      - -c
+      - checkpoint_completion_target=0.9
+      - -c
+      - timezone=Asia/Tehran
+      - -c
+      - log_timezone=Asia/Tehran
+    volumes:
+      - ritro_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ritro -d ritro"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: ../..
+      dockerfile: Ritro_backend/R.i.s.h/Dockerfile
+      args:
+        IMAGE_REGISTRY: ${IMAGE_REGISTRY:-docker.io}
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
+        PIP_TRUSTED_HOST: ${PIP_TRUSTED_HOST:-}
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 384m
+    security_opt: ["no-new-privileges:true"]
+    env_file: .env
+    environment:
+      TZ: ${TZ:-Asia/Tehran}
+      DATABASE_URL: postgresql+psycopg://ritro:${POSTGRES_PASSWORD}@db:5432/ritro
+      # Empty REDIS_URL (or RATE_LIMIT_BACKEND=memory) → in-process limiter, single worker.
+      RATE_LIMIT_BACKEND: ${RATE_LIMIT_BACKEND:-memory}
+      REDIS_URL: ${REDIS_URL:-}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ritro_data:/app/site/data
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  ritro_pg:
+  ritro_data:

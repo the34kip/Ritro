@@ -1,0 +1,92 @@
+name: daily-top-picks
+
+# Release 114: refresh the homepage «بازی‌های ویژه» / top-picks selection once a day.
+# Runs at 06:00 Asia/Tehran (UTC+3:30) = 02:30 UTC, and on demand from the Actions tab.
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "Tehran day YYYY-MM-DD (empty = today)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-top-picks
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KEY_B64: ${{ secrets.SSH_PRIVATE_KEY_B64 }}
+        run: |
+          set -e
+          mkdir -p ~/.ssh
+          if [ -n "$SSH_KEY" ]; then
+            printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          elif [ -n "$SSH_KEY_B64" ]; then
+            printf '%s' "$SSH_KEY_B64" | base64 -d > ~/.ssh/id_ed25519
+          else
+            echo "No SSH private key secret configured"; exit 1
+          fi
+          chmod 600 ~/.ssh/id_ed25519
+          touch ~/.ssh/known_hosts
+          for i in 1 2 3 4 5 6; do
+            ssh-keyscan -T 10 -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && break || sleep 5
+          done || true
+      - name: Refresh today's top picks in the API container
+        env:
+          DAY: ${{ inputs.day }}
+        run: |
+          set -euo pipefail
+          scp -q ops/top_picks.py "${SSH_USER}@${SSH_HOST}:/tmp/ops_top_picks.py"
+          DAY_B64=$(printf '%s' "$DAY" | base64 -w0)
+          ssh "${SSH_USER}@${SSH_HOST}" "DAY_B64='$DAY_B64' bash -s" > /tmp/top_picks_out.txt <<'REMOTE'
+          set -euo pipefail
+          API=ritro1-api-1
+          docker cp /tmp/ops_top_picks.py "$API:/tmp/ops_top_picks.py"
+          docker exec -e OPS_ARG_B64="$DAY_B64" -w /app "$API" python /tmp/ops_top_picks.py
+          docker exec "$API" rm -f /tmp/ops_top_picks.py || true
+          rm -f /tmp/ops_top_picks.py
+          REMOTE
+          grep -E '^\{' /tmp/top_picks_out.txt | tail -n 1 > /tmp/top_picks_result.json || true
+          test -s /tmp/top_picks_result.json || { echo "no JSON result from ops/top_picks.py"; cat /tmp/top_picks_out.txt; exit 1; }
+          cat /tmp/top_picks_result.json
+      - name: Verify the homepage feed reflects today's picks
+        run: |
+          set -euo pipefail
+          ssh "${SSH_USER}@${SSH_HOST}" bash -s > /tmp/feed.json <<'REMOTE'
+          curl -fsS -m 20 http://127.0.0.1:8010/api/feed
+          REMOTE
+          python3 - <<'PY'
+          import json
+          import sys
+
+          result = json.load(open("/tmp/top_picks_result.json", encoding="utf-8"))
+          feed = json.load(open("/tmp/feed.json", encoding="utf-8"))
+          expected = [int(i) for i in result.get("ids") or []]
+          cards = feed.get("top_picks") or []
+          got = [int(c.get("id")) for c in cards if c.get("id") is not None]
+          feed_day = feed.get("top_picks_day")
+          print("selection day:", result.get("day"), "ids:", expected)
+          print("feed day:", feed_day, "top_picks ids:", got)
+          ok = bool(expected) and got == expected and (not feed_day or feed_day == result.get("day"))
+          if not ok:
+              print("VERIFY_FAIL: the homepage feed does not match today's selection")
+              sys.exit(1)
+          print("feed top picks:", " | ".join(str(c.get("title") or "") for c in cards))
+          print("VERIFY_OK")
+          PY

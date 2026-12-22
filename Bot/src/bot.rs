@@ -1,0 +1,641 @@
+use crate::archive::preview_url_from_body;
+use crate::config::Config;
+use crate::insights::{clean_text, now_secs, Event, Log};
+use crate::telegram::Api;
+use crate::text::{analyse_message, best_score, clip_first, extract_game, fa_digits, has_query_letters, has_topic_mention, is_edition_noise, normalize, parse_command, similarity, small_talk_answer, strip_bot_mention, MATCH_THRESHOLD};
+use serde_json::{json, Value};
+use std::collections::HashMap;
+use std::fs;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+const BOT_USERNAME: &str = "Ritro_peak_bot";
+const RETRY: [u64; 5] = [5, 10, 20, 40, 60];
+const POLL: u64 = 30;
+const PROMO_EVERY: i64 = 20;
+const PROMO_FA: &str = "📢 تبلیغ: فارسی‌سازهای بیشتر در https://ritrohub.ir و کانال https://t.me/Ritro_peak";
+
+fn js(v: Option<&Value>) -> String {
+    match v {
+        Some(Value::String(s)) => s.clone(),
+        Some(Value::Number(n)) => n.to_string(),
+        Some(Value::Bool(b)) => b.to_string(),
+        _ => String::new(),
+    }
+}
+fn ji(v: Option<&Value>) -> Option<i64> {
+    match v {
+        Some(Value::Number(n)) => n.as_i64().or_else(|| n.as_f64().map(|f| f as i64)),
+        Some(Value::String(s)) => s.trim().parse().ok(),
+        _ => None,
+    }
+}
+fn jb(v: Option<&Value>) -> bool {
+    match v {
+        Some(Value::Bool(b)) => *b,
+        Some(Value::Number(n)) => n.as_i64().unwrap_or(0) != 0,
+        Some(Value::String(s)) => matches!(s.as_str(), "1" | "true" | "yes"),
+        _ => false,
+    }
+}
+fn fl(v: &Value) -> String {
+    match v {
+        Value::String(s) => s.trim().to_string(),
+        Value::Number(n) => n.to_string(),
+        _ => String::new(),
+    }
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct Record {
+    pub action: String,
+    pub chat_id: Option<String>,
+    pub ok: bool,
+    pub file_sent: bool,
+    pub error: String,
+    pub game: Option<String>,
+    pub retry_after: i64,
+}
+impl Record {
+    pub fn ignored(_: &str) -> Record { Record { action: "ignored".into(), ..Default::default() } }
+    pub fn failed() -> Record { Record { action: "failed".into(), ..Default::default() } }
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct SyncReport {
+    pub ok: bool,
+    pub error: String,
+    pub archive: usize,
+    pub library: usize,
+    pub listings: usize,
+    pub server_time: f64,
+}
+
+#[derive(Clone, Debug)]
+pub struct Hit {
+    pub id: i64,
+    pub title: String,
+    pub game: String,
+    pub link: String,
+    pub site_url: String,
+    pub source: String,
+    pub score: f64,
+    pub has_file: bool,
+}
+
+pub struct App {
+    pub cfg: Config,
+    library: Mutex<Vec<Value>>,
+    lib_loaded: AtomicBool,
+    listings: Mutex<Vec<Value>>,
+    list_loaded: AtomicBool,
+    counts: Mutex<HashMap<String, i64>>,
+    insights: Mutex<Log>,
+}
+
+impl App {
+    pub fn new(cfg: Config) -> Arc<Self> {
+        let counts = Self::load_counts(&cfg);
+        let insights = Log::new(cfg.insights_path(), !cfg.insights_disabled());
+        Arc::new(App {
+            cfg,
+            library: Mutex::new(Vec::new()),
+            lib_loaded: AtomicBool::new(false),
+            listings: Mutex::new(Vec::new()),
+            list_loaded: AtomicBool::new(false),
+            counts: Mutex::new(counts),
+            insights: Mutex::new(insights),
+        })
+    }
+
+    fn note(&self, chat: &str, text: &str, game: &str, answered: bool, matched: bool, reply: &str, results: usize) {
+        let ev = Event {
+            ts: now_secs(),
+            chat: chat.to_string(),
+            text: clean_text(text),
+            game: clean_text(game),
+            answered,
+            matched,
+            reply: reply.to_string(),
+            results,
+        };
+        let mut guard = self.insights.lock().unwrap();
+        let _ = guard.record(ev);
+    }
+    fn counts_path(cfg: &Config) -> std::path::PathBuf {
+        cfg.data_dir().join("chat_counts.json")
+    }
+    fn load_counts(cfg: &Config) -> HashMap<String, i64> {
+        let raw = fs::read_to_string(Self::counts_path(cfg)).unwrap_or_default();
+        if raw.trim().is_empty() { return HashMap::new(); }
+        serde_json::from_str::<HashMap<String, i64>>(&raw).unwrap_or_default()
+    }
+    fn save_counts(&self, map: &HashMap<String, i64>) {
+        let dir = self.cfg.data_dir();
+        let _ = fs::create_dir_all(&dir);
+        let path = Self::counts_path(&self.cfg);
+        let tmp = path.with_extension("json.tmp");
+        if let Ok(text) = serde_json::to_string(map) {
+            if fs::write(&tmp, text).is_ok() {
+                let _ = fs::rename(&tmp, &path);
+            }
+        }
+    }
+    fn next_tick(&self, chat: &str) -> i64 {
+        let guard = self.counts.lock().unwrap();
+        guard.get(chat).copied().unwrap_or(0) + 1
+    }
+    fn commit_tick(&self, chat: &str, value: i64) -> bool {
+        let mut guard = self.counts.lock().unwrap();
+        guard.insert(chat.to_string(), value);
+        let snapshot = guard.clone();
+        drop(guard);
+        self.save_counts(&snapshot);
+        value % PROMO_EVERY == 0
+    }
+    fn items(path: &std::path::Path) -> Vec<Value> {
+        let raw = match fs::read_to_string(path) { Ok(r) => r, Err(_) => return Vec::new() };
+        let parsed: Value = match serde_json::from_str(&raw) { Ok(v) => v, Err(_) => return Vec::new() };
+        let arr = if parsed.is_array() { parsed.as_array() } else { parsed.get("items").and_then(|v| v.as_array()) };
+        arr.cloned().unwrap_or_default()
+    }
+    pub fn load_library(&self, force: bool) -> usize {
+        if self.lib_loaded.load(Ordering::SeqCst) && !force { return self.library.lock().unwrap().len(); }
+        let items: Vec<Value> = Self::items(&self.cfg.library_path())
+            .into_iter()
+            .filter(|v| !js(v.get("file_id")).trim().is_empty())
+            .take(2000)
+            .collect();
+        let mut g = self.library.lock().unwrap();
+        if !items.is_empty() || g.is_empty() { *g = items; }
+        self.lib_loaded.store(true, Ordering::SeqCst);
+        g.len()
+    }
+    fn match_library(&self, q: &str) -> Option<Value> {
+        let needle = normalize(q);
+        if needle.is_empty() { return None; }
+        let mut best: Option<(f64, i64, Value)> = None;
+        for v in self.library.lock().unwrap().iter() {
+            let mut c: Vec<String> = v.get("names").and_then(|n| n.as_array())
+                .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
+                .unwrap_or_default();
+            for k in ["file_name", "caption"] {
+                let s = js(v.get(k));
+                if !s.trim().is_empty() { c.push(s); }
+            }
+            let score = best_score(&needle, &c);
+            if score < MATCH_THRESHOLD { continue; }
+            let at = ji(v.get("added_at")).unwrap_or(0);
+            let better = best.as_ref().map(|(s, t, _)| score > *s + 0.0001 || ((score - *s).abs() < 0.0001 && at > *t)).unwrap_or(true);
+            if better { best = Some((score, at, v.clone())); }
+        }
+        best.map(|(_, _, v)| v)
+    }
+    fn synced(&self, force: bool) -> Vec<Value> {
+        if self.list_loaded.load(Ordering::SeqCst) && !force { return self.listings.lock().unwrap().clone(); }
+        let items: Vec<Value> = Self::items(&self.cfg.listings_path())
+            .into_iter()
+            .filter(|v| !js(v.get("title")).trim().is_empty())
+            .take(1000)
+            .collect();
+        let mut g = self.listings.lock().unwrap();
+        *g = items.clone();
+        self.list_loaded.store(true, Ordering::SeqCst);
+        items
+    }
+    fn listing_url(&self, v: &Value) -> String {
+        let u = js(v.get("url"));
+        if u.starts_with("http://") || u.starts_with("https://") { return u; }
+        format!("{}/{}", self.cfg.site_base.trim_end_matches('/'), ji(v.get("id")).unwrap_or(0))
+    }
+    fn post_url(&self, v: &Value) -> String {
+        let u = js(v.get("post_url"));
+        if u.starts_with("https://t.me/") || u.starts_with("http://t.me/") { return u; }
+        self.listing_url(v)
+    }
+    fn is_promo_title(title: &str) -> bool {
+        let n = normalize(title);
+        const BAD: [&str; 13] = [
+            "فهرست", "لیست", "ارشیو", "تریلر", "تیزر", "معرفی", "اطلاعیه", "اخبار",
+            "تبلیغ", "اموزش", "قرعه", "نظرسنجی", "پیش نمایش",
+        ];
+        BAD.iter().any(|w| n.contains(w))
+    }
+    pub fn search_hits(&self, q: &str, limit: usize) -> Vec<Hit> {
+        let needle = normalize(q);
+        if needle.is_empty() || !has_query_letters(q) { return Vec::new(); }
+        let tokens: Vec<&str> = needle.split_whitespace().filter(|w| w.chars().count() >= 2).collect();
+        let mut scored: Vec<(f64, bool, i64, Hit)> = Vec::new();
+        for v in self.synced(false).into_iter() {
+            if v.get("is_release").is_some() && !jb(v.get("is_release")) { continue; }
+            let title = js(v.get("title")).trim().to_string();
+            if title.is_empty() || Self::is_promo_title(&title) { continue; }
+            let mut game = js(v.get("game")).trim().to_string();
+            if game.is_empty() {
+                let g = extract_game(&title);
+                game = if g.is_empty() { title.clone() } else { g };
+            }
+            let candidates = [game.clone(), title.clone()];
+            let mut score = best_score(&needle, &candidates);
+            let ts = similarity(&needle, &title);
+            let gs = similarity(&needle, &game);
+            if ts >= 0.9 { score = score.max(ts); }
+            if gs >= 0.9 { score = score.max(gs); }
+            if score < MATCH_THRESHOLD { continue; }
+            let hay = normalize(&format!("{} {}", game, title));
+            let token_ok = tokens.is_empty() || tokens.iter().any(|w| hay.contains(w));
+            if !token_ok && score < 0.8 { continue; }
+            let has_file = jb(v.get("has_file"));
+            let has_link = jb(v.get("has_link")) || !js(v.get("post_url")).trim().is_empty();
+            let has_cracked = jb(v.get("has_cracked"));
+            let mut final_score = score;
+            if has_file { final_score += 0.06; } else if has_link { final_score += 0.03; }
+            if has_cracked { final_score += 0.03; }
+            if title.contains("فارسی") || title.contains("ترجمه") || title.contains("زیرنویس") || title.contains("بومی") {
+                final_score += 0.02;
+            }
+            let link = self.post_url(&v);
+            let site_url = self.listing_url(&v);
+            let source = js(v.get("source")).trim().to_string();
+            let id = ji(v.get("id")).unwrap_or(0);
+            let hit = Hit {
+                id,
+                title: title.clone(),
+                game: game.clone(),
+                link,
+                site_url,
+                source,
+                score: final_score,
+                has_file,
+            };
+            scored.push((final_score, has_file, id, hit));
+        }
+        scored.sort_by(|a, b| {
+            b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal)
+                .then(b.1.cmp(&a.1))
+                .then(b.2.cmp(&a.2))
+        });
+        let mut seen: HashMap<String, ()> = HashMap::new();
+        let mut out: Vec<Hit> = Vec::new();
+        for (_, _, _, hit) in scored {
+            let key = normalize(&hit.game);
+            let key = if key.is_empty() { normalize(&hit.title) } else { key };
+            if seen.contains_key(&key) { continue; }
+            seen.insert(key, ());
+            out.push(hit);
+            if out.len() >= limit.max(1) { break; }
+        }
+        out
+    }
+    pub fn search_site(&self, q: &str, limit: usize) -> Vec<Hit> {
+        self.search_hits(q, limit)
+    }
+    pub fn search_report(&self, q: &str) -> (usize, String) {
+        let hits = self.search_hits(q, 8);
+        let mut lines = vec![format!("query: {}", q), format!("results: {}", hits.len())];
+        for h in &hits {
+            lines.push(format!("- {} | {} | source={} | score={:.3} | file={}", h.title, h.link, h.source, h.score, h.has_file));
+        }
+        (hits.len(), lines.join("\n"))
+    }
+    pub fn sync_with_site(&self) -> SyncReport {
+        SyncReport { error: "همگام‌سازی در نسخه فارسی‌ساز یاب غیرفعال است؛ فهرست‌ها از فایل محلی خوانده می‌شوند.".into(), ..Default::default() }
+    }
+}
+
+fn escape_md(text: &str) -> String {
+    text.replace('[', "(").replace(']', ")").replace('(', "(").replace(')', ")")
+}
+fn listing_link(app: &App, v: &Value) -> String {
+    app.post_url(v)
+}
+fn format_reply(app: &App, hits: &[Hit]) -> String {
+    let mut lines = vec!["[بات فارسی ساز یاب](https://ritrohub.ir/bot)".to_string(), String::new()];
+    if hits.is_empty() {
+        lines.push("چیزی پیدا نشد.\nاسم بازی رو انگلیسی یا کامل‌تر بنویس؛ مثلاً /rit Red Dead Redemption 2".into());
+    } else {
+        lines.push("چند تا جا پیدا کردم ببین کدوم به کارت میاد:".into());
+        let mut order: Vec<String> = Vec::new();
+        let mut groups: HashMap<String, Vec<&Hit>> = HashMap::new();
+        for hit in hits {
+            let key = if hit.source.trim().is_empty() { "کانال تلگرام".to_string() } else { hit.source.trim().to_string() };
+            if !groups.contains_key(&key) { order.push(key.clone()); }
+            groups.get_mut(&key).unwrap().push(hit);
+        }
+        for key in order {
+            lines.push(format!("از {}:", key));
+            if let Some(items) = groups.get(&key) {
+                for h in items.iter() {
+                    let label = clip_first(&escape_md(&h.title), 75);
+                    lines.push(format!("• [{}]({})", label, h.link));
+                }
+            }
+        }
+    }
+    lines.push(String::new());
+    lines.push("🍗 چیز دیگه ای میخوای ؟".into());
+    let _ = app;
+    lines.join("\n")
+}
+fn overview(app: &App) -> String {
+    let rows = app.synced(false);
+    let mut out = if rows.is_empty() { vec!["فهرست فارسی‌سازها هنوز بارگذاری نشده؛ چند لحظه بعد دوباره امتحان کن.".to_string()] } else {
+        rows.iter().take(20).map(|v| format!("• {} — {}", clip_first(js(v.get("title")).trim(), 90), listing_link(app, v))).collect()
+    };
+    let lib = app.library.lock().unwrap();
+    if !lib.is_empty() {
+        out.push(String::new());
+        out.push("در کتابخانه تلگرام:".into());
+        for v in lib.iter().rev().take(20) {
+            let name = js(v.get("file_name"));
+            let first = v.get("names").and_then(|n| n.get(0)).and_then(|x| x.as_str()).unwrap_or("");
+            let title = if name.trim().is_empty() { if first.is_empty() { "فایل".to_string() } else { first.to_string() } } else { name };
+            out.push(format!("• {}", clip_first(title.trim(), 90)));
+        }
+    }
+    drop(lib);
+    out.join("\n")
+}
+fn deliver(app: &App, api: &Api, chat: &str, game: &str, mid: Option<i64>) -> (Option<String>, i64) {
+    let e = match app.match_library(game) {
+        Some(e) => e,
+        None => return (None, 0),
+    };
+    let fid = js(e.get("file_id"));
+    if fid.trim().is_empty() { return (None, 0); }
+    let cap = js(e.get("caption"));
+    let first = cap.split('\n').next().unwrap_or("").trim();
+    let src = if !first.is_empty() { first.to_string() } else { js(e.get("file_name")) };
+    let line = format!("فارسی‌ساز «{}»: {}", clip_first(game, 60), clip_first(src.trim(), 90));
+    let from = e.get("chat_id").map(fl).unwrap_or_default();
+    let id = e.get("message_id").map(fl).unwrap_or_default();
+    if !from.is_empty() && !id.is_empty() {
+        let o = api.copy_message(chat, &from, &id, &line, mid);
+        if o.ok { return (Some(line), 0); }
+        if o.retry_after > 0 { return (None, o.retry_after); }
+    }
+    let o = api.send_document(chat, fid.trim(), &line, mid);
+    if o.ok { return (Some(line), 0); }
+    (None, o.retry_after)
+}
+fn reply_bot(msg: &Value) -> bool {
+    let r = match msg.get("reply_to_message") { Some(x) if x.is_object() => x, _ => return false };
+    let a = match r.get("from") { Some(x) => x, None => return false };
+    if !a.get("is_bot").and_then(|v| v.as_bool()).unwrap_or(false) { return false; }
+    let u = js(a.get("username")).trim().to_lowercase();
+    u.is_empty() || u == BOT_USERNAME.to_lowercase()
+}
+fn send(app: &App, api: &Api, chat: &str, body: &str, mid: Option<i64>, prev: &str, action: &str, game: Option<String>) -> Record {
+    let tick = app.next_tick(chat);
+    let out = if tick % PROMO_EVERY == 0 {
+        format!("{}\n{}", PROMO_FA, body)
+    } else {
+        body.to_string()
+    };
+    let o = api.send_message(chat, &out, mid, prev);
+    if o.ok { app.commit_tick(chat, tick); }
+    Record {
+        action: action.into(),
+        chat_id: Some(chat.to_string()),
+        ok: o.ok,
+        error: o.error,
+        game,
+        retry_after: o.retry_after,
+        ..Default::default()
+    }
+}
+
+// نام بازی را از هر پیام متنی بیرون می‌کشد؛ کلمات پرکننده مثل «فارسی ساز»، «رو داری»، «هست؟»،
+// «ترجمه فارسی» و «میخوام» حذف می‌شوند و اگر عبارت فارسی‌ساز بعد از نام بازی آمده باشد هم پیدا می‌شود.
+fn query_game(text: &str) -> String {
+    let clean = strip_bot_mention(text);
+    if clean.is_empty() {
+        return String::new();
+    }
+    let g = extract_game(&clean);
+    if !g.is_empty() && has_query_letters(&g) {
+        return g;
+    }
+    let (req, g2) = analyse_message(&clean);
+    if req && !g2.is_empty() && has_query_letters(&g2) {
+        return g2;
+    }
+    if has_topic_mention(&clean) {
+        const FILLERS: [&str; 24] = [
+            "رو", "را", "داری", "دارد", "داره", "دارید", "دارین", "دارن", "دارند", "داشته",
+            "باشه", "هست", "نیست", "وجود", "میخوام", "میخوای", "میخواستم", "لطفا", "ممنون",
+            "بفرست", "بده", "بدید", "بدم", "کن",
+        ];
+        let norm = normalize(&clean);
+        let tokens: Vec<&str> = norm
+            .split_whitespace()
+            .filter(|t| !t.is_empty() && !is_edition_noise(t) && !FILLERS.contains(t))
+            .collect();
+        let candidate = tokens.join(" ");
+        if has_query_letters(&candidate) {
+            return candidate;
+        }
+    }
+    String::new()
+}
+
+pub fn handle_update(app: &Arc<App>, api: &Api, update: &Value) -> Record {
+    if update.get("channel_post").map(|v| v.is_object()).unwrap_or(false) { return Record::ignored("channel_post_disabled"); }
+    if update.get("chat_member").map(|v| v.is_object()).unwrap_or(false) || update.get("my_chat_member").map(|v| v.is_object()).unwrap_or(false) { return Record::ignored("group_admin_disabled"); }
+    let msg = match update.get("message").filter(|v| v.is_object()) { Some(m) => m, None => return Record::ignored("no_message") };
+    let chat = match msg.get("chat") { Some(c) if c.is_object() => c, _ => return Record::ignored("no_chat") };
+    let chat_id = match chat.get("id") { Some(v) if !v.is_null() => fl(v), _ => return Record::ignored("no_chat") };
+    if msg.get("from").and_then(|s| s.get("is_bot")).and_then(|v| v.as_bool()).unwrap_or(false) { return Record::ignored("from_bot"); }
+    let text = js(msg.get("text"));
+    let ct = { let t = js(chat.get("type")); if t.is_empty() { "private".into() } else { t } };
+    let in_group = ct == "group" || ct == "supergroup";
+    let mid = msg.get("message_id").and_then(|v| ji(Some(v)));
+    let (cmd, args) = parse_command(&text);
+    if cmd == "start" || cmd == "help" {
+        let body = if cmd == "start" {
+            format!("سلام! من «ریت» هستم، ربات ریترو.\n\nفارسی‌ساز بازی‌ها رو برات پیدا می‌کنم. کافیه اسم بازی رو بنویسی یا سوالت رو بپرسی؛ مثلاً «فارسی ساز GTA رو داری؟»\n\n/rit — فهرست فارسی‌سازها\n/rit نام بازی — فارسی‌ساز رو با لینک پست کانالش می‌ده\n\nسایت: {}", app.cfg.site_base)
+        } else {
+            format!("کار ریت فقط فارسی‌ساز پیدا کردنه:\nاسم بازی رو بنویس یا سوالت رو بپرس (مثلاً «ترجمه فارسی Hollow Knight رو داری؟») تا بین فارسی‌سازها بگردم و لینک پست کانال رو بدم.\n/rit — فهرست فارسی‌سازهای منتشرشده\n/rit نام بازی — بین فارسی‌سازها می‌گرده و لینک پست کانال رو می‌ده\n\nسایت: {}", app.cfg.site_base)
+        };
+        let rec = send(app, api, &chat_id, &body, mid, "", &format!("command_{}", cmd), None);
+        app.note(&ct, "", "", rec.ok, false, &rec.action, 0);
+        return rec;
+    }
+    if cmd == "rit" {
+        if args.trim().to_lowercase() == "reload" {
+            let n = app.load_library(true);
+            let m = app.synced(true).len();
+            let body = format!("فهرست‌ها دوباره خونده شد: {} فایل کتابخانه و {} مورد سایت.", fa_digits(&n.to_string()), fa_digits(&m.to_string()));
+            let rec = send(app, api, &chat_id, &body, mid, "", "command_rit_reload", None);
+            app.note(&ct, &text, "", rec.ok, false, "command_rit_reload", 0);
+            return rec;
+        }
+        let q = args.trim();
+        let mut results = 0usize;
+        let mut retry_after = 0i64;
+        let (body, preview, sent) = if !q.is_empty() {
+            let hits = app.search_site(q, 5);
+            results = hits.len();
+            let mut body = format_reply(app, &hits);
+            let urls: Vec<String> = hits.iter().map(|h| h.link.clone()).collect();
+            let mut preview = preview_url_from_body(&body, &urls);
+            let mut sent = false;
+            let (line_opt, retry) = deliver(app, api, &chat_id, q, mid);
+            retry_after = retry;
+            if let Some(line) = line_opt { body = line; preview.clear(); sent = true; }
+            (body, preview, sent)
+        } else { (overview(app), String::new(), false) };
+        let mut rec = send(app, api, &chat_id, &body, mid, &preview, "command_rit", if q.is_empty() { None } else { Some(q.to_string()) });
+        rec.file_sent = sent;
+        rec.retry_after = rec.retry_after.max(retry_after);
+        if q.is_empty() {
+            app.note(&ct, "", "", rec.ok, false, "command_rit_list", 0);
+        } else {
+            app.note(&ct, &text, q, rec.ok, results > 0 || sent, "command_rit", results);
+        }
+        return rec;
+    }
+    if !cmd.is_empty() { return Record::ignored("unknown_command"); }
+    if text.trim().is_empty() { return Record::ignored("no_text"); }
+    if text.chars().count() > 400 { return Record::ignored("too_long"); }
+    let addressed = reply_bot(msg) || text.to_lowercase().contains(&format!("@{}", BOT_USERNAME.to_lowercase()));
+    if in_group {
+        // گروه: فقط وقتی ریپلای یا منشن شده باشد (یا با /rit) جواب می‌دهد
+        if !addressed { return Record::ignored("not_addressed"); }
+        let game = query_game(&text);
+        if game.is_empty() || !has_query_letters(&game) {
+            let talk = small_talk_answer(&text);
+            if !talk.is_empty() {
+                let rec = send(app, api, &chat_id, talk, mid, "", "small_talk", None);
+                app.note(&ct, &text, "", rec.ok, false, "small_talk", 0);
+                return rec;
+            }
+            app.note(&ct, &text, "", false, false, "not_a_request", 0);
+            return Record::ignored("not_a_request");
+        }
+        let (line_opt, retry_after) = deliver(app, api, &chat_id, &game, mid);
+        let mut results = 0usize;
+        let (body, preview, sent) = if let Some(line) = line_opt { (line, String::new(), true) } else {
+            let hits = app.search_site(&game, 3);
+            results = hits.len();
+            let body = format_reply(app, &hits);
+            let urls: Vec<String> = hits.iter().map(|h| h.link.clone()).collect();
+            let prev = preview_url_from_body(&body, &urls);
+            (body, prev, false)
+        };
+        let mut rec = send(app, api, &chat_id, &body, mid, &preview, "group_reply", Some(game.clone()));
+        rec.file_sent = sent;
+        rec.retry_after = rec.retry_after.max(retry_after);
+        app.note(&ct, &text, &game, rec.ok, results > 0 || sent, "group_reply", results);
+        return rec;
+    }
+    // چت خصوصی: هر پیام متنی معمولی (حتی بدون /rit) پرس‌وجوی فارسی‌ساز حساب می‌شود
+    let game = query_game(&text);
+    if game.is_empty() || !has_query_letters(&game) {
+        let body = "اسم بازی رو بنویس تا فارسی‌سازش رو پیدا کنم؛ مثلاً «فارسی ساز GTA رو داری؟» یا /rit Red Dead Redemption 2";
+        let rec = send(app, api, &chat_id, body, mid, "", "private_help", None);
+        app.note(&ct, &text, "", rec.ok, false, "private_help", 0);
+        return rec;
+    }
+    let hits = app.search_site(&game, 5);
+    let results = hits.len();
+    let body = format_reply(app, &hits);
+    let urls: Vec<String> = hits.iter().map(|h| h.link.clone()).collect();
+    let preview = preview_url_from_body(&body, &urls);
+    let rec = send(app, api, &chat_id, &body, mid, &preview, "private_query", Some(game.clone()));
+    app.note(&ct, &text, &game, rec.ok, results > 0, "private_query", results);
+    rec
+}
+
+pub fn register_commands(api: &Api) -> bool {
+    let commands = json!([
+        {"command": "start", "description": "شروع و معرفی ریت"},
+        {"command": "rit", "description": "فهرست فارسی‌سازها؛ با نام بازی هم می‌گردد"},
+        {"command": "help", "description": "راهنمای ریت"}
+    ]).to_string();
+    let steps = vec![
+        ("setMyCommands", vec![("commands".to_string(), commands)]),
+        ("setMyDescription", vec![("description".to_string(), "ریت، ربات فارسی‌ساز یاب ریترو: فارسی‌ساز بازی‌ها را در کانال‌های تلگرام و سایت ریترو پیدا می‌کند.".to_string())]),
+        ("setMyShortDescription", vec![("short_description".to_string(), "پیداکننده‌ی فارسی‌ساز بازی‌ها".to_string())]),
+    ];
+    let mut ok = true;
+    for (m, p) in steps {
+        let o = api.call(m, &p, 15);
+        if !o.ok { ok = false; println!("[rit-bot] {} failed: {}", m, o.error); }
+    }
+    println!("[rit-bot] registered commands: start, rit, help");
+    ok
+}
+pub fn delete_webhook(api: &Api) -> bool {
+    let o = api.call("deleteWebhook", &[("drop_pending_updates".to_string(), "false".to_string())], 15);
+    if !o.ok { println!("[rit-bot] deleteWebhook failed: {}", o.error); }
+    o.ok
+}
+fn webhook_conflict(e: &str) -> bool {
+    let t = e.to_lowercase();
+    t.contains("webhook") && (t.contains("getupdates") || t.contains("conflict") || t.contains("delete"))
+}
+pub fn run_poll_loop(app: Arc<App>) {
+    let token = app.cfg.token.trim().to_string();
+    if token.is_empty() { println!("[rit-bot] no token"); return; }
+    let api = Api::new(&token, &app.cfg.proxy);
+    let _ = delete_webhook(&api);
+    let me = api.call("getMe", &[], 15);
+    if me.ok {
+        let un = me.result.as_ref().and_then(|r| r.get("username")).and_then(|v| v.as_str()).unwrap_or(BOT_USERNAME);
+        println!("[rit-bot] polling as @{}", un);
+    } else { println!("[rit-bot] getMe failed: {}", me.error); }
+    let _ = register_commands(&api);
+    println!("[rit-bot] library: {} file(s) indexed", app.load_library(false));
+    println!("[rit-bot] listings loaded: {}", app.synced(false).len());
+    let mut offset: i64 = 0;
+    let mut failures = 0usize;
+    loop {
+        let mut p: Vec<(String, String)> = vec![("timeout".into(), POLL.to_string()), ("allowed_updates".into(), "[\"message\"]".into())];
+        if offset > 0 { p.push(("offset".into(), offset.to_string())); }
+        let o = api.call("getUpdates", &p, POLL + 15);
+        if !o.ok {
+            if webhook_conflict(&o.error) && delete_webhook(&api) { continue; }
+            let wait = if o.retry_after > 0 { o.retry_after as u64 } else { RETRY[failures.min(4)] };
+            failures += 1;
+            println!("[rit-bot] getUpdates failed: {} (retry in {}s)", o.error, wait);
+            std::thread::sleep(Duration::from_secs(wait));
+            continue;
+        }
+        failures = 0;
+        if let Some(arr) = o.result.as_ref().and_then(|r| r.as_array()) {
+            for u in arr {
+                if let Some(id) = u.get("update_id").and_then(|v| ji(Some(v))) { if id + 1 > offset { offset = id + 1; } }
+                let rec = handle_update(&app, &api, u);
+                if rec.action != "ignored" && rec.action != "failed" {
+                    println!("[rit-bot] {} chat={:?} ok={} game={:?} file_sent={}", rec.action, rec.chat_id, rec.ok, rec.game, rec.file_sent);
+                }
+                if rec.retry_after > 0 {
+                    let wait = rec.retry_after as u64 + 1;
+                    println!("[rit-bot] FloodWait: sleeping {}s", wait);
+                    std::thread::sleep(Duration::from_secs(wait));
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn query_game_strips_fillers() {
+        assert_eq!(query_game("فارسی ساز فلان بازی رو داری؟"), "فلان");
+        assert_eq!(query_game("فارسی ساز GTA رو داری؟"), "gta");
+        assert_eq!(query_game("GTA فارسی ساز داری؟"), "gta");
+        assert_eq!(query_game("ترجمه فارسی Hollow Knight رو میخوام"), "hollow knight");
+        assert_eq!(query_game("Red Dead Redemption 2 فارسی ساز هست؟"), "red dead redemption 2");
+        assert_eq!(query_game("Hollow Knight فارسی ساز رو داری"), "hollow knight");
+        assert_eq!(query_game("فارسی ساز سایبرپانک رو داری"), "سایبرپانک");
+        assert_eq!(query_game("Red Dead Redemption 2"), "red dead redemption 2");
+        assert_eq!(query_game("@Ritro_peak_bot فارسی ساز GTA رو داری؟"), "gta");
+        assert_eq!(query_game("سلام"), "");
+    }
+}

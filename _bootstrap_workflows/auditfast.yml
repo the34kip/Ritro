@@ -1,0 +1,43 @@
+name: auditfast
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "script name under ops/ without .py"
+        required: true
+        default: "dbaudit"
+permissions:
+  contents: read
+concurrency:
+  group: ops-auditfast
+  cancel-in-progress: false
+jobs:
+  ops:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KEY_B64: ${{ secrets.SSH_PRIVATE_KEY_B64 }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          if [ -n "$SSH_KEY" ]; then printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519; else printf '%s' "$SSH_KEY_B64" | base64 -d > ~/.ssh/id_ed25519; fi
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+      - name: Run script in API container
+        env:
+          SCRIPT: ${{ inputs.script }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          scp -q "ops/${SCRIPT}.py" "${SSH_USER}@${SSH_HOST}:/tmp/ops_${SCRIPT}.py"
+          ssh "${SSH_USER}@${SSH_HOST}" "SCRIPT='$SCRIPT' bash -s" <<'REMOTE'
+          set -eu
+          API=ritro1-api-1
+          docker cp "/tmp/ops_${SCRIPT}.py" "$API:/tmp/ops_${SCRIPT}.py"
+          docker exec -w /app "$API" python "/tmp/ops_${SCRIPT}.py"
+          rm -f "/tmp/ops_${SCRIPT}.py"
+          REMOTE

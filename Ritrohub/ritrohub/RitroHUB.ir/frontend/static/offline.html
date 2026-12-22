@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <title>آفلاین | ریترو</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --paper: #000;
+        --ink: #fff;
+        --text: #c9c9c9;
+        --w-72: #c9c9c9;
+        --w-56: rgba(201, 201, 201, 0.74);
+        --w-16: rgba(201, 201, 201, 0.24);
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; min-height: 100%; }
+      body {
+        background: var(--paper);
+        color: var(--text);
+        font-family: Tahoma, system-ui, sans-serif;
+        font-size: 13.5px;
+        line-height: 1.9;
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+        padding: 32px 16px;
+      }
+      main {
+        width: 100%;
+        max-width: 460px;
+        text-align: center;
+        display: grid;
+        justify-items: center;
+        gap: 12px;
+      }
+      .eyebrow {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        color: var(--w-56);
+      }
+      img {
+        display: block;
+        width: 100%;
+        max-width: 240px;
+        height: auto;
+        margin: 4px auto 0;
+      }
+      h1 { margin: 0; font-size: 21px; font-weight: 800; line-height: 1.35; color: #fff; }
+      p { margin: 0; color: var(--w-72); max-width: 42ch; }
+      .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+      a, button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        padding: 0 16px;
+        border-radius: 0;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      button { background: var(--ink); color: var(--paper); border: 0; }
+      a { background: var(--w-16); color: var(--ink); border: 0; }
+      a:hover { background: var(--w-56); }
+      button:hover { opacity: 0.9; }
+      :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <span class="eyebrow">RITRO / OFFLINE</span>
+      <picture>
+        <source srcset="/assets/offline-art.webp" type="image/webp" />
+        <img src="/assets/offline-art.png" alt="" width="480" height="480" decoding="async" />
+      </picture>
+      <h1>به سایت وصل نشدیم</h1>
+      <p>اینترنتت قطع است یا سایت در دسترس نیست. اتصال را بررسی کن و دوباره امتحان کن؛ صفحه‌هایی که قبلاً باز کرده‌ای شاید بدون اینترنت هم باز شوند.</p>
+      <div class="actions">
+        <button type="button" onclick="location.reload()">تلاش دوباره</button>
+        <a href="/">برگرد به خونه</a>
+      </div>
+    </main>
+  </body>
+</html>

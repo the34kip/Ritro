@@ -1,0 +1,58 @@
+name: build-windows
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "src/**"
+      - "assets/**"
+      - "Cargo.toml"
+      - "build.rs"
+      - "installer/**"
+      - ".github/workflows/build-windows.yml"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust (stable)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: cargo build --release
+        run: cargo build --release
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup -y --no-progress
+
+      - name: Build installer (ISCC)
+        shell: pwsh
+        run: |
+          $iscc = @(
+            "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+            "C:\Program Files\Inno Setup 6\ISCC.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) { throw "ISCC.exe not found" }
+          & $iscc "installer\installer.iss"
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+
+      - name: List outputs
+        shell: pwsh
+        run: |
+          Get-ChildItem target\release\ritro-launcher.exe
+          Get-ChildItem dist\RitroLauncher-Setup.exe
+
+      - name: Upload exe + setup
+        uses: actions/upload-artifact@v4
+        with:
+          name: RitroLauncher-windows
+          path: |
+            target/release/ritro-launcher.exe
+            dist/RitroLauncher-Setup.exe
+          if-no-files-found: error

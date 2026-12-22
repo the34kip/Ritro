@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" focusable="false">
+  <title>ستاره</title>
+  <path d="M12 2.6l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 17.62 6.12 20.7l1.12-6.54L2.48 9.52l6.58-.96L12 2.6z"
+        fill="#f3c14b" stroke="#0a0a0a" stroke-opacity=".55" stroke-width=".9" stroke-linejoin="round"/>
+  <path d="M12 5.2l1.86 3.77 4.16.6-3 2.93.7 4.14L12 14.72" fill="#ffe29a" fill-opacity=".55"/>
+</svg>

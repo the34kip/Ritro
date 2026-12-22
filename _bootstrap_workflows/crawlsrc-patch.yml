@@ -1,0 +1,30 @@
+name: crawlsrc-patch
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: crawlsrc-patch
+  cancel-in-progress: false
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch ops/crawlsrc.py
+        run: python3 ops/_patch_crawlsrc.py
+      - name: Commit back
+        run: |
+          if git diff --quiet; then echo "no change"; exit 0; fi
+          git config user.name "pally-sync"
+          git config user.email "pally-sync@users.noreply.github.com"
+          git add ops/crawlsrc.py
+          git commit -m "ops: crawlsrc parsion.ir discovery + localization hint"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push origin HEAD:main; then break; fi
+            sleep 3
+          done

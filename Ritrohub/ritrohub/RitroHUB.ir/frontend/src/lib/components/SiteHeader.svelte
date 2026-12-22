@@ -1,0 +1,132 @@
+<script lang="ts">
+  /**
+   * Release 104: the header is brand, one search field and the account — nothing else.
+   * Navigation lives in the dock, so the bar stays 56px and quiet on every width.
+   * On a phone the search field is hidden (the dock carries the search tile); brand and
+   * account remain.
+   * Release 116: the search field remembers the last few searches in this browser and
+   * offers them under the box while it is focused and empty, and it tidies the query
+   * (Arabic yeh/kaf, half-space) before it is sent to /downloads.
+   */
+  import { page } from '$app/state';
+  import type { SiteContent } from '$lib/api';
+  import { onMount } from 'svelte';
+  import { getRecentSearches, rememberSearch, clearRecentSearches, normalizeQuery } from '$lib/recent';
+
+  type Viewer = { username?: string; display_name?: string; avatar_url?: string; role?: string } | null;
+
+  let {
+    content: _content,
+    currentUser = null,
+    locale = 'fa'
+  }: { content: SiteContent; currentUser?: Viewer; locale?: 'fa' | 'en' } = $props();
+
+  let avatarFailed = $state(false);
+  // Release 107: once the page has scrolled a little, the header firms its background and
+  // slides in the accent hairline (see app.css). Passive listener, nothing else moves.
+  let scrolled = $state(false);
+  $effect(() => {
+    if (typeof window === 'undefined') return;
+    const onScroll = () => (scrolled = window.scrollY > 6);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  });
+  let displayName = $derived(currentUser ? String(currentUser.display_name || currentUser.username || '') : '');
+  let initial = $derived((displayName || 'R').trim().slice(0, 1).toUpperCase());
+  let isAccount = $derived(page.url.pathname.startsWith('/account'));
+
+  // Release 116: recent searches in this browser.
+  let qValue = $state('');
+  let searchFocused = $state(false);
+  let recentSearches = $state<string[]>([]);
+  let searchWrap: HTMLDivElement | undefined = $state();
+
+  function loadRecent() {
+    recentSearches = getRecentSearches();
+  }
+  onMount(loadRecent);
+
+  function submitSearch() {
+    const clean = normalizeQuery(qValue);
+    qValue = clean;
+    if (clean.length >= 2) {
+      rememberSearch(clean);
+      loadRecent();
+    }
+    searchFocused = false;
+  }
+  function clearSearches() {
+    clearRecentSearches();
+    recentSearches = [];
+  }
+  function onWindowClick(event: MouseEvent) {
+    if (!searchFocused || !searchWrap) return;
+    const target = event.target as Node | null;
+    if (target && !searchWrap.contains(target)) searchFocused = false;
+  }
+</script>
+
+<svelte:window onclick={onWindowClick} />
+
+<header class="site-header" class:is-scrolled={scrolled}>
+  <div class="header-inner">
+    <a class="brand" href="/" aria-label="ریتروهاب — خانه">
+      <picture>
+        <source srcset="/assets/brand/ritrohub-cat.webp?v=4" type="image/webp" />
+        <img class="brand-mark" src="/assets/brand/ritrohub-cat.png?v=4" alt="" width="32" height="32" decoding="async" />
+      </picture>
+      <picture>
+        <source srcset="/assets/brand/ritrohub-logo.webp?v=4" type="image/webp" />
+        <img class="brand-wordmark" src="/assets/brand/ritrohub-logo.png?v=4" alt="ریتروهاب" width="519" height="161" decoding="async" />
+      </picture>
+    </a>
+
+    <div class="header-search-wrap" bind:this={searchWrap}>
+      <form class="header-search" method="GET" action="/downloads" role="search" onsubmit={submitSearch}>
+        <span class="search-glyph"><img decoding="async" class="px-icon" src="/assets/icons/pixel/search.png" width="16" height="16" alt="" aria-hidden="true" style="image-rendering:pixelated" /></span>
+        <input type="search" name="q" maxlength="80" bind:value={qValue} onfocus={() => (searchFocused = true)} placeholder={locale === 'en' ? 'Search a game, mod or localization' : 'دنبال بازی، مود یا فارسی‌ساز بگرد'} aria-label={locale === 'en' ? 'Search Ritro' : 'جست‌وجو در ریتروهاب'} autocomplete="off" />
+      </form>
+      {#if searchFocused && !qValue.trim() && recentSearches.length}
+        <div class="recent-search-panel" role="listbox" aria-label={locale === 'en' ? 'Recent searches' : 'جستجوهای اخیر'}>
+          <div class="recent-search-head">
+            <span class="eyebrow">{locale === 'en' ? 'Recent searches' : 'جستجوهای اخیر'}</span>
+            <button class="recent-search-clear" type="button" onclick={clearSearches}>{locale === 'en' ? 'Clear' : 'پاک کردن'}</button>
+          </div>
+          {#each recentSearches as term (term)}
+            <a class="recent-search-item" href={`/downloads?q=${encodeURIComponent(term)}`} role="option" aria-selected="false" onclick={() => (searchFocused = false)}>
+              <img decoding="async" class="px-icon" src="/assets/icons/pixel/search.png" width="12" height="12" alt="" aria-hidden="true" style="image-rendering:pixelated" />
+              <bdi dir="auto">{term}</bdi>
+            </a>
+          {/each}
+        </div>
+      {/if}
+    </div>
+
+    {#if currentUser}
+      <a class="header-account" href="/account" aria-current={isAccount ? 'page' : undefined} title={displayName || (locale === 'en' ? 'Account' : 'حساب')}>
+        {#if currentUser.avatar_url && !avatarFailed}
+          <img class="account-avatar" src={currentUser.avatar_url} alt="" width="24" height="24" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror={() => (avatarFailed = true)} />
+        {:else}
+          <span class="account-avatar" aria-hidden="true">{initial}</span>
+        {/if}
+        <span class="account-name"><bdi dir="auto">{displayName || (locale === 'en' ? 'Account' : 'حساب')}</bdi></span>
+      </a>
+    {:else}
+      <a class="header-account" href="/auth">{locale === 'en' ? 'Sign in' : 'ورود'}</a>
+    {/if}
+  </div>
+</header>
+
+<style>
+  .header-search-wrap{position:relative;min-width:0}
+  .recent-search-panel{position:absolute;top:calc(100% + 4px);inset-inline-start:0;min-width:100%;max-width:340px;background:var(--surface-2);display:grid;z-index:40}
+  .recent-search-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);padding:6px 10px 2px}
+  .recent-search-clear{background:none;color:var(--w-56);font-size:var(--fs-cap);cursor:pointer;padding:2px 4px}
+  .recent-search-clear:hover{color:var(--accent)}
+  .recent-search-item{display:flex;align-items:center;gap:6px;padding:7px 10px;color:var(--ink);text-decoration:none;font-size:var(--fs-meta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .recent-search-item:hover,.recent-search-item:focus-visible{background:var(--surface-3);color:var(--accent)}
+  @media (hover:none) and (pointer:coarse){
+    .recent-search-panel{display:none}
+  }
+</style>

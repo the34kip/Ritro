@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="180" viewBox="0 0 240 180" fill="none">
+  <!-- «کتابخانه خالی»: three quiet cards and a bookmark, drawn by hand in the site palette. -->
+  <g stroke="#f2f0ea" stroke-opacity="0.16" stroke-width="1.2">
+    <rect x="44" y="52" width="86" height="60" rx="6"/>
+    <rect x="58" y="40" width="86" height="60" rx="6"/>
+    <rect x="72" y="28" width="86" height="60" rx="6" fill="#0a0a0a"/>
+    <path d="M84 44h28M84 54h44M84 64h34" stroke-opacity="0.1"/>
+  </g>
+  <path d="M148 96v34l9-7 9 7V96z" fill="none" stroke="#b9f34b" stroke-opacity="0.55" stroke-width="1.4"/>
+  <path d="M60 132h96" stroke="#f2f0ea" stroke-opacity="0.08" stroke-width="1"/>
+</svg>

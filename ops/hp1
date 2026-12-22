@@ -1,0 +1,9 @@
+echo "== date =="; date -u; uptime; free -m
+echo "== procs =="; ps -eo pid,etime,pcpu,pmem,rss,args --sort=-rss | head -14
+ps auxww | grep -E "vite|npm|node:20|deploy|docker run" | grep -v grep | head -10
+echo "== docker =="; docker ps -a --format '{{.Names}}|{{.Status}}|{{.Image}}' | head -15
+echo "== weblogs =="; docker logs --tail 15 ritro1-web 2>&1
+F=/opt/ritro1/ritrohub/RitroHUB.ir/frontend
+echo "== ls =="; ls -la --time-style=long-iso $F/build $F/build/client/assets/brand 2>&1 | head -25
+echo "== swver =="; grep -o "const VERSION = '[^']*'" $F/static/sw.js $F/build/client/sw.js 2>&1
+echo "== sha disk =="; sha256sum $F/static/assets/brand/ritrohub-cat.png $F/build/client/assets/brand/ritrohub-cat.png $F/static/assets/brand/ritrohub-cat.webp $F/build/client/assets/brand/ritrohub-cat.webp 2>&1

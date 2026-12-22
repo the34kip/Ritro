@@ -1,0 +1,60 @@
+name: crawler-fix
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "script name under tools/ without .py"
+        required: true
+        default: "crawler_fix"
+      arg:
+        description: "optional argument for the script"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ops-ritro-crawler-fix
+  cancel-in-progress: false
+
+jobs:
+  ops:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KEY_B64: ${{ secrets.SSH_PRIVATE_KEY_B64 }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          if [ -n "$SSH_KEY" ]; then
+            printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          elif [ -n "$SSH_KEY_B64" ]; then
+            printf '%s' "$SSH_KEY_B64" | base64 -d > ~/.ssh/id_ed25519
+          else
+            echo "No SSH key"; exit 1
+          fi
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+      - name: Run script in API container
+        env:
+          SCRIPT: ${{ inputs.script }}
+          ARG: ${{ inputs.arg }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          test -f "tools/${SCRIPT}.py" || { echo "missing tools/${SCRIPT}.py"; exit 1; }
+          scp -q "tools/${SCRIPT}.py" "${SSH_USER}@${SSH_HOST}:/tmp/cf_${SCRIPT}.py"
+          ARG_B64=$(printf '%s' "$ARG" | base64 -w0)
+          ssh "${SSH_USER}@${SSH_HOST}" "SCRIPT='${SCRIPT}' ARG_B64='${ARG_B64}' bash -s" <<'REMOTE'
+          set -eu
+          API=ritro1-api-1
+          docker cp "/tmp/cf_${SCRIPT}.py" "$API:/tmp/cf_${SCRIPT}.py"
+          docker exec -e ARG_B64="$ARG_B64" -w /app "$API" python "/tmp/cf_${SCRIPT}.py"
+          rm -f "/tmp/cf_${SCRIPT}.py"
+          docker exec "$API" rm -f "/tmp/cf_${SCRIPT}.py" || true
+          REMOTE

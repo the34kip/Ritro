@@ -1,0 +1,153 @@
+name: manage
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "manage_ops task (e.g. feedback.list, stats.overview) or legacy task (status, migrate, ...)"
+        required: true
+        default: "stats.overview"
+      arg:
+        description: "JSON object or scalar argument for the task (e.g. {\"status\":\"open\",\"limit\":10})"
+        required: false
+        default: ""
+      json:
+        description: "Print JSON output"
+        type: boolean
+        default: true
+      transport:
+        description: "auto (token if PALLY_API_TOKEN is set, else db) | db | token"
+        type: choice
+        options: [auto, db, token]
+        default: auto
+
+concurrency:
+  group: manage-ritro
+  cancel-in-progress: false
+
+jobs:
+  manage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KEY_B64: ${{ secrets.SSH_PRIVATE_KEY_B64 }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          if [ -n "$SSH_KEY" ]; then
+            printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          elif [ -n "$SSH_KEY_B64" ]; then
+            printf '%s' "$SSH_KEY_B64" | base64 -d > ~/.ssh/id_ed25519
+          else
+            echo "No SSH private key secret configured (SSH_PRIVATE_KEY or SSH_PRIVATE_KEY_B64)" >&2
+            exit 1
+          fi
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+      - name: Run task
+        env:
+          TASK: ${{ inputs.task }}
+          ARG: ${{ inputs.arg }}
+          JSON_OUT: ${{ inputs.json }}
+          TRANSPORT: ${{ inputs.transport }}
+          PALLY_API_TOKEN: ${{ secrets.PALLY_API_TOKEN }}
+        run: |
+          TASK_B64=$(printf '%s' "$TASK" | base64 -w0)
+          ARG_B64=$(printf '%s' "$ARG" | base64 -w0)
+          TOKEN_B64=$(printf '%s' "$PALLY_API_TOKEN" | base64 -w0)
+          ssh "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" \
+            "TASK_B64='$TASK_B64' ARG_B64='$ARG_B64' TOKEN_B64='$TOKEN_B64' JSON_OUT='$JSON_OUT' TRANSPORT='$TRANSPORT' bash -s" <<'REMOTE'
+          set -eu
+          API=ritro1-api-1
+          WEB=ritro1-web
+          FRONT=/opt/ritro1/ritrohub/RitroHUB.ir/frontend
+          TASK=$(printf '%s' "$TASK_B64" | base64 -d)
+          ARG=$(printf '%s' "$ARG_B64" | base64 -d)
+          TOKEN=$(printf '%s' "$TOKEN_B64" | base64 -d)
+          JSON_NORM=$(printf '%s' "$JSON_OUT" | tr '[:upper:]' '[:lower:]')
+          case "$JSON_NORM" in true|1|yes|on) JSON_FLAG=1;; *) JSON_FLAG=0;; esac
+          TRANSPORT_NORM=$(printf '%s' "$TRANSPORT" | tr '[:upper:]' '[:lower:]')
+          [ -z "$TRANSPORT_NORM" ] && TRANSPORT_NORM=auto
+
+          case "$TASK" in
+            status)
+              docker ps --format '{{.Names}} {{.Status}}'
+              docker exec "$API" alembic current
+              df -h / | tail -1
+              ;;
+            migrate)
+              docker exec "$API" alembic upgrade head
+              ;;
+            restart)
+              docker restart "$API" "$WEB"
+              ;;
+            import-par30)
+              docker exec "$API" python scripts/import_par30_json.py "$ARG" --dry-run
+              docker exec "$API" python scripts/import_par30_json.py "$ARG"
+              ;;
+            map-refresh)
+              docker exec "$API" python scripts/match_par30_steam.py --limit 60 --pages 1 --threshold 85 --delay 1
+              ;;
+            purge-tags)
+              docker exec "$API" python scripts/purge_unused_tags.py --grace-hours 24
+              ;;
+            purge-orphans)
+              docker exec "$API" python scripts/clean_orphan_files.py
+              ;;
+            steam-sync)
+              docker exec "$API" python scripts/steam_sync.py || true
+              ;;
+            py-tests)
+              docker exec "$API" python -m pytest -q 2>&1 | tail -30 || true
+              ;;
+            shell)
+              bash -lc "$ARG"
+              ;;
+            logs.tail|logs.errors)
+              # Docker logs live on the host; copy a bounded tail into the API container
+              # and let manage_ops.py read it as a file (python runs outside the sandbox).
+              HOST_LOG=/tmp/ritro_api_host.log
+              if [ "$TASK" = "logs.errors" ]; then
+                docker logs --since 48h "$API" 2>&1 | tail -c 500000 > "$HOST_LOG" || true
+              else
+                docker logs --tail 5000 "$API" 2>&1 | tail -c 1000000 > "$HOST_LOG" || true
+              fi
+              docker cp "$HOST_LOG" "$API":/tmp/ritro_api_host.log
+              if [ "$TRANSPORT_NORM" = "token" ] && [ -n "$TOKEN" ]; then USE_TRANSPORT=token; else USE_TRANSPORT=db; fi
+              docker exec \
+                -e MANAGE_OPS_TASK_B64="$TASK_B64" \
+                -e MANAGE_OPS_ARG_B64="$ARG_B64" \
+                -e MANAGE_OPS_JSON="$JSON_NORM" \
+                -e MANAGE_OPS_TRANSPORT="$USE_TRANSPORT" \
+                -e PALLY_API_TOKEN="$TOKEN" \
+                -e RITRO_LOG_FILE=/tmp/ritro_api_host.log \
+                "$API" python scripts/manage_ops.py --from-env
+              ;;
+            *)
+              # Everything else is a manage_ops command. init-pally/ensure-pally must run
+              # directly on the database (no token exists yet, or it is being rotated).
+              if [ "$TASK" = "init-pally" ] || [ "$TASK" = "ensure-pally" ]; then
+                USE_TRANSPORT=db
+              elif [ "$TRANSPORT_NORM" = "token" ]; then
+                if [ -z "$TOKEN" ]; then
+                  echo "transport=token requires the PALLY_API_TOKEN secret" >&2
+                  exit 1
+                fi
+                USE_TRANSPORT=token
+              elif [ "$TRANSPORT_NORM" = "db" ]; then
+                USE_TRANSPORT=db
+              else
+                if [ -n "$TOKEN" ]; then USE_TRANSPORT=token; else USE_TRANSPORT=db; fi
+              fi
+              docker exec \
+                -e MANAGE_OPS_TASK_B64="$TASK_B64" \
+                -e MANAGE_OPS_ARG_B64="$ARG_B64" \
+                -e MANAGE_OPS_JSON="$JSON_NORM" \
+                -e MANAGE_OPS_TRANSPORT="$USE_TRANSPORT" \
+                -e PALLY_API_TOKEN="$TOKEN" \
+                "$API" python scripts/manage_ops.py --from-env
+              ;;
+          esac
+          REMOTE

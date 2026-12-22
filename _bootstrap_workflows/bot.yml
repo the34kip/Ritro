@@ -1,0 +1,141 @@
+name: ritro-bot
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "run (long polling, 5h45m) | check | sync | search | insights"
+        required: false
+        default: run
+        type: choice
+        options:
+          - run
+          - check
+          - sync
+          - search
+          - insights
+      query:
+        description: "search mode: game name to test (e.g. ULTRAKILL)"
+        required: false
+        default: "ULTRAKILL"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ritro-bot-${{ inputs.mode || 'run' }}
+  cancel-in-progress: false
+
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    defaults:
+      run:
+        working-directory: Bot
+    env:
+      RIT_BOT_TOKEN: ${{ secrets.RIT_BOT_TOKEN }}
+      RIT_SYNC_KEY: ${{ secrets.RIT_SYNC_KEY }}
+      SITE_BASE_URL: https://ritrohub.ir
+      RIT_SYNC_URL: https://ritrohub.ir/api/bot/sync
+      RIT_BOT_LIBRARY_CHAT: ${{ vars.RIT_BOT_LIBRARY_CHAT }}
+      RIT_BOT_ARCHIVE_CHANNELS: ${{ vars.RIT_BOT_ARCHIVE_CHANNELS }}
+      RIT_BOT_GROUPS_FILE: data/groups.json
+      RIT_BOT_INDEX_FILE: data/rit_bot_index.json
+      RIT_BOT_LIBRARY_FILE: data/rit_bot_library.json
+      RIT_SYNC_LISTINGS_FILE: data/rit_bot_site_library.json
+      RIT_BOT_ARCHIVE_EXTRA: data/rit_bot_archive.json
+      RIT_BOT_INSIGHTS_FILE: data/insights.jsonl
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust (stable)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Bot -> target
+
+      - name: Prepare data directory
+        run: mkdir -p data
+
+      - name: Restore bot state (data/)
+        uses: actions/cache/restore@v4
+        with:
+          path: Bot/data
+          key: bot-data-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            bot-data-
+
+      - name: Keep freshly synced listings from the repo
+        run: |
+          if git cat-file -e HEAD:Bot/data/rit_bot_site_library.json 2>/dev/null; then
+            git show HEAD:Bot/data/rit_bot_site_library.json > data/rit_bot_site_library.json
+          fi
+
+      - name: Build bot
+        run: cargo build --release
+
+      - name: Test bot
+        run: cargo test --release
+
+      - name: Check token
+        if: ${{ github.event_name != 'workflow_dispatch' || (inputs.mode != 'search' && inputs.mode != 'insights') }}
+        run: |
+          if [ -z "$RIT_BOT_TOKEN" ]; then
+            echo "::error::Secret RIT_BOT_TOKEN is empty. Set it in Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - name: Check mode
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'check' }}
+        run: ./target/release/ritro-bot-rs --check
+
+      - name: Insights report
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'insights' }}
+        run: |
+          ./target/release/ritro-bot-rs --insights | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Search mode
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'search' }}
+        env:
+          QUERY: ${{ inputs.query }}
+        run: ./target/release/ritro-bot-rs --search "$QUERY"
+
+      - name: Sync once
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'sync' }}
+        run: ./target/release/ritro-bot-rs --sync
+
+      - name: Run long polling (5h45m cap)
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.mode == 'run' || inputs.mode == '' }}
+        run: |
+          set +e
+          timeout --signal=TERM --kill-after=30s 20700 ./target/release/ritro-bot-rs
+          code=$?
+          set -e
+          if [ "$code" -eq 124 ] || [ "$code" -eq 137 ] || [ "$code" -eq 143 ]; then
+            echo "Bot stopped at the 5h45m limit. The next run picks up pending updates."
+            exit 0
+          fi
+          exit "$code"
+
+      - name: Save bot state (data/)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: Bot/data
+          key: bot-data-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Upload insights log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ritro-insights-${{ github.run_id }}
+          path: Bot/data/insights.jsonl
+          if-no-files-found: ignore
+          retention-days: 30

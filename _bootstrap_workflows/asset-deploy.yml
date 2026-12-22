@@ -1,0 +1,54 @@
+name: asset-deploy
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: asset-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KEY_B64: ${{ secrets.SSH_PRIVATE_KEY_B64 }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          set -e
+          mkdir -p ~/.ssh
+          if [ -n "$SSH_KEY" ]; then
+            printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          elif [ -n "$SSH_KEY_B64" ]; then
+            printf '%s' "$SSH_KEY_B64" | base64 -d > ~/.ssh/id_ed25519
+          else
+            echo "No SSH key"; exit 1
+          fi
+          chmod 600 ~/.ssh/id_ed25519
+          touch ~/.ssh/known_hosts
+          for i in 1 2 3 4 5 6; do
+            ssh-keyscan -T 10 -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && break || sleep 5
+          done || true
+          chmod 600 ~/.ssh/known_hosts
+      - name: Copy Ritro.awpreset
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          set -e
+          scp -q -o ConnectTimeout=20 -o ServerAliveInterval=15 Ritrohub/ritrohub/RitroHUB.ir/frontend/static/assets/Ritro.awpreset "$SSH_USER@$SSH_HOST:/tmp/Ritro.awpreset"
+          ssh -o ConnectTimeout=20 -o ServerAliveInterval=15 "$SSH_USER@$SSH_HOST" '
+            set -e
+            ls -l /tmp/Ritro.awpreset
+            for d in /opt/ritro1/ritrohub/RitroHUB.ir/frontend/static/assets /opt/ritro1/ritrohub/RitroHUB.ir/frontend/build/assets /opt/ritro1/ritrohub/RitroHUB.ir/frontend/build/client/assets; do
+              if [ -d "$d" ]; then cp /tmp/Ritro.awpreset "$d/Ritro.awpreset"; echo "copied $d"; fi
+            done
+            curl -s -m 8 -o /dev/null -w "live_status=%{http_code}\n" https://ritrohub.ir/assets/Ritro.awpreset || true
+            rm -f /tmp/Ritro.awpreset
+          '

@@ -1,0 +1,133 @@
+<script lang="ts">
+  /**
+   * Release 104: the one list row of the directory, tags, library and related blocks —
+   * a 96px square cover, one-line title, one meta line and the actions. A flagged cover
+   * stays blurred behind a «محتوای +۱۸» badge until the visitor reveals it.
+   */
+  import SaveButton from '$lib/components/SaveButton.svelte';
+  import StarRating from '$lib/components/StarRating.svelte';
+  import KindWord from '$lib/components/KindWord.svelte';
+  import { initialFor } from '$lib/placeholders';
+  import { listingPath } from '$lib/urls';
+  import { displayTitle } from '$lib/display';
+  import { adultBlurred, adultClickReveal } from '$lib/adult.svelte';
+
+  export type RowItem = {
+    id: number | string;
+    slug?: string;
+    title: string;
+    kind?: string;
+    kind_label?: string;
+    summary?: string;
+    cover?: string;
+    version?: string;
+    source_site_name?: string;
+    file_size_label?: string;
+    view_count?: number;
+    download_count?: number;
+    company?: { slug?: string; name?: string } | null;
+    rating_avg?: number;
+    rating_count?: number;
+    in_library?: boolean;
+    favourite?: boolean;
+    is_adult?: boolean;
+  is_paid?: boolean; price_toman?: number | null;
+    url?: string;
+    first_part_url?: string;
+    first_part_hosted?: boolean;
+    related_game?: { title?: string; name?: string } | null;
+  };
+
+  let {
+    item,
+    saved = false,
+    signedIn = false,
+    onToggle = null as ((slug: string) => void) | null,
+    downloadHref = null as ((item: RowItem) => string) | null,
+    onDownload = null as ((item: RowItem) => void) | null,
+    locale = 'fa',
+    eager = false
+  }: {
+    item: RowItem;
+    saved?: boolean;
+    signedIn?: boolean;
+    onToggle?: ((slug: string) => void) | null;
+    downloadHref?: ((item: RowItem) => string) | null;
+    onDownload?: ((item: RowItem) => void) | null;
+    locale?: 'fa' | 'en';
+    eager?: boolean;
+  } = $props();
+
+  let broken = $state(false);
+  let href = $derived(listingPath(item));
+  let dl = $derived(downloadHref ? downloadHref(item) : '');
+  let dlHosted = $derived(Boolean(item.first_part_hosted));
+  let adultHidden = $derived(adultBlurred(item.is_adult, item.cover));
+  let coverOk = $derived(Boolean(item.cover) && !broken);
+  let savedOn = $derived(saved || Boolean(item.in_library ?? item.favourite));
+
+  const fa = (value: number) => Number(value || 0).toLocaleString(locale === 'en' ? 'en-US' : 'fa-IR');
+  const ratingText = (value: number) =>
+    Number(value).toLocaleString(locale === 'en' ? 'en-US' : 'fa-IR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+  let kindText = $derived((item.kind_label ?? '').trim() || item.kind || '');
+  let metaBits = $derived.by(() => {
+    const bits: string[] = [];
+    if ((item.version ?? '').trim()) bits.push(`${locale === 'en' ? 'v' : 'نسخه'} ${String(item.version).trim()}`);
+    if (item.related_game?.title) bits.push(`${locale === 'en' ? 'for' : 'برای'} ${item.related_game.title}`);
+    if ((item.file_size_label ?? '').trim()) bits.push(String(item.file_size_label).trim());
+    return bits;
+  });
+</script>
+
+<article class="lrow">
+  <a class="lrow-cover" class:adult-host={adultHidden} href={href} aria-hidden="true" tabindex="-1" title={displayTitle(item.title)}
+     onclick={(event) => adultClickReveal(item.is_adult, item.cover, event)}>
+    {#if coverOk}
+      <img class:adult-blur={adultHidden} src={item.cover} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async"
+           onerror={() => (broken = true)} />
+      {#if adultHidden}<span class="adult-badge">محتوای +۱۸</span>{/if}
+      {#if item.is_paid && item.price_toman}<span class="paid-corner">پولی — {Number(item.price_toman).toLocaleString('en-US')} تومان</span>{/if}
+    {:else}
+      <span class="lrow-letter" aria-hidden="true">{initialFor(item.title)}</span>
+    {/if}
+  </a>
+
+  <div class="lrow-main">
+    <a class="lrow-title" href={href}>{displayTitle(item.title)}</a>
+    <div class="lrow-meta">
+      {#if kindText}<span class="ptile-kind"><KindWord kind={String(item.kind ?? '')} label={kindText} {locale} height={13} /></span>{/if}
+      {#if item.is_paid && item.price_toman}<span class="paid-tag">پولی — {Number(item.price_toman).toLocaleString('en-US')} تومان</span>{/if}
+      {#if Number(item.rating_avg ?? 0) > 0}
+        <span class="ptile-star">
+          <StarRating avg={Number(item.rating_avg ?? 0)} count={Number(item.rating_count ?? 0)} size={11} variant="number" />
+        </span>
+      {/if}
+      {#each metaBits as bit, i (i)}
+        <span><bdi dir="auto">{bit}</bdi></span>
+      {/each}
+      <span>{locale === 'en' ? `${fa(Number(item.download_count ?? 0))} downloads` : `${fa(Number(item.download_count ?? 0))} دانلود`}</span>
+    </div>
+    <div class="lrow-actions">
+      {#if dlHosted && onDownload}
+        <button class="lrow-act primary" type="button" onclick={() => onDownload?.(item)}>
+          <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/download.png" width="13" height="13" alt="" aria-hidden="true" style="image-rendering:pixelated" />{locale === 'en' ? 'Download' : 'دانلود'}
+        </button>
+      {:else if dl}
+        <a class="lrow-act primary" href={dl} target="_blank" rel="noopener noreferrer nofollow" onclick={() => onDownload?.(item)}>
+          <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/download.png" width="13" height="13" alt="" aria-hidden="true" style="image-rendering:pixelated" />{locale === 'en' ? 'Download' : 'دانلود'}
+        </a>
+      {/if}
+      <a class="lrow-act" href={href}>{locale === 'en' ? 'Page' : 'صفحه'}</a>
+      {#if onToggle && item.slug}
+        <SaveButton active={savedOn} label={locale === 'en' ? `Save ${item.title} to library` : `ذخیره در کتابخانه: ${item.title}`}
+                    onToggle={() => onToggle?.(item.slug as string)} disabled={!signedIn} />
+      {:else if !signedIn}
+        <SaveButton active={false} href="/auth" label={locale === 'en' ? 'Sign in to save' : 'برای ذخیره کردن وارد شو'} />
+      {/if}
+      {#if !onDownload && !dl && Number(item.rating_avg ?? 0) > 0}
+        <span class="lrow-meta"><b>{ratingText(Number(item.rating_avg ?? 0))}</b></span>
+      {/if}
+    </div>
+  </div>
+</article>

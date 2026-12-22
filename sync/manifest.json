@@ -1,0 +1,36 @@
+{
+  "archive": "update.tar.xz",
+  "bytes": 91496,
+  "created": "2026-12-21",
+  "modified_targets": {
+    "RitroHUB.ir/frontend/src/app.html": "eb7b2f2f03efec1cc51272c733883af61e82445461b5444c012e3c2175aa7ea8",
+    "RitroHUB.ir/frontend/src/lib/components/DirectoryView.svelte": "5e5bdbf5feb6cb4a466200e750f39866ad9472251d6e40fcc750b5083270fd58",
+    "RitroHUB.ir/frontend/src/lib/components/ListingPage.svelte": "f14852a3ab116640c3fb7cd3e6ea4071a65f21c67fb3db94a12d203eee7af097",
+    "RitroHUB.ir/frontend/src/lib/components/SteamCard.svelte": "4d90acd2190bc3a323ff3017c1c2bec0312b266c84882089cdb3d9397dee8bd3",
+    "RitroHUB.ir/frontend/src/lib/components/SteamHero.svelte": "ef99575b8a6bc83f5640c9f5b4aa3544a65c3ecab869a30f85cfe064daa159af",
+    "Ritro_backend/R.i.s.h/app/api/auto_import.py": "e637ecbab2edc81a98bb49e60723964bb2ca98f1700722a6ce99fcd12ad6fadc",
+    "Ritro_backend/R.i.s.h/app/api/link_import.py": "03121eeb8e932b02be345ffb43295a79b311c7e1b9d8c9465f23015c3d00b904",
+    "Ritro_backend/R.i.s.h/app/api/steam_crawler.py": "c6b0de582b2125c69807bb743124e994f53939902c5453d198e3f858694272ed",
+    "Ritro_backend/R.i.s.h/app/main.py": "e7db44f93aff3e5f31b6fa718c6ec04ec8c8a98897867fc825f0585650ce7150",
+    "Ritro_backend/R.i.s.h/app/services/api_tokens.py": "0ecd6ce984c217e9db23e64d956c75dc81c016812f48343d1ec262b233ee39e6",
+    "Ritro_backend/R.i.s.h/app/services/companies.py": "c304bc0cea7a99e0383a326e495a84100e860f9437f944eda05536babd3270bb",
+    "Ritro_backend/R.i.s.h/app/services/downloads.py": "90ad1cd54880dec013dfd9f17d05907326286f120e5972ed91e22cba1eaeecec",
+    "Ritro_backend/R.i.s.h/app/services/link_import.py": "d8b1d6616c05d7904b80392dbc72006d671ebb2d057ff800b7c1ba51ee95cef3",
+    "Ritro_backend/R.i.s.h/tests/test_r105_steam_import_metadata_pure.py": "4c7c13253fd6db97103fb0b5a0ee6e360788f4d2043791a8f4fda6779cf55b0f"
+  },
+  "parts": 9,
+  "parts_sha256": [
+    "954600c2023bfcc24bec7c58f8d7d6b97163d414dcc079f498f5b6e9a3d11f6d",
+    "d66ed79a642918b4b6ae49fc048604d06d5807a3c554261c2b228d319df74431",
+    "5904b81ff5c2442ceaf952246ffaa4373eed8ec1ed323dbdef658522e9a61fac",
+    "0f18aa91c1d3453c4e7d320ebe54ef3fe8de5e35802c166d02cac85b93237956",
+    "a151ee1fb562c6233db83ba5a294d5b08afc414dc19c50427b7526b642210d0f",
+    "e0785d9555f90b7850d84780ce638a31dfe62ab05741ae2d83c92dad5c5b91e0",
+    "30762b1772ad02c4dbd59bc9b2a81b943d97c46cf9fb3ef5349d6e7828db99f8",
+    "fac31cb073ec4fcd2bbaa913acead031a9a97d8cb79593f54e833fd4253019ee",
+    "0881c3c82192d975ac6ae14a343a24a2b68ffcddba00fa13854d559ff7a87de1"
+  ],
+  "release": "r113-sync-2026-12-21",
+  "sha256": "2350112ee5fcac2f0246554ddd180dbdfd5df3a205d98092487b96bd9f170716",
+  "source": "ritro/build68 site source delta vs release 110"
+}

@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /api
+Disallow: /admin
+Disallow: /account
+Disallow: /auth
+Disallow: /search
+Disallow: /support
+Sitemap: https://ritrohub.ir/sitemap.xml

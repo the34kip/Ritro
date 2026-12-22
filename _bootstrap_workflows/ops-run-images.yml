@@ -1,0 +1,91 @@
+name: ops-run-images
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "script name under ops/ without .py"
+        required: true
+        default: "imgscan"
+      arg:
+        description: "optional argument for the script"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ops-ritro-images
+  cancel-in-progress: false
+
+jobs:
+  ops:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SOCK: /tmp/ritro-images-ssh.sock
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KEY_B64: ${{ secrets.SSH_PRIVATE_KEY_B64 }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          set -e
+          mkdir -p ~/.ssh
+          if [ -n "$SSH_KEY" ]; then
+            printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          elif [ -n "$SSH_KEY_B64" ]; then
+            printf '%s' "$SSH_KEY_B64" | base64 -d > ~/.ssh/id_ed25519
+          else
+            echo "No SSH key"; exit 1
+          fi
+          chmod 600 ~/.ssh/id_ed25519
+          touch ~/.ssh/known_hosts
+          for i in 1 2 3 4 5 6 7 8; do
+            ssh-keyscan -T 10 -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && break || sleep 5
+          done || true
+          chmod 600 ~/.ssh/known_hosts
+          ok=0
+          for i in 1 2 3 4 5 6 7 8; do
+            if ssh -o ControlMaster=yes -o ControlPath="$SOCK" -o ControlPersist=1800 \
+                 -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=6 \
+                 -o StrictHostKeyChecking=accept-new -fN "$SSH_USER@$SSH_HOST"; then
+              ok=1; break
+            fi
+            echo "ssh master attempt $i failed"; sleep 8
+          done
+          test "$ok" = "1"
+      - name: Run ops script in API container
+        env:
+          SCRIPT: ${{ inputs.script }}
+          ARG: ${{ inputs.arg }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          set -euo pipefail
+          test -f "ops/${SCRIPT}.py" || { echo "missing ops/${SCRIPT}.py"; exit 1; }
+          ensure_master() {
+            ssh -S "$SOCK" -O check "$SSH_USER@$SSH_HOST" >/dev/null 2>&1 && return 0
+            ssh -o ControlMaster=yes -o ControlPath="$SOCK" -o ControlPersist=1800 \
+                -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=6 \
+                -o StrictHostKeyChecking=accept-new -fN "$SSH_USER@$SSH_HOST"
+          }
+          try() { for attempt in 1 2 3 4 5 6 7 8; do ensure_master || true; if "$@"; then return 0; fi; echo "attempt $attempt failed: $*"; sleep 10; done; return 1; }
+          rscp() { scp -o ControlPath="$SOCK" -o ConnectTimeout=20 "$@"; }
+          rssh() { ssh -S "$SOCK" -o ConnectTimeout=20 "$SSH_USER@$SSH_HOST" "$@"; }
+          try rscp -q "ops/${SCRIPT}.py" "${SSH_USER}@${SSH_HOST}:/tmp/ops_${SCRIPT}.py"
+          ARG_B64=$(printf '%s' "$ARG" | base64 -w0)
+          cat > /tmp/ops_remote_images.sh <<'REMOTE'
+          set -eu
+          API=ritro1-api-1
+          docker cp "/tmp/ops_${SCRIPT}.py" "$API:/tmp/ops_${SCRIPT}.py"
+          docker exec -e OPS_ARG_B64="$ARG_B64" -w /app "$API" python "/tmp/ops_${SCRIPT}.py"
+          rm -f "/tmp/ops_${SCRIPT}.py"
+          docker exec "$API" rm -f "/tmp/ops_${SCRIPT}.py" || true
+          REMOTE
+          try rscp -q /tmp/ops_remote_images.sh "${SSH_USER}@${SSH_HOST}:/tmp/ops_remote_images.sh"
+          try rssh "SCRIPT='$SCRIPT' ARG_B64='$ARG_B64' bash /tmp/ops_remote_images.sh"
+          rssh "rm -f /tmp/ops_remote_images.sh" || true

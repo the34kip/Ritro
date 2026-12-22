@@ -1,0 +1,64 @@
+name: publish-launcher-to-site
+
+env:
+  LAUNCHER_REPO: the34kip/Ritro-launcher-v2
+
+on:
+  workflow_run:
+    workflows: ["build-launcher"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: launcher-site-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Publish the latest launcher installer in the site static folder
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(gh api "repos/$LAUNCHER_REPO/releases?per_page=100" --jq '[.[] | select(.draft == false and .published_at != null and (.tag_name | startswith("launcher-v")))] | sort_by(.published_at) | last | .tag_name')
+          if [ -z "$tag" ] || [ "$tag" = "null" ]; then echo "no launcher release found"; exit 1; fi
+          version="${tag#launcher-v}"
+          dest="Ritrohub/ritrohub/RitroHUB.ir/frontend/static/launcher"
+          mkdir -p "$dest"
+          tmp=$(mktemp -d)
+          gh release download "$tag" --repo "$LAUNCHER_REPO" --pattern "RitroLauncher-Setup.exe" --dir "$tmp" --clobber
+          size=$(stat -c %s "$tmp/RitroLauncher-Setup.exe")
+          if [ "$size" -lt 1000000 ]; then echo "installer looks too small: $size"; exit 1; fi
+          sha=$(sha256sum "$tmp/RitroLauncher-Setup.exe" | cut -d' ' -f1)
+          cp "$tmp/RitroLauncher-Setup.exe" "$dest/RitroLauncher-Setup.exe"
+          printf '{"version":"%s","tag":"%s","file":"/launcher/RitroLauncher-Setup.exe","size_bytes":%s,"sha256":"%s"}\n' "$version" "$tag" "$size" "$sha" > "$dest/launcher.json"
+          echo "chosen $tag ($size bytes, sha256 $sha)"
+          git config user.name "pally-sync"
+          git config user.email "pally-sync@users.noreply.github.com"
+          git add "$dest"
+          if git diff --cached --quiet; then
+            echo "site launcher already at $tag"
+          else
+            git commit -m "site: launcher v${version} installer ($tag)"
+            for attempt in 1 2 3 4 5; do
+              if git pull --rebase origin main && git push origin HEAD:main; then break; fi
+              echo "push attempt $attempt failed, retrying"; sleep 5
+            done
+          fi
+          echo "PUBLISHED_LAUNCHER_TAG=$tag"
+
+      - name: Deploy the site with the new installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main

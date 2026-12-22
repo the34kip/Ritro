@@ -1,0 +1,16 @@
+{
+  "archive": "launcher.tar.xz",
+  "bytes": 46512,
+  "created": "2026-12-21",
+  "release": "launcher-r114-2026-12-21",
+  "sha256": "15c9c9f4d4207fa786fdff9789260e95e3cc2c4703cdb87736d11b2bba299010",
+  "parts": 5,
+  "parts_sha256": [
+    "e8e695d9542b6d672ea65e5cb4838d6fb8aeb74406ccb65b7e98be4927d6e3d9",
+    "cb7802b88c2da70a3d75361a0f13dbef32fe2b3199e9d39d20e9600fd09b21c5",
+    "7bd161a2601c1c831a59fa5eb73454248c38a7b080ec34610da2617bc14f1f39",
+    "c335d9acf7b7c47f656d17162441b00d533c3b8b411cff95d4e6e3a71c9ada1b",
+    "695b38f6a47327152dfe9d80c6d4b73eb76c97cf6ea2759aeadfcf6295b16ad5"
+  ],
+  "source": "ritro/build68/ritro-launcher source (no binary assets; brand/icon copied from repo site brand in apply script)"
+}

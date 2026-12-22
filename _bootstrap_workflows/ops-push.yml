@@ -1,0 +1,93 @@
+name: ops-push
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ops/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ops-ritro
+  cancel-in-progress: false
+
+jobs:
+  ops:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+      SOCK: /tmp/ritro-ssh.sock
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KEY_B64: ${{ secrets.SSH_PRIVATE_KEY_B64 }}
+        run: |
+          set -e
+          mkdir -p ~/.ssh
+          if [ -n "$SSH_KEY" ]; then
+            printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          elif [ -n "$SSH_KEY_B64" ]; then
+            printf '%s' "$SSH_KEY_B64" | base64 -d > ~/.ssh/id_ed25519
+          else
+            echo "No SSH key"; exit 1
+          fi
+          chmod 600 ~/.ssh/id_ed25519
+          for i in 1 2 3 4 5 6; do
+            ssh-keyscan -T 10 -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && break || sleep 5
+          done || true
+          touch ~/.ssh/known_hosts
+          cat > /tmp/ritro-ssh-helper.sh <<'HELPER'
+          ensure_master() {
+            ssh -S "$SOCK" -O check "$SSH_USER@$SSH_HOST" >/dev/null 2>&1 && return 0
+            for i in 1 2 3 4 5 6 7 8; do
+              ssh -o ControlMaster=yes -o ControlPath="$SOCK" -o ControlPersist=1200 \
+                  -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=6 \
+                  -o StrictHostKeyChecking=accept-new -fN "$SSH_USER@$SSH_HOST" && return 0
+              echo "ssh master attempt $i failed"; sleep 8
+            done
+            return 1
+          }
+          rssh() { ssh -S "$SOCK" -o ConnectTimeout=15 "$SSH_USER@$SSH_HOST" "$@"; }
+          rscp() { scp -o ControlPath="$SOCK" -o ConnectTimeout=15 "$@"; }
+          HELPER
+          source /tmp/ritro-ssh-helper.sh
+          ensure_master
+      - name: Run ops job
+        run: |
+          set -euo pipefail
+          source /tmp/ritro-ssh-helper.sh
+          SCRIPT=$(python3 -c "import json;print(json.load(open('ops/job.json'))['script'])")
+          WHERE=$(python3 -c "import json;print(json.load(open('ops/job.json')).get('where','container'))")
+          ARG_B64=$(python3 -c "import json,base64;print(base64.b64encode(str(json.load(open('ops/job.json')).get('arg','')).encode()).decode())")
+          echo "script=$SCRIPT where=$WHERE"
+          try() { for attempt in 1 2 3 4 5 6 7 8; do ensure_master || true; if "$@"; then return 0; fi; echo "attempt $attempt failed: $*"; sleep 8; done; return 1; }
+          if [ "$WHERE" = "host" ]; then
+            test -f "ops/${SCRIPT}.sh" || { echo "missing ops/${SCRIPT}.sh"; exit 1; }
+            try rscp -q "ops/${SCRIPT}.sh" "${SSH_USER}@${SSH_HOST}:/tmp/ops_${SCRIPT}.sh"
+            try rssh "ARG_B64='$ARG_B64' bash /tmp/ops_${SCRIPT}.sh"
+            rssh "rm -f /tmp/ops_${SCRIPT}.sh" || true
+          else
+            test -f "ops/${SCRIPT}.py" || { echo "missing ops/${SCRIPT}.py"; exit 1; }
+            try rscp -q "ops/${SCRIPT}.py" "${SSH_USER}@${SSH_HOST}:/tmp/ops_${SCRIPT}.py"
+            if [ -d ops/assets ]; then
+              rssh "rm -rf /tmp/ops_assets; mkdir -p /tmp/ops_assets" || true
+              try rscp -q -r ops/assets/. "${SSH_USER}@${SSH_HOST}:/tmp/ops_assets/" || true
+            fi
+            cat > /tmp/ops_remote.sh <<'REMOTE'
+          set -eu
+          API=ritro1-api-1
+          docker cp "/tmp/ops_${SCRIPT}.py" "$API:/tmp/ops_${SCRIPT}.py" >/dev/null
+          if [ -d /tmp/ops_assets ]; then docker cp /tmp/ops_assets/. "$API:/tmp/ops_assets/" >/dev/null 2>&1 || true; fi
+          docker exec -e OPS_ARG_B64="$ARG_B64" -w /app "$API" python "/tmp/ops_${SCRIPT}.py"
+          rm -f "/tmp/ops_${SCRIPT}.py"
+          docker exec "$API" rm -f "/tmp/ops_${SCRIPT}.py" || true
+          REMOTE
+            try rscp -q /tmp/ops_remote.sh "${SSH_USER}@${SSH_HOST}:/tmp/ops_remote.sh"
+            try rssh "SCRIPT='$SCRIPT' ARG_B64='$ARG_B64' bash /tmp/ops_remote.sh"
+            rssh "rm -f /tmp/ops_remote.sh" || true
+          fi

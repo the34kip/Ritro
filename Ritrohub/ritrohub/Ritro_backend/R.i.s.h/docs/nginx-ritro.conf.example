@@ -1,0 +1,38 @@
+# Ritro placeholder subdomain example (release 87) - UNTESTED in the build environment.
+# Host: ritro.ritrohub.ir
+#
+# 1) DNS: add an A record for ritro.ritrohub.ir pointing to the same server IP as
+#    ritrohub.ir (one record is enough; www is not needed).
+# 2) Files on the server:
+#        /var/www/ritro-subdomain/ritro.html              <- static/ritro.html
+#        /var/www/ritro-subdomain/assets/ritro-tile.png   <- static/assets/ritro-tile.png
+# 3) Copy this file to /etc/nginx/conf.d/ritro-subdomain.conf, then run
+#        nginx -t && nginx -s reload
+#    For HTTPS add a certificate for ritro.ritrohub.ir (for example: certbot --nginx
+#    -d ritro.ritrohub.ir) and duplicate the server block on 443, or let certbot edit it.
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ritro.ritrohub.ir;
+
+    root /var/www/ritro-subdomain;
+    index ritro.html;
+    autoindex off;
+    access_log /var/log/nginx/ritro-subdomain-access.log;
+
+    # The root shows the placeholder page: only the white pixel mark centred on pure black.
+    location = / {
+        try_files /ritro.html =404;
+    }
+    location = /ritro.html {
+        try_files /ritro.html =404;
+    }
+    location /assets/ {
+        try_files $uri =404;
+    }
+    # Nothing else lives on this subdomain yet.
+    location / {
+        return 404;
+    }
+}

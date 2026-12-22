@@ -1,0 +1,39 @@
+name: features-doc
+
+on:
+  push:
+    paths:
+      - "docs/features-100x6/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Assemble docs/FEATURES-100x6-FA.md
+        run: |
+          cat docs/features-100x6/00-intro.md \
+              docs/features-100x6/01-ui.md \
+              docs/features-100x6/02-backend.md \
+              docs/features-100x6/03-security.md \
+              docs/features-100x6/04-product.md \
+              docs/features-100x6/05-gamer.md \
+              docs/features-100x6/06-maker.md \
+              docs/features-100x6/07-consensus.md > docs/FEATURES-100x6-FA.md
+          wc -l docs/FEATURES-100x6-FA.md
+      - name: Commit assembled doc
+        run: |
+          git config user.name "pally-docs"
+          git config user.email "pally-docs@users.noreply.github.com"
+          git add docs/FEATURES-100x6-FA.md
+          if git diff --cached --quiet; then
+            echo "doc already up to date"
+          else
+            git commit -m "docs: FEATURES-100x6-FA.md (6 personas x 100 features + consensus)"
+            git push origin HEAD:main
+          fi

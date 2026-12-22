@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56" fill="none">
+  <!-- A corner ornament: a bracket and a small diamond, for the head block of a page. -->
+  <g stroke="#f2f0ea" stroke-opacity="0.22" stroke-width="1">
+    <path d="M1 20V1h19"/><path d="M7 16V7h9"/>
+    <path d="M13 4l3 3-3 3-3-3z" fill="#b9f34b" fill-opacity="0.5" stroke="none"/>
+  </g>
+</svg>

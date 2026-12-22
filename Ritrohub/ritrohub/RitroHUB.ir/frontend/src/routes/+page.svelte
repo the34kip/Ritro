@@ -1,9 +1,11 @@
 <script lang="ts">
   /**
-   * The homepage is the store front: a featured scene with the art and one main action,
-   * a store search bar, the featured side picks, deals, then the shelves (rows of games,
-   * mods and Persian localizations) in the owner's fixed order, with empty rows hidden and
-   * repeated cards skipped. Row cards are portrait 2:3 tiles on the black ground, square.
+   * The homepage is the store front: a Steam-store-style hero with featured game artwork,
+   * the title and buttons sitting on a dark gradient; a store search bar; then Steam-like
+   * category tiles for the four kinds (بازی، فارسی‌ساز، مود، ابزار) each with a background
+   * image from that kind's own content; then the shelves (rows of games, mods and Persian
+   * localizations) in the owner's fixed order, with empty rows hidden and repeated cards
+   * skipped. Row cards are portrait 2:3 tiles on the black ground, square.
    */
   import RecentViews from '$lib/components/RecentViews.svelte';
   import SteamRow from '$lib/components/SteamRow.svelte';
@@ -12,7 +14,6 @@
   import { itemListLd, organizationLd, webSiteLd } from '$lib/seo';
   import { listingPath } from '$lib/urls';
   import { displayTitle, genreInfo, normalizeGenres } from '$lib/display';
-  import { cardArt, kindOverlayLabel } from '$lib/cardArt';
 
   let { data } = $props();
   let locale = $derived(data.locale === 'en' ? 'en' : 'fa');
@@ -69,8 +70,13 @@
   let kinds: any[] = $derived(asList((feed as any)?.kinds));
   let rawGenres: any[] = $derived(asList((feed as any)?.genres));
   let tags: any[] = $derived(asList(feed?.tags));
+  let collections: any[] = $derived(
+    asList((feed as any)?.collections).length ? asList((feed as any)?.collections) : asList(sections.localization_groups)
+  );
   // Chips: case-insensitive merge, Persian names only (untranslated English tags are hidden).
   let genreChips = $derived(normalizeGenres(rawGenres.length ? rawGenres : tags));
+  // Only collections whose tag maps to a known Persian genre are drawn.
+  let collectionGroups = $derived(collections.filter((group: any) => Boolean(genreInfo(group?.tag))));
 
   let txt = $derived(locale === 'en' ? {
     seoTitle: 'Ritrohub — games, mods and Persian localizations in one directory',
@@ -140,8 +146,8 @@
     note: 'فارسی‌سازها و مود‌ها روی سرور خود ریتروهاب هستن و مستقیم از همین‌جا دانلود می‌شن؛ بازی‌ها هنوز دانلودشون تو سایت منبع باز می‌شه و اسم سازنده و منبع هم رو‌ی هر مطلب می‌مونه.'
   });
 
-  // The featured scene: the first card with a cover gets the big cinematic stage, and the
-  // next few unique cards fill the side list.
+  // The featured hero: the first card with a cover gets the big Steam-style stage, and the
+  // next few unique cards fill the side picks (kept for dedupe, no longer drawn as a list).
   let heroPool = $derived.by(() => {
     const rowItems = feedRows.flatMap((row: any) => asList(row?.items));
     return uniq([popularCards, newestCards, rowItems, asList((feed as any)?.top_picks), asList(sections.top_games)]);
@@ -156,6 +162,38 @@
     return (heroPool as any[]).filter((card) => cardKey(card) !== key).slice(0, 4);
   });
 
+  // Kind tiles under the hero (owner 20:51-20:52): Steam-like category cards for بازی،
+  // فارسی‌ساز، مود and ابزار, each with a background image from that kind's own content
+  // and the kind label over it, linking to its filtered listing.
+  const KIND_TILES: { kind: string; fa: string; en: string }[] = [
+    { kind: 'game', fa: 'بازی', en: 'Games' },
+    { kind: 'localization', fa: 'فارسی‌ساز', en: 'Persian localizations' },
+    { kind: 'mod', fa: 'مود', en: 'Mods' },
+    { kind: 'tool', fa: 'ابزار', en: 'Tools' }
+  ];
+  let kindTiles = $derived.by(() => {
+    const pool = uniq([heroPool as any[], feedRows.flatMap((row: any) => asList(row?.items))]);
+    return KIND_TILES.map((entry) => {
+      const matches = pool.filter((card: any) => isKind(entry.kind)(card));
+      const art = matches.find((card: any) => Boolean(card?.cover)) ?? null;
+      const rows = kinds.filter((item: any) => item?.kind === entry.kind || (entry.kind === 'game' && item?.kind === 'featured'));
+      const count = Math.max(
+        rows.reduce((sum: number, item: any) => sum + Number(item?.count || 0), 0),
+        matches.length
+      );
+      const label = locale === 'en'
+        ? entry.en
+        : (String(rows[0]?.label ?? '').trim() || entry.fa);
+      return {
+        kind: entry.kind,
+        label,
+        count,
+        image: art ? String(art.cover) : '',
+        href: `/downloads?kind=${entry.kind}`
+      };
+    });
+  });
+
   // Special offers: paid items and the feed's own top picks first, otherwise the best rated.
   let dealsRow = $derived.by(() => {
     const direct = asList((feed as any)?.deals);
@@ -166,7 +204,7 @@
     return uniq([direct, picks, asList(fromRows?.items), paid, rated]).slice(0, 12);
   });
 
-  type BuiltRow = { key: string; title: string; eyebrow: string; more_href: string; items: any[]; overlay?: string };
+  type BuiltRow = { key: string; title: string; eyebrow: string; more_href: string; items: any[] };
   let pageRows: BuiltRow[] = $derived.by(() => {
     const out: BuiltRow[] = [];
     const seenItems = new Set<string>([featuredCard, ...sideCards].map((card: any) => cardKey(card)).filter(Boolean));
@@ -181,7 +219,7 @@
     const sec = (name: string) => asList(sections?.[name]);
 
     const makeRow = (opts: {
-      key: string; title: string; eyebrow: string; source: any[]; more: string; strict?: boolean; overlay?: string;
+      key: string; title: string; eyebrow: string; source: any[]; more: string; strict?: boolean;
     }): BuiltRow | null => {
       const key = opts.key;
       const title = opts.title.trim();
@@ -203,7 +241,7 @@
       if (!signature || seenOrders.has(signature)) return null;
       seenOrders.add(signature);
       for (const card of picked) seenItems.add(cardKey(card));
-      return { key, title, eyebrow: opts.eyebrow, more_href: opts.more, items: picked, overlay: opts.overlay ?? '' };
+      return { key, title, eyebrow: opts.eyebrow, more_href: opts.more, items: picked };
     };
 
     const gameRows = [
@@ -253,6 +291,17 @@
       source: firstList([rowItems('localizations'), sec('localizations')]).filter(isKind('localization')),
       more: rowMore('localizations', '/downloads?kind=localization&sort=rating')
     }));
+    const groupRow = feedRows.find((row: any) => String(row?.key ?? '').startsWith('loc_group_'));
+    if (groupRow) {
+      const rawTitle = String(groupRow.title ?? txt.locTitle).trim();
+      const tagPart = rawTitle.replace(/^فارسی\s*[‌]?\s*ساز(?:های|ها)?\s*/u, '').trim();
+      const info = tagPart ? genreInfo(tagPart) : null;
+      secondRows.push(makeRow({
+        key: String(groupRow.key), title: info ? `${txt.locTitle} ${info.label}` : rawTitle, eyebrow: 'LOCALIZATION',
+        source: asList(groupRow.items),
+        more: String(groupRow.more_href ?? '/downloads?kind=localization')
+      }));
+    }
     secondRows.push(makeRow({
       key: 'tools', title: txt.toolsTitle, eyebrow: 'TOOLS',
       source: firstList([rowItems('tools'), sec('tools')]).filter(isKind('tool')),
@@ -295,8 +344,7 @@
         eyebrow: 'GENRE',
         source: genre.items,
         more: genre.more,
-        strict: true,
-        overlay: genre.label
+        strict: true
       });
       if (!row) continue;
       recRows.push(row);
@@ -304,36 +352,6 @@
     }
 
     out.push(...gameRows, ...modsRows, ...recRows.filter((row): row is BuiltRow => Boolean(row)));
-    return out;
-  });
-
-  // Kind collections: one collection per kind (a فارسی‌ساز collection and a مود collection),
-  // built from the kind counts, with the same dark cover + big white word as their cards.
-  type KindCollection = { kind: string; label: string; count: number; href: string; image: string };
-  let kindCollections = $derived.by<KindCollection[]>(() => {
-    const pool = uniq([
-      ...feedRows.map((row: any) => asList(row?.items)),
-      asList((feed as any)?.popular),
-      asList((feed as any)?.newest),
-      asList(sections.top_mods),
-      asList(sections.localizations),
-      pageRows.flatMap((row) => row.items)
-    ]);
-    const out: KindCollection[] = [];
-    for (const kind of ['localization', 'mod']) {
-      const row = kinds.find((item: any) => item?.kind === kind);
-      const count = Number(row?.count || 0);
-      if (!count) continue;
-      const card = pool.find((item: any) => String(item?.kind ?? '') === kind);
-      const art = card ? cardArt(card, locale) : null;
-      out.push({
-        kind,
-        label: kindOverlayLabel(kind, locale),
-        count,
-        href: `/downloads?kind=${kind}`,
-        image: art?.image ?? ''
-      });
-    }
     return out;
   });
 
@@ -389,7 +407,7 @@
     if (modRow && Number(modRow.count || 0) > 0) list.push({ label: locale === 'en' ? 'mods' : 'مود', value: Number(modRow.count) });
     return list.slice(0, 4);
   });
-  let hasAnything = $derived(pageRows.length > 0 || kindCollections.length > 0 || Boolean(featuredCard));
+  let hasAnything = $derived(pageRows.length > 0 || collectionGroups.length > 0 || Boolean(featuredCard));
   let featuredHi = $derived.by(() => {
     const card: any = featuredCard;
     if (!card) return '';
@@ -418,8 +436,8 @@
 />
 
 <div class="page-wrap home-page store-page">
-  <!-- store front: featured scene + search -->
-  <section class="store-scene" aria-labelledby="store-title">
+  <!-- store front: Steam-style hero (featured art behind the title and buttons) + search -->
+  <section class="store-scene gd-steam-scene" aria-labelledby="store-title">
     <div class="store-scene-art" aria-hidden="true">
       {#if (featuredCard as any)?.cover}
         <img src={(featuredCard as any).cover} alt="" loading="eager" decoding="async" fetchpriority="high" />
@@ -458,47 +476,34 @@
     </form>
   </section>
 
-  {#if sideCards.length}
-    <section class="store-picks" aria-label={txt.picksTitle}>
-      {#each sideCards as card, index (card.slug ?? index)}
-        <a class="store-pick" href={listingPath(card)}>
-          <span class="store-pick-cover">
-            {#if card.cover}<img src={card.cover} alt="" loading="lazy" decoding="async" />{/if}
+  {#if kindTiles.length}
+    <section class="store-kinds" aria-label={txt.categoriesLabel}>
+      {#each kindTiles as tile (tile.kind)}
+        <a class="store-kind-tile" href={tile.href}>
+          <span class="store-kind-art" aria-hidden="true">
+            {#if tile.image}<img src={tile.image} alt="" loading="lazy" decoding="async" />{/if}
           </span>
-          <span class="store-pick-body">
-            <span class="store-pick-kind">{card.kind_label || card.kind || ''}</span>
-            <b dir="auto">{displayTitle(card.title)}</b>
+          <span class="store-kind-shade" aria-hidden="true"></span>
+          <span class="store-kind-label">
+            <b dir="auto">{tile.label}</b>
+            {#if tile.count > 0}<small>{fa(tile.count)}</small>{/if}
           </span>
         </a>
       {/each}
     </section>
   {/if}
 
-  {#if kinds.length || genreChips.length}
-    <nav class="home-chips store-shelves" aria-label={txt.categoriesLabel}>
-      {#if kinds.length}
-        <div class="chip-row">
-          <span class="eyebrow">{txt.categoriesLabel}</span>
-          {#each kinds as item (item.kind)}
-            <a class="chip" href={`/downloads?kind=${encodeURIComponent(String(item.kind))}`}>
-              <bdi dir="auto">{item.label}</bdi><small>{fa(item.count)}</small>
-            </a>
-          {/each}
-          {#if total > 0}<a class="chip" href="/downloads">{txt.allDownloads}<small>{fa(total)}</small></a>{/if}
-          <a class="chip" href="/random">{locale === 'en' ? 'Random pick' : 'یه بازی شانسی'}</a>
-        </div>
-      {/if}
-      {#if genreChips.length}
-        <div class="chip-row">
-          <span class="eyebrow">{txt.genresLabel}</span>
-          {#each genreChips as genre (genre.key)}
-            <a class="chip" href={`/downloads?tag=${encodeURIComponent(genre.value)}`}>
-              <bdi dir="auto">{genre.tag}</bdi>{#if genre.count}<small>{fa(genre.count)}</small>{/if}
-            </a>
-          {/each}
-          <a class="chip" href="/tags">{txt.allTags}</a>
-        </div>
-      {/if}
+  {#if genreChips.length}
+    <nav class="home-chips store-shelves" aria-label={txt.genresLabel}>
+      <div class="chip-row">
+        <span class="eyebrow">{txt.genresLabel}</span>
+        {#each genreChips as genre (genre.key)}
+          <a class="chip" href={`/downloads?tag=${encodeURIComponent(genre.value)}`}>
+            <bdi dir="auto">{genre.tag}</bdi>{#if genre.count}<small>{fa(genre.count)}</small>{/if}
+          </a>
+        {/each}
+        <a class="chip" href="/tags">{txt.allTags}</a>
+      </div>
     </nav>
   {/if}
 
@@ -516,27 +521,28 @@
     {#each pageRows as row, index (row.key || index)}
       <SteamRow id={`rh-${row.key || index}`} eyebrow={row.eyebrow} title={row.title}
         items={row.items} {saved} {signedIn} onToggle={toggleSaved}
-        moreHref={row.more_href} moreLabel={txt.pagesMore} {locale} overlay={row.overlay ?? ''} />
+        moreHref={row.more_href} moreLabel={txt.pagesMore} {locale} />
     {/each}
 
-    {#if kindCollections.length}
+    {#if collectionGroups.length}
       <section class="home-collections" id="collections" aria-labelledby="collections-title">
         <header class="section-head">
           <div class="titles">
             <span class="eyebrow">COLLECTIONS</span>
             <h2 id="collections-title">{txt.collectionsTitle}</h2>
           </div>
+          <a class="more" href="/downloads?kind=localization">{txt.collectionsMore}</a>
         </header>
         <div class="collection-grid">
-          {#each kindCollections as col (col.kind)}
-            <a class="collection-card kind-collection" href={col.href}>
-              <span class="collection-art">
-                {#if col.image}
-                  <img class="darkened" src={col.image} alt="" loading="lazy" decoding="async" />
-                {/if}
-                <span class="collection-label" dir="auto">{col.label}</span>
+          {#each collectionGroups as group (group.tag)}
+            <a class="collection-card" href={`/downloads?kind=localization&tag=${encodeURIComponent(String(group.tag))}`}>
+              <span class="collection-covers">
+                {#each asList(group.covers).slice(0, 3) as cover, cIndex (cover + cIndex)}
+                  <img src={cover} alt="" loading="lazy" decoding="async" />
+                {/each}
               </span>
-              <span class="collection-count">{fa(col.count)} {locale === 'en' ? 'items' : 'مورد'}</span>
+              <span class="collection-tag"><bdi dir="auto">{genreInfo(group.tag)?.label ?? ''}</bdi></span>
+              <span class="collection-count">{fa(Number(group.count || 0))} {locale === 'en' ? 'items' : 'مورد'}</span>
             </a>
           {/each}
         </div>
@@ -560,18 +566,17 @@
   .chip-row{display:flex;align-items:center;gap:var(--s1);flex-wrap:wrap}
   .chip-row .eyebrow{flex:none;margin-inline-end:var(--s1)}
   .home-collections{display:grid;gap:0}
-  .collection-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--s2)}
-  .collection-card{display:grid;gap:6px;background:var(--surface-2);padding:8px;min-width:0;transition:background .15s ease;transform-origin:center}
+  .collection-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
+  .collection-card{display:grid;gap:4px;background:var(--surface-2);padding:8px;min-width:0;transition:background .15s ease}
   .collection-card:hover{background:var(--surface-3)}
-  .collection-art{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:var(--paper)}
-  .collection-art img{width:100%;height:100%;object-fit:cover;display:block}
-  .collection-art img.darkened{filter:brightness(.5)}
-  .collection-label{position:absolute;inset:0;z-index:1;display:grid;place-items:center;padding:12px;text-align:center;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.45));color:#fff;font-family:'Ritro Sorena',var(--face-display);font-weight:800;font-size:clamp(22px,2.4vw,34px);line-height:1.2;letter-spacing:0;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+  .collection-covers{display:flex;gap:2px;aspect-ratio:460/150;overflow:hidden;background:var(--paper)}
+  .collection-covers img{flex:1 1 0;min-width:0;height:100%;object-fit:cover;display:block}
+  .collection-tag{font-family:var(--face-display);font-weight:700;font-size:var(--fs-meta);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .collection-card:hover .collection-tag{color:var(--accent)}
   .collection-count{font-size:var(--fs-cap);color:var(--accent);font-weight:700}
   .home-note a{color:var(--accent)}
   .home-note p{max-width:var(--measure);font-size:var(--fs-cap);line-height:var(--lh-body)}
   @media (max-width:700px){
     .collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .collection-label{font-size:clamp(18px,5vw,26px)}
   }
 </style>

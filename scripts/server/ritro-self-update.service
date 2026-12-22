@@ -1,0 +1,10 @@
+[Unit]
+Description=RitroHub self-update from GitHub main
+Wants=network-online.target docker.service
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/ritro-deploy/self-update.sh --if-changed --cron
+TimeoutStartSec=1200
+Nice=10

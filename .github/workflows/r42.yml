@@ -1,0 +1,83 @@
+name: r42
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "script under tools/r42 without .py"
+        required: true
+        default: "r42_state"
+      arg:
+        description: "optional argument"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: r42-pally
+  cancel-in-progress: false
+
+jobs:
+  r42:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+      SOCK: /tmp/r42-ssh.sock
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup SSH
+        env:
+          KEY_B64: ${{ secrets.SSH_PRIVATE_KEY_B64 }}
+          KEY_RAW: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          set -e
+          mkdir -p ~/.ssh
+          python3 .github/scripts/setup_ssh.py
+          for i in 1 2 3 4 5 6; do
+            ssh-keyscan -T 10 -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && break || sleep 5
+          done || true
+          touch ~/.ssh/known_hosts
+          cat > /tmp/r42-ssh.sh <<'HELPER'
+          ensure_master() {
+            ssh -S "$SOCK" -O check "$SSH_USER@$SSH_HOST" >/dev/null 2>&1 && return 0
+            for i in 1 2 3 4 5 6 7 8; do
+              ssh -o ControlMaster=yes -o ControlPath="$SOCK" -o ControlPersist=1200 \
+                  -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=6 \
+                  -o StrictHostKeyChecking=accept-new -o IdentitiesOnly=yes \
+                  -o PreferredAuthentications=publickey -o BatchMode=yes -i ~/.ssh/id_ed25519 \
+                  -fN "$SSH_USER@$SSH_HOST" && return 0
+              echo "ssh master attempt $i failed"; sleep 8
+            done
+            return 1
+          }
+          rssh() { ssh -S "$SOCK" -o ConnectTimeout=15 "$SSH_USER@$SSH_HOST" "$@"; }
+          rscp() { scp -o ControlPath="$SOCK" -o ConnectTimeout=15 "$@"; }
+          HELPER
+          source /tmp/r42-ssh.sh
+          ensure_master
+      - name: Run r42 script
+        run: |
+          set -euo pipefail
+          source /tmp/r42-ssh.sh
+          SCRIPT="${{ inputs.script }}"
+          ARG_B64=$(printf '%s' "${{ inputs.arg }}" | base64 -w0)
+          test -f "tools/r42/${SCRIPT}.py" || { echo "missing tools/r42/${SCRIPT}.py"; exit 1; }
+          try() { for attempt in 1 2 3 4 5 6 7 8; do ensure_master || true; if "$@"; then return 0; fi; echo "attempt $attempt failed: $*"; sleep 8; done; return 1; }
+          try rscp -q "tools/r42/${SCRIPT}.py" "${SSH_USER}@${SSH_HOST}:/tmp/r42_${SCRIPT}.py"
+          cat > /tmp/r42_remote.sh <<'REMOTE'
+          set -eu
+          API=ritro1-api-1
+          docker cp "/tmp/r42_${SCRIPT}.py" "$API:/tmp/r42_${SCRIPT}.py" >/dev/null
+          docker exec -e OPS_ARG_B64="$ARG_B64" -w /app "$API" python "/tmp/r42_${SCRIPT}.py"
+          rc=$?
+          rm -f "/tmp/r42_${SCRIPT}.py"
+          docker exec "$API" rm -f "/tmp/r42_${SCRIPT}.py" || true
+          exit $rc
+          REMOTE
+          try rscp -q /tmp/r42_remote.sh "${SSH_USER}@${SSH_HOST}:/tmp/r42_remote.sh"
+          try rssh "SCRIPT='$SCRIPT' ARG_B64='$ARG_B64' bash /tmp/r42_remote.sh"
+          rssh "rm -f /tmp/r42_remote.sh" || true

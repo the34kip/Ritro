@@ -2,6 +2,7 @@
   import '../app.css';
   import '../card-hover.css';
   import '../glass-dusk.css';
+  import '../glass-dusk-2.css';
   import SiteHeader from '$lib/components/SiteHeader.svelte';
   import Dock from '$lib/components/Dock.svelte';
   import SiteFooter from '$lib/components/SiteFooter.svelte';
@@ -71,7 +72,7 @@
     } catch { /* counting never disturbs a navigation */ }
   });
   // Glass Dusk cover accent: on a listing page the cover sets the accent. The image is
-  // drawn into a 32x48 canvas, a nue histogram picks the strongest hue and --accent and
+  // drawn into a 32x48 canvas, a hue histogram picks the strongest hue and --accent and
   // --tint are set on .site-shell. A grey cover, a tainted canvas or no cover keeps the
   // site accent (#EAEAEA fallback).
   function applyCoverAccent(pathname: string) {

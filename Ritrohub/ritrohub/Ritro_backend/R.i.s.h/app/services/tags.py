@@ -475,7 +475,6 @@ def merge_bilingual_listings(db: Session, *, dry_run: bool = False) -> dict:
     Registry rows that become unused are then merged/deleted by purge_unused_tags.
     Returns {"listings_changed", "tags_changed"}.
     """
-    from app.services.downloads import recount_tags as _recount  # noqa: F401
     changed_listings = 0
     changed_tags = 0
     for row in db.query(DownloadListing).limit(SCAN_LIMIT).all():

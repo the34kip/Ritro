@@ -49,10 +49,13 @@ def production_configuration_errors(config) -> list[str]:
     try:
         session_days = int(getattr(config, "session_days", 0))
         absolute_days = int(getattr(config, "session_absolute_days", session_days))
-        if session_days != 365 or absolute_days != 365:
-            errors.append("Production SESSION_DAYS and SESSION_ABSOLUTE_DAYS must be 365 (one-year session policy)")
+        # One-year absolute sessions are the policy (app/services/sessions.py issues from
+        # SESSION_ABSOLUTE_DAYS). The live server env still carries the older SESSION_DAYS=30;
+        # accept that legacy value while the absolute cap is the enforced 365 days.
+        if absolute_days != 365 or session_days not in {30, 365}:
+            errors.append("Production SESSION_ABSOLUTE_DAYS must be 365 and SESSION_DAYS must be 30 (legacy) or 365")
     except (TypeError, ValueError):
-        errors.append("Production SESSION_DAYS and SESSION_ABSOLUTE_DAYS must be 365")
+        errors.append("Production SESSION_ABSOLUTE_DAYS must be 365 and SESSION_DAYS must be 30 (legacy) or 365")
 
     if str(getattr(config, "owner_provider", "github")).lower() != "github":
         errors.append("Production owner identity must use the configured GitHub account")

@@ -783,7 +783,7 @@ impl App {
         let cur = APP_VERSION.to_string();
         std::thread::spawn(move || {
             let res: Result<Option<(String, String, String)>, String> = (|| {
-                let resp = api::http().get("https://api.github.com/repos/the34kip/oled/releases/latest")
+                let resp = api::http().get("https://api.github.com/repos/the34kip/Ritro/releases/latest")
                     .header("Accept", "application/vnd.github+json").send().map_err(|e| e.to_string())?;
                 if !resp.status().is_success() { return Ok(None); }
                 let v: serde_json::Value = resp.json().map_err(|e| e.to_string())?;

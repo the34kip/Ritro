@@ -77,7 +77,7 @@
 .site-shell .store-kinds {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  gap: 16px;
   margin: 0 0 6px;
 }
 .site-shell .store-kind-tile {
@@ -159,6 +159,23 @@
 .site-shell .tile-track {
   padding-top: 12px;
   margin-top: -4px;
+}
+
+/* --------------- card gaps: room for the hover grow-rotate, no overlap */
+.site-shell .srow-track {
+  gap: calc(var(--s2) + 8px);
+}
+.site-shell .gd-cover-grid {
+  gap: 26px 22px;
+}
+.site-shell .tile-grid {
+  gap: calc(var(--s4) + 8px) calc(var(--s3) + 8px);
+}
+.site-shell .list-grid {
+  gap: calc(var(--s3) + 8px);
+}
+.site-shell .dl-page .related-track {
+  gap: calc(var(--s2) + 8px);
 }
 
 /* ------------------------------------------------- remaining pages pass */
@@ -339,7 +356,7 @@
 @media (max-width: 900px) {
   .site-shell .store-kinds {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: 10px;
   }
   .site-shell .gd-steam-scene {
     min-height: clamp(320px, 62vw, 420px);
@@ -360,7 +377,7 @@
   }
   .site-shell .store-kinds {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: 12px;
   }
   .site-shell .store-kind-tile {
     aspect-ratio: 16 / 10;
@@ -368,5 +385,14 @@
   }
   .site-shell .store-kind-label b {
     font-size: 18px;
+  }
+  .site-shell .srow-track {
+    gap: calc(var(--s2) + 6px);
+  }
+  .site-shell .gd-cover-grid {
+    gap: 20px 16px;
+  }
+  .site-shell .tile-grid {
+    gap: calc(var(--s3) + 6px) calc(var(--s2) + 6px);
   }
 }

@@ -1036,3 +1036,11 @@
     font-size: 17px;
   }
 }
+
+/* ---- live cover-collage backdrop on category tiles (owner 22:17-22:19) ---- */
+.site-shell .scat-tile:hover .collage-plane,
+.site-shell .store-kind-tile:hover .collage-plane,
+.site-shell .collection-card:hover .collage-plane {
+  transform: translate(-50%, -50%) rotate(-24deg) scale(1.06);
+  filter: brightness(1.08);
+}

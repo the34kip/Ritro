@@ -99,7 +99,7 @@
   inset: 0;
   display: block;
 }
-.site-shell .store-kind-art img {
+.site-shell .store-kind-art > img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -108,7 +108,7 @@
   display: block;
   transition: transform 220ms ease-out;
 }
-.site-shell .store-kind-tile:hover .store-kind-art img {
+.site-shell .store-kind-tile:hover .store-kind-art > img {
   transform: scale(1.05);
 }
 .site-shell .store-kind-shade {

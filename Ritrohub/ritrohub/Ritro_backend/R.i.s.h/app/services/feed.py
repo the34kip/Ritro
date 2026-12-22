@@ -651,18 +651,40 @@ def build_feed(db, user=None) -> dict:
         items = _cards(rows_for_tag)
         if not items:
             continue
+        covers: list[str] = []
+        for g_row in rows_for_tag:
+            g_cover = (g_row.images or [""])[0] if g_row.images else ""
+            if g_cover and g_cover not in covers:
+                covers.append(str(g_cover))
+            if len(covers) >= 12:
+                break
         genre_rows_payload.append({
             "key": f"genre_{index + 1}",
             "title": f"بازی‌های {label}",
             "eyebrow": "GENRE",
             "more_href": f"/downloads?kind=game&tag={quote(label)}",
             "items": items,
+            "covers": covers,
         })
+    kind_covers: dict[str, list[str]] = {}
+    for kind_key in ("game", "featured", "mod", "localization", "tool"):
+        bucket: list[str] = []
+        shown = (db.query(DownloadListing.images)
+                 .filter(DownloadListing.status == PUBLIC, DownloadListing.kind == kind_key)
+                 .order_by(*_steam_then_rating_order()).limit(60).all())
+        for (images,) in shown:
+            cover = (images or [""])[0] if images else ""
+            if cover and cover not in bucket:
+                bucket.append(str(cover))
+            if len(bucket) >= 12:
+                break
+        kind_covers[kind_key] = bucket
     kind_counts = dict((db.query(DownloadListing.kind, func.count(DownloadListing.id))
                         .filter(DownloadListing.status == PUBLIC)
                         .group_by(DownloadListing.kind).all()))
     kinds_payload = [
-        {"kind": key, "label": KIND_LABELS_FA.get(key, key), "count": int(kind_counts.get(key, 0))}
+        {"kind": key, "label": KIND_LABELS_FA.get(key, key), "count": int(kind_counts.get(key, 0)),
+         "covers": kind_covers.get(key, [])}
         for key in ("game", "featured", "mod", "localization", "tool")
         if int(kind_counts.get(key, 0)) > 0
     ]

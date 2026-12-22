@@ -23,6 +23,7 @@
   import StoreWideGrid from '$lib/components/StoreWideGrid.svelte';
   import StoreTopChart from '$lib/components/StoreTopChart.svelte';
   import StoreCategoryRow from '$lib/components/StoreCategoryRow.svelte';
+  import CoverCollage from '$lib/components/CoverCollage.svelte';
   import StoreBigRow from '$lib/components/StoreBigRow.svelte';
   import { api, defaultSiteContent, siteLinks, type Feed, type SiteContent } from '$lib/api';
   import { itemListLd, organizationLd, webSiteLd } from '$lib/seo';
@@ -47,6 +48,14 @@
   const isGame = (card: any) => ['game', 'featured'].includes(kindOf(card));
   const isKind = (kind: string) => (card: any) => (kind === 'game' ? isGame(card) : kindOf(card) === kind);
   const fa = (value: number) => Number(value || 0).toLocaleString(locale === 'en' ? 'en-US' : 'fa-IR');
+  const coverList = (cards: any[], extra: any = null): string[] => {
+    const out: string[] = [];
+    for (const value of [...asList(extra), ...asList(cards).map((card: any) => card?.cover)]) {
+      const src = String(value ?? '').trim();
+      if (src && !out.includes(src) && out.length < 12) out.push(src);
+    }
+    return out;
+  };
 
   function uniq(lists: any[][]): any[] {
     const out: any[] = [];
@@ -199,6 +208,7 @@
       const matches = pool.filter((card: any) => isKind(entry.kind)(card));
       const art = matches.find((card: any) => Boolean(card?.cover)) ?? null;
       const rows = kinds.filter((item: any) => item?.kind === entry.kind || (entry.kind === 'game' && item?.kind === 'featured'));
+      const covers = coverList(matches, rows.flatMap((item: any) => asList(item?.covers)));
       const count = Math.max(
         rows.reduce((sum: number, item: any) => sum + Number(item?.count || 0), 0),
         matches.length
@@ -210,7 +220,8 @@
         kind: entry.kind,
         label,
         count,
-        image: art ? String(art.cover) : '',
+        image: covers[0] ?? (art ? String(art.cover) : ''),
+        covers,
         href: `/downloads?kind=${entry.kind}`
       };
     });
@@ -425,7 +436,7 @@
   });
   // (e) Browse by category: genres with a cover from the first game of that genre
   let categories = $derived.by(() => {
-    const out: { label: string; count: number; image: string; href: string }[] = [];
+    const out: { label: string; count: number; image: string; covers: string[]; href: string }[] = [];
     const seen = new Set<string>();
     for (const row of rawGenreRows) {
       const items = asList(row?.items);
@@ -434,11 +445,12 @@
       const key = label.toLowerCase();
       if (!label || seen.has(key)) continue;
       seen.add(key);
-      const cover = String(items.find((card: any) => card?.cover)?.cover ?? '');
+      const covers = coverList(items, row?.covers);
       out.push({
         label,
         count: items.length,
-        image: cover,
+        image: covers[0] ?? '',
+        covers,
         href: String(row?.more_href ?? `/downloads?kind=game&tag=${encodeURIComponent(label)}`)
       });
     }
@@ -446,20 +458,22 @@
       const key = String(g.tag).toLowerCase();
       if (seen.has(key)) continue;
       seen.add(key);
-      const card = (heroPool as any[]).find((c: any) =>
+      const matched = (heroPool as any[]).filter((c: any) =>
         asList(c?.tags).some((t: any) => String(t).toLowerCase() === key)
       );
+      const covers = coverList(matched);
       out.push({
         label: g.tag,
         count: Number(g.count || 0),
-        image: String(card?.cover ?? ''),
+        image: covers[0] ?? '',
+        covers,
         href: `/downloads?tag=${encodeURIComponent(g.value ?? g.tag)}`
       });
     }
     return out.slice(0, 12);
   });
 
-  type KindCollection = { kind: string; label: string; count: number; href: string; image: string };
+  type KindCollection = { kind: string; label: string; count: number; href: string; image: string; covers: string[] };
   let kindCollections = $derived.by<KindCollection[]>(() => {
     const pool = uniq([
       ...feedRows.map((row: any) => asList(row?.items)),
@@ -474,14 +488,17 @@
       const row = kinds.find((item: any) => item?.kind === kind);
       const count = Number(row?.count || 0);
       if (!count) continue;
-      const card = pool.find((item: any) => String(item?.kind ?? '') === kind);
+      const kindCards = pool.filter((item: any) => String(item?.kind ?? '') === kind);
+      const card = kindCards[0] ?? null;
       const art = card ? cardArt(card, locale) : null;
+      const covers = coverList(kindCards, asList(row?.covers));
       out.push({
         kind,
         label: kind === 'mod' ? kindOverlayLabel('mod', locale) : (locale === 'en' ? 'Persian localizations' : 'فارسی‌ساز'),
         count,
         href: `/downloads?kind=${kind}`,
-        image: art?.image ?? ''
+        image: covers[0] ?? art?.image ?? '',
+        covers
       });
     }
     return out;
@@ -612,7 +629,7 @@
       {#each kindTiles as tile (tile.kind)}
         <a class="store-kind-tile" href={tile.href}>
           <span class="store-kind-art" aria-hidden="true">
-            {#if tile.image}<img src={tile.image} alt="" loading="lazy" decoding="async" />{/if}
+            <CoverCollage covers={tile.covers} seed={`kind:${tile.kind}`} cols={6} rows={3} />
           </span>
           <span class="store-kind-shade" aria-hidden="true"></span>
           <span class="store-kind-label">
@@ -695,9 +712,7 @@
           {#each kindCollections as col (col.kind)}
             <a class="collection-card kind-collection" href={col.href}>
               <span class="collection-art">
-                {#if col.image}
-                  <img class:darkened={col.kind === 'mod'} src={col.image} alt="" loading="lazy" decoding="async" />
-                {/if}
+                <CoverCollage covers={col.covers} seed={`collection:${col.kind}`} cols={6} rows={3} />
                 {#if col.kind === 'mod'}
                   <span class="collection-label" dir="auto">{col.label}</span>
                 {:else}

@@ -1,17 +1,21 @@
 <script lang="ts">
   /**
-   * (e) Steam "Browse by Category" row: 2:3 cover tiles with the genre name centred on a
-   * dark pill, square scroll arrows at the edges, one count line under each tile.
+   * (e) Steam "Browse by Category" row: 2:3 category tiles whose backdrop is a live
+   * diagonal collage of that category's own covers (owner 22:17-22:19), with the genre
+   * name centred on a dark pill, square scroll arrows at the edges and one count line
+   * under each tile.
    */
+  import CoverCollage from './CoverCollage.svelte';
+
   let {
     title = '',
     eyebrow = '',
-    items = [] as { label: string; count: number; image: string; href: string }[],
+    items = [] as { label: string; count: number; image: string; covers?: string[]; href: string }[],
     locale = 'fa'
   }: {
     title?: string;
     eyebrow?: string;
-    items?: { label: string; count: number; image: string; href: string }[];
+    items?: { label: string; count: number; image: string; covers?: string[]; href: string }[];
     locale?: 'fa' | 'en';
   } = $props();
 
@@ -41,7 +45,12 @@
         {#each list as item, index (item.label + index)}
           <a class="scat-tile" href={item.href} title={item.label}>
             <span class="scat-media">
-              {#if item.image}<img src={item.image} alt="" loading="lazy" decoding="async" />{/if}
+              <CoverCollage
+                covers={item.covers?.length ? item.covers : (item.image ? [item.image] : [])}
+                seed={`genre:${item.label}`}
+                cols={4}
+                rows={4}
+              />
               <span class="scat-pill" dir="auto">{item.label}</span>
             </span>
             {#if item.count > 0}

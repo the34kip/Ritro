@@ -21,6 +21,7 @@ jobs:
           open('ops/_crawler_patch.py','wb').write(raw)
           PY
           python3 ops/_crawler_patch.py
+          git checkout -- .github/workflows 2>/dev/null || true
       - name: Commit
         run: |
           git config user.name "pally-sync"
@@ -31,10 +32,8 @@ jobs:
           for i in 1 2 3 4 5; do if git pull --rebase origin main && git push origin HEAD:main; then break; fi; sleep 3; done
       - name: Cleanup one-off files
         run: |
-          git rm -q .github/workflows/pally-crawler-patch.yml 2>/dev/null || true
           git rm -q ops/_crawler_patch.py 2>/dev/null || true
           git rm -q ops/payload/crawlsrc.py.gz.b64 ops/payload/weekly_crawler.py.gz.b64 ops/payload/ritro-weekly.yml.gz.b64 ops/payload/_crawler_patch.py.gz.b64 2>/dev/null || true
-          git rm -q .github/workflows/crawlsrc-patch.yml ops/_patch_crawlsrc.py 2>/dev/null || true
           git add -A
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "ci: remove one-off crawler patch files"

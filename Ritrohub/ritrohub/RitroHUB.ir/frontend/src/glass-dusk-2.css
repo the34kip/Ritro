@@ -1,0 +1,748 @@
+/* ==========================================================================
+   Glass Dusk 2 · listing page, account & library (two-pane), phone layouts
+   Imported after glass-dusk.css. Matte black ground, #0b0b0b/#121212 surfaces,
+   1px lines, square corners, no blur, Sorena RTL, accent #EAEAEA with dark ink.
+   ========================================================================== */
+
+/* -------------------------------------------------------- listing page --- */
+.site-shell .dl-page {
+  position: relative;
+}
+
+/* full-bleed art hero: the cover fills a wide matte band, words sit on its bottom */
+.site-shell .dl-page > .dl-hero {
+  display: block;
+  margin: 0 0 16px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+.site-shell .dl-page > .dl-hero .dl-art {
+  position: relative;
+  display: block;
+  width: auto;
+  margin: 0 calc(-1 * var(--gutter));
+}
+.site-shell .dl-page > .dl-hero .dl-cover {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: clamp(240px, 32vw, 400px);
+  aspect-ratio: auto;
+  border: 0;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.site-shell .dl-page > .dl-hero .dl-cover img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  object-position: center 25%;
+  filter: saturate(.85) brightness(.62);
+  background: var(--surface-2);
+}
+.site-shell .dl-page > .dl-hero .dl-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .12) 0%, rgba(0, 0, 0, .38) 45%, rgba(0, 0, 0, .9) 100%);
+  pointer-events: none;
+}
+.site-shell .dl-page > .dl-hero .dl-cover-rating {
+  top: 12px;
+  bottom: auto;
+  inset-inline-start: 12px;
+  z-index: 3;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--face-body);
+  font-weight: 700;
+  padding: 5px 9px;
+}
+.site-shell .dl-page > .dl-hero .dl-plat {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  z-index: 4;
+  max-width: 60%;
+  margin: 0;
+  padding: 4px;
+  background: rgba(0, 0, 0, .45);
+  justify-content: flex-end;
+}
+.site-shell .dl-page > .dl-hero .dl-headings {
+  position: relative;
+  z-index: 3;
+  margin-top: -88px;
+  padding: 0 14px 8px;
+  gap: 6px;
+}
+.site-shell .dl-page .dl-title-row .title {
+  font-size: clamp(26px, 3.4vw, 42px);
+  line-height: 1.2;
+  font-weight: 400;
+  color: var(--ink);
+}
+.site-shell .dl-page .dl-seo-lead {
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  color: var(--gd-muted);
+  line-height: 1.8;
+}
+.site-shell .dl-page .dl-publisher {
+  color: var(--gd-muted);
+  letter-spacing: .12em;
+}
+.site-shell .dl-page .dl-version,
+.site-shell .dl-page .dl-meta {
+  color: var(--gd-muted);
+}
+.site-shell .dl-page .dl-badges {
+  gap: 6px;
+  margin-top: 8px;
+}
+.site-shell .dl-page .dl-badges > * {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--gd-line-2);
+  background: var(--surface-3);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1;
+}
+.site-shell .dl-page .dl-kind,
+.site-shell .dl-page .dl-ai-badge,
+.site-shell .dl-page .dl-paid-badge {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+.site-shell .dl-page .dl-updates-tab {
+  color: var(--gd-muted);
+}
+.site-shell .dl-page .dl-updates-tab:hover {
+  color: var(--ink);
+}
+
+/* flat play / download bar */
+.site-shell .dl-page > .dl-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--gd-line-2);
+}
+.site-shell .dl-page > .dl-actions .btn {
+  min-height: 46px;
+  padding: 0 20px;
+  border: 1px solid var(--gd-line-2);
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 400;
+}
+.site-shell .dl-page > .dl-actions .btn:hover {
+  border-color: #5a5a5a;
+  background: var(--surface-3);
+  color: var(--ink);
+}
+.site-shell .dl-page > .dl-actions .btn.dl-action-download {
+  min-width: 200px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+.site-shell .dl-page > .dl-actions .btn.dl-action-download:hover {
+  background: #fff;
+  border-color: #fff;
+  color: var(--accent-ink);
+}
+.site-shell .dl-page .dl-sources {
+  margin: 0 0 16px;
+  color: var(--gd-muted);
+}
+.site-shell .dl-page .dl-source {
+  color: var(--text);
+}
+.site-shell .dl-page .dl-source:hover {
+  color: var(--ink);
+}
+
+/* the boxes down the page share one matte surface and 1px line */
+.site-shell .dl-page .dsk-box,
+.site-shell .dl-page .gallery,
+.site-shell .dl-page .body-text,
+.site-shell .dl-page .info,
+.site-shell .dl-page .updates,
+.site-shell .dl-page .related,
+.site-shell .dl-page .similar,
+.site-shell .dl-page .comments {
+  background: var(--surface-2);
+  border: 1px solid var(--gd-line);
+  padding: 16px;
+  margin: 0 0 16px;
+}
+.site-shell .dl-page .dsk-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--gd-line);
+}
+.site-shell .dl-page .dsk-box-head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--ink);
+}
+.site-shell .dl-page .dsk-box-head .eyebrow {
+  color: var(--accent);
+}
+
+/* gallery */
+.site-shell .dl-page .gallery-main {
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  margin: 0 0 10px;
+  border: 1px solid var(--gd-line-2);
+  background: #000;
+}
+.site-shell .dl-page .gallery-main img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+.site-shell .dl-page .gallery-thumbs {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.site-shell .dl-page .thumb {
+  border: 1px solid var(--gd-line-2);
+  background: var(--surface-3);
+  opacity: 1;
+}
+.site-shell .dl-page .thumb.is-active {
+  border-color: var(--accent);
+}
+
+/* download blocks and editions */
+.site-shell .dl-page .downloads {
+  background: var(--surface-2);
+  border: 1px solid var(--gd-line-2);
+  padding: 16px;
+}
+.site-shell .dl-page .downloads-head,
+.site-shell .dl-page .editions-head {
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--gd-line);
+}
+.site-shell .dl-page .acc-item {
+  border: 1px solid var(--gd-line-2);
+  background: var(--surface-3);
+  margin-bottom: 8px;
+}
+.site-shell .dl-page .acc-item.is-open {
+  border-color: #3d3d3d;
+  background: var(--surface-3);
+}
+.site-shell .dl-page .acc-head:hover {
+  background: var(--surface-2);
+}
+.site-shell .dl-page .acc-item.is-open .acc-head:hover {
+  background: transparent;
+}
+.site-shell .dl-page .acc-plat {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+.site-shell .dl-page .parts li {
+  border-top: 1px solid var(--gd-line);
+}
+.site-shell .dl-page .part-btn {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1px solid var(--gd-line-2);
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.site-shell .dl-page .part-btn:hover {
+  border-color: #5a5a5a;
+  background: var(--surface-3);
+}
+.site-shell .dl-page .part-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+.site-shell .dl-page .copy-row .btn,
+.site-shell .dl-page .downloads .btn {
+  border: 1px solid var(--gd-line-2);
+  background: transparent;
+  color: var(--text);
+}
+.site-shell .dl-page .copy-row .btn:hover,
+.site-shell .dl-page .downloads .btn:hover {
+  border-color: #5a5a5a;
+  color: var(--ink);
+}
+
+/* similar / related rows: 2:3 tiles with square matte frames, cover accent on hover */
+.site-shell .dl-page .related-track {
+  padding-bottom: 4px;
+}
+.site-shell .dl-page .related-track > * {
+  flex: 0 0 clamp(118px, 13vw, 156px);
+}
+.site-shell .dl-page .ptile-media {
+  border: 1px solid var(--gd-line-2);
+  background: var(--surface-2);
+}
+.site-shell .dl-page .ptile-title {
+  font-size: 12.5px;
+}
+.site-shell .dl-page .company {
+  border: 1px solid var(--gd-line-2);
+  background: var(--surface-2);
+}
+
+/* comments block and its inputs already take the accent; keep the thread square */
+.site-shell .dl-page .comments input,
+.site-shell .dl-page .comments textarea {
+  background: var(--surface-3);
+  border: 1px solid var(--gd-line-2);
+  color: var(--ink);
+}
+
+/* --------------------------------------------- account & library two-pane --- */
+@media (min-width: 901px) {
+  .site-shell .account-page {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    column-gap: 22px;
+    row-gap: 12px;
+    align-items: start;
+  }
+  .site-shell .account-page > .page-head {
+    grid-column: 1 / -1;
+    margin: 0 0 4px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--gd-line);
+  }
+  .site-shell .account-page > .account-head {
+    grid-column: 1;
+    grid-row: 2;
+    margin: 0;
+    padding: 14px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    border: 1px solid var(--gd-line);
+    background: var(--surface-2);
+  }
+  .site-shell .account-page > .account-head .account-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .site-shell .account-page > .account-head .account-actions .btn {
+    width: 100%;
+  }
+  .site-shell .account-page > .tabs {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    background: transparent;
+    border: 1px solid var(--gd-line);
+  }
+  .site-shell .account-page > .tabs .tab {
+    width: 100%;
+    justify-content: flex-start;
+    min-height: 42px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--gd-line);
+    color: var(--text);
+    padding: 0 14px;
+  }
+  .site-shell .account-page > .tabs .tab:last-child {
+    border-bottom: 0;
+  }
+  .site-shell .account-page > .tabs .tab:hover {
+    background: var(--surface-3);
+    color: var(--ink);
+  }
+  .site-shell .account-page > .tabs .tab.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 700;
+  }
+  .site-shell .account-page > .account-panel {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    min-width: 0;
+    display: grid;
+    gap: 16px;
+    padding: 16px;
+    background: var(--surface-2);
+    border: 1px solid var(--gd-line);
+  }
+  .site-shell .account-page > .account-panel > * {
+    min-width: 0;
+  }
+  .site-shell .account-page > .empty-state,
+  .site-shell .account-page > .error {
+    grid-column: 1 / -1;
+  }
+  .site-shell .account-page .lrow,
+  .site-shell .account-page .simple-card,
+  .site-shell .account-page .xp-history,
+  .site-shell .account-page .devices,
+  .site-shell .account-page .tokens {
+    border: 1px solid var(--gd-line);
+    background: var(--surface-2);
+  }
+  .site-shell .account-page .avatar {
+    border: 1px solid var(--gd-line-2);
+  }
+
+  .site-shell .library-page {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    column-gap: 22px;
+    row-gap: 12px;
+    align-items: start;
+  }
+  .site-shell .library-page > .page-head {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--gd-line);
+  }
+  .site-shell .library-page > .count {
+    grid-column: 1;
+    grid-row: 2;
+    margin: 0;
+    padding: 12px 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--gd-line);
+    color: var(--text);
+  }
+  .site-shell .library-page > :not(.page-head):not(.count) {
+    grid-column: 2;
+    min-width: 0;
+  }
+  .site-shell .library-page > .sl-root {
+    grid-row: 1 / span 3;
+  }
+  .site-shell .library-page > .empty-state,
+  .site-shell .library-page > .error {
+    grid-row: 2;
+  }
+  .site-shell .library-page .lrow {
+    border: 1px solid var(--gd-line);
+    background: var(--surface-2);
+  }
+}
+
+/* narrow desktop / tablet: one column, tabs become a horizontal row */
+@media (max-width: 900px) {
+  .site-shell .account-page,
+  .site-shell .library-page {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .site-shell .account-page > *,
+  .site-shell .library-page > * {
+    grid-column: auto !important;
+    grid-row: auto !important;
+  }
+  .site-shell .account-page > .account-head {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid var(--gd-line);
+    background: var(--surface-2);
+  }
+  .site-shell .account-page > .account-head .account-actions {
+    width: auto;
+    flex-direction: row;
+  }
+  .site-shell .account-page > .tabs {
+    flex-direction: row;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    scrollbar-width: none;
+  }
+  .site-shell .account-page > .tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .site-shell .account-page > .tabs .tab {
+    width: auto;
+    flex: 0 0 auto;
+    min-height: 40px;
+    border: 1px solid var(--gd-line-2);
+    background: var(--surface-2);
+    padding: 0 14px;
+  }
+  .site-shell .account-page > .tabs .tab.active {
+    border-color: var(--accent);
+  }
+  .site-shell .account-page > .account-panel {
+    padding: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--gd-line);
+  }
+  .site-shell .library-page > .count {
+    margin: 0;
+    padding: 10px 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--gd-line);
+  }
+}
+
+/* phone layout (same trigger the site uses: coarse pointer, no hover) */
+@media (hover: none) and (pointer: coarse) {
+  /* hero: full-bleed cover band on top, words on its bottom edge */
+  .site-shell .dl-page > .dl-hero {
+    display: block;
+    margin: 0 0 12px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+  }
+  .site-shell .dl-page > .dl-hero .dl-art {
+    margin: 0 calc(-1 * var(--gutter));
+  }
+  .site-shell .dl-page > .dl-hero .dl-cover {
+    width: 100%;
+    height: 250px;
+    aspect-ratio: auto;
+    border: 0;
+  }
+  .site-shell .dl-page > .dl-hero .dl-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 25%;
+  }
+  .site-shell .dl-page > .dl-hero .dl-cover-rating {
+    top: 10px;
+    inset-inline-start: 10px;
+  }
+  .site-shell .dl-page > .dl-hero .dl-plat {
+    top: 10px;
+    inset-inline-end: 10px;
+    max-width: 70%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .site-shell .dl-page > .dl-hero .dl-headings {
+    margin-top: -70px;
+    padding: 0 12px 8px;
+    gap: 5px;
+  }
+  .site-shell .dl-page .dl-title-row .title {
+    font-size: 27px;
+  }
+
+  /* flat bar under the hero */
+  .site-shell .dl-page > .dl-actions {
+    margin: 0 12px 12px;
+    padding: 10px;
+  }
+  .site-shell .dl-page > .dl-actions .btn {
+    flex: 1 1 auto;
+    min-height: 48px;
+    min-width: 0;
+    font-size: 15px;
+  }
+  .site-shell .dl-page > .dl-actions .btn.dl-action-download {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  /* install / download bar pinned above the bottom dock */
+  .site-shell .dl-page > .dl-pin {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: sticky;
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 8px);
+    z-index: 30;
+    margin: 0 12px 12px;
+    padding: 8px 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--gd-line-2);
+  }
+  .site-shell .dl-page > .dl-pin .dl-pin-label {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .site-shell .dl-page > .dl-pin .dl-pin-btn {
+    flex: none;
+    min-height: 46px;
+    padding: 0 22px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  /* sections on a phone keep the 1px matte frame with a small side inset */
+  .site-shell .dl-page .dsk-box,
+  .site-shell .dl-page .gallery,
+  .site-shell .dl-page .body-text,
+  .site-shell .dl-page .info,
+  .site-shell .dl-page .updates,
+  .site-shell .dl-page .related,
+  .site-shell .dl-page .similar,
+  .site-shell .dl-page .comments {
+    margin: 0 12px 12px;
+    padding: 12px;
+  }
+  .site-shell .dl-page .downloads {
+    margin: 0 12px 12px;
+    padding: 12px;
+  }
+  .site-shell .dl-page .gallery-thumbs {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    overflow-x: auto;
+  }
+  .site-shell .dl-page .thumb {
+    flex: 0 0 96px;
+  }
+  .site-shell .dl-page .related-track > * {
+    flex: 0 0 clamp(118px, 36vw, 160px);
+  }
+
+  /* bottom dock: matte bar, accent active tile */
+  .site-shell > .dock {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--surface-2);
+    border-top: 1px solid var(--gd-line);
+  }
+  .site-shell .dock-list {
+    padding: 6px 4px;
+    gap: 2px;
+  }
+  .site-shell .dock-tile {
+    height: 62px;
+    gap: 3px;
+    padding: 4px 2px;
+    background: transparent;
+    color: var(--gd-muted);
+  }
+  .site-shell .dock-tile .px-icon {
+    width: 24px;
+    height: 24px;
+    opacity: .8;
+  }
+  .site-shell .dock-label {
+    font-size: 10.5px;
+    font-weight: 400;
+    color: var(--gd-muted);
+  }
+  .site-shell .dock-tile.is-active {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .site-shell .dock-tile.is-active .dock-label {
+    color: var(--accent-ink);
+    font-weight: 700;
+  }
+  .site-shell .dock-tile.is-active .px-icon {
+    opacity: 1;
+    filter: var(--accent-icon-filter, brightness(0));
+  }
+  .site-shell .dock-popover {
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+    background: var(--surface-2);
+    border: 1px solid var(--gd-line-2);
+  }
+  .site-shell {
+    padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+  }
+  .site-shell > .to-top {
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* phone account / library: single column handled at 900px above; tighter cards */
+  .site-shell .account-page > .account-panel,
+  .site-shell .library-page > .count {
+    padding: 12px;
+  }
+
+  /* mobile store front: hero, buttons, tiles */
+  .gd-homehead {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding-bottom: 20px;
+  }
+  .gd-hero-title {
+    font-size: 30px;
+  }
+  .gd-hero-lead {
+    font-size: 14px;
+    line-height: 1.9;
+  }
+  .gd-hero-actions .gd-btn {
+    flex: 1 1 auto;
+    min-height: 48px;
+  }
+  .gd-cover-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 8px;
+  }
+  .gd-cover-card h3 {
+    font-size: 12px;
+  }
+  .gd-chip {
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 380px) {
+  .site-shell .dl-page .gd-cover-grid,
+  .gd-cover-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

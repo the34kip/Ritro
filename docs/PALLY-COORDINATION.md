@@ -46,3 +46,4 @@
 - ورک‌فلو `build-launcher` روی ریپوی عمومی: اورلی آرشیو r115 فقط وقتی اجرا می‌شود که سورس r117 موجود نباشد (تا رونویسی نشود)، نسخه از روی آخرین ریلیز `launcher-v*` در Ritro و Ritro-launcher-v2 بعدی می‌شود، آدرس چک آپدیت در main.rs به همین ریپو اشاره می‌کند و یک اسموک‌تست نصب و حذف per-user دارد.
 - خروجی: ریلیز `launcher-v1.0.19` در `the34kip/Ritro` (Setup + exe).
 - نکته: `launcher-site.yml` هنوز `LAUNCHER_REPO` را `the34kip/Ritro-launcher-v2` می‌خواند؛ اگر سایت باید از ریلیزهای Ritro بردارد، آن خط باید عوض شود.
+- تایید: run `51035400638` موفق (همه ۱۸ استپ، از جمله اسموک‌تست‌های نصب و حذف per-user). artifact `RitroLauncher-windows` (17537176719). Setup ۴۸۸۰۴۰۲ بایت با sha256 `ae9fb3ae8503c1c2017b665c32fbcda0b46ec3462caa690afd4e22640d1b71c4`؛ exe ۷۶۶۷۷۱۲ بایت با sha256 `477fdf9e56afa6e1dadcf9070b532952dd1b7ce0ff3c30355c37b058ab89d55f`. کامیت `b5f5b19` هم آدرس چک آپدیت main.rs را در main ثبت کرد. `publish-launcher-to-site` بعدش v1.0.18 را از v2 روی سایت گذاشت.

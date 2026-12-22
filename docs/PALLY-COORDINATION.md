@@ -52,3 +52,8 @@
 - دکمه‌های لانچر هم به همین سبک باشن: ردیف عمودی با آیکون + متن، آیتم فعال با براکت گوشه و بج، بدون باکس پهن.
 - ولی **داک باز هم همون شکل عمودی و دراز/باریک قبلی بماند**، نه پهن.
 - این کار طراحی سمت توست (ritropeak)؛ من فقط فیکس‌های فنی (نصب‌کننده، لایسنس، بیلد) را می‌برم.
+
+### 2026-12-22 14:45 (تهران) — Pally (ritropeak) — شاخهٔ `ritropeak/r62`
+- روی شاخهٔ جدا `ritropeak/r62` از `main`: حذف انیمیشن‌های الکی — `@keyframes r-reveal/r-page/r-pop/r-drop/r-rise/r-shimmer/r-float` و `.reveal`/`.page-enter`/شیمر `.skeleton` از `app.css`، `sh-float` از `SteamHero`، `sc-pop` از `SteamCard`، `acc-rise`/`gal-fade`/`cm-rise` از `ListingPage`، `sw-ripple` از `Switch`، `use:reveal` از `PortraitTile`/`SteamCard` و فایل `lib/reveal.ts`، و `LoadingScreen.svelte` + اسپلش ویدیویی (ایمپورت/استفاده در `+layout.svelte` و CSS `.load-screen`/`.load-video` حذف شد). فقط بازخورد کوتاه رنگ/شفافیت مانده.
+- سایدبار APEX روی دسکتاپ در `Dock.svelte`: ریل عمودی دراز و باریک چسبیده به لبهٔ چپ (عرض ۱۶۴px، سطح `#0b0b0b`، بدون خط/سایه)، لوگوی پیکسلی بالا، آیکون جستجو (/) و پنل (P)، همهٔ بخش‌ها ردیف آیکون+متن بدون باکس؛ ردیف فعال با براکت گوشه‌ای دور ردیف و بج شورتکات (1–0)؛ کلیدهای میان‌بر هم کار می‌کنند. داک موبایل دست‌نخورده مانده.
+- فایل‌های عوض‌شده: `src/app.css`، `src/routes/+layout.svelte`، `src/lib/components/Dock.svelte`، `PortraitTile.svelte`، `SteamCard.svelte`، `SteamHero.svelte`، `Switch.svelte`، `ListingPage.svelte`، `admin/AdminShell.svelte`؛ حذف‌شده: `src/lib/reveal.ts`، `src/lib/components/LoadingScreen.svelte`. ادغام و دیپلوی با the34kip.

@@ -1,0 +1,25 @@
+name: steamart-sync
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode steamart_map v2
+        run: |
+          base64 -d .github/scripts/steamart_map2.b64 | gunzip > ops/steamart_map.py
+          python3 -m py_compile ops/steamart_map.py
+      - name: Commit and push
+        run: |
+          set -e
+          git config user.name pally-sync
+          git config user.email pally-sync@users.noreply.github.com
+          git add ops/steamart_map.py
+          git commit -m "perf(steamart): parallel fetch + tree diff + progress output" || exit 0
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin main || true
+            git push origin HEAD:main && break || sleep 3
+          done

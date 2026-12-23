@@ -51,7 +51,7 @@
     const out: string[] = [];
     for (const value of [...asList(extra), ...asList(cards).map((card: any) => {
       const aid = String(card?.steam_appid ?? card?.steam?.appid ?? '').replace(/\D/g, '');
-      return aid ? `https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/steam/${aid}.webp` : card?.cover;
+      return aid ? `https://shared.steamstatic.com/store_item_assets/steam/apps/${aid}/library_600x900_2x.jpg` : card?.cover;
     })]) {
       const src = String(value ?? '').trim();
       if (src && !out.includes(src) && out.length < 12) out.push(src);
@@ -589,21 +589,21 @@
   let featuredAppid = $derived(String((featuredCard as any)?.steam_appid ?? (featuredCard as any)?.steam?.appid ?? '').replace(/\D/g, ''));
   let heroArtCandidates = $derived.by(() => {
     const out: string[] = [];
-    if (featuredAppid) out.push(`${STEAM_IMG}/heroes/steam/${featuredAppid}.webp`);
-    if (featuredAppid) out.push(`${STEAM_IMG}/capsules/steam/${featuredAppid}.webp`);
+    if (featuredAppid) out.push(`https://shared.steamstatic.com/store_item_assets/steam/apps/${featuredAppid}/library_hero_2x.jpg`);
+    if (featuredAppid) out.push(`https://shared.steamstatic.com/store_item_assets/steam/apps/${featuredAppid}/library_capsule_2x.jpg`);
     if ((featuredCard as any)?.cover) out.push(String((featuredCard as any).cover));
     return out;
   });
   let heroArtIdx = $state(0);
   let heroArt = $derived(heroArtCandidates[heroArtIdx] || '');
-  let heroLogoCandidates = $derived(featuredAppid ? [`${STEAM_IMG}/logos/steam/${featuredAppid}.png`, `${STEAM_IMG}/logos/steam/${featuredAppid}.webp`] : []);
+  let heroLogoCandidates = $derived(featuredAppid ? [`https://shared.steamstatic.com/store_item_assets/steam/apps/${featuredAppid}/logo.png`, `https://shared.steamstatic.com/store_item_assets/steam/apps/${featuredAppid}/logo.png`] : []);
   let heroLogoIdx = $state(0);
   let heroLogo = $derived(heroLogoCandidates[heroLogoIdx] || '');
   // Share card art: the featured game's 2:3 Steam cover on jsDelivr (absolute).
   let homeOgImage = $derived.by(() => {
     const card: any = featuredCard;
     const aid = String(card?.steam_appid ?? '').replace(/\D/g, '');
-    if (aid) return `${STEAM_IMG}/covers/steam/${aid}.webp`;
+    if (aid) return `https://shared.steamstatic.com/store_item_assets/steam/apps/${aid}/library_600x900_2x.jpg`;
     const cover = String(card?.cover || '');
     return /^https:\/\//.test(cover) ? cover : '';
   });

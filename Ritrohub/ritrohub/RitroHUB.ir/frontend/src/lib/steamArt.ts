@@ -1,15 +1,17 @@
 /**
- * Steam art slots. Each Steam App ID has one art type per UI slot (owner 14:59-15:00):
- *  - cover:    library_600x900 (2:3 vertical, card/library) -> covers/steam/<id>.webp
- *  - capsule:  library_capsule (1232x706, big horizontal)  -> capsules/steam/<id>.webp
- *  - header:   store header (460x215, small horizontal)    -> headers/steam/<id>.webp
- *  - hero:     library_hero (hero banners)                 -> heroes/steam/<id>.webp
- *  - logo:     transparent game logo                       -> logos/steam/<id>.png/.webp
- *  - logotype: wordmark                                    -> logotypes/steam/<id>.webp
- *  - gallery:  screenshots                                 -> gallery/steam/<id>-<n>.webp
- * Point-shop backgrounds are stored separately and never come from these slots.
+ * Steam art slots. Direct Steam CDN links per App ID (owner 17:17):
+ * every slot uses Steam's own asset URL, never a mirrored copy.
+ *  - cover:    library_600x900_2x.jpg (2:3 portrait cards/library)
+ *  - capsule:  library_capsule_2x.jpg (big horizontal, 1232x706)
+ *  - header:   header.jpg (460x215 small horizontal)
+ *  - hero:     library_hero_2x.jpg (hero banners)
+ *  - logo:     logo.png (transparent game logo)
+ *  - logotype: logo.png wordmark slot
+ *  - gallery:  screenshots come from the listing's direct Steam assets
+ * Point-shop backgrounds stay separate and never use these slots.
  */
-export const RITRO_IMG = 'https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main';
+export const STEAM_CDN = 'https://shared.steamstatic.com/store_item_assets/steam/apps';
+export const RITRO_IMG = STEAM_CDN;
 export type SteamArtType = 'cover' | 'capsule' | 'header' | 'hero' | 'logo' | 'logotype' | 'gallery';
 
 export function steamAppid(value: any): string {
@@ -21,18 +23,18 @@ export function steamArtUrl(appid: string, type: SteamArtType, n = 1): string {
   const id = String(appid || '').replace(/\D/g, '');
   if (!id) return '';
   switch (type) {
-    case 'cover': return `${RITRO_IMG}/covers/steam/${id}.webp`;
-    case 'capsule': return `${RITRO_IMG}/capsules/steam/${id}.webp`;
-    case 'header': return `${RITRO_IMG}/headers/steam/${id}.webp`;
-    case 'hero': return `${RITRO_IMG}/heroes/steam/${id}.webp`;
-    case 'logo': return `${RITRO_IMG}/logos/steam/${id}.png`;
-    case 'logotype': return `${RITRO_IMG}/logotypes/steam/${id}.webp`;
-    case 'gallery': return `${RITRO_IMG}/gallery/steam/${id}-${Math.max(1, Number(n) || 1)}.webp`;
+    case 'cover': return `${STEAM_CDN}/${id}/library_600x900_2x.jpg`;
+    case 'capsule': return `${STEAM_CDN}/${id}/library_capsule_2x.jpg`;
+    case 'header': return `${STEAM_CDN}/${id}/header.jpg`;
+    case 'hero': return `${STEAM_CDN}/${id}/library_hero_2x.jpg`;
+    case 'logo': return `${STEAM_CDN}/${id}/logo.png`;
+    case 'logotype': return `${STEAM_CDN}/${id}/logo.png`;
+    case 'gallery': return '';
     default: return '';
   }
 }
 
-/** Portrait 2:3 art for cards (Steam cover by App ID, else the stored cover). */
+/** Portrait 2:3 art for cards (direct Steam cover by App ID, else the stored cover). */
 export function cardCover(card: any): string {
   const id = steamAppid(card);
   return id ? steamArtUrl(id, 'cover') : String(card?.cover ?? '');
@@ -45,7 +47,7 @@ export function cardWide(card: any, size: 'sm' | 'md' | 'lg' = 'md'): string {
   return String(card?.cover ?? '');
 }
 
-/** Hero banner art (library_hero). */
+/** Hero banner art (direct Steam library_hero). */
 export function cardHero(card: any): string {
   const id = steamAppid(card);
   if (id) return steamArtUrl(id, 'hero');

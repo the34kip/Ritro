@@ -209,8 +209,8 @@
   let heroCandidates = $derived.by(() => {
     const out: string[] = [];
     if (listingHero) out.push(listingHero);
-    if (steamAppid) out.push(`${RITRO_IMG}/heroes/steam/${steamAppid}.webp`);
-    if (steamAppid) out.push(`${RITRO_IMG}/capsules/steam/${steamAppid}.webp`);
+    if (steamAppid) out.push(`https://shared.steamstatic.com/store_item_assets/steam/apps/${steamAppid}/library_hero_2x.jpg`);
+    if (steamAppid) out.push(`https://shared.steamstatic.com/store_item_assets/steam/apps/${steamAppid}/library_capsule_2x.jpg`);
     if (listing?.cover) out.push(String(listing.cover));
     for (const src of allImages) if (src && !out.includes(String(src))) out.push(String(src));
     return out;
@@ -220,8 +220,8 @@
   let logoCandidates = $derived.by(() => {
     const out: string[] = [];
     if (steamAppid) {
-      out.push(`${RITRO_IMG}/logos/steam/${steamAppid}.png`);
-      out.push(`${RITRO_IMG}/logos/steam/${steamAppid}.webp`);
+      out.push(`https://shared.steamstatic.com/store_item_assets/steam/apps/${steamAppid}/logo.png`);
+      out.push(`https://shared.steamstatic.com/store_item_assets/steam/apps/${steamAppid}/logo.png`);
     }
     const fromListing = allImages.find((src) => /(^|\/)logo\.(png|webp)(\?|$)/i.test(String(src)) || /steamstatic.*\/logo\.png/i.test(String(src)));
     if (fromListing) out.push(String(fromListing));
@@ -463,7 +463,7 @@
   // Open Graph art: the game's 2:3 Steam cover on jsDelivr (absolute), never our own domain.
   let coverIsJsd = $derived(/^https:\/\/cdn\.jsdelivr\.net\/gh\/the34kip\/ritro-images@/.test(String(listing?.cover ?? '')));
   let ogImage = $derived.by(() => {
-    if (steamAppid) return `${RITRO_IMG}/covers/steam/${steamAppid}.webp`;
+    if (steamAppid) return `https://shared.steamstatic.com/store_item_assets/steam/apps/${steamAppid}/library_600x900_2x.jpg`;
     if (coverIsJsd) return String(listing.cover);
     return shareCard;
   });

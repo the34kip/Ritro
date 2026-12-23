@@ -1,0 +1,1174 @@
+{
+ "generated": "2026-12-23 13:52:35",
+ "cdn": "https://shared.steamstatic.com/store_item_assets/steam/apps",
+ "appids": [
+  6900,
+  105600,
+  214490,
+  230410,
+  232890,
+  236390,
+  236430,
+  242050,
+  322170,
+  322330,
+  359550,
+  367520,
+  381210,
+  381840,
+  383870,
+  391540,
+  413150,
+  420530,
+  427520,
+  504230,
+  521890,
+  524220,
+  648800,
+  773440,
+  858880,
+  872470,
+  936070,
+  954740,
+  982540,
+  1017180,
+  1030300,
+  1166940,
+  1369630,
+  1392860,
+  1627720,
+  1647310,
+  1671210,
+  1805110,
+  1809540,
+  1938090,
+  1941540,
+  2129530,
+  2163330,
+  2229870,
+  2231380,
+  2665680,
+  2680010,
+  2738170,
+  2767030,
+  2868840,
+  3241660,
+  3399660,
+  3469910,
+  3522360,
+  3654560,
+  3768760,
+  3796990,
+  4084710,
+  4150720,
+  5219010
+ ],
+ "stats": {
+  "cover": {
+   "ok": 48,
+   "missing": 12
+  },
+  "capsule": {
+   "ok": 0,
+   "missing": 60
+  },
+  "header": {
+   "ok": 60,
+   "missing": 0
+  },
+  "hero": {
+   "ok": 50,
+   "missing": 10
+  },
+  "logo": {
+   "ok": 48,
+   "missing": 12
+  },
+  "logotype": {
+   "ok": 0,
+   "missing": 60
+  },
+  "gallery": {
+   "ok": 356,
+   "missing": 0
+  }
+ },
+ "per_appid": {
+  "6900": {
+   "steam_name": "Hitman: Codename 47",
+   "store_url": "https://store.steampowered.com/app/6900/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/6900/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/6900/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/6900/library_hero.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/6900/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/6900/0000001540.1920x1080.jpg?t=1732283914",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/6900/0000001541.1920x1080.jpg?t=1732283914",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/6900/0000001542.1920x1080.jpg?t=1732283914",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/6900/0000001543.1920x1080.jpg?t=1732283914",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/6900/0000001544.1920x1080.jpg?t=1732283914"
+   ]
+  },
+  "105600": {
+   "steam_name": "Terraria",
+   "store_url": "https://store.steampowered.com/app/105600/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/105600/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/105600/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/105600/library_hero.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/105600/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/105600/ss_8c03886f214d2108cafca13845533eaa3d87d83f.1920x1080.jpg?t=1792530636",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/105600/ss_ae168a00ab08104ba266dc30232654d4b3c919e5.1920x1080.jpg?t=1792530636",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/105600/ss_9edd98caaf9357c2f40758f354475a56e356e8b0.1920x1080.jpg?t=1792530636",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/105600/ss_75ea9a7e39eb34b40efa1e6dfd2536098dc4734b.1920x1080.jpg?t=1792530636",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/105600/ss_782374517c1792debd74d24856203b876eba3a5d.1920x1080.jpg?t=1792530636",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/105600/ss_04dd9f0a5773b686a452ba480b951f83b3ed5061.1920x1080.jpg?t=1792530636"
+   ]
+  },
+  "214490": {
+   "steam_name": "Alien: Isolation",
+   "store_url": "https://store.steampowered.com/app/214490/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/214490/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/214490/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/214490/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/214490/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/214490/ss_5ff8ca35914eca8f51f3303cf5d94a9f85279e2a.1920x1080.jpg?t=1793034411",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/214490/ss_e514869415e3bd913be3f6c0e419cea9f0be17a3.1920x1080.jpg?t=1793034411",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/214490/ss_af3b9b789a57497e300e0a4c962badf513387a69.1920x1080.jpg?t=1793034411",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/214490/ss_90419f0e549d54138abfeb3c7b78e4b5427afdb0.1920x1080.jpg?t=1793034411",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/214490/ss_c2de38e43dfc8c977061a56e5b087c2183aecef3.1920x1080.jpg?t=1793034411",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/214490/ss_b82b51fd2e63fb802c784f7a3fbe1e65148ad6e1.1920x1080.jpg?t=1793034411"
+   ]
+  },
+  "230410": {
+   "steam_name": "Warframe",
+   "store_url": "https://store.steampowered.com/app/230410/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/230410/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/230410/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/230410/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/230410/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/230410/ss_2e4077f215eccde84171a4b8e0f2bc8a3264c776.1920x1080.jpg?t=1796961151",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/230410/ss_0a541a8bf59e212870ea8d82260ac1b3ae2d0354.1920x1080.jpg?t=1796961151",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/230410/ss_ce00a212a29e9a6c1fc37b16dbd802b2844a901d.1920x1080.jpg?t=1796961151",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/230410/ss_29355e0546599c72002b34b42fe952329df61c2e.1920x1080.jpg?t=1796961151",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/230410/ss_e1d1bfebe225c85ea284ffecfe279c2695ddf3a5.1920x1080.jpg?t=1796961151",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/230410/ss_b06620c448c51d2bc5b71144a184da9ba37b703e.1920x1080.jpg?t=1796961151"
+   ]
+  },
+  "232890": {
+   "steam_name": "Stronghold Crusader 2",
+   "store_url": "https://store.steampowered.com/app/232890/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/232890/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/232890/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/232890/library_hero.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/232890/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/232890/ss_06beaa9e792ccc39b181bdfe0c27aa8503847ca7.1920x1080.jpg?t=1758725885",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/232890/ss_39e778d9c9e0afa40d7702f49e8c270fdd1b2e26.1920x1080.jpg?t=1758725885",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/232890/ss_7d2340888e7e8a252b4af006c4d77dcfab8a1dc3.1920x1080.jpg?t=1758725885",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/232890/ss_364ee3498b24f066b68cca496f206c40500f8dda.1920x1080.jpg?t=1758725885",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/232890/ss_3c0c7fd69f9d564eb7db57973cf68f4f651a2868.1920x1080.jpg?t=1758725885",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/232890/ss_e259d4f06fd3370e330d2d7d4d24c26f3ae4ced5.1920x1080.jpg?t=1758725885"
+   ]
+  },
+  "236390": {
+   "steam_name": "War Thunder",
+   "store_url": "https://store.steampowered.com/app/236390/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/236390/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/236390/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/236390/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/236390/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/236390/de6d75a09c3cd2a91ae9d6aadded27206ca1808b/ss_de6d75a09c3cd2a91ae9d6aadded27206ca1808b.1920x1080.jpg?t=1798023459",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/236390/daeda92c32f35b4904b01e6d4b397914855e8546/ss_daeda92c32f35b4904b01e6d4b397914855e8546.1920x1080.jpg?t=1798023459",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/236390/2b6c820e2a49d38b1de82d96e369b861319c057f/ss_2b6c820e2a49d38b1de82d96e369b861319c057f.1920x1080.jpg?t=1798023459",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/236390/33d8e5aba677bb107c838e2abaff51289fbc4035/ss_33d8e5aba677bb107c838e2abaff51289fbc4035.1920x1080.jpg?t=1798023459",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/236390/d53df86e4cd55fdae0a5977d01d2307390698cfa/ss_d53df86e4cd55fdae0a5977d01d2307390698cfa.1920x1080.jpg?t=1798023459",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/236390/cfd07056413ebe7346de22676b56e7f56304b26f/ss_cfd07056413ebe7346de22676b56e7f56304b26f.1920x1080.jpg?t=1798023459"
+   ]
+  },
+  "236430": {
+   "steam_name": "DARK SOULS™ II",
+   "store_url": "https://store.steampowered.com/app/236430/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/236430/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/236430/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/236430/library_hero.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/236430/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/236430/ss_811a32f3abdf906cce50e204e849880e71583740.1920x1080.jpg?t=1726158600",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/236430/ss_abbbb6c1a1878f591e6a895a17a1870c62380161.1920x1080.jpg?t=1726158600",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/236430/ss_821ac8a59caa024e75c49087947efbd71a82b237.1920x1080.jpg?t=1726158600",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/236430/ss_0429fae1aa460aa56061190bcaa0592169fca2a4.1920x1080.jpg?t=1726158600",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/236430/ss_87fc714a33c2a1b34e64152679685b3e0fc1c3cb.1920x1080.jpg?t=1726158600",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/236430/ss_9da48e604ad0d59add1a2fdec0140c1e052247cf.1920x1080.jpg?t=1726158600"
+   ]
+  },
+  "242050": {
+   "steam_name": "Assassin’s Creed® IV Black Flag™",
+   "store_url": "https://store.steampowered.com/app/242050/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/242050/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/242050/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/242050/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/242050/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/242050/ss_82453694854272967e6f7c2147ff86f62a2b1408.1920x1080.jpg?t=1777052740",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/242050/ss_afb6f91bc96b51d0684bb4cbec4389b49dcb96db.1920x1080.jpg?t=1777052740",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/242050/ss_c2ad7f22e27b8ffab2a896e543a82fc8f6e9a1a7.1920x1080.jpg?t=1777052740",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/242050/ss_7aa79ce41e1233ff22701281af51b5f0ab51245e.1920x1080.jpg?t=1777052740",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/242050/ss_1731a6467ede27fa624caa1b23332307b2149257.1920x1080.jpg?t=1777052740",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/242050/ss_a7b90773770ff884387199491885c12a57bdfc5d.1920x1080.jpg?t=1777052740"
+   ]
+  },
+  "322170": {
+   "steam_name": "Geometry Dash",
+   "store_url": "https://store.steampowered.com/app/322170/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/322170/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/322170/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/322170/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/322170/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/322170/ss_05cb182b93131a5faf0516232a7ad27c83f2c0e8.1920x1080.jpg?t=1775300400",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/322170/ss_5aa7c52b6f29b138712c0e89c7f9f2791ec289a9.1920x1080.jpg?t=1775300400",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/322170/ss_267a8eff67ed643e4f1d49054da5102a07b7ffae.1920x1080.jpg?t=1775300400",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/322170/ss_0e841fa6622be28851d8aa9624bb0d727c533029.1920x1080.jpg?t=1775300400",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/322170/ss_1e5328e6955e4037c4e1dfbe761dbb34f3d293da.1920x1080.jpg?t=1775300400",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/322170/ss_d542f0b64117d289239b068582b7f94f2764063c.1920x1080.jpg?t=1775300400"
+   ]
+  },
+  "322330": {
+   "steam_name": "Don't Starve Together",
+   "store_url": "https://store.steampowered.com/app/322330/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/322330/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/322330/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/322330/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/322330/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/322330/ss_d053a7220a03ab689da9312c6d15fe8211401f55.1920x1080.jpg?t=1797535746",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/322330/ss_37e30c4cf8c945f1958890c8fa7346af6bea547d.1920x1080.jpg?t=1797535746",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/322330/ss_f863729856b94b3485ee80e6fd11289595f6634c.1920x1080.jpg?t=1797535746",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/322330/ss_92f4145bd510f66d63028e1cdf27eb30bd44cea1.1920x1080.jpg?t=1797535746",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/322330/ss_9a7730946f2e060457b5c19ac2d870a78ab0f20b.1920x1080.jpg?t=1797535746",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/322330/ss_7f2ad9be835040a8995cd3653cd521553ef776cf.1920x1080.jpg?t=1797535746"
+   ]
+  },
+  "359550": {
+   "steam_name": "Tom Clancy's Rainbow Six Siege",
+   "store_url": "https://store.steampowered.com/app/359550/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/359550/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/359550/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/359550/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/359550/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/359550/95f0d691f313ccd1b913c1e9c016ffaf89bcd8af/ss_95f0d691f313ccd1b913c1e9c016ffaf89bcd8af.1920x1080.jpg?t=1797341176",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/359550/7886f2e5f4ee37f7ff86527fdfdf122c58babcc3/ss_7886f2e5f4ee37f7ff86527fdfdf122c58babcc3.1920x1080.jpg?t=1797341176",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/359550/8bfb6b56f2b976bc50f8086424172156457f396a/ss_8bfb6b56f2b976bc50f8086424172156457f396a.1920x1080.jpg?t=1797341176",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/359550/707f4f200fe1b17ffc10dc16f9d5388ba5788645/ss_707f4f200fe1b17ffc10dc16f9d5388ba5788645.1920x1080.jpg?t=1797341176",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/359550/2afc182aa90a5d5fbb4da1694120a8f84c7a6554/ss_2afc182aa90a5d5fbb4da1694120a8f84c7a6554.1920x1080.jpg?t=1797341176",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/359550/517198b7a8008635b6127d64e141b509719ff510/ss_517198b7a8008635b6127d64e141b509719ff510.1920x1080.jpg?t=1797341176"
+   ]
+  },
+  "367520": {
+   "steam_name": "Hollow Knight",
+   "store_url": "https://store.steampowered.com/app/367520/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/367520/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/367520/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/367520/library_hero.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/367520/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/367520/ss_5384f9f8b96a0b9934b2bc35a4058376211636d2.1920x1080.jpg?t=1776125684",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/367520/ss_d5b6edd94e77ba6db31c44d8a3c09d807ab27751.1920x1080.jpg?t=1776125684",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/367520/ss_a81e4231cc8d55f58b51a4a938898af46503cae5.1920x1080.jpg?t=1776125684",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/367520/ss_62e10cf506d461e11e050457b08aa0e2a1c078d0.1920x1080.jpg?t=1776125684",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/367520/ss_bd76bd88bc5334ee56ae3d5f0d8dec4455e8e3b8.1920x1080.jpg?t=1776125684",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/367520/ss_33a645903d6dd9beec39f272a3daf57174a6cc26.1920x1080.jpg?t=1776125684"
+   ]
+  },
+  "381210": {
+   "steam_name": "Dead by Daylight",
+   "store_url": "https://store.steampowered.com/app/381210/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/381210/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/381210/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/381210/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/381210/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/381210/5355ac410e985cac27f04b877280a984be4d28a6/ss_5355ac410e985cac27f04b877280a984be4d28a6.1920x1080.jpg?t=1797955144",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/381210/76776660827b2b6b73afc4a506c1267462cc70ff/ss_76776660827b2b6b73afc4a506c1267462cc70ff.1920x1080.jpg?t=1797955144",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/381210/141a099b39afb31b864e8eda9570c344ad0c70f5/ss_141a099b39afb31b864e8eda9570c344ad0c70f5.1920x1080.jpg?t=1797955144",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/381210/30fa7d276001c8b33a60dc1cd8683c6aae5c20b6/ss_30fa7d276001c8b33a60dc1cd8683c6aae5c20b6.1920x1080.jpg?t=1797955144",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/381210/49c6658339950517b19f36fb49e6922cfaec8ef0/ss_49c6658339950517b19f36fb49e6922cfaec8ef0.1920x1080.jpg?t=1797955144",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/381210/7a898338890f6e0aabf1c8c424a4f33c56c4e1e1/ss_7a898338890f6e0aabf1c8c424a4f33c56c4e1e1.1920x1080.jpg?t=1797955144"
+   ]
+  },
+  "381840": {
+   "steam_name": "Trials Fusion - Awesome Level Max",
+   "store_url": "https://store.steampowered.com/app/381840/",
+   "cover": "",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/381840/header.jpg",
+   "hero": "",
+   "logo": "",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/381840/ss_7ecf9467f7ef9cf473595b786914f5fbd6eacd12.1920x1080.jpg?t=1455813370",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/381840/ss_65ae53cf9e83ddf2c273c6eafdb11b237a68e010.1920x1080.jpg?t=1455813370",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/381840/ss_4826c18e9be73e220c5e6a59aead000535235dc5.1920x1080.jpg?t=1455813370",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/381840/ss_7a5aacea990dcbfefea44c4922109cbeef090298.1920x1080.jpg?t=1455813370",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/381840/ss_2b2189ecdb517c35392e01c3fd4c0d3e524d5359.1920x1080.jpg?t=1455813370",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/381840/ss_37372564f5c971fd3a28abe5c35562f943e61136.1920x1080.jpg?t=1455813370"
+   ]
+  },
+  "383870": {
+   "steam_name": "Firewatch",
+   "store_url": "https://store.steampowered.com/app/383870/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/383870/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/383870/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/383870/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/383870/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/383870/ss_80432f2d4f4192017115c23e7dff090df95b204a.1920x1080.jpg?t=1755789801",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/383870/ss_c7e16bc8d5a6d40ab1f7c339395d26d8f6eb57ff.1920x1080.jpg?t=1755789801",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/383870/ss_570bc87288b5ab4e235ba270e1d2ae30312d5b82.1920x1080.jpg?t=1755789801",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/383870/ss_eb64648f294463df89e55f9363cdf159aebcf11e.1920x1080.jpg?t=1755789801",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/383870/ss_4b9d67ae2af0da570d03731d93b095d0203b973d.1920x1080.jpg?t=1755789801",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/383870/ss_634d9b9352169125aec4cbf8b7834a18f9992eeb.1920x1080.jpg?t=1755789801"
+   ]
+  },
+  "391540": {
+   "steam_name": "Undertale",
+   "store_url": "https://store.steampowered.com/app/391540/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/391540/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/391540/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/391540/library_hero.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/391540/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/391540/ss_6ded97a2c98473ac1e8a2b3c1419d93fb31b1186.1920x1080.jpg?t=1757349115",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/391540/ss_b9018c41cea2bdfb150609bedfca99b16a5af02a.1920x1080.jpg?t=1757349115",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/391540/ss_b9ec4c53a8ed37f764649c970757c0a1f4948ec1.1920x1080.jpg?t=1757349115",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/391540/ss_edab41f7c9fa287b0d90ebfa3b9219fec6e1b3ed.1920x1080.jpg?t=1757349115",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/391540/ss_a11393d4b437ca75c10521f6baf53fbba9006f0f.1920x1080.jpg?t=1757349115",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/391540/ss_85d6f0db4b5d6207534120c4b51e37dfd2f8dd83.1920x1080.jpg?t=1757349115"
+   ]
+  },
+  "413150": {
+   "steam_name": "Stardew Valley",
+   "store_url": "https://store.steampowered.com/app/413150/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/413150/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/413150/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/413150/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/413150/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/413150/ss_b887651a93b0525739049eb4194f633de2df75be.1920x1080.jpg?t=1786554168",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/413150/ss_9ac899fe2cda15d48b0549bba77ef8c4a090a71c.1920x1080.jpg?t=1786554168",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/413150/ss_4fa0866709ede3753fdf2745349b528d5e8c4054.1920x1080.jpg?t=1786554168",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/413150/ss_d836f0a5b0447fb6a2bdb0a6ac5f954949d3c41e.1920x1080.jpg?t=1786554168",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/413150/ss_10628b4a811c0a925a1433d4323f78c7017dbbe4.1920x1080.jpg?t=1786554168",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/413150/ss_6422d297347258086b389e3d5d9c0e0c698312e4.1920x1080.jpg?t=1786554168"
+   ]
+  },
+  "420530": {
+   "steam_name": "OneShot",
+   "store_url": "https://store.steampowered.com/app/420530/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/420530/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/420530/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/420530/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/420530/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/420530/ss_8a8639313a9cfc5d39e17fad5fe4b819379f1101.1920x1080.jpg?t=1797837920",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/420530/ss_bd78bc0a36c215cf4b0b53c4963bd119f58ab25c.1920x1080.jpg?t=1797837920",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/420530/ss_2262ef9696dd6befdd23ea232b80ccdc83a7a471.1920x1080.jpg?t=1797837920",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/420530/ss_5d03428de28dd03845a9adb5566ba29431eba0f5.1920x1080.jpg?t=1797837920",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/420530/ss_5632681456db78d0e33c252c59d39c18ff35262e.1920x1080.jpg?t=1797837920",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/420530/ss_f215b03a3339871a6652bb14df418f205d1c6e42.1920x1080.jpg?t=1797837920"
+   ]
+  },
+  "427520": {
+   "steam_name": "Factorio",
+   "store_url": "https://store.steampowered.com/app/427520/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/427520/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/427520/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/427520/library_hero.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/427520/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427520/ss_36e4d8e5540805f5ed492d24d784ed9ba661752b.1920x1080.jpg?t=1792752343",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427520/ss_171f398a8e347fad650a9c1b6c3b77c612781510.1920x1080.jpg?t=1792752343",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427520/ss_0bf814493f247b6baa093511b46c352cf9e98435.1920x1080.jpg?t=1792752343",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427520/ss_2533e54b0bd90a29adbedb60108ed277536ad445.1920x1080.jpg?t=1792752343",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427520/ss_192864c00fc38b5ef97b97ca7fa655a9aed7c0da.1920x1080.jpg?t=1792752343",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427520/ss_e301bde0fc0e996ba93e92639cd49dd90ae47b36.1920x1080.jpg?t=1792752343"
+   ]
+  },
+  "504230": {
+   "steam_name": "Celeste",
+   "store_url": "https://store.steampowered.com/app/504230/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/504230/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/504230/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/504230/library_hero.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/504230/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/504230/ss_1ad297c2044cdcf450ee83e56350cafb590da755.1920x1080.jpg?t=1714089525",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/504230/ss_03bfe6bd5ddac7f747c8d2aa1a4f82cfd53c6dcb.1920x1080.jpg?t=1714089525",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/504230/ss_4b0f0222341b64a37114033aca9994551f27c161.1920x1080.jpg?t=1714089525",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/504230/ss_1012b11ad364ad6c138a25a654108de28de56c5f.1920x1080.jpg?t=1714089525",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/504230/ss_832ef0f27c3d6efdaa4b5d1cc896dce0999bc9e8.1920x1080.jpg?t=1714089525",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/504230/ss_1098b655a622720cfd549b104736a4eca8948100.1920x1080.jpg?t=1714089525"
+   ]
+  },
+  "521890": {
+   "steam_name": "Hello Neighbor",
+   "store_url": "https://store.steampowered.com/app/521890/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/521890/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/521890/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/521890/library_hero.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/521890/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/521890/ss_f4bf74bcbf51a0d3b5b7a0497018e824f2ec092c.1920x1080.jpg?t=1789402399",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/521890/ss_ac219a7c078de280a6ab21c39d925d3f1c8bb4a8.1920x1080.jpg?t=1789402399",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/521890/ss_462735bb24790570cadc9f6ed9fa5d456c2f8035.1920x1080.jpg?t=1789402399",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/521890/ss_dbd1c56e58f628d7978b2ef8f7f6b7106512366e.1920x1080.jpg?t=1789402399",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/521890/ss_b0df68f6289fe4c8d16b826821c08f8fa6c1fd2b.1920x1080.jpg?t=1789402399",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/521890/ss_9341a234c2bba8b79b724018cc29c770a53200ac.1920x1080.jpg?t=1789402399"
+   ]
+  },
+  "524220": {
+   "steam_name": "NieR:Automata™",
+   "store_url": "https://store.steampowered.com/app/524220/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/524220/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/524220/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/524220/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/524220/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/524220/ss_d0314b4c134329a483b5e43af951f60274abc66b.1920x1080.jpg?t=1796386144",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/524220/ss_8b29f7e1ce9a8b9313dc3eb50dbe76a4cf94eef9.1920x1080.jpg?t=1796386144",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/524220/ss_2c265df38c3d2d393d74ee8e74d79bdafa16b143.1920x1080.jpg?t=1796386144",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/524220/ss_831e0e7c9d514393b711e9ed1d6796042521a80c.1920x1080.jpg?t=1796386144",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/524220/ss_a6d164452c1aa00a0d7b7ca31aa76d787853b39e.1920x1080.jpg?t=1796386144",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/524220/ss_edcb7633ff42d7200bcb240a1ebb1116d602d9fe.1920x1080.jpg?t=1796386144"
+   ]
+  },
+  "648800": {
+   "steam_name": "Raft",
+   "store_url": "https://store.steampowered.com/app/648800/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/648800/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/648800/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/648800/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/648800/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/648800/ss_c22b2ff5ba5609f74e61b5feaa5b7a1d7fd1dbd3.1920x1080.jpg?t=1727184011",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/648800/ss_2adb248f4d501cf58344d9af1d8a9e56c74647ee.1920x1080.jpg?t=1727184011",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/648800/ss_56914c026da8c8411974bd0e2e8cb81a0331ba99.1920x1080.jpg?t=1727184011",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/648800/ss_ef26440dc87e4d571139f5c64a22035d86723442.1920x1080.jpg?t=1727184011",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/648800/ss_dddecb78ba5ae9eecbe17a22f09f5281609d63a0.1920x1080.jpg?t=1727184011",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/648800/ss_594b5fab052123e5f96088df3ec3c9b7cec62e88.1920x1080.jpg?t=1727184011"
+   ]
+  },
+  "773440": {
+   "steam_name": "Primal Pursuit",
+   "store_url": "https://store.steampowered.com/app/773440/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/773440/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/773440/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/773440/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/773440/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/773440/ss_307611e625ea92409ad7060348b426e06c762430.1920x1080.jpg?t=1797421335",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/773440/ss_b231e27a750da291ff95f50e5e27da53b5ccabc3.1920x1080.jpg?t=1797421335",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/773440/ss_dd13b7195f9f5bcef73dc5d891f9a5a42adb8d15.1920x1080.jpg?t=1797421335",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/773440/ss_b78c04ec0b80b2729d3bc8c2196891bfea7ceeec.1920x1080.jpg?t=1797421335",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/773440/ss_7a580fa7530ec547bb6983484460f0bdd1296bcb.1920x1080.jpg?t=1797421335",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/773440/ss_06d907aa754ec6c8c4b497ba17fd3bde457aaa5e.1920x1080.jpg?t=1797421335"
+   ]
+  },
+  "858880": {
+   "steam_name": "Fragile Fighter",
+   "store_url": "https://store.steampowered.com/app/858880/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/858880/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/858880/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/858880/library_hero.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/858880/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/858880/ss_05f1d7c7575893cfd4d3cb553d37547d5e3283d5.1920x1080.jpg?t=1585320591",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/858880/ss_4776f387743740d5712d8a76453298cd27b55dfb.1920x1080.jpg?t=1585320591",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/858880/ss_871f30d05a651ce49118b07209e8ad72a5a10a3f.1920x1080.jpg?t=1585320591",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/858880/ss_d91bb8043b9afb6921869e2200f389a85f88e97c.1920x1080.jpg?t=1585320591",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/858880/ss_1c7cdb1bbb6d180cb132e219a332b6ee12f05cbc.1920x1080.jpg?t=1585320591",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/858880/ss_f1ca837452c9e0d71a782ee38d767b3ca119fe3a.1920x1080.jpg?t=1585320591"
+   ]
+  },
+  "872470": {
+   "steam_name": "Necro Mutex",
+   "store_url": "https://store.steampowered.com/app/872470/",
+   "cover": "",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/872470/header.jpg",
+   "hero": "",
+   "logo": "",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/872470/ss_fe3932b50165ec4f764902e73437c7f1639b9e76.1920x1080.jpg?t=1724524689",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/872470/ss_7105f55d41633a07156ff48bc79c7bcc05c33c99.1920x1080.jpg?t=1724524689",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/872470/ss_213fb73acd87ef71ce5502367e86c689a290f807.1920x1080.jpg?t=1724524689",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/872470/ss_d7fdda379268ad2be400b30a40a968a2480aba26.1920x1080.jpg?t=1724524689",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/872470/ss_020d29bd6e6dd7e15d101c24bcb2637fa36df1e0.1920x1080.jpg?t=1724524689",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/872470/ss_2a87a501c1330c0c5d5ca6f3eec39fbe3b63df52.1920x1080.jpg?t=1724524689"
+   ]
+  },
+  "936070": {
+   "steam_name": "Apartment 327",
+   "store_url": "https://store.steampowered.com/app/936070/",
+   "cover": "",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/936070/header.jpg",
+   "hero": "",
+   "logo": "",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/936070/ss_8a3d3f7be2a878062522b98475f88b9978934008.1920x1080.jpg?t=1550845125",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/936070/ss_47937b46c578b0cd94ec5d75b94a1137067cbd67.1920x1080.jpg?t=1550845125",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/936070/ss_efa563c987f1c775fbb459b226046923afcce5c7.1920x1080.jpg?t=1550845125",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/936070/ss_dd88c6f6e289e7a23e62f7aa6100876687d31415.1920x1080.jpg?t=1550845125",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/936070/ss_88df56bad8e214e83f229708b1f80cc8b83d8752.1920x1080.jpg?t=1550845125",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/936070/ss_20380766ea730ff707951ae1556c6e5f7d12801e.1920x1080.jpg?t=1550845125"
+   ]
+  },
+  "954740": {
+   "steam_name": "Terminator: Resistance",
+   "store_url": "https://store.steampowered.com/app/954740/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/954740/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/954740/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/954740/library_hero.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/954740/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/954740/ss_44061d936f85125094fd6285a79b893d7479b5ff.1920x1080.jpg?t=1701952741",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/954740/ss_55e615613a7d60799c94bd32e87f3dccbb4006f9.1920x1080.jpg?t=1701952741",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/954740/ss_cb1abc5d22ba62f41861590099225d937b2977f0.1920x1080.jpg?t=1701952741",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/954740/ss_238e1af1f1b9f2e9499c3d2aee39bebde139912a.1920x1080.jpg?t=1701952741",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/954740/ss_7ea900ac8aa76eaa978b2879f773a3c5f8a7063f.1920x1080.jpg?t=1701952741",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/954740/ss_9c5c7d8fc1d72c8c3a29273ff7a63a9e458a376b.1920x1080.jpg?t=1701952741"
+   ]
+  },
+  "982540": {
+   "steam_name": "Hyss",
+   "store_url": "https://store.steampowered.com/app/982540/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/982540/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/982540/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/982540/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/982540/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/982540/ss_f2a33e0a5e401700a1b6b84b6fa166b3cefb7c36.1920x1080.jpg?t=1567770496",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/982540/ss_722cf353d6437df3acc2ce3907d885d334094e44.1920x1080.jpg?t=1567770496",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/982540/ss_77b825f643355c6cf43d384241136db40eb72bf3.1920x1080.jpg?t=1567770496",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/982540/ss_ff9ed65f23437091ec54113a28e8c487de833098.1920x1080.jpg?t=1567770496",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/982540/ss_0d3d424fec59f600d46c938ad8cb60acbff1e1de.1920x1080.jpg?t=1567770496",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/982540/ss_b07f2f38d9cfebcbb8826e24f70871d7c18cc0a9.1920x1080.jpg?t=1567770496"
+   ]
+  },
+  "1017180": {
+   "steam_name": "The Long Drive",
+   "store_url": "https://store.steampowered.com/app/1017180/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/1017180/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/1017180/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/1017180/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/1017180/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1017180/ss_c53714a0c795ebd33af91cb61cb08f6ea86872b8.1920x1080.jpg?t=1751568928",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1017180/ss_6346348a4180803d15ad267da6188610aa23c4a2.1920x1080.jpg?t=1751568928",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1017180/ss_01049029917f90953b6a7f23cab19ddaa43b15f2.1920x1080.jpg?t=1751568928",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1017180/ss_61a434490ac39041ff6090439a89e71cf834a4e5.1920x1080.jpg?t=1751568928",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1017180/ss_6ebda2781e22120c58af456248115a3dc9d94f6a.1920x1080.jpg?t=1751568928",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1017180/ss_50246c51cda887d60206043b80620ad18ab0f196.1920x1080.jpg?t=1751568928"
+   ]
+  },
+  "1030300": {
+   "steam_name": "Hollow Knight: Silksong",
+   "store_url": "https://store.steampowered.com/app/1030300/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/1030300/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/1030300/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/1030300/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/1030300/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1030300/26950369fe4b03c2268620eb9815c8a246aa0b06/ss_26950369fe4b03c2268620eb9815c8a246aa0b06.1920x1080.jpg?t=1797001238",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1030300/09ccaa6c16f158f9df8298feb5d196098506a028/ss_09ccaa6c16f158f9df8298feb5d196098506a028.1920x1080.jpg?t=1797001238",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1030300/d1a893ec6357b347a55ed929833ba793b57a79d2/ss_d1a893ec6357b347a55ed929833ba793b57a79d2.1920x1080.jpg?t=1797001238",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1030300/856e33e755a0b9a785c645d116036516ea08812b/ss_856e33e755a0b9a785c645d116036516ea08812b.1920x1080.jpg?t=1797001238",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1030300/8e09f2b2eedd3fa9b4479dd5c26d8bdf60562478/ss_8e09f2b2eedd3fa9b4479dd5c26d8bdf60562478.1920x1080.jpg?t=1797001238",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1030300/d907d0cc2b10b5ea4788b8d502cc27787d520c1d/ss_d907d0cc2b10b5ea4788b8d502cc27787d520c1d.1920x1080.jpg?t=1797001238"
+   ]
+  },
+  "1166940": {
+   "steam_name": "Dead Static Drive",
+   "store_url": "https://store.steampowered.com/app/1166940/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/1166940/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/1166940/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/1166940/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/1166940/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1166940/cfd7a1ffa8771edd6c442547590d5a4b00637535/ss_cfd7a1ffa8771edd6c442547590d5a4b00637535.1920x1080.jpg?t=1762310675",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1166940/1abdbe250177ab5539135a75eb4178ac9cf6392d/ss_1abdbe250177ab5539135a75eb4178ac9cf6392d.1920x1080.jpg?t=1762310675",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1166940/483051b31dd5682e322fb5414f8cbf9605417924/ss_483051b31dd5682e322fb5414f8cbf9605417924.1920x1080.jpg?t=1762310675",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1166940/3c8420a420efde64c8738270a442dd5a1f8e28b5/ss_3c8420a420efde64c8738270a442dd5a1f8e28b5.1920x1080.jpg?t=1762310675",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1166940/eef3dc7a309296c550e4efddd1f5698137bfe8f6/ss_eef3dc7a309296c550e4efddd1f5698137bfe8f6.1920x1080.jpg?t=1762310675",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1166940/ss_46ca914d382222fe4ec2a5e9473826b1476143d8.1920x1080.jpg?t=1762310675"
+   ]
+  },
+  "1369630": {
+   "steam_name": "ENDER LILIES: Quietus of the Knights",
+   "store_url": "https://store.steampowered.com/app/1369630/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/1369630/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/1369630/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/1369630/library_hero.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/1369630/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1369630/ss_1c2bf22139c82d0c46ccee075e1e71e08b88ab44.1920x1080.jpg?t=1788931074",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1369630/ss_a3d8c04253e525da1907fd8028ab66a318c1f0c1.1920x1080.jpg?t=1788931074",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1369630/ss_0076f81d06eb547dbec80d06a3148c1c614f540b.1920x1080.jpg?t=1788931074",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1369630/ss_c1180c9d99d525508066f4d919e280d1a4f8bb8e.1920x1080.jpg?t=1788931074",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1369630/ss_ae62391706e55f64eac21d81c9862e8f635662a8.1920x1080.jpg?t=1788931074",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1369630/ss_9b18286c32d4851f07ef2c17b4774962147b87cb.1920x1080.jpg?t=1788931074"
+   ]
+  },
+  "1392860": {
+   "steam_name": "Little Nightmares III",
+   "store_url": "https://store.steampowered.com/app/1392860/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/1392860/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/1392860/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/1392860/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/1392860/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1392860/d0802b426b1116c4d0f7c92cc81de359bc342345/ss_d0802b426b1116c4d0f7c92cc81de359bc342345.1920x1080.jpg?t=1790849221",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1392860/2895b195f79c30ae097dd4525301288b97ac0c95/ss_2895b195f79c30ae097dd4525301288b97ac0c95.1920x1080.jpg?t=1790849221",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1392860/bb507b20463211ae9c76e09b950f0a70f8213afa/ss_bb507b20463211ae9c76e09b950f0a70f8213afa.1920x1080.jpg?t=1790849221",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1392860/c4ff1a965b1a769314a9952f40e6bf445b2adfac/ss_c4ff1a965b1a769314a9952f40e6bf445b2adfac.1920x1080.jpg?t=1790849221",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1392860/c9123d3c3e1c639937caa12185a1d3fc4b43d413/ss_c9123d3c3e1c639937caa12185a1d3fc4b43d413.1920x1080.jpg?t=1790849221",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1392860/3317c0038f9ebdc75beb8ce4b92368285cc17f94/ss_3317c0038f9ebdc75beb8ce4b92368285cc17f94.1920x1080.jpg?t=1790849221"
+   ]
+  },
+  "1627720": {
+   "steam_name": "Lies of P",
+   "store_url": "https://store.steampowered.com/app/1627720/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/1627720/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/1627720/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/1627720/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/1627720/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1627720/ss_cef0c2964b82e2b80ab0756da08f61c27d9fa33c.1920x1080.jpg?t=1794963244",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1627720/ss_b510d9d65802c3cc776d1296c3daa1e9a79e3615.1920x1080.jpg?t=1794963244",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1627720/ss_132a6579a7c2f3241e55ef9ce3eae798786168ad.1920x1080.jpg?t=1794963244",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1627720/ss_26772232e759f37d0841d054cf30604fe4bba434.1920x1080.jpg?t=1794963244",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1627720/ss_0a4ed91a8fbac391a11e273d1255a0f8debe2f0c.1920x1080.jpg?t=1794963244",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1627720/ss_b45cf70105a6adf812c774262fab1246f8c4ca4f.1920x1080.jpg?t=1794963244"
+   ]
+  },
+  "1647310": {
+   "steam_name": "Trench Lord: Eastern Front",
+   "store_url": "https://store.steampowered.com/app/1647310/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/1647310/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/1647310/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/1647310/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/1647310/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1647310/4d3ba1822b2150bb26a85c65991cb269f94b9305/ss_4d3ba1822b2150bb26a85c65991cb269f94b9305.1920x1080.jpg?t=1797413354",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1647310/fb700955384d7b8a70b6085d3a3b7715a23b6fdf/ss_fb700955384d7b8a70b6085d3a3b7715a23b6fdf.1920x1080.jpg?t=1797413354",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1647310/de9e0efdcc710e35d33dc1d97e91175a5db9dbe1/ss_de9e0efdcc710e35d33dc1d97e91175a5db9dbe1.1920x1080.jpg?t=1797413354",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1647310/1832743bad4db9439ea4e16d770bb4c145379266/ss_1832743bad4db9439ea4e16d770bb4c145379266.1920x1080.jpg?t=1797413354",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1647310/ss_eeae235f4cb0aca876b531fb4a8fe965a775445a.1920x1080.jpg?t=1797413354",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1647310/ss_0a9af00ebb8b430a235772ff67e6904e3446dacd.1920x1080.jpg?t=1797413354"
+   ]
+  },
+  "1671210": {
+   "steam_name": "DELTARUNE",
+   "store_url": "https://store.steampowered.com/app/1671210/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/1671210/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/1671210/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/1671210/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/1671210/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1671210/ss_b19eda9efcabf0fe27741eb126427048541780f0.1920x1080.jpg?t=1782314340",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1671210/ss_3fb0a253a8fa2f08a49f982d8c1e93c283e27f6d.1920x1080.jpg?t=1782314340",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1671210/ss_0d6b9f18eb6af166ae23a2c6b3148865eedb362d.1920x1080.jpg?t=1782314340",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1671210/ss_373f7aa9cd0f38423fadc4de77dece8e488bb7b1.1920x1080.jpg?t=1782314340",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1671210/ss_ba1b1cd502e6a7f8aa5b9d5a39485ff32b84dc23.1920x1080.jpg?t=1782314340",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1671210/ss_a8ec5f242a7c453fa4937e00c8d73fd0ab20328c.1920x1080.jpg?t=1782314340"
+   ]
+  },
+  "1805110": {
+   "steam_name": "Solarpunk™",
+   "store_url": "https://store.steampowered.com/app/1805110/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/1805110/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/1805110/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/1805110/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/1805110/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1805110/e14414e16354840b830be12a38ed4aa2133dc337/ss_e14414e16354840b830be12a38ed4aa2133dc337.1920x1080.jpg?t=1796919441",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1805110/aa633acd56b7b298725ce85c91cc17299690523d/ss_aa633acd56b7b298725ce85c91cc17299690523d.1920x1080.jpg?t=1796919441",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1805110/0255b43cec5bf69a6b78ec8ae7b4f6c72a785acb/ss_0255b43cec5bf69a6b78ec8ae7b4f6c72a785acb.1920x1080.jpg?t=1796919441",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1805110/17d5c9fe583d72d34075d46aa90ed4fa75ac18bf/ss_17d5c9fe583d72d34075d46aa90ed4fa75ac18bf.1920x1080.jpg?t=1796919441",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1805110/1a9cefc19fb9d67310a4e6871d5f96ae2788ff7e/ss_1a9cefc19fb9d67310a4e6871d5f96ae2788ff7e.1920x1080.jpg?t=1796919441",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1805110/174d25e8cb7dd6c406ae805042cb5793a8e9bdbf/ss_174d25e8cb7dd6c406ae805042cb5793a8e9bdbf.1920x1080.jpg?t=1796919441"
+   ]
+  },
+  "1809540": {
+   "steam_name": "Nine Sols",
+   "store_url": "https://store.steampowered.com/app/1809540/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/1809540/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/1809540/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/1809540/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/1809540/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1809540/ss_514e766f27fcfccf375c85a842099d53e9542258.1920x1080.jpg?t=1782464830",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1809540/ss_a48f85ae073148d13332b1a7741a764a046f83be.1920x1080.jpg?t=1782464830",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1809540/ss_75017574e6cac5233b32492509fe47825dc530bf.1920x1080.jpg?t=1782464830",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1809540/ss_bf5096e3682d7d2fb1d3fa7cccb5398fb934144a.1920x1080.jpg?t=1782464830",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1809540/ss_4be552cc9f6b03f0918e55b17145d3f5cbd36065.1920x1080.jpg?t=1782464830",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1809540/ss_628bc8052f48cd68ae42e4b54c3a9af97f560c06.1920x1080.jpg?t=1782464830"
+   ]
+  },
+  "1938090": {
+   "steam_name": "Call of Duty®",
+   "store_url": "https://store.steampowered.com/app/1938090/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/1938090/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/1938090/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/1938090/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/1938090/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1938090/ee5f6b6aebe4dc9e86b49c4e309d361b132df308/ss_ee5f6b6aebe4dc9e86b49c4e309d361b132df308.1920x1080.jpg?t=1797617946",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1938090/6b8f4040a1e923f036e04d9eb21ecb0f866be57e/ss_6b8f4040a1e923f036e04d9eb21ecb0f866be57e.1920x1080.jpg?t=1797617946",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1938090/10d6a60711209aa8019cedab4667532af49f5d2a/ss_10d6a60711209aa8019cedab4667532af49f5d2a.1920x1080.jpg?t=1797617946",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1938090/c487faffcf6ee3dab12f7973265fc0608c621275/ss_c487faffcf6ee3dab12f7973265fc0608c621275.1920x1080.jpg?t=1797617946",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1938090/22eeb7b79a4053916a834d83330fe3934bd9650b/ss_22eeb7b79a4053916a834d83330fe3934bd9650b.1920x1080.jpg?t=1797617946",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1938090/3b091c0e1911b3b070baa3ae40471a9ec4a98ab7/ss_3b091c0e1911b3b070baa3ae40471a9ec4a98ab7.1920x1080.jpg?t=1797617946"
+   ]
+  },
+  "1941540": {
+   "steam_name": "Mafia: The Old Country",
+   "store_url": "https://store.steampowered.com/app/1941540/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/1941540/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/1941540/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/1941540/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/1941540/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1941540/abe3b20e3bdddb8dad947828efbf7f7110c3cae5/ss_abe3b20e3bdddb8dad947828efbf7f7110c3cae5.1920x1080.jpg?t=1788898865",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1941540/a6ab7a19e69f59d741072c089ca7ad9f6bb60814/ss_a6ab7a19e69f59d741072c089ca7ad9f6bb60814.1920x1080.jpg?t=1788898865",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1941540/ss_3bc232192813ab9250abafd627333f1d8bd53bb9.1920x1080.jpg?t=1788898865",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1941540/ss_8c5af3a1b47337fe9d2f4f48d21975964eb23ccb.1920x1080.jpg?t=1788898865",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1941540/ss_44047e62744c4a7201a0238994d23f3ca72649cb.1920x1080.jpg?t=1788898865",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1941540/ss_b0790cd935e11df0aca08f947c6e90ddce39e683.1920x1080.jpg?t=1788898865"
+   ]
+  },
+  "2129530": {
+   "steam_name": "REANIMAL",
+   "store_url": "https://store.steampowered.com/app/2129530/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/2129530/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/2129530/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/2129530/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/2129530/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2129530/19a638fbf5e2821fae387f88e492c44801f47885/ss_19a638fbf5e2821fae387f88e492c44801f47885.1920x1080.jpg?t=1797617935",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2129530/dccf798f7e98af871edc4b625700f2005854e9cb/ss_dccf798f7e98af871edc4b625700f2005854e9cb.1920x1080.jpg?t=1797617935",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2129530/82ca7105ed03969d014465312fb15050b029fc94/ss_82ca7105ed03969d014465312fb15050b029fc94.1920x1080.jpg?t=1797617935",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2129530/aab121e5bdaf552e60ed7e7503368fcc4e3bfaab/ss_aab121e5bdaf552e60ed7e7503368fcc4e3bfaab.1920x1080.jpg?t=1797617935",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2129530/f61e62d193307ea39c7f9efaeb751070bc2b1758/ss_f61e62d193307ea39c7f9efaeb751070bc2b1758.1920x1080.jpg?t=1797617935",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2129530/7c4e789ddae8dbaaa8705f98ac3e77a58baee2d0/ss_7c4e789ddae8dbaaa8705f98ac3e77a58baee2d0.1920x1080.jpg?t=1797617935"
+   ]
+  },
+  "2163330": {
+   "steam_name": "Yet Another Zombie Survivors",
+   "store_url": "https://store.steampowered.com/app/2163330/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/2163330/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/2163330/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/2163330/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/2163330/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2163330/04aeb22247bda763fdb827db21b853164c0fa604/ss_04aeb22247bda763fdb827db21b853164c0fa604.1920x1080.jpg?t=1792445075",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2163330/5a082cc9b5c155500eac9e6631218279bbc3a7d6/ss_5a082cc9b5c155500eac9e6631218279bbc3a7d6.1920x1080.jpg?t=1792445075",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2163330/27a983d65abcaac9851567e6fda19b73276798e2/ss_27a983d65abcaac9851567e6fda19b73276798e2.1920x1080.jpg?t=1792445075",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2163330/fcd1aedcb716057593fa2ae55c07f2dc35c13f5d/ss_fcd1aedcb716057593fa2ae55c07f2dc35c13f5d.1920x1080.jpg?t=1792445075",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2163330/77a912d74123865654c588d04fb08f9824656c9f/ss_77a912d74123865654c588d04fb08f9824656c9f.1920x1080.jpg?t=1792445075",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2163330/9769ed76b9fdd4005a60703fae71cd237e50e745/ss_9769ed76b9fdd4005a60703fae71cd237e50e745.1920x1080.jpg?t=1792445075"
+   ]
+  },
+  "2229870": {
+   "steam_name": "Command & Conquer™ Generals",
+   "store_url": "https://store.steampowered.com/app/2229870/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/2229870/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/2229870/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/2229870/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/2229870/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2229870/ss_8f06dbe6130989f854dbea656a22f42490e2d1e6.1920x1080.jpg?t=1779987211",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2229870/ss_56e63f2575dc348adb0c044563c3c208cd2da662.1920x1080.jpg?t=1779987211",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2229870/ss_9a28e7be7cc5ead3c88b0201e5fbf4f9746c1a44.1920x1080.jpg?t=1779987211",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2229870/ss_5f432594171e1cff62e253253f0755c053755028.1920x1080.jpg?t=1779987211",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2229870/ss_84d9c4ffacb9e9e830957fa5af9443e74fa7ef84.1920x1080.jpg?t=1779987211"
+   ]
+  },
+  "2231380": {
+   "steam_name": "Tom Clancy's Ghost Recon® Breakpoint",
+   "store_url": "https://store.steampowered.com/app/2231380/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/2231380/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/2231380/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/2231380/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/2231380/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2231380/cda7677119db2621fa2c2a40eda09c12faf58711/ss_cda7677119db2621fa2c2a40eda09c12faf58711.1920x1080.jpg?t=1790683796",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2231380/5c36d6de8240fcff4bc45dca48389c0dec063a32/ss_5c36d6de8240fcff4bc45dca48389c0dec063a32.1920x1080.jpg?t=1790683796",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2231380/0e412b902769e141b856dcbee9d0e1b3e084780f/ss_0e412b902769e141b856dcbee9d0e1b3e084780f.1920x1080.jpg?t=1790683796",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2231380/16f06a87deed26643bb350c70975d8f7e96a3f00/ss_16f06a87deed26643bb350c70975d8f7e96a3f00.1920x1080.jpg?t=1790683796",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2231380/8812fe069e86fc53ecebeb0f5dde4a830be1b47b/ss_8812fe069e86fc53ecebeb0f5dde4a830be1b47b.1920x1080.jpg?t=1790683796",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2231380/ccd7fa9abcabb2f28889b5acf34130f9de9b2be8/ss_ccd7fa9abcabb2f28889b5acf34130f9de9b2be8.1920x1080.jpg?t=1790683796"
+   ]
+  },
+  "2665680": {
+   "steam_name": "Tower of Babel: Survivors of Chaos",
+   "store_url": "https://store.steampowered.com/app/2665680/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/2665680/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/2665680/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/2665680/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/2665680/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2665680/ss_82a182cb0cf3917f880cbfc45b28e376438ec545.1920x1080.jpg?t=1797539507",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2665680/dc6a8c5e3afdab16099c0b05dff508070f824436/ss_dc6a8c5e3afdab16099c0b05dff508070f824436.1920x1080.jpg?t=1797539507",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2665680/eb778c292fb4aff0379c19bd62c2e65a67aed5ca/ss_eb778c292fb4aff0379c19bd62c2e65a67aed5ca.1920x1080.jpg?t=1797539507",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2665680/c51dfbb6905b7738fc6e58c751f24c7bff457b39/ss_c51dfbb6905b7738fc6e58c751f24c7bff457b39.1920x1080.jpg?t=1797539507",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2665680/ss_041bd51f46845efe7f9ae90360223146a225a2ad.1920x1080.jpg?t=1797539507",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2665680/697b78bf0063d85802e944a6412de4e74d149e12/ss_697b78bf0063d85802e944a6412de4e74d149e12.1920x1080.jpg?t=1797539507"
+   ]
+  },
+  "2680010": {
+   "steam_name": "The First Berserker: Khazan",
+   "store_url": "https://store.steampowered.com/app/2680010/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/2680010/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/2680010/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/2680010/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/2680010/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2680010/ss_11d4d44dcec7a17477c79cce407ad21bb698bb44.1920x1080.jpg?t=1776936760",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2680010/ss_402c7ba6898d27f9d7dcd6ccd79fc6233a09e832.1920x1080.jpg?t=1776936760",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2680010/ss_811c368004336a7d7ac222e5c29317f3c308b333.1920x1080.jpg?t=1776936760",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2680010/ss_89cbf59cbe5ece78b9c8a5fbd0e8f911e15208f2.1920x1080.jpg?t=1776936760",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2680010/ss_3d7179f612d6d608c40c185e8c3c2acf6d6a2c0b.1920x1080.jpg?t=1776936760",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2680010/ss_5b5a50502a6832e6b3c51e4c2a2a3031c17dc823.1920x1080.jpg?t=1776936760"
+   ]
+  },
+  "2738170": {
+   "steam_name": "Edge of Memories",
+   "store_url": "https://store.steampowered.com/app/2738170/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/2738170/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/2738170/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/2738170/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/2738170/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2738170/77b41b8a20fdaef2f65bf7f9b9026ebc46ad4857/ss_77b41b8a20fdaef2f65bf7f9b9026ebc46ad4857.1920x1080.jpg?t=1796391621",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2738170/45cd2bc826e9a3a56160a90ee4cee3c5485a2340/ss_45cd2bc826e9a3a56160a90ee4cee3c5485a2340.1920x1080.jpg?t=1796391621",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2738170/d0505bb2b5962bf5f1d9e0aba9da7c3fb122b3d9/ss_d0505bb2b5962bf5f1d9e0aba9da7c3fb122b3d9.1920x1080.jpg?t=1796391621",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2738170/f965e4dbdf677d560759a6cc6ccb05a6d9b5eeb4/ss_f965e4dbdf677d560759a6cc6ccb05a6d9b5eeb4.1920x1080.jpg?t=1796391621",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2738170/29b1d5c4968ecf8ef878c77b4c63eb88a4a90f74/ss_29b1d5c4968ecf8ef878c77b4c63eb88a4a90f74.1920x1080.jpg?t=1796391621",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2738170/186e7acf2d071d7119294942e4a40a4dbd8dc542/ss_186e7acf2d071d7119294942e4a40a4dbd8dc542.1920x1080.jpg?t=1796391621"
+   ]
+  },
+  "2767030": {
+   "steam_name": "Marvel Rivals",
+   "store_url": "https://store.steampowered.com/app/2767030/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/2767030/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/2767030/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/2767030/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/2767030/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2767030/2e330e5bf94dc550c6d9af845a52ab5ddd86609d/ss_2e330e5bf94dc550c6d9af845a52ab5ddd86609d.1920x1080.jpg?t=1796983207",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2767030/c62930c07ace6ae0951756c0b5ebbd1f57cec16f/ss_c62930c07ace6ae0951756c0b5ebbd1f57cec16f.1920x1080.jpg?t=1796983207",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2767030/ee1c702df9e455152172d1db35947628c4f41dcf/ss_ee1c702df9e455152172d1db35947628c4f41dcf.1920x1080.jpg?t=1796983207",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2767030/5536c2488eac9c2e478e12ba98cdc252ff328b6e/ss_5536c2488eac9c2e478e12ba98cdc252ff328b6e.1920x1080.jpg?t=1796983207",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2767030/9b190e394d86e797c183c0e3972717f1c7e6e1ad/ss_9b190e394d86e797c183c0e3972717f1c7e6e1ad.1920x1080.jpg?t=1796983207",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2767030/4174c78ff09f2bab0582ede54bf8a5a83cc92097/ss_4174c78ff09f2bab0582ede54bf8a5a83cc92097.1920x1080.jpg?t=1796983207"
+   ]
+  },
+  "2868840": {
+   "steam_name": "Slay the Spire 2",
+   "store_url": "https://store.steampowered.com/app/2868840/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/2868840/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/2868840/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/2868840/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/2868840/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2868840/1a373a95229aab0cfd97f553ecbe86092364bb9c/ss_1a373a95229aab0cfd97f553ecbe86092364bb9c.1920x1080.jpg?t=1797608977",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2868840/f3af7cb9693b9c4b6a7555227db3fef943db3992/ss_f3af7cb9693b9c4b6a7555227db3fef943db3992.1920x1080.jpg?t=1797608977",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2868840/c3db69efd984ef012ae85c5b426663720152f0a4/ss_c3db69efd984ef012ae85c5b426663720152f0a4.1920x1080.jpg?t=1797608977",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2868840/0fdb2940c0d367a40b2be6433daf12e3634089cf/ss_0fdb2940c0d367a40b2be6433daf12e3634089cf.1920x1080.jpg?t=1797608977",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2868840/18e8bda7bc4cdb37b90e0e2ce546967cbec87076/ss_18e8bda7bc4cdb37b90e0e2ce546967cbec87076.1920x1080.jpg?t=1797608977",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2868840/0aa6bff0eff26e37ccfdb07ad6cab52f8ab1ed4b/ss_0aa6bff0eff26e37ccfdb07ad6cab52f8ab1ed4b.1920x1080.jpg?t=1797608977"
+   ]
+  },
+  "3241660": {
+   "steam_name": "R.E.P.O.",
+   "store_url": "https://store.steampowered.com/app/3241660/",
+   "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/3241660/library_600x900_2x.jpg",
+   "capsule": "",
+   "header": "https://shared.steamstatic.com/store_item_assets/steam/apps/3241660/header.jpg",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/3241660/library_hero_2x.jpg",
+   "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/3241660/logo.png",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3241660/ss_e6babaab52581f81df91e50768cee6a9334ef6ec.1920x1080.jpg?t=1796910897",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3241660/ss_af7d8d6302d543d89019bad49ea853a970bb82de.1920x1080.jpg?t=1796910897",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3241660/ss_a66715d57329c456d91aeb11fbd406e7d8c5dbc7.1920x1080.jpg?t=1796910897",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3241660/ss_cd332c2299810a65c6aee61c04750197a919692a.1920x1080.jpg?t=1796910897",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3241660/ss_e4dc1bc0ada8fb7cb164b3ac37be82f51aae5627.1920x1080.jpg?t=1796910897"
+   ]
+  },
+  "3399660": {
+   "steam_name": "Ant Mill Inc",
+   "store_url": "https://store.steampowered.com/app/3399660/",
+   "cover": "",
+   "capsule": "",
+   "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3399660/8fb96b1c1cb40a304579f16de9d58a844a840653/header.jpg?t=1797803835",
+   "hero": "",
+   "logo": "",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3399660/92990916a0c8ea1e6461990c9a53ebebdf2cfabd/ss_92990916a0c8ea1e6461990c9a53ebebdf2cfabd.1920x1080.jpg?t=1797803835",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3399660/fa1a38fa26bed41c1ce4658b5a994c0a0e3e6298/ss_fa1a38fa26bed41c1ce4658b5a994c0a0e3e6298.1920x1080.jpg?t=1797803835",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3399660/2c2976e13205979f82208c523947398a031aa8a6/ss_2c2976e13205979f82208c523947398a031aa8a6.1920x1080.jpg?t=1797803835",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3399660/16b0c98e0f6212ce5db22bc046c8ada0bc20e8c1/ss_16b0c98e0f6212ce5db22bc046c8ada0bc20e8c1.1920x1080.jpg?t=1797803835",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3399660/61d90ad4c505d0d38917223a21305e73f4604edf/ss_61d90ad4c505d0d38917223a21305e73f4604edf.1920x1080.jpg?t=1797803835",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3399660/71a8389b42dead4b61569e530633763a6358a66f/ss_71a8389b42dead4b61569e530633763a6358a66f.1920x1080.jpg?t=1797803835"
+   ]
+  },
+  "3469910": {
+   "steam_name": "Star Trek: Outposts Unknown",
+   "store_url": "https://store.steampowered.com/app/3469910/",
+   "cover": "",
+   "capsule": "",
+   "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3469910/b64d909d3909f3f2149346e9c8b42e8ba161b759/header.jpg?t=1797958205",
+   "hero": "",
+   "logo": "",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3469910/fe929948b93d4baa93bf83a562eab027f8037767/ss_fe929948b93d4baa93bf83a562eab027f8037767.1920x1080.jpg?t=1797958205",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3469910/3aae9f5270a108187224ade3e5a061d692966ceb/ss_3aae9f5270a108187224ade3e5a061d692966ceb.1920x1080.jpg?t=1797958205",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3469910/de9508ceed938466a88688bb395d4f6976cf7f8a/ss_de9508ceed938466a88688bb395d4f6976cf7f8a.1920x1080.jpg?t=1797958205",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3469910/977a64e3e05f5c6f74eccd05f97c49e8acc55837/ss_977a64e3e05f5c6f74eccd05f97c49e8acc55837.1920x1080.jpg?t=1797958205",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3469910/07d8e3ca50038059bb1d0d004195ccba43180eed/ss_07d8e3ca50038059bb1d0d004195ccba43180eed.1920x1080.jpg?t=1797958205",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3469910/e538adfdc7ac55d262b025407e5aa3e00f5cdbb0/ss_e538adfdc7ac55d262b025407e5aa3e00f5cdbb0.1920x1080.jpg?t=1797958205"
+   ]
+  },
+  "3522360": {
+   "steam_name": "WARSHIFT 2",
+   "store_url": "https://store.steampowered.com/app/3522360/",
+   "cover": "",
+   "capsule": "",
+   "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3522360/514ce78fe5cb28e57a060f7f66b747386c97aed6/header.jpg?t=1788645283",
+   "hero": "",
+   "logo": "",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3522360/62bb6e289ed2a6d017da0a5a8e88628c3b47fb3e/ss_62bb6e289ed2a6d017da0a5a8e88628c3b47fb3e.1920x1080.jpg?t=1788645283",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3522360/8fdbbc134432988ebfe71f0111feaada861b8d66/ss_8fdbbc134432988ebfe71f0111feaada861b8d66.1920x1080.jpg?t=1788645283",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3522360/6c1ffd33e07002f57ab2e071472c08604fd5d0a1/ss_6c1ffd33e07002f57ab2e071472c08604fd5d0a1.1920x1080.jpg?t=1788645283",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3522360/02ee0b2332550175b647e4d0beddf8e178552799/ss_02ee0b2332550175b647e4d0beddf8e178552799.1920x1080.jpg?t=1788645283",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3522360/274d9a567fd86a351921f8fb6a5e3b248c00c750/ss_274d9a567fd86a351921f8fb6a5e3b248c00c750.1920x1080.jpg?t=1788645283",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3522360/8e9cfaea74bd4d8aa968d14887cd9aefcd38d827/ss_8e9cfaea74bd4d8aa968d14887cd9aefcd38d827.1920x1080.jpg?t=1788645283"
+   ]
+  },
+  "3654560": {
+   "steam_name": "Plants vs. Zombies™: Replanted",
+   "store_url": "https://store.steampowered.com/app/3654560/",
+   "cover": "",
+   "capsule": "",
+   "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3654560/2a3015b525e5d4da6d2c1a517d0a8c1504b1eee8/header.jpg?t=1763401327",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/3654560/library_hero_2x.jpg",
+   "logo": "",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3654560/c91b72b9b68246a609e8e8eae208cff42d24ebaa/ss_c91b72b9b68246a609e8e8eae208cff42d24ebaa.1920x1080.jpg?t=1763401327",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3654560/01cb3a736faab7db3b0049c4f44f219c149be678/ss_01cb3a736faab7db3b0049c4f44f219c149be678.1920x1080.jpg?t=1763401327",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3654560/a93fc3c20ad60320734eadb2b5821d7e0429587f/ss_a93fc3c20ad60320734eadb2b5821d7e0429587f.1920x1080.jpg?t=1763401327",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3654560/4b1c782b3dd53bf98b06001a1027a0468049854c/ss_4b1c782b3dd53bf98b06001a1027a0468049854c.1920x1080.jpg?t=1763401327",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3654560/37f055a991ab29b79a99ede0d4f46155e5e1dd3e/ss_37f055a991ab29b79a99ede0d4f46155e5e1dd3e.1920x1080.jpg?t=1763401327"
+   ]
+  },
+  "3768760": {
+   "steam_name": "007 First Light",
+   "store_url": "https://store.steampowered.com/app/3768760/",
+   "cover": "",
+   "capsule": "",
+   "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3768760/02b4d5a10e71ab41ed0258064800f9414852e90d/header_alt_assets_6.jpg?t=1796919836",
+   "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/3768760/library_hero_2x.jpg",
+   "logo": "",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3768760/ef374e5e4ede8c71f32d455652bc00f2fa7c035e/ss_ef374e5e4ede8c71f32d455652bc00f2fa7c035e.1920x1080.jpg?t=1796919836",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3768760/18787f52adabf0e5248548ed83562e6aac88f94d/ss_18787f52adabf0e5248548ed83562e6aac88f94d.1920x1080.jpg?t=1796919836",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3768760/43c8cf3875cb6643ac7d8244e9fd39381609814a/ss_43c8cf3875cb6643ac7d8244e9fd39381609814a.1920x1080.jpg?t=1796919836",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3768760/c1e68b9b3d1c55b9d62f4041c6fbfefe329a236c/ss_c1e68b9b3d1c55b9d62f4041c6fbfefe329a236c.1920x1080.jpg?t=1796919836",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3768760/d076a739da6136dc4da2c48750eb6f780d4f826d/ss_d076a739da6136dc4da2c48750eb6f780d4f826d.1920x1080.jpg?t=1796919836",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3768760/7683959b09f7863c5eb23bfdbcf039269765b5d6/ss_7683959b09f7863c5eb23bfdbcf039269765b5d6.1920x1080.jpg?t=1796919836"
+   ]
+  },
+  "3796990": {
+   "steam_name": "Euro Truck Simulator 2 - Iceland",
+   "store_url": "https://store.steampowered.com/app/3796990/",
+   "cover": "",
+   "capsule": "",
+   "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3796990/6bbdfecc7c33bc4d2ea9db571a1824ffc963421f/header.jpg?t=1794476409",
+   "hero": "",
+   "logo": "",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3796990/e2cc78322aae932fc60e15d54b34a2708305a554/ss_e2cc78322aae932fc60e15d54b34a2708305a554.1920x1080.jpg?t=1794476409",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3796990/3ac785ebf919b0c6e16f9a4a695c921b4c5979d6/ss_3ac785ebf919b0c6e16f9a4a695c921b4c5979d6.1920x1080.jpg?t=1794476409",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3796990/67c4368bb2c8d70b85c9863e01c45f68b4091b9d/ss_67c4368bb2c8d70b85c9863e01c45f68b4091b9d.1920x1080.jpg?t=1794476409",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3796990/a5ebdac07485a68a424d09049c4050b555994b01/ss_a5ebdac07485a68a424d09049c4050b555994b01.1920x1080.jpg?t=1794476409",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3796990/7d8e113bea861661938be7825b1bdce0a4a27a40/ss_7d8e113bea861661938be7825b1bdce0a4a27a40.1920x1080.jpg?t=1794476409",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3796990/56dac5982d22ab38b25b56d772ffa28d9fe06ca0/ss_56dac5982d22ab38b25b56d772ffa28d9fe06ca0.1920x1080.jpg?t=1794476409"
+   ]
+  },
+  "4084710": {
+   "steam_name": "Rayman Legends Retold",
+   "store_url": "https://store.steampowered.com/app/4084710/",
+   "cover": "",
+   "capsule": "",
+   "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4084710/4fc23980ce04f33d7dc91bf38d74591ec00015cb/header.jpg?t=1796401127",
+   "hero": "",
+   "logo": "",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4084710/264e5b92dfa00b6fdc2cbe3b78be7297867d75c9/ss_264e5b92dfa00b6fdc2cbe3b78be7297867d75c9.1920x1080.jpg?t=1796401127",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4084710/fcf18f466173f9ebbe67c7b91e6f6e1cc74b6ca5/ss_fcf18f466173f9ebbe67c7b91e6f6e1cc74b6ca5.1920x1080.jpg?t=1796401127",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4084710/af5e4bf6fd3a3dffdc5f088f8946b7c1d0f4bfa7/ss_af5e4bf6fd3a3dffdc5f088f8946b7c1d0f4bfa7.1920x1080.jpg?t=1796401127",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4084710/59207dd46ebaa9a4f2f0781831e4508b30962526/ss_59207dd46ebaa9a4f2f0781831e4508b30962526.1920x1080.jpg?t=1796401127",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4084710/51a3a1dbd65b9dc51fbdfa91fb34477bcf0d60e2/ss_51a3a1dbd65b9dc51fbdfa91fb34477bcf0d60e2.1920x1080.jpg?t=1796401127",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4084710/a3fd7362c9cb740c06a9bb29b9c486a5e051be32/ss_a3fd7362c9cb740c06a9bb29b9c486a5e051be32.1920x1080.jpg?t=1796401127"
+   ]
+  },
+  "4150720": {
+   "steam_name": "Drunken Goddess Reflux",
+   "store_url": "https://store.steampowered.com/app/4150720/",
+   "cover": "",
+   "capsule": "",
+   "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4150720/7d4ab50bd6073a912094cb2b17d0617415e002d3/header.jpg?t=1797536596",
+   "hero": "",
+   "logo": "",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4150720/4a7e5afcd338d786241a08a8bfb7ebeabec2ffd4/ss_4a7e5afcd338d786241a08a8bfb7ebeabec2ffd4.1920x1080.jpg?t=1797536596",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4150720/48edaab1d821ef2e8ffc3e233363ceb6b3c04a5d/ss_48edaab1d821ef2e8ffc3e233363ceb6b3c04a5d.1920x1080.jpg?t=1797536596",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4150720/f354b24b2641c24ef45b396f5da6b117ed872d6a/ss_f354b24b2641c24ef45b396f5da6b117ed872d6a.1920x1080.jpg?t=1797536596",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4150720/e9051c7be3d5b8b7ccdc05518d3e278fc575485f/ss_e9051c7be3d5b8b7ccdc05518d3e278fc575485f.1920x1080.jpg?t=1797536596",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4150720/c5f4cd66f44b37b84925581a9d3d5679902416d3/ss_c5f4cd66f44b37b84925581a9d3d5679902416d3.1920x1080.jpg?t=1797536596",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4150720/41a075ad28ad98358922f03c251ce336aeb5a7dc/ss_41a075ad28ad98358922f03c251ce336aeb5a7dc.1920x1080.jpg?t=1797536596"
+   ]
+  },
+  "5219010": {
+   "steam_name": "NEOVERSE 2: Companion Star",
+   "store_url": "https://store.steampowered.com/app/5219010/",
+   "cover": "",
+   "capsule": "",
+   "header": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5219010/251d49906160b5edaf90137fadf90a26a8663950/header.jpg?t=1798027281",
+   "hero": "",
+   "logo": "",
+   "logotype": "",
+   "gallery": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5219010/f514174f8e8bb06e59d65fb31dff66defbeb1e2c/ss_f514174f8e8bb06e59d65fb31dff66defbeb1e2c.1920x1080.jpg?t=1798027281",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5219010/d2e29bda5271e10667901894299fc5a8cce2fcb1/ss_d2e29bda5271e10667901894299fc5a8cce2fcb1.1920x1080.jpg?t=1798027281",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5219010/cbb5000a9f973216e1a62ef16d90a53614809c1f/ss_cbb5000a9f973216e1a62ef16d90a53614809c1f.1920x1080.jpg?t=1798027281",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5219010/afff390b9227459e5cd1cd01befa765e38d98ed5/ss_afff390b9227459e5cd1cd01befa765e38d98ed5.1920x1080.jpg?t=1798027281",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5219010/bedc234587c113277cc777797f3e340194921088/ss_bedc234587c113277cc777797f3e340194921088.1920x1080.jpg?t=1798027281",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5219010/86e1feef05c50a508f01f958777e231e15b9a01d/ss_86e1feef05c50a508f01f958777e231e15b9a01d.1920x1080.jpg?t=1798027281"
+   ]
+  }
+ }
+}

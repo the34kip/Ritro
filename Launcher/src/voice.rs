@@ -243,10 +243,12 @@ fn spawn_capture(tx_blocks: SyncSender<Vec<i16>>, stop: Arc<AtomicBool>, ev: Sen
                 None,
             )
         }
-        cpal::SampleFormat::I16 => device.build_input_stream(
+        cpal::SampleFormat::I16 => {
+            let stop_i16 = stop.clone();
+            device.build_input_stream(
             &config,
             move |data: &[i16], _| {
-                if stop.load(Ordering::SeqCst) {
+                if stop_i16.load(Ordering::SeqCst) {
                     return;
                 }
                 for frame in data.chunks(channels) {
@@ -259,11 +261,14 @@ fn spawn_capture(tx_blocks: SyncSender<Vec<i16>>, stop: Arc<AtomicBool>, ev: Sen
             },
             err_fn,
             None,
-        ),
-        cpal::SampleFormat::U16 => device.build_input_stream(
+        )
+        }
+        cpal::SampleFormat::U16 => {
+            let stop_u16 = stop.clone();
+            device.build_input_stream(
             &config,
             move |data: &[u16], _| {
-                if stop.load(Ordering::SeqCst) {
+                if stop_u16.load(Ordering::SeqCst) {
                     return;
                 }
                 for frame in data.chunks(channels) {
@@ -276,7 +281,8 @@ fn spawn_capture(tx_blocks: SyncSender<Vec<i16>>, stop: Arc<AtomicBool>, ev: Sen
             },
             err_fn,
             None,
-        ),
+        )
+        }
         _ => {
             let _ = ev.send(VoiceEvent::Error("فرمت میکروفون پشتیبانی نمی‌شود.".to_string()));
             return;
@@ -443,8 +449,13 @@ pub fn start(ws_url: String, ev: Sender<VoiceEvent>) -> VoiceHandle {
                 return;
             }
         };
-        if let Err(e) = ws.get_mut().get_mut().set_nonblocking(true) {
-            let _ = ev.send(VoiceEvent::Error(format!("تنظیم اتصال صوتی ممکن نشد: {}", e)));
+        let nonblock_ok = match ws.get_mut() {
+            tungstenite::stream::MaybeTlsStream::Plain(s) => s.set_nonblocking(true).is_ok(),
+            tungstenite::stream::MaybeTlsStream::Rustls(s) => s.sock.set_nonblocking(true).is_ok(),
+            _ => false,
+        };
+        if !nonblock_ok {
+            let _ = ev.send(VoiceEvent::Error("تنظیم اتصال صوتی ممکن نشد.".to_string()));
             return;
         }
         let _ = ev.send(VoiceEvent::Status("به اتاق صوتی وصل شدی.".to_string()));

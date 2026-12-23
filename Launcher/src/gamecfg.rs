@@ -437,7 +437,7 @@ pub fn github_restore_saves(dir: &Path, repo: &str, token: &str, path_in_repo: &
             Ok(f) => f,
             Err(_) => continue,
         };
-        let name = file.name().replace(chr(92), "/");
+        let name = file.name().replace('\\', "/");
         if name.contains("..") || name.starts_with('/') {
             continue;
         }

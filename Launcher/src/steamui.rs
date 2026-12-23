@@ -267,6 +267,28 @@ impl crate::App {
         if button(ui, &p, top, chip_rect, &chip_label, Some("user"), BtnStyle::Ghost, &c, &self.icons, "steam_account") {
             self.go_screen(Screen::Account);
         }
+        // v1.0.24: clear offline indicator (click to retry the connection).
+        if self.offline {
+            let off = Rect::from_min_size(pos2(chip_rect.right() + 8.0, (crate::TOP_H - 34.0) / 2.0), vec2(150.0, 34.0));
+            let amber = Color32::from_rgb(230, 170, 70);
+            let or = ui.interact(off, egui::Id::new("top_offline_chip"), Sense::click());
+            p.rect_filled(off, 0.0, if or.hovered() { c.hover } else { c.surface2 });
+            p.circle_filled(pos2(off.right() - 14.0, off.center().y), 4.0, amber);
+            ellipsis_line(
+                &p,
+                Rect::from_min_size(pos2(off.left() + 8.0, off.top() + 9.0), vec2(off.width() - 36.0, 18.0)),
+                "حالت آفلاین",
+                12.0,
+                amber,
+                Align2::RIGHT_TOP,
+            );
+            if or.clicked() {
+                self.online_check_at = Instant::now();
+                self.feed_loading = false;
+                self.load_feed();
+                self.say("در حال بررسی اتصال اینترنت...");
+            }
+        }
     }
 
     // --- shell: left vertical dock -----------------------------------------------------
@@ -546,6 +568,12 @@ impl crate::App {
             if button(ui, &p, pane, b, "جستجوی بازی‌ها", Some("folder"), BtnStyle::Ghost, &pal, &self.icons, "libhome_scan") {
                 self.scan_default_dir();
             }
+            let b2 = Rect::from_min_size(pos2(b.left() - 8.0 - 176.0, ly), vec2(176.0, 32.0));
+            if b2.left() >= pane.left() + 8.0 {
+                if button(ui, &p, pane, b2, "بازی‌های استیم و سیستم", Some("gamepad"), BtnStyle::Ghost, &pal, &self.icons, "libhome_sys") {
+                    self.scan_system_games();
+                }
+            }
             ly += 40.0;
         }
         let _ = ly;
@@ -663,6 +691,10 @@ impl crate::App {
                 let plabel = if running { "در حال اجرا" } else { "بازی" };
                 if button(ui, &p, cr, pb, plabel, Some("play"), BtnStyle::Primary, &pal, &self.icons, ("cont_play", ci)) {
                     self.launch_installed(&item);
+                }
+                let fb = Rect::from_min_size(pos2(pb.left() - 8.0 - 110.0, cr.bottom() - 54.0), vec2(110.0, 38.0));
+                if button(ui, &p, cr, fb, "با دوستان", Some("link"), BtnStyle::Ghost, &pal, &self.icons, ("cont_friends", ci)) {
+                    self.play_with_friends(&item);
                 }
                 if item.id > 0 {
                     let ob = Rect::from_min_size(pos2(pb.right() + 8.0, cr.bottom() - 54.0), vec2(96.0, 38.0));
@@ -821,6 +853,11 @@ impl crate::App {
                 let pb = Rect::from_min_size(pos2(rect.right() - 158.0, rect.bottom() - 50.0), vec2(134.0, 36.0));
                 if button(ui, &cp, rect, pb, if running { "در حال اجرا" } else { "بازی" }, Some("play"), BtnStyle::Primary, pal, &self.icons, ("hero_play", ii)) {
                     self.launch_installed(&item);
+                }
+                // v1.0.24: Play with friends — virtual LAN (ZeroTier) + Goldberg LAN.
+                let fb = Rect::from_min_size(pos2(pb.left() - 8.0 - 148.0, rect.bottom() - 50.0), vec2(148.0, 36.0));
+                if button(ui, &cp, rect, fb, "بازی با دوستان", Some("link"), BtnStyle::Ghost, pal, &self.icons, ("hero_friends", ii)) {
+                    self.play_with_friends(&item);
                 }
             } else {
                 let pb = Rect::from_min_size(pos2(rect.right() - 158.0, rect.bottom() - 50.0), vec2(134.0, 36.0));

@@ -12,10 +12,12 @@ mod voice;
 mod gamecfg;
 mod install;
 mod library;
+mod netplay;
 mod shaping;
 mod steam;
 mod steamui;
 mod store;
+mod systemgames;
 
 use api::{ApiClient, Card, Detail, FeedData, Part, UserInfo};
 use covers::CoverLoader;
@@ -604,6 +606,9 @@ enum Msg {
     AchScan(Vec<achievements::AchRow>),
     GithubSaves(Result<String, String>),
     Social(friends_ui::SocialEvent),
+    Net(netplay::LanEvent),
+    Ping(bool),
+    SystemGames(Result<Vec<systemgames::FoundGame>, String>),
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -740,12 +745,27 @@ struct App {
     presence_at: Instant,
     avatar_url: String,
     avatar_bytes: Option<Vec<u8>>,
+
+    // v1.0.24: virtual LAN (private multiplayer over ZeroTier)
+    lan: netplay::LanStatus,
+    lan_inflight: bool,
+    lan_poll_at: Instant,
+    lan_busy: bool,
+    lan_err: String,
+    lan_network_edit: String,
+    lan_pending_launch: Option<store::InstalledItem>,
+    lan_note: String,
+
+    // v1.0.24: offline mode (cached feed/profile, clear indicator, reconnect)
+    offline: bool,
+    online_check_at: Instant,
 }
 
 impl App {
     fn new(cc: &eframe::CreationContext<'_>) -> Self {
         let ctx = cc.egui_ctx.clone();
         let cfg = store::load_config();
+        let cfg_lan_network = cfg.lan_network.clone();
         let pal = Palette::from_accent(&cfg.accent);
         apply_style(&ctx, &pal);
 
@@ -876,7 +896,26 @@ impl App {
             presence_at: Instant::now(),
             avatar_url: String::new(),
             avatar_bytes: None,
+            lan: netplay::LanStatus::default(),
+            lan_inflight: false,
+            lan_poll_at: Instant::now(),
+            lan_busy: false,
+            lan_err: String::new(),
+            lan_network_edit: cfg_lan_network,
+            lan_pending_launch: None,
+            lan_note: String::new(),
+            offline: false,
+            online_check_at: Instant::now(),
         };
+
+        // v1.0.24: offline profile — load the last saved account so installed games
+        // still launch with the player's Goldberg identity without internet.
+        let cached_user = store::cache_read("user.json");
+        if !cached_user.trim().is_empty() {
+            if let Ok(v) = serde_json::from_str::<serde_json::Value>(&cached_user) {
+                app.user = Some(UserInfo::from_value(&v));
+            }
+        }
 
         // Restore paused downloads from the previous run (resume continues from .part file).
         let saved: Vec<Spec> = store::load_queue::<Spec>();
@@ -895,6 +934,7 @@ impl App {
         app.handle_ritro_args();
         app.check_update();
         app.scan_ach_rows();
+        app.scan_system_games();
         if !app.cfg.cookie.is_empty() || !app.cfg.token.is_empty() {
             app.check_me();
         }
@@ -1551,6 +1591,16 @@ impl App {
     // --- server calls ------------------------------------------------------------------
 
     fn load_feed(&mut self) {
+        // v1.0.24: show the cached feed right away (offline / national internet),
+        // then refresh from the server when it answers.
+        if self.feed.is_none() {
+            let raw = store::cache_read("feed.json");
+            if !raw.trim().is_empty() {
+                if let Ok(v) = serde_json::from_str::<serde_json::Value>(&raw) {
+                    self.feed = Some(api::parse_feed(&v));
+                }
+            }
+        }
         if self.feed_loading {
             return;
         }
@@ -1559,7 +1609,10 @@ impl App {
         let tx = self.tx.clone();
         let ctx = self.ctx.clone();
         std::thread::spawn(move || {
-            let res = api.get_value("/api/feed").map(|v| api::parse_feed(&v));
+            let res = api.get_value("/api/feed").map(|v| {
+                store::cache_write("feed.json", &v.to_string());
+                api::parse_feed(&v)
+            });
             let _ = tx.send(Msg::Feed(res));
             ctx.request_repaint();
         });
@@ -1622,7 +1675,12 @@ impl App {
         let tx = self.tx.clone();
         let ctx = self.ctx.clone();
         std::thread::spawn(move || {
-            let res = api.me().map(|opt| opt.map(|v| UserInfo::from_value(&v)));
+            let res = api.me().map(|opt| {
+                opt.map(|v| {
+                    store::cache_write("user.json", &v.to_string());
+                    UserInfo::from_value(&v)
+                })
+            });
             let _ = tx.send(Msg::Me(res));
             ctx.request_repaint();
         });
@@ -1892,8 +1950,16 @@ impl App {
                         Ok(f) => {
                             self.feed = Some(f);
                             self.feed_err.clear();
+                            if self.offline {
+                                self.set_online();
+                            } else {
+                                self.online_check_at = Instant::now() + Duration::from_secs(10);
+                            }
                         }
-                        Err(e) => self.feed_err = e,
+                        Err(e) => {
+                            self.feed_err = e;
+                            self.set_offline();
+                        }
                     }
                 }
                 Msg::List { seq, append, res } => {
@@ -1959,6 +2025,9 @@ impl App {
                         Ok(Some(u)) => {
                             self.user = Some(u);
                             self.login_token.clear();
+                            if self.offline {
+                                self.set_online();
+                            }
                         }
                         Ok(None) => {
                             if self.user.is_some() || !self.cfg.token.is_empty() {
@@ -1967,10 +2036,15 @@ impl App {
                             self.user = None;
                             self.cfg.cookie.clear();
                             self.cfg.token.clear();
+                            store::cache_clear("user.json");
                             store::save_config(&self.cfg);
                             self.rebuild_api();
                         }
-                        Err(e) => self.login_err = e,
+                        Err(e) => {
+                            // v1.0.24: offline — keep the cached profile instead of logging out.
+                            self.login_err = e;
+                            self.set_offline();
+                        }
                     }
                 }
                 Msg::ServerLib(res) => match res {
@@ -2167,6 +2241,35 @@ impl App {
                     Err(e) => self.say(&format!("بازگردانی نشد: {}", e)),
                 },
                 Msg::Social(ev) => self.handle_social_event(ev),
+                Msg::Net(ev) => self.handle_lan_event(ev),
+                Msg::Ping(ok) => {
+                    if ok {
+                        if self.offline {
+                            self.set_online();
+                            self.feed_loading = false;
+                            self.load_feed();
+                            if !self.cfg.cookie.is_empty() || !self.cfg.token.is_empty() {
+                                self.check_me();
+                            }
+                            self.social_poll_at = Instant::now();
+                        }
+                    } else {
+                        self.set_offline();
+                    }
+                }
+                Msg::SystemGames(res) => match res {
+                    Ok(found) => {
+                        let added = self.merge_system_games(found);
+                        if added > 0 {
+                            self.say(&format!("{} بازی نصب‌شده روی سیستم پیدا و به کتابخانه اضافه شد.", added));
+                        }
+                    }
+                    Err(e) => {
+                        if !e.trim().is_empty() {
+                            self.say(&format!("جستجوی بازی‌های سیستم: {}", e));
+                        }
+                    }
+                },
             }
         }
 
@@ -2249,6 +2352,8 @@ impl App {
         }
         self.tick_social();
         self.tick_installs();
+        self.tick_lan();
+        self.tick_offline();
     }
 
     // --- top bar -----------------------------------------------------------------------
@@ -3726,6 +3831,301 @@ impl App {
         }
     }
 
+    // --- v1.0.24: virtual LAN, offline mode and system games ---------------------------
+
+    pub fn identity_name(&self) -> String {
+        match &self.user {
+            Some(u) if !u.display_name.trim().is_empty() => u.display_name.clone(),
+            Some(u) => u.username.clone(),
+            None => String::new(),
+        }
+    }
+
+    pub fn set_offline(&mut self) {
+        if !self.offline {
+            self.offline = true;
+            self.online_check_at = Instant::now() + Duration::from_secs(8);
+        }
+    }
+
+    pub fn set_online(&mut self) {
+        if self.offline {
+            self.offline = false;
+            self.say("آنلاین شدی؛ دوباره وصل شد.");
+        }
+        self.online_check_at = Instant::now() + Duration::from_secs(10);
+    }
+
+    pub fn tick_offline(&mut self) {
+        let now = Instant::now();
+        if now < self.online_check_at {
+            return;
+        }
+        self.online_check_at = now + Duration::from_secs(10);
+        if !self.offline {
+            return;
+        }
+        let base = self.api.base().to_string();
+        let tx = self.tx.clone();
+        let ctx = self.ctx.clone();
+        std::thread::spawn(move || {
+            let ok = api::quick_ping(&base);
+            let _ = tx.send(Msg::Ping(ok));
+            ctx.request_repaint();
+        });
+    }
+
+    pub fn handle_lan_event(&mut self, ev: netplay::LanEvent) {
+        match ev {
+            netplay::LanEvent::Status(res) => {
+                self.lan_inflight = false;
+                match res {
+                    Ok(st) => {
+                        self.lan = st;
+                        self.lan_err.clear();
+                    }
+                    Err(e) => self.lan_err = e,
+                }
+            }
+            netplay::LanEvent::Connected(res) => {
+                self.lan_busy = false;
+                match res {
+                    Ok(st) => {
+                        self.lan = st.clone();
+                        self.lan_err.clear();
+                        self.lan_note = format!("شبکه مجازی متصل است · IP {}", st.ip);
+                        self.say(&format!("شبکه مجازی متصل شد ({})", st.ip));
+                        if let Some(item) = self.lan_pending_launch.take() {
+                            self.finish_lan_launch(&item);
+                        }
+                    }
+                    Err(e) => {
+                        self.lan_err = e.clone();
+                        if let Some(item) = self.lan_pending_launch.take() {
+                            self.say(&format!(
+                                "شبکه مجازی آماده نشد ({}); بازی روی شبکه محلی اجرا می‌شود.",
+                                short_err(&e)
+                            ));
+                            self.finish_lan_launch(&item);
+                        } else {
+                            self.say(&format!("شبکه مجازی: {}", short_err(&e)));
+                        }
+                    }
+                }
+            }
+            netplay::LanEvent::Left(res) => match res {
+                Ok(_) => {
+                    self.lan = netplay::LanStatus::default();
+                    self.lan_note = String::new();
+                    self.say("از شبکه مجازی خارج شدی.");
+                    self.lan_poll_at = Instant::now();
+                }
+                Err(e) => self.say(&format!("خروج از شبکه مجازی ممکن نشد: {}", e)),
+            },
+        }
+    }
+
+    pub fn tick_lan(&mut self) {
+        let now = Instant::now();
+        if self.lan_inflight || now < self.lan_poll_at {
+            return;
+        }
+        self.lan_inflight = true;
+        self.lan_poll_at = now + Duration::from_secs(6);
+        let nwid = netplay::configured_network(&self.cfg);
+        let tx = self.tx.clone();
+        let ctx = self.ctx.clone();
+        std::thread::spawn(move || {
+            let res = netplay::status(&nwid);
+            let _ = tx.send(Msg::Net(netplay::LanEvent::Status(res)));
+            ctx.request_repaint();
+        });
+    }
+
+    pub fn connect_lan(&mut self) {
+        let nwid = netplay::configured_network(&self.cfg);
+        self.lan_busy = true;
+        self.lan_err.clear();
+        self.lan_note = "در حال اتصال به شبکه مجازی ZeroTier...".to_string();
+        let auto = self.cfg.lan_auto_install;
+        let tx = self.tx.clone();
+        let ctx = self.ctx.clone();
+        std::thread::spawn(move || {
+            let res = netplay::ensure_connected(&nwid, auto, Duration::from_secs(30));
+            let _ = tx.send(Msg::Net(netplay::LanEvent::Connected(res)));
+            ctx.request_repaint();
+        });
+    }
+
+    pub fn leave_lan(&mut self) {
+        let nwid = if netplay::valid_network_id(&self.lan.network_id) {
+            self.lan.network_id.clone()
+        } else {
+            netplay::configured_network(&self.cfg)
+        };
+        let tx = self.tx.clone();
+        let ctx = self.ctx.clone();
+        std::thread::spawn(move || {
+            let res = netplay::leave_network(&nwid).map(|_| nwid);
+            let _ = tx.send(Msg::Net(netplay::LanEvent::Left(res)));
+            ctx.request_repaint();
+        });
+    }
+
+    pub fn play_with_friends(&mut self, item: &store::InstalledItem) {
+        self.lan_pending_launch = Some(item.clone());
+        let fresh = self.lan.connected() && self.lan.network_id == netplay::configured_network(&self.cfg);
+        if fresh {
+            if let Some(it) = self.lan_pending_launch.take() {
+                self.finish_lan_launch(&it);
+            }
+            return;
+        }
+        self.say("در حال اتصال به شبکه مجازی و آماده‌سازی بازی...");
+        self.connect_lan();
+    }
+
+    pub fn ensure_lan_for_invite(&mut self) {
+        if !self.lan.connected() && !self.lan_busy {
+            self.connect_lan();
+        }
+        if let Some(run) = self.running.first() {
+            if let Some(item) = self
+                .installed
+                .iter()
+                .find(|i| !i.path.is_empty() && run.path.starts_with(i.path.as_str()))
+                .cloned()
+            {
+                let game_dir = PathBuf::from(&item.path);
+                if game_dir.is_dir() {
+                    let account = self.identity_name();
+                    let broadcast = if self.lan.broadcast.is_empty() {
+                        "255.255.255.255".to_string()
+                    } else {
+                        self.lan.broadcast.clone()
+                    };
+                    let _ = netplay::apply_game_lan(&game_dir, item.steam_appid, &broadcast, &account);
+                }
+            }
+        }
+    }
+
+    pub fn on_invite_accepted(&mut self, title: &str, appid: i64, listing_id: i64) {
+        let item = self
+            .installed
+            .iter()
+            .find(|it| {
+                (listing_id > 0 && it.id == listing_id)
+                    || (appid > 0 && it.steam_appid == appid)
+                    || (!title.is_empty() && it.title.eq_ignore_ascii_case(title))
+            })
+            .cloned();
+        if let Some(it) = item {
+            self.play_with_friends(&it);
+        } else {
+            self.connect_lan();
+            self.say("به اتاق بازی خوش آمدی؛ اتصال به شبکه مجازی شروع شد.");
+        }
+    }
+
+    pub fn finish_lan_launch(&mut self, item: &store::InstalledItem) {
+        let game_dir = PathBuf::from(&item.path);
+        let mut note = String::new();
+        if game_dir.is_dir() {
+            let _ = gamecfg::auto_apply_crack(&game_dir);
+            if self.user.is_some() {
+                let _ = self.apply_identity_to(&game_dir);
+            }
+            let account = self.identity_name();
+            let broadcast = if self.lan.broadcast.is_empty() {
+                "255.255.255.255".to_string()
+            } else {
+                self.lan.broadcast.clone()
+            };
+            match netplay::apply_game_lan(&game_dir, item.steam_appid, &broadcast, &account) {
+                Ok(m) => note = m,
+                Err(e) => note = format!("خطای تنظیمات LAN: {}", e),
+            }
+        }
+        match library::find_launch_exe(&item.path, &item.file, &item.title) {
+            Some(exe) => match library::launch_opts(&exe, &item.title, item.steam_appid) {
+                Ok(run) => {
+                    self.running.push(run);
+                    self.presence_at = Instant::now();
+                    self.say(&format!("{} در حالت بازی با دوستان اجرا شد. {}", item.title, note));
+                }
+                Err(e) => self.say(&e),
+            },
+            None => self.say("فایل اجرایی این بازی پیدا نشد؛ از باز کردن پوشه خودت اجرا کن."),
+        }
+    }
+
+    pub fn most_recent_installed(&self) -> Option<store::InstalledItem> {
+        let mut best: Option<(i64, store::InstalledItem)> = None;
+        for it in &self.installed {
+            if it.kind == "mod" || it.kind == "localization" || it.kind == "tool" {
+                continue;
+            }
+            let ts = library::last_played_for(&self.playtime, &it.path);
+            if best.as_ref().map(|(b, _)| ts > *b).unwrap_or(true) {
+                best = Some((ts, it.clone()));
+            }
+        }
+        best.map(|(_, it)| it).or_else(|| self.installed.first().cloned())
+    }
+
+    pub fn scan_system_games(&mut self) {
+        let dir = self.cfg.download_dir.clone();
+        let tx = self.tx.clone();
+        let ctx = self.ctx.clone();
+        std::thread::spawn(move || {
+            let found = systemgames::scan_all(&dir);
+            let _ = tx.send(Msg::SystemGames(Ok(found)));
+            ctx.request_repaint();
+        });
+    }
+
+    pub fn merge_system_games(&mut self, found: Vec<systemgames::FoundGame>) -> usize {
+        let mut added = 0usize;
+        for g in found {
+            let norm = |p: &str| p.trim().replace('\\', "/").to_lowercase();
+            let gp = norm(&g.path);
+            if gp.is_empty() || !Path::new(&g.path).is_dir() {
+                continue;
+            }
+            let exists = self.installed.iter().any(|it| {
+                let ip = norm(&it.path);
+                ip == gp || (g.appid > 0 && it.steam_appid == g.appid)
+            });
+            if exists {
+                continue;
+            }
+            let slug = if g.appid > 0 {
+                format!("steam-{}", g.appid)
+            } else {
+                g.title.to_lowercase().replace(' ', "-")
+            };
+            self.installed.push(store::InstalledItem {
+                id: 0,
+                slug,
+                title: g.title.clone(),
+                kind_label: "بازی".to_string(),
+                path: g.path.clone(),
+                file: g.exe.clone(),
+                version: String::new(),
+                crack: String::new(),
+                kind: "game".to_string(),
+                backup: String::new(),
+                steam_appid: g.appid,
+            });
+            added += 1;
+        }
+        if added > 0 {
+            store::save_installed(&self.installed);
+        }
+        added
+    }
+
     fn launch_installed(&mut self, item: &store::InstalledItem) {
         // v1.0.21: auto-apply a crack folder when the game still needs one, and
         // write the signed-in Ritro profile (name, avatar, steam id) into Goldberg.
@@ -3741,12 +4141,27 @@ impl App {
                 self.say(&format!("{} فایل کرک خودکار اعمال شد.", crack_n));
             }
         }
+        // v1.0.24: Goldberg/offline launch — steam_appid + identity + LAN broadcast
+        // files for every installed game (Steam-library games included).
+        if game_dir.is_dir() {
+            let account = self.identity_name();
+            let broadcast = if self.lan.broadcast.is_empty() {
+                "255.255.255.255".to_string()
+            } else {
+                self.lan.broadcast.clone()
+            };
+            let _ = netplay::apply_game_lan(&game_dir, item.steam_appid, &broadcast, &account);
+        }
         match library::find_launch_exe(&item.path, &item.file, &item.title) {
-            Some(exe) => match library::launch(&exe, &item.title) {
+            Some(exe) => match library::launch_opts(&exe, &item.title, item.steam_appid) {
                 Ok(run) => {
                     self.running.push(run);
                     self.presence_at = Instant::now();
-                    self.say(&format!("{} اجرا شد.", item.title));
+                    if self.offline {
+                        self.say(&format!("{} در حالت آفلاین اجرا شد.", item.title));
+                    } else {
+                        self.say(&format!("{} اجرا شد.", item.title));
+                    }
                 }
                 Err(e) => self.say(&e),
             },
@@ -4030,6 +4445,99 @@ impl App {
         );
         y += 52.0;
 
+        // v1.0.24: virtual LAN (ZeroTier) + offline/system games section.
+        ftb(&p, pos2(right, y), Align2::RIGHT_TOP, "شبکه مجازی بازی با دوستان (ZeroTier)", 12.5, pal.text);
+        y += 26.0;
+        let lan_rect = Rect::from_min_size(pos2(right - fw, y), vec2(fw, 38.0));
+        p.rect_filled(lan_rect, 0.0, pal.surface2);
+        p.rect_stroke(lan_rect, 0.0, Stroke::new(1.0, field_border));
+        ui.put(
+            lan_rect.shrink2(vec2(10.0, 8.0)),
+            egui::TextEdit::singleline(&mut self.lan_network_edit)
+                .frame(false)
+                .desired_width((fw - 20.0).max(40.0))
+                .hint_text(fa("پیش‌فرض: شبکه عمومی ZeroTier")),
+        );
+        y += 46.0;
+        let lan_connected = self.lan.connected();
+        let lan_line = if self.lan_busy {
+            "در حال اتصال به شبکه مجازی...".to_string()
+        } else if !self.lan_note.is_empty() && lan_connected {
+            self.lan_note.clone()
+        } else if lan_connected {
+            format!("متصل · IP {} · {} همتاسه", self.lan.ip, self.lan.peers)
+        } else if !self.lan_err.is_empty() {
+            format!("شبکه مجازی: {}", self.lan_err)
+        } else if !self.lan.message.is_empty() {
+            format!("شبکه مجازی: {}", self.lan.message)
+        } else {
+            "شبکه مجازی: بررسی نشده".to_string()
+        };
+        let lanb = Rect::from_min_size(pos2(right - fw, y), vec2(164.0, 28.0));
+        if button(
+            ui,
+            &p,
+            clip,
+            lanb,
+            if lan_connected { "قطع شبکه مجازی" } else { "اتصال شبکه مجازی" },
+            Some("link"),
+            if lan_connected { BtnStyle::Ghost } else { BtnStyle::Primary },
+            &pal,
+            &self.icons,
+            "set_lan_conn",
+        ) {
+            if lan_connected {
+                self.leave_lan();
+            } else if !self.lan_busy {
+                self.connect_lan();
+            }
+        }
+        ellipsis_line(
+            &p,
+            Rect::from_min_size(pos2(lanb.right() + 10.0, y + 5.0), vec2((fw - 176.0).max(60.0), 18.0)),
+            &lan_line,
+            11.5,
+            if lan_connected { pal.accent } else { pal.muted },
+            Align2::RIGHT_TOP,
+        );
+        y += 36.0;
+        let lan_auto_row = Rect::from_min_size(pos2(left, y), vec2(fw, 26.0));
+        let lan_auto_resp = ui.interact(lan_auto_row, egui::Id::new("set_lan_autoinstall"), Sense::click());
+        let lan_auto_box = Rect::from_min_size(pos2(right - 20.0, y + 3.0), vec2(20.0, 20.0));
+        p.rect_filled(lan_auto_box, 0.0, if self.cfg.lan_auto_install { pal.accent } else { pal.surface2 });
+        p.rect_stroke(lan_auto_box, 0.0, Stroke::new(1.0, if self.cfg.lan_auto_install { pal.accent } else { field_border }));
+        if self.cfg.lan_auto_install {
+            self.icons.draw(&p, "check", lan_auto_box.shrink(3.0), pal.accent_ink);
+        }
+        ellipsis_line(
+            &p,
+            Rect::from_min_size(pos2(left, y + 4.0), vec2(fw - 34.0, 20.0)),
+            "اگر ZeroTier نصب نبود خودکار نصب شود (ویندوز)",
+            13.0,
+            if lan_auto_resp.hovered() { pal.title } else { pal.text },
+            Align2::RIGHT_TOP,
+        );
+        if lan_auto_resp.clicked() {
+            self.cfg.lan_auto_install = !self.cfg.lan_auto_install;
+            store::save_config(&self.cfg);
+        }
+        y += 38.0;
+        let sysb = Rect::from_min_size(pos2(right - 206.0, y), vec2(206.0, 32.0));
+        if button(ui, &p, clip, sysb, "یافتن بازی‌های استیم و سیستم", Some("gamepad"), BtnStyle::Ghost, &pal, &self.icons, "set_sysgames") {
+            self.scan_system_games();
+            self.say("در حال جستجوی بازی‌های نصب‌شده روی سیستم...");
+        }
+        let cached_imgs = crate::covers::cached_image_count();
+        ellipsis_line(
+            &p,
+            Rect::from_min_size(pos2(left, y + 8.0), vec2((fw - 220.0).max(60.0), 18.0)),
+            &format!("تصاویر کش‌شده روی دیسک: {}", cached_imgs),
+            11.5,
+            pal.muted,
+            Align2::RIGHT_TOP,
+        );
+        y += 44.0;
+
         let save = Rect::from_min_size(pos2(right - 160.0, y), vec2(160.0, 38.0));
         if button(ui, &p, clip, save, "ذخیره تنظیمات", Some("check"), BtnStyle::Primary, &pal, &self.icons, "set_save") {
             self.cfg.base_url = self.base_edit.trim().trim_end_matches('/').to_string();
@@ -4040,6 +4548,8 @@ impl App {
                 self.dir_edit = store::default_download_dir();
             }
             self.cfg.download_dir = self.dir_edit.trim().to_string();
+            let lan_text = self.lan_network_edit.trim().to_lowercase();
+            self.cfg.lan_network = if netplay::valid_network_id(&lan_text) { lan_text } else { String::new() };
             store::save_config(&self.cfg);
             self.rebuild_api();
             self.feed = None;
@@ -4086,6 +4596,15 @@ impl App {
         p.rect_filled(Rect::from_min_size(rect.min, vec2(3.0, rect.height())), 0.0, pal.accent);
         ellipsis_line(&p, rect.shrink2(vec2(14.0, 10.0)), &self.toast, 12.5, pal.title, Align2::CENTER_CENTER);
         self.ctx.request_repaint_after(Duration::from_millis(400));
+    }
+}
+
+fn short_err(s: &str) -> String {
+    let t = s.trim();
+    if t.chars().count() > 80 {
+        format!("{}…", t.chars().take(80).collect::<String>())
+    } else {
+        t.to_string()
     }
 }
 

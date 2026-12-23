@@ -33,6 +33,12 @@ pub struct Config {
     /// GitHub personal token for per-game saves backup (kept on this machine).
     #[serde(default)]
     pub github_saves_token: String,
+    /// v1.0.24: ZeroTier network id for private multiplayer (empty = built-in shared network).
+    #[serde(default)]
+    pub lan_network: String,
+    /// v1.0.24: install ZeroTier automatically on Windows when it is missing.
+    #[serde(default = "default_true")]
+    pub lan_auto_install: bool,
 }
 
 fn default_base() -> String {
@@ -113,6 +119,8 @@ impl Default for Config {
             accent_version: 2,
             parallel_downloads: default_parallel(),
             github_saves_token: String::new(),
+            lan_network: String::new(),
+            lan_auto_install: true,
         }
     }
 }
@@ -256,4 +264,26 @@ pub fn load_queue<T: for<'de> Deserialize<'de>>() -> Vec<T> {
 }
 pub fn save_queue<T: Serialize>(items: &[T]) {
     write_json(queue_file(), &items);
+}
+
+// --- v1.0.24: offline caches (feed, account profile, image index) ------------------
+
+pub fn cache_dir() -> PathBuf {
+    app_data_dir().join("cache")
+}
+
+pub fn cache_write(name: &str, text: &str) {
+    let p = cache_dir().join(name);
+    if let Some(parent) = p.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    let _ = fs::write(p, text);
+}
+
+pub fn cache_read(name: &str) -> String {
+    fs::read_to_string(cache_dir().join(name)).unwrap_or_default()
+}
+
+pub fn cache_clear(name: &str) {
+    let _ = fs::remove_file(cache_dir().join(name));
 }

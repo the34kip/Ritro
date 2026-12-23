@@ -4,6 +4,7 @@
 //! `object-fit: cover` / `object-position: center top`) or draw it at its own aspect ratio.
 
 use std::collections::{HashMap, HashSet};
+use std::path::PathBuf;
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -163,26 +164,100 @@ impl CoverLoader {
     }
 }
 
+/// v1.0.24: local image store — covers, heroes, logos and screenshots are kept
+/// on disk (with metadata in images/index.json) so the library shows its art
+/// offline and on the national internet.
+pub fn url_hash(url: &str) -> String {
+    let mut h: u64 = 0xcbf29ce484222325;
+    for b in url.as_bytes() {
+        h ^= *b as u64;
+        h = h.wrapping_mul(0x100000001b3);
+    }
+    format!("{:016x}", h)
+}
+
+pub fn image_cache_dir() -> PathBuf {
+    crate::store::app_data_dir().join("images")
+}
+
+fn cached_file(url: &str) -> PathBuf {
+    image_cache_dir().join(format!("{}.img", url_hash(url)))
+}
+
+fn note_cached(url: &str, w: u32, h: u32) {
+    static LOCK: std::sync::OnceLock<Mutex<()>> = std::sync::OnceLock::new();
+    let lock = LOCK.get_or_init(|| Mutex::new(()));
+    let _g = match lock.lock() { Ok(g) => g, Err(p) => p.into_inner() };
+    let dir = image_cache_dir();
+    let _ = std::fs::create_dir_all(&dir);
+    let idx = dir.join("index.json");
+    let mut v: serde_json::Value = std::fs::read_to_string(&idx)
+        .ok()
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or_else(|| serde_json::json!({}));
+    if let Some(obj) = v.as_object_mut() {
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+        obj.insert(
+            url.to_string(),
+            serde_json::json!({
+                "file": format!("{}.img", url_hash(url)),
+                "w": w,
+                "h": h,
+                "cached_at": now
+            }),
+        );
+    }
+    if let Ok(text) = serde_json::to_string(&v) {
+        let _ = std::fs::write(&idx, text);
+    }
+}
+
+pub fn cached_image_count() -> usize {
+    std::fs::read_dir(image_cache_dir())
+        .map(|rd| {
+            rd.flatten()
+                .filter(|e| e.path().extension().map(|x| x == "img").unwrap_or(false))
+                .count()
+        })
+        .unwrap_or(0)
+}
+
 fn fetch(url: &str) -> CoverMsg {
     let fail = || CoverMsg::Fail { url: url.to_string() };
-    let resp = match crate::api::http().get(url).timeout(Duration::from_secs(20)).send() {
-        Ok(r) => r,
-        Err(_) => return fail(),
+    let path = cached_file(url);
+    // Local disk cache first — works with no internet at all.
+    let bytes = match std::fs::read(&path) {
+        Ok(b) if !b.is_empty() => b,
+        _ => {
+            let resp = match crate::api::http().get(url).timeout(Duration::from_secs(20)).send() {
+                Ok(r) => r,
+                Err(_) => return fail(),
+            };
+            if !resp.status().is_success() {
+                return fail();
+            }
+            let b = match resp.bytes() {
+                Ok(b) => b,
+                Err(_) => return fail(),
+            };
+            if b.len() > 12 * 1024 * 1024 {
+                return fail();
+            }
+            if let Some(parent) = path.parent() {
+                let _ = std::fs::create_dir_all(parent);
+            }
+            let _ = std::fs::write(&path, &b);
+            b.to_vec()
+        }
     };
-    if !resp.status().is_success() {
-        return fail();
-    }
-    let bytes = match resp.bytes() {
-        Ok(b) => b,
-        Err(_) => return fail(),
-    };
-    if bytes.len() > 12 * 1024 * 1024 {
-        return fail();
-    }
     match image::load_from_memory(&bytes) {
         Ok(img) => {
             let rgba = img.to_rgba8();
             let (w, h) = rgba.dimensions();
+            note_cached(url, w, h);
             CoverMsg::Done {
                 url: url.to_string(),
                 w: w as usize,
@@ -190,6 +265,11 @@ fn fetch(url: &str) -> CoverMsg {
                 rgba: rgba.into_raw(),
             }
         }
-        Err(_) => fail(),
+        Err(_) => {
+            if path.is_file() {
+                let _ = std::fs::remove_file(&path);
+            }
+            fail()
+        }
     }
 }

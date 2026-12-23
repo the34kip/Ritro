@@ -541,3 +541,24 @@ impl UserInfo {
         }
     }
 }
+
+/// v1.0.24: quick reachability check for offline/online mode (short timeout).
+pub fn quick_ping(base: &str) -> bool {
+    let mut b = base.trim().trim_end_matches('/').to_string();
+    if b.is_empty() {
+        b = "https://ritrohub.ir".to_string();
+    }
+    if !b.starts_with("http://") && !b.starts_with("https://") {
+        b = format!("https://{}", b);
+    }
+    let client = reqwest::blocking::Client::builder()
+        .connect_timeout(Duration::from_secs(3))
+        .timeout(Duration::from_secs(5))
+        .build()
+        .unwrap_or_else(|_| reqwest::blocking::Client::new());
+    client
+        .get(format!("{}/api/health", b))
+        .send()
+        .map(|r| r.status().is_success())
+        .unwrap_or(false)
+}

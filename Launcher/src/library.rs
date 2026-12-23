@@ -271,12 +271,22 @@ pub struct RunningGame {
 /// Start the game in its own process group; the poll loop checks `try_wait` and adds the
 /// session to the playtime record when it exits.
 pub fn launch(exe: &Path, title: &str) -> Result<RunningGame, String> {
+    launch_opts(exe, title, 0)
+}
+
+/// v1.0.24: launch with SteamAppId/SteamGameId env (Goldberg reads them), used for
+/// offline Goldberg launches, Steam-library games and LAN play.
+pub fn launch_opts(exe: &Path, title: &str, appid: i64) -> Result<RunningGame, String> {
     if !exe.is_file() {
         return Err("فایل اجرایی بازی پیدا نشد.".to_string());
     }
     let mut cmd = std::process::Command::new(exe);
     if let Some(parent) = exe.parent() {
         cmd.current_dir(parent);
+    }
+    if appid > 0 {
+        cmd.env("SteamAppId", format!("{}", appid));
+        cmd.env("SteamGameId", format!("{}", appid));
     }
     #[cfg(windows)]
     {

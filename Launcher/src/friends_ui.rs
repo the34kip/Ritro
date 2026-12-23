@@ -48,6 +48,10 @@ impl crate::App {
         if self.user.is_none() || !social::has_auth(&self.api) {
             return;
         }
+        // v1.0.24: offline mode — no server polling while there is no internet.
+        if self.offline {
+            return;
+        }
         let now = Instant::now();
         if !self.social_inflight && now >= self.social_poll_at {
             self.social_inflight = true;
@@ -214,6 +218,9 @@ impl crate::App {
                         self.party_poll_at = Instant::now();
                         self.say(&format!("دعوت قبول شد؛ به اتاق {} خوش آمدی.", code));
                         self.go_screen(Screen::Friends);
+                        // v1.0.24: join the virtual LAN and start the game in Goldberg LAN mode.
+                        let inv_title = self.party_title.clone();
+                        self.on_invite_accepted(&inv_title, 0, 0);
                     }
                     self.social_poll_at = Instant::now();
                 }
@@ -355,6 +362,9 @@ impl crate::App {
             self.say("برای دعوت به بازی اول یک بازی را اجرا کن.");
             return;
         }
+        // v1.0.24: virtual LAN — connect first and write Goldberg LAN settings for
+        // the running game so the invited friend can join over ZeroTier.
+        self.ensure_lan_for_invite();
         let api_c = self.api.clone();
         let tx = self.tx.clone();
         let ctx = self.ctx.clone();
@@ -490,7 +500,7 @@ impl crate::App {
         }
 
         let mut y = top + 40.0;
-        let bar = Rect::from_min_size(pos2(left, y), vec2(right - left, 78.0));
+        let bar = Rect::from_min_size(pos2(left, y), vec2(right - left, 132.0));
         p.rect_filled(bar, 0.0, pal.surface);
         let mut bx = right - 12.0;
         if self.voice_on {
@@ -548,7 +558,64 @@ impl crate::App {
                 self.join_party_code(code);
             }
         }
-        y += 92.0;
+        // v1.0.24: virtual LAN (ZeroTier) status + controls for private multiplayer.
+        {
+            let lr = Rect::from_min_size(pos2(left + 12.0, y + 78.0), vec2((right - left) - 24.0, 44.0));
+            p.rect_filled(lr, 0.0, pal.surface2);
+            let connected = self.lan.connected();
+            let (dot, mut st_line) = if self.lan_busy {
+                (pal.accent, "شبکه مجازی: در حال اتصال...".to_string())
+            } else if connected {
+                (Color32::from_rgb(120, 200, 130), format!("شبکه مجازی متصل است · IP {} · {} همتاسه", self.lan.ip, self.lan.peers))
+            } else if !self.lan_err.is_empty() {
+                (Color32::from_rgb(220, 170, 90), format!("شبکه مجازی: {}", self.lan_err))
+            } else if self.lan.message.is_empty() {
+                (pal.faint, "شبکه مجازی: بررسی نشده".to_string())
+            } else {
+                (Color32::from_rgb(220, 170, 90), format!("شبکه مجازی: {}", self.lan.message))
+            };
+            if self.lan_err.is_empty() && !self.lan_busy && connected && !self.lan_note.is_empty() {
+                st_line = self.lan_note.clone();
+            }
+            p.circle_filled(pos2(lr.right() - 12.0, lr.center().y), 4.5, dot);
+            crate::ellipsis_line(
+                &p,
+                Rect::from_min_size(pos2(lr.left() + 240.0, lr.top() + 13.0), vec2((lr.width() - 264.0).max(60.0), 18.0)),
+                &st_line,
+                12.0,
+                if connected { pal.accent } else { pal.text },
+                Align2::RIGHT_TOP,
+            );
+            let b_conn = Rect::from_min_size(pos2(lr.left() + 10.0, lr.top() + 8.0), vec2(110.0, 28.0));
+            if connected {
+                if button(ui, &p, content, b_conn, "قطع شبکه", Some("logout"), BtnStyle::Ghost, &pal, &self.icons, "lan_leave") {
+                    self.leave_lan();
+                }
+            } else if button(
+                ui,
+                &p,
+                content,
+                b_conn,
+                if self.lan_busy { "در حال اتصال" } else { "اتصال شبکه" },
+                Some("link"),
+                BtnStyle::Primary,
+                &pal,
+                &self.icons,
+                "lan_connect",
+            ) {
+                if !self.lan_busy {
+                    self.connect_lan();
+                }
+            }
+            let b_room = Rect::from_min_size(pos2(b_conn.right() + 8.0, lr.top() + 8.0), vec2(118.0, 28.0));
+            if button(ui, &p, content, b_room, "بازی با دوستان", Some("gamepad"), BtnStyle::Ghost, &pal, &self.icons, "lan_play") {
+                match self.most_recent_installed() {
+                    Some(it) => self.play_with_friends(&it),
+                    None => self.say("اول یک بازی نصب کن."),
+                }
+            }
+        }
+        y += 146.0;
 
         let col_w = 360.0f32.min((right - left) * 0.42);
         let col_left = right - col_w;

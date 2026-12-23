@@ -584,7 +584,7 @@
     if (options.scroll) {
       // the row is the destination: it opens in place and the page brings it to the top
       document.querySelector<HTMLElement>(`[data-edition="${id}"]`)
-        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        ?.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'start' });
     }
   }
 
@@ -820,7 +820,7 @@
   <nav class="crumb" aria-label="مسیر صفحه">
     <a class="crumb-back" href="/downloads"
        onclick={(event) => { if (typeof history !== 'undefined' && history.length > 1) { event.preventDefault(); history.back(); } }}>
-      <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/arrow-right.png" width="13" height="13" alt="" aria-hidden="true" style="image-rendering:pixelated" /> برگرد
+      <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/arrow-right.png" width="13" height="13" alt="" aria-hidden="true" /> برگرد
     </a>
     <span class="crumb-sep" aria-hidden="true">/</span>
     <a href="/">خانه</a>
@@ -924,7 +924,7 @@
         {#if listing.ai_made}<span class="dl-ai-badge">ساخته شده با هوش مصنوعی</span>{/if}
         {#if isPaid}<span class="dl-paid-badge">پولی — {priceLabel} تومان</span>{/if}
         {#if patchTotal > 0}
-          <a class="dl-updates-tab" href="#updates"><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/history.png" width="12" height="12" alt="" aria-hidden="true" style="image-rendering:pixelated" />اخبار و تغییرات{#if lastUpdate}<span> · آخرین تغییر {lastUpdate}</span>{/if}</a>
+          <a class="dl-updates-tab" href="#updates"><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/history.png" width="12" height="12" alt="" aria-hidden="true" />اخبار و تغییرات{#if lastUpdate}<span> · آخرین تغییر {lastUpdate}</span>{/if}</a>
         {/if}
       </div>
       <div class="dl-hero-rating" aria-label="امتیاز این مطلب">
@@ -943,17 +943,17 @@
   <div class="dl-actions share-row dsk-share-row" aria-label="اقدام‌های این مطلب">
     {#if isPaid && buyUrl}
       <a class="btn dl-action-download" href={buyUrl} target="_blank" rel="noopener noreferrer nofollow">
-        <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/download.png" width="15" height="15" alt="" aria-hidden="true" style="image-rendering:pixelated" />خرید از {buySourceName}
+        <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/download.png" width="15" height="15" alt="" aria-hidden="true" />خرید از {buySourceName}
       </a>
     {:else}
       <a class="btn dl-action-download" href="#downloads">
-        <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/download.png" width="15" height="15" alt="" aria-hidden="true" style="image-rendering:pixelated" />دانلود
+        <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/download.png" width="15" height="15" alt="" aria-hidden="true" />دانلود
       </a>
     {/if}
     <a class="btn secondary share-btn" href={telegramShareHref} target="_blank" rel="noopener noreferrer">
-      <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/send.png" width="15" height="15" alt="" aria-hidden="true" style="image-rendering:pixelated" />اشتراک‌گذاری
+      <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/send.png" width="15" height="15" alt="" aria-hidden="true" />اشتراک‌گذاری
     </a>
-    <button class="btn secondary" type="button" onclick={copyPageLink}><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/link.png" width="15" height="15" alt="" aria-hidden="true" style="image-rendering:pixelated" />کپی لینک</button>
+    <button class="btn secondary" type="button" onclick={copyPageLink}><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/link.png" width="15" height="15" alt="" aria-hidden="true" />کپی لینک</button>
     {#if copyNote}<span class="muted small" role="status">{copyNote}</span>{/if}
   </div>
 
@@ -1007,7 +1007,7 @@
           </button>
           <button type="button" role="tab" class="gallery-tab" class:is-active={galleryTab === 'video'}
                   aria-selected={galleryTab === 'video'} onclick={openVideoTab}>
-            <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/video.png" width="14" height="14" alt="" aria-hidden="true" style="image-rendering:pixelated" /> ویدیو
+            <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/video.png" width="14" height="14" alt="" aria-hidden="true" /> ویدیو
           </button>
         </div>
       {/if}
@@ -1020,7 +1020,7 @@
                       allow="fullscreen; picture-in-picture; encrypted-media"></iframe>
             {:else}
               <button type="button" class="video-cover" onclick={() => (videoMounted = true)}>
-                <span class="video-play"><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/play.png" width="22" height="22" alt="" aria-hidden="true" style="image-rendering:pixelated" /></span>
+                <span class="video-play"><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/play.png" width="22" height="22" alt="" aria-hidden="true" /></span>
                 <span class="video-cover-text">پخش ویدیو · {video.providerLabel}</span>
               </button>
             {/if}
@@ -1129,7 +1129,7 @@
                         </div>
                         {#if part.url}
                           <button class="part-copy shine" type="button" title={part.url} onclick={() => copyText(part.url, 'لینک کپی شد')}>
-                            <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/copy.png" width="14" height="14" alt="" aria-hidden="true" style="image-rendering:pixelated" />کپی لینک</button>
+                            <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/copy.png" width="14" height="14" alt="" aria-hidden="true" />کپی لینک</button>
                         {/if}
                         <ReportBrokenLink slug={listing.slug} partIndex={index + 1} partLabel={part.label || `پارت ${index + 1}`} />
                       </li>
@@ -1166,7 +1166,7 @@
               <span class="crack-meta">{fa(group.items.length)} پارت{#if group.sizeMb} · {sizeText(group.sizeMb)}{/if}</span>
               {#if group.items.length > 1}
                 <button class="part-copy crack-copy" type="button" onclick={() => copyText(group.items.map((x) => String(x.part?.url || '')).filter(Boolean).join('\n'), 'لینک‌های این بخش کپی شد')}>
-                  <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/copy.png" width="13" height="13" alt="" aria-hidden="true" style="image-rendering:pixelated" />کپی همه</button>
+                  <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/copy.png" width="13" height="13" alt="" aria-hidden="true" />کپی همه</button>
               {/if}
             </header>
             <ol class="parts">
@@ -1187,7 +1187,7 @@
                   </div>
                   {#if part.url}
                     <button class="part-copy shine" type="button" title={part.url} onclick={() => copyText(part.url, 'لینک کپی شد')}>
-                      <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/copy.png" width="13" height="13" alt="" aria-hidden="true" style="image-rendering:pixelated" />کپی لینک</button>
+                      <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/copy.png" width="13" height="13" alt="" aria-hidden="true" />کپی لینک</button>
                   {/if}
                   <ReportBrokenLink slug={listing.slug} partIndex={index + 1} partLabel={part.label || `پارت ${index + 1}`} />
                 </li>
@@ -1212,10 +1212,10 @@
 
     {#if !isPaid && (editions.length || parts.length || ownHosted || archivePassword)}
       <div class="copy-row">
-        <button class="btn secondary" type="button" onclick={copyAllLinks}><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/copy.png" width="15" height="15" alt="" aria-hidden="true" style="image-rendering:pixelated" />کپی همهٔ لینک‌ها</button>
-        <button class="btn secondary" type="button" onclick={copyPageLink}><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/link.png" width="15" height="15" alt="" aria-hidden="true" style="image-rendering:pixelated" />کپی لینک صفحه</button>
+        <button class="btn secondary" type="button" onclick={copyAllLinks}><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/copy.png" width="15" height="15" alt="" aria-hidden="true" />کپی همهٔ لینک‌ها</button>
+        <button class="btn secondary" type="button" onclick={copyPageLink}><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/link.png" width="15" height="15" alt="" aria-hidden="true" />کپی لینک صفحه</button>
         {#if archivePassword}
-          <button class="btn secondary" type="button" onclick={() => copyText(archivePassword, 'رمز فایل کپی شد')}><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/key.png" width="15" height="15" alt="" aria-hidden="true" style="image-rendering:pixelated" />کپی رمز</button>
+          <button class="btn secondary" type="button" onclick={() => copyText(archivePassword, 'رمز فایل کپی شد')}><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/key.png" width="15" height="15" alt="" aria-hidden="true" />کپی رمز</button>
         {/if}
       </div>
       {#if copyNote}<p class="muted copy-note" role="status">{copyNote}</p>{/if}
@@ -1320,7 +1320,7 @@
         {/each}
         {#each pendingTags as tag (tag)}
           <span class="tag tag-pending" title="این برچسب تازه‌ست؛ بعد از تأیید مدیر می‌آد تو فهرست برچسب‌ها">
-            <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/clock.png" width="11" height="11" alt="" aria-hidden="true" style="image-rendering:pixelated" /><bdi dir="auto">{tag}</bdi>
+            <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/clock.png" width="11" height="11" alt="" aria-hidden="true" /><bdi dir="auto">{tag}</bdi>
           </span>
         {/each}
       </div>
@@ -1332,7 +1332,7 @@
     <section class="updates dsk-box" id="updates">
       <header class="updates-head">
         <span class="eyebrow dsk-eyebrow dsk-ed-eyebrow">CHANGELOG</span>
-        <h2><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/history.png" width="16" height="16" alt="" aria-hidden="true" style="image-rendering:pixelated" />اخبار و تغییرات</h2>
+        <h2><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/history.png" width="16" height="16" alt="" aria-hidden="true" />اخبار و تغییرات</h2>
         <span class="muted small">{fa(patchTotal)} تغییر · {version || listing.latest_version || '—'}</span>
       </header>
       <ol class="feed">
@@ -1390,7 +1390,7 @@
   <!-- 13) comments -->
   <section class="comments dsk-box">
     <span class="eyebrow dsk-eyebrow">COMMENTS</span>
-    <h2><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/comment.png" width="16" height="16" alt="" aria-hidden="true" style="image-rendering:pixelated" />نظر‌ها <small class="muted">({commentCount.toLocaleString('fa-IR')})</small></h2>
+    <h2><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/comment.png" width="16" height="16" alt="" aria-hidden="true" />نظر‌ها <small class="muted">({commentCount.toLocaleString('fa-IR')})</small></h2>
     {#if commentsError}<p class="error">{commentsError}</p>{/if}
     <p class="comment-rule">نظرها دیگه خودکار پاک نمی‌شن. هر متنی قبوله (تا ۳۰۰ کلمه)؛ لینک عکس یا گیف (png/jpg/webp/gif) زیر نظر نمایش داده می‌شه</p>
 
@@ -1450,7 +1450,7 @@
             </div>
           {:else}
             <button type="button" class="video-cover small" onclick={() => (openCommentVideo[comment.id] = true)}>
-              <span class="video-play"><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/play.png" width="16" height="16" alt="" aria-hidden="true" style="image-rendering:pixelated" /></span>
+              <span class="video-play"><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/play.png" width="16" height="16" alt="" aria-hidden="true" /></span>
               <span class="video-cover-text">ویدیوی این نظر · {comment.video.provider_label}</span>
             </button>
           {/if}
@@ -1483,7 +1483,7 @@
                       </div>
                     {:else}
                       <button type="button" class="video-cover small" onclick={() => (openCommentVideo[`r${reply.id}`] = true)}>
-                        <span class="video-play"><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/play.png" width="16" height="16" alt="" aria-hidden="true" style="image-rendering:pixelated" /></span>
+                        <span class="video-play"><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/play.png" width="16" height="16" alt="" aria-hidden="true" /></span>
                         <span class="video-cover-text">ویدیوی این پاسخ · {reply.video.provider_label}</span>
                       </button>
                     {/if}

@@ -744,7 +744,7 @@
       if (!(el instanceof HTMLElement) || el.tabIndex >= 0 || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT') {
         (el as HTMLElement).focus?.();
       }
-      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      el.scrollIntoView({ block: 'center', behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' });
     }
   }
 
@@ -916,7 +916,7 @@
     {/if}
     {#if sourceOptions.length && sourceIds.length < 6}
       <label class="pick-add">
-        <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/plus.png" width="13" height="13" alt="" aria-hidden="true" style="image-rendering:pixelated" /> افزودن منبع
+        <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/plus.png" width="13" height="13" alt="" aria-hidden="true" /> افزودن منبع
         <select onchange={addSourceId} aria-label="افزودن سایت منبع">
           <option value="">— انتخاب کن —</option>
           {#each sourceOptions.filter((row) => !sourceIds.includes(Number(row.id))) as source (source.id)}
@@ -959,7 +959,7 @@
     <div class="img-actions">
       <button type="button" class="btn secondary small" onclick={addImage} disabled={images.length >= 6}>آدرس تصویر تازه</button>
       <label class="upload-btn">
-        <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/upload.png" width="13" height="13" alt="" aria-hidden="true" style="image-rendering:pixelated" />{uploading ? 'داره بارگذاری می‌شه…' : 'فایل تصویر رو بارگذاری کن'}
+        <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/upload.png" width="13" height="13" alt="" aria-hidden="true" />{uploading ? 'داره بارگذاری می‌شه…' : 'فایل تصویر رو بارگذاری کن'}
         <input type="file" accept="image/jpeg,image/png,image/webp" onchange={uploadImage} disabled={uploading} />
       </label>
     </div>
@@ -1008,7 +1008,7 @@
           <input id="dl-pro-bg-image" bind:value={proBackgroundImage} maxlength="1024" dir="ltr"
                  placeholder="/data/uploads/listings/… یا آدرس تصویر" />
           <label class="upload-btn">
-            <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/upload.png" width="13" height="13" alt="" aria-hidden="true" style="image-rendering:pixelated" />{proUploading ? 'داره بارگذاری می‌شه…' : 'بارگذاری تصویر'}
+            <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/upload.png" width="13" height="13" alt="" aria-hidden="true" />{proUploading ? 'داره بارگذاری می‌شه…' : 'بارگذاری تصویر'}
             <input type="file" accept="image/jpeg,image/png,image/webp" onchange={uploadProBackground} disabled={proUploading} />
           </label>
           {#if proBackgroundImage.trim()}
@@ -1066,7 +1066,7 @@
           <span class="spacer"></span>
           <button type="button" class="icon-btn" onclick={() => moveEdition(index, -1)} disabled={index === 0} aria-label="برو بالا"><ArrowUp size={13} /></button>
           <button type="button" class="icon-btn" onclick={() => moveEdition(index, 1)} disabled={index === editionRows.length - 1} aria-label="برو پایین"><ArrowDown size={13} /></button>
-          <button type="button" class="icon-btn danger remove-btn" onclick={() => removeEdition(index)} aria-label="نسخه رو بردار"><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/trash.png" width="13" height="13" alt="" aria-hidden="true" style="image-rendering:pixelated" />حذف</button>
+          <button type="button" class="icon-btn danger remove-btn" onclick={() => removeEdition(index)} aria-label="نسخه رو بردار"><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/trash.png" width="13" height="13" alt="" aria-hidden="true" />حذف</button>
         </header>
         <div class="split three">
           <div class="field">
@@ -1105,8 +1105,8 @@
     {/each}
     {#if defaultClash}<p class="hint field-error" role="alert">{defaultClash}</p>{/if}
     <div class="edition-add">
-      <button type="button" class="btn secondary small" onclick={() => addEdition('edition')} disabled={editionRows.length >= MAX_EDITIONS}><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/plus.png" width="13" height="13" alt="" aria-hidden="true" style="image-rendering:pixelated" />افزودن نسخه</button>
-      <button type="button" class="btn secondary small" onclick={() => addEdition('dlc')} disabled={editionRows.length >= MAX_EDITIONS}><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/plus.png" width="13" height="13" alt="" aria-hidden="true" style="image-rendering:pixelated" />افزودن DLC</button>
+      <button type="button" class="btn secondary small" onclick={() => addEdition('edition')} disabled={editionRows.length >= MAX_EDITIONS}><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/plus.png" width="13" height="13" alt="" aria-hidden="true" />افزودن نسخه</button>
+      <button type="button" class="btn secondary small" onclick={() => addEdition('dlc')} disabled={editionRows.length >= MAX_EDITIONS}><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/plus.png" width="13" height="13" alt="" aria-hidden="true" />افزودن DLC</button>
       <span class="hint">{editionRows.length.toLocaleString('fa-IR')} از ۱۰ نسخه</span>
     </div>
   </fieldset>
@@ -1140,7 +1140,7 @@
     {/if}
     {#if clientOptions.length && clientIds.length < 6}
       <label class="pick-add">
-        <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/plus.png" width="13" height="13" alt="" aria-hidden="true" style="image-rendering:pixelated" /> افزودن کلاینت
+        <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/plus.png" width="13" height="13" alt="" aria-hidden="true" /> افزودن کلاینت
         <select onchange={addClientId} aria-label="افزودن کلاینت">
           <option value="">— انتخاب کن —</option>
           {#each clientOptions.filter((row) => !clientIds.includes(Number(row.id))) as client (client.id)}
@@ -1264,7 +1264,7 @@
           <button type="button" class="icon-btn remove-btn" onclick={() => removePatchRow(index)} aria-label={`تغییر ${index + 1} رو بردار`}>حذف</button>
         </div>
       {/each}
-      <button type="button" class="btn secondary small" onclick={addPatchRow} disabled={patchRows.length >= 20}><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/plus.png" width="13" height="13" alt="" aria-hidden="true" style="image-rendering:pixelated" />تغییر تازه</button>
+      <button type="button" class="btn secondary small" onclick={addPatchRow} disabled={patchRows.length >= 20}><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/plus.png" width="13" height="13" alt="" aria-hidden="true" />تغییر تازه</button>
     </fieldset>
   {/if}
 

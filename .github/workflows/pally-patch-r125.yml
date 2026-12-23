@@ -1,0 +1,32 @@
+name: pally-patch-r125
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pally-patch-r125
+  cancel-in-progress: false
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply r125 patch
+        run: |
+          python3 scripts/_patch_r125.py
+          rm -f scripts/_patch_r125.py .github/workflows/pally-patch-r125.yml
+      - name: Commit back
+        run: |
+          if git diff --quiet && git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git config user.name "pally-sync"
+          git config user.email "pally-sync@users.noreply.github.com"
+          git add -A
+          git commit -m "r125: Steam developer/publisher per listing + backfill, crawler groups download parts by crack/edition"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push origin HEAD:main; then break; fi
+            sleep 3
+          done

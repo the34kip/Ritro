@@ -2,10 +2,10 @@
   /**
    * Release 104: the one portrait 2:3 discovery tile (home top picks and rows).
    * Cover on the black page, no frame, two-line title, one meta line with kind and the
-   * library bookmark. 22 Dec (owner 21:16): the rating star sits inside the cover corner
-   * (corner plate, bigger) instead of under the title; the cover is placed absolutely in
-   * its 2:3 frame with object-fit: cover so it never spills out or pushes a neighbour;
-   * only mod covers keep the big white «مود» word (no genre/style overlay labels).
+   * library bookmark. 22 Dec (owner 21:16): the rating sits under the cover (above the
+   * title), not on the art; the cover is placed absolutely in its 2:3 frame with
+   * object-fit: cover so it never spills out or pushes a neighbour; only mod covers keep
+   * the big white «مود» word (no genre/style overlay labels).
    * A flagged cover stays blurred behind a «محتوای +۱۸» badge until the visitor opens it.
    */
   import SaveButton from '$lib/components/SaveButton.svelte';
@@ -71,7 +71,6 @@
         const res = await fetch(`/api/steam-movie/${wanted}`);
         if (!res.ok) return;
         const payload = await res.json();
-        const url = String(payload?.url ?? '');
         if (url && /^https:\/\//i.test(url) && appid === wanted) { trailerUrl = url; trailerOn = true; }
       } catch { /* no trailer: the cover stays */ }
     }, 3000);
@@ -121,7 +120,7 @@
           <SaveButton active={isSaved} size={15}
                       label={isSaved
                         ? (locale === 'en' ? `Remove ${card.title} from library` : `«${title}» رو از کتابخانه بردار`)
-                        : (locale === 'en' ? `Save ${title} to library` : `«${title}» رو ذخیره کن`)}
+                        : (locale === 'en' ? `Save ${card.title} to library` : `«${title}» رو ذخیره کن`)}
                       onToggle={() => onToggle?.(card.slug ?? '')} />
         {:else}
           <SaveButton active={false} size={15} href="/auth"

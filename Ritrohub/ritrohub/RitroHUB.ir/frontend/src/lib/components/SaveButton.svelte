@@ -47,7 +47,7 @@
   {#if artworkOk}
     <span class="save-shape" style={`--save-size:${size}px`} aria-hidden="true"></span>
   {:else}
-    <img loading="lazy" decoding="async" class="px-icon" class:is-muted={!active} src="/assets/icons/pixel/bookmark.png" width={size} height={size} alt="" aria-hidden="true" style="image-rendering:pixelated" />
+    <img loading="lazy" decoding="async" class="px-icon" class:is-muted={!active} src="/assets/icons/pixel/bookmark.png" width={size} height={size} alt="" aria-hidden="true" />
   {/if}
 {/snippet}
 

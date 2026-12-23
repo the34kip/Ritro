@@ -17,7 +17,7 @@ on:
         required: false
         default: "4"
       art_limit:
-        description: "max Steam art uploads"
+        description: "max Steam art lookups"
         required: false
         default: "12"
       budget:
@@ -31,7 +31,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: ritro-weekly
+  group: ritro-crawler-run
   cancel-in-progress: false
 jobs:
   weekly:

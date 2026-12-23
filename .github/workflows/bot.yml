@@ -195,13 +195,12 @@ jobs:
         env:
           QUERY: ${{ inputs.query }}
         run: |
-          set -e
           IFS=',' read -ra QUERIES <<< "$QUERY"
           for q in "${QUERIES[@]}"; do
             q="$(printf '%s' "$q" | sed 's/^ *//;s/ *$//')"
             if [ -z "$q" ]; then continue; fi
             echo "=== search: $q"
-            ./target/release/ritro-bot-rs --search "$q"
+            ./target/release/ritro-bot-rs --search "$q" || echo "(search exited $? for: $q)"
           done
 
       - name: Sync once

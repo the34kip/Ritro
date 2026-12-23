@@ -124,5 +124,5 @@
 </div>
 
 <style>
-  .site-bg-tile{background-image:url('/assets/brand/bg-tile.jpg');background-repeat:repeat;background-position:0 0;background-size:300px 300px}
+  .site-bg-tile{background-image:url('/assets/brand/bg-tile.jpg?v=5');background-repeat:repeat;background-position:0 0;background-size:300px 300px}
 </style>

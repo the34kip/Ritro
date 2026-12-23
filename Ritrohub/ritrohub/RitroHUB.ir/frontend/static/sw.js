@@ -14,7 +14,7 @@
  *
  * Bump VERSION to drop every old cache on the next visit.
  */
-const VERSION = 'ritro-v5';
+const VERSION = 'ritro-v6';
 const STATIC_CACHE = `ritro-static-${VERSION}`;
 const PAGE_CACHE = `ritro-pages-${VERSION}`;
 const PAGE_CACHE_LIMIT = 20;

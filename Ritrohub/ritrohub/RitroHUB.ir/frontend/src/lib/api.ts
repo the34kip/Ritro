@@ -278,7 +278,7 @@ export function accentIconFilter(ink: string): string {
 
 export type ResolvedBackground = { preset: BackgroundPreset; image: string; opacity: number; pixelated: boolean };
 /** The owner-approved pixel image that stands in while the background setting is empty. */
-export const DEFAULT_BACKGROUND_IMAGE = '/assets/brand/bg-tile.jpg';
+export const DEFAULT_BACKGROUND_IMAGE = '/assets/brand/bg-tile.jpg?v=5';
 export const DEFAULT_BACKGROUND: ResolvedBackground = { preset: 'image', image: '', opacity: 40, pixelated: true };
 export function resolveBackground(appearance?: SiteAppearance | null): ResolvedBackground {
   const raw = appearance ?? {};

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-23 13:54:54",
+ "generated": "2026-12-23 13:58:02",
  "cdn": "https://shared.steamstatic.com/store_item_assets/steam/apps",
  "appids": [
   6900,
@@ -89,7 +89,7 @@
    "missing": 60
   },
   "gallery": {
-   "ok": 356,
+   "ok": 344,
    "missing": 0
   }
  },
@@ -832,7 +832,7 @@
    ]
   },
   "2129530": {
-   "steam_name": "REANIMAL",
+   "steam_name": "",
    "store_url": "https://store.steampowered.com/app/2129530/",
    "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/2129530/library_600x900_2x.jpg",
    "capsule": "",
@@ -840,17 +840,10 @@
    "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/2129530/library_hero_2x.jpg",
    "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/2129530/logo.png",
    "logotype": "",
-   "gallery": [
-    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2129530/19a638fbf5e2821fae387f88e492c44801f47885/ss_19a638fbf5e2821fae387f88e492c44801f47885.1920x1080.jpg?t=1797617935",
-    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2129530/dccf798f7e98af871edc4b625700f2005854e9cb/ss_dccf798f7e98af871edc4b625700f2005854e9cb.1920x1080.jpg?t=1797617935",
-    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2129530/82ca7105ed03969d014465312fb15050b029fc94/ss_82ca7105ed03969d014465312fb15050b029fc94.1920x1080.jpg?t=1797617935",
-    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2129530/aab121e5bdaf552e60ed7e7503368fcc4e3bfaab/ss_aab121e5bdaf552e60ed7e7503368fcc4e3bfaab.1920x1080.jpg?t=1797617935",
-    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2129530/f61e62d193307ea39c7f9efaeb751070bc2b1758/ss_f61e62d193307ea39c7f9efaeb751070bc2b1758.1920x1080.jpg?t=1797617935",
-    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2129530/7c4e789ddae8dbaaa8705f98ac3e77a58baee2d0/ss_7c4e789ddae8dbaaa8705f98ac3e77a58baee2d0.1920x1080.jpg?t=1797617935"
-   ]
+   "gallery": []
   },
   "2163330": {
-   "steam_name": "Yet Another Zombie Survivors",
+   "steam_name": "",
    "store_url": "https://store.steampowered.com/app/2163330/",
    "cover": "https://shared.steamstatic.com/store_item_assets/steam/apps/2163330/library_600x900_2x.jpg",
    "capsule": "https://shared.steamstatic.com/store_item_assets/steam/apps/2163330/capsule_616x353.jpg",
@@ -858,14 +851,7 @@
    "hero": "https://shared.steamstatic.com/store_item_assets/steam/apps/2163330/library_hero_2x.jpg",
    "logo": "https://shared.steamstatic.com/store_item_assets/steam/apps/2163330/logo.png",
    "logotype": "",
-   "gallery": [
-    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2163330/04aeb22247bda763fdb827db21b853164c0fa604/ss_04aeb22247bda763fdb827db21b853164c0fa604.1920x1080.jpg?t=1792445075",
-    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2163330/5a082cc9b5c155500eac9e6631218279bbc3a7d6/ss_5a082cc9b5c155500eac9e6631218279bbc3a7d6.1920x1080.jpg?t=1792445075",
-    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2163330/27a983d65abcaac9851567e6fda19b73276798e2/ss_27a983d65abcaac9851567e6fda19b73276798e2.1920x1080.jpg?t=1792445075",
-    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2163330/fcd1aedcb716057593fa2ae55c07f2dc35c13f5d/ss_fcd1aedcb716057593fa2ae55c07f2dc35c13f5d.1920x1080.jpg?t=1792445075",
-    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2163330/77a912d74123865654c588d04fb08f9824656c9f/ss_77a912d74123865654c588d04fb08f9824656c9f.1920x1080.jpg?t=1792445075",
-    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2163330/9769ed76b9fdd4005a60703fae71cd237e50e745/ss_9769ed76b9fdd4005a60703fae71cd237e50e745.1920x1080.jpg?t=1792445075"
-   ]
+   "gallery": []
   },
   "2229870": {
    "steam_name": "Command & Conquer™ Generals",

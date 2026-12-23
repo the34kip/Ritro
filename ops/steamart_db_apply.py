@@ -13,7 +13,15 @@ def get(url, timeout=15):
         return b""
 
 def main():
-    raw = get(JS) or get(RAW)
+    raw = b""
+    try:
+        import json as _j
+        ap = get("https://api.github.com/repos/the34kip/Ritro/contents/ops/steamart_direct.json", timeout=15)
+        cd = _j.loads(ap.decode("utf-8", "replace"))
+        raw = base64.b64decode(cd["content"]).decode("utf-8", "replace").encode()
+    except Exception:
+        raw = b""
+    raw = raw or get(RAW, timeout=15) or get(JS, timeout=15)
     if not raw:
         print("STEAMART_DB ERROR manifest_unreachable", flush=True); return
     man = json.loads(raw.decode("utf-8", "replace"))
@@ -48,8 +56,10 @@ def main():
         if changed:
             db.commit()
         shown = {k: {"ok": v.get("ok"), "missing": v.get("missing")} for k, v in (man.get("stats") or {}).items()}
+        missing = [int(r.steam_appid) for r in rows if str(int(r.steam_appid)) not in per]
         print("STEAMART_DB " + json.dumps({
             "approved_with_appid": len(rows),
+            "missing_appids": sorted(set(missing)),
             "manifest_appids": len(per),
             "listings_changed": changed,
             "changed_sample": updated[:5],

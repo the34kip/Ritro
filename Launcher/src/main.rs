@@ -13,6 +13,7 @@ mod gamecfg;
 mod install;
 mod library;
 mod netplay;
+mod overlay;
 mod shaping;
 mod steam;
 mod steamui;
@@ -755,6 +756,17 @@ struct App {
     lan_network_edit: String,
     lan_pending_launch: Option<store::InstalledItem>,
     lan_note: String,
+    // v1.0.25: invite-driven LAN target, party peers, site IP report, startup auto-connect
+    lan_target: String,
+    lan_peers: Vec<String>,
+    lan_reported: String,
+    lan_report_at: Instant,
+    lan_auto_done: bool,
+    // v1.0.25: in-game overlay window (Shift+F9)
+    overlay_open: bool,
+    overlay_tab: u8,
+    overlay_flag: Arc<std::sync::atomic::AtomicBool>,
+    overlay_note: String,
 
     // v1.0.24: offline mode (cached feed/profile, clear indicator, reconnect)
     offline: bool,
@@ -766,6 +778,7 @@ impl App {
         let ctx = cc.egui_ctx.clone();
         let cfg = store::load_config();
         let cfg_lan_network = cfg.lan_network.clone();
+        let lan_target_init = netplay::configured_network(&cfg);
         let pal = Palette::from_accent(&cfg.accent);
         apply_style(&ctx, &pal);
 
@@ -904,6 +917,15 @@ impl App {
             lan_network_edit: cfg_lan_network,
             lan_pending_launch: None,
             lan_note: String::new(),
+            lan_target: lan_target_init,
+            lan_peers: Vec::new(),
+            lan_reported: String::new(),
+            lan_report_at: Instant::now(),
+            lan_auto_done: false,
+            overlay_open: false,
+            overlay_tab: 0,
+            overlay_flag: Arc::new(std::sync::atomic::AtomicBool::new(false)),
+            overlay_note: String::new(),
             offline: false,
             online_check_at: Instant::now(),
         };
@@ -938,6 +960,8 @@ impl App {
         if !app.cfg.cookie.is_empty() || !app.cfg.token.is_empty() {
             app.check_me();
         }
+        // v1.0.25: global hotkey (Shift+F9) for the in-game overlay.
+        overlay::spawn_hotkey(&app.ctx, app.overlay_flag.clone());
         app
     }
 
@@ -2353,7 +2377,10 @@ impl App {
         self.tick_social();
         self.tick_installs();
         self.tick_lan();
+        self.tick_lan_auto();
         self.tick_offline();
+        let octx = self.ctx.clone();
+        self.tick_overlay(&octx);
     }
 
     // --- top bar -----------------------------------------------------------------------
@@ -3932,7 +3959,11 @@ impl App {
         }
         self.lan_inflight = true;
         self.lan_poll_at = now + Duration::from_secs(6);
-        let nwid = netplay::configured_network(&self.cfg);
+        let nwid = if netplay::valid_network_id(&self.lan_target) {
+            self.lan_target.clone()
+        } else {
+            netplay::configured_network(&self.cfg)
+        };
         let tx = self.tx.clone();
         let ctx = self.ctx.clone();
         std::thread::spawn(move || {
@@ -3942,8 +3973,80 @@ impl App {
         });
     }
 
+    /// v1.0.25: auto-join the virtual LAN on startup (no manual steps), once per run.
+    pub fn tick_lan_auto(&mut self) {
+        if self.lan_auto_done {
+            return;
+        }
+        self.lan_auto_done = true;
+        if self.cfg.lan_auto_connect && !self.lan.connected() && !self.lan_busy {
+            self.connect_lan();
+        }
+    }
+
+    /// v1.0.25: re-write Goldberg's LAN settings for the running game whenever the
+    /// peer list changes (party members' ZeroTier IPs).
+    pub fn refresh_lan_config(&mut self) {
+        let game_dir = match self.running.first() {
+            Some(run) => match self
+                .installed
+                .iter()
+                .find(|i| !i.path.is_empty() && run.path.starts_with(i.path.as_str()))
+                .cloned()
+            {
+                Some(item) => Some((PathBuf::from(&item.path), item.steam_appid)),
+                None => None,
+            },
+            None => None,
+        };
+        if let Some((dir, appid)) = game_dir {
+            if dir.is_dir() {
+                let account = self.identity_name();
+                let broadcast = if self.lan.broadcast.is_empty() {
+                    "255.255.255.255".to_string()
+                } else {
+                    self.lan.broadcast.clone()
+                };
+                let peers = self.lan_peers.clone();
+                let _ = netplay::apply_game_lan(&dir, appid, &broadcast, &peers, &account);
+            }
+        }
+    }
+
+    /// v1.0.25: peers = party members' reported ZeroTier IPs (other than my own).
+    pub fn set_lan_peers(&mut self, peers: Vec<String>) {
+        let mut clean: Vec<String> = Vec::new();
+        for ip in peers {
+            let ip = ip.trim().to_string();
+            if netplay::valid_ipv4(&ip) && ip != self.lan.ip && !clean.contains(&ip) {
+                clean.push(ip);
+            }
+        }
+        if clean != self.lan_peers {
+            self.lan_peers = clean;
+            self.refresh_lan_config();
+        }
+    }
+
     pub fn connect_lan(&mut self) {
-        let nwid = netplay::configured_network(&self.cfg);
+        let target = if netplay::valid_network_id(&self.lan_target) {
+            self.lan_target.clone()
+        } else {
+            netplay::configured_network(&self.cfg)
+        };
+        self.connect_lan_to(target);
+    }
+
+    pub fn connect_lan_to(&mut self, nwid: String) {
+        let nwid = nwid.trim().to_lowercase();
+        if netplay::valid_network_id(&nwid) {
+            self.lan_target = nwid.clone();
+        }
+        let nwid = if netplay::valid_network_id(&self.lan_target) {
+            self.lan_target.clone()
+        } else {
+            netplay::configured_network(&self.cfg)
+        };
         self.lan_busy = true;
         self.lan_err.clear();
         self.lan_note = "در حال اتصال به شبکه مجازی ZeroTier...".to_string();
@@ -3961,7 +4064,7 @@ impl App {
         let nwid = if netplay::valid_network_id(&self.lan.network_id) {
             self.lan.network_id.clone()
         } else {
-            netplay::configured_network(&self.cfg)
+            self.lan_target.clone()
         };
         let tx = self.tx.clone();
         let ctx = self.ctx.clone();
@@ -3974,7 +4077,12 @@ impl App {
 
     pub fn play_with_friends(&mut self, item: &store::InstalledItem) {
         self.lan_pending_launch = Some(item.clone());
-        let fresh = self.lan.connected() && self.lan.network_id == netplay::configured_network(&self.cfg);
+        let want = if netplay::valid_network_id(&self.lan_target) {
+            self.lan_target.clone()
+        } else {
+            netplay::configured_network(&self.cfg)
+        };
+        let fresh = self.lan.connected() && self.lan.network_id == want;
         if fresh {
             if let Some(it) = self.lan_pending_launch.take() {
                 self.finish_lan_launch(&it);
@@ -4004,7 +4112,8 @@ impl App {
                     } else {
                         self.lan.broadcast.clone()
                     };
-                    let _ = netplay::apply_game_lan(&game_dir, item.steam_appid, &broadcast, &account);
+                    let peers = self.lan_peers.clone();
+                    let _ = netplay::apply_game_lan(&game_dir, item.steam_appid, &broadcast, &peers, &account);
                 }
             }
         }
@@ -4042,7 +4151,8 @@ impl App {
             } else {
                 self.lan.broadcast.clone()
             };
-            match netplay::apply_game_lan(&game_dir, item.steam_appid, &broadcast, &account) {
+            let peers = self.lan_peers.clone();
+            match netplay::apply_game_lan(&game_dir, item.steam_appid, &broadcast, &peers, &account) {
                 Ok(m) => note = m,
                 Err(e) => note = format!("خطای تنظیمات LAN: {}", e),
             }
@@ -4150,7 +4260,8 @@ impl App {
             } else {
                 self.lan.broadcast.clone()
             };
-            let _ = netplay::apply_game_lan(&game_dir, item.steam_appid, &broadcast, &account);
+            let peers = self.lan_peers.clone();
+            let _ = netplay::apply_game_lan(&game_dir, item.steam_appid, &broadcast, &peers, &account);
         }
         match library::find_launch_exe(&item.path, &item.file, &item.title) {
             Some(exe) => match library::launch_opts(&exe, &item.title, item.steam_appid) {
@@ -4521,6 +4632,28 @@ impl App {
             self.cfg.lan_auto_install = !self.cfg.lan_auto_install;
             store::save_config(&self.cfg);
         }
+        y += 32.0;
+        // v1.0.25: join the virtual LAN automatically when the launcher starts.
+        let lan_ac_row = Rect::from_min_size(pos2(left, y), vec2(fw, 26.0));
+        let lan_ac_resp = ui.interact(lan_ac_row, egui::Id::new("set_lan_autoconnect"), Sense::click());
+        let lan_ac_box = Rect::from_min_size(pos2(right - 20.0, y + 3.0), vec2(20.0, 20.0));
+        p.rect_filled(lan_ac_box, 0.0, if self.cfg.lan_auto_connect { pal.accent } else { pal.surface2 });
+        p.rect_stroke(lan_ac_box, 0.0, Stroke::new(1.0, if self.cfg.lan_auto_connect { pal.accent } else { field_border }));
+        if self.cfg.lan_auto_connect {
+            self.icons.draw(&p, "check", lan_ac_box.shrink(3.0), pal.accent_ink);
+        }
+        ellipsis_line(
+            &p,
+            Rect::from_min_size(pos2(left, y + 4.0), vec2(fw - 34.0, 20.0)),
+            "با باز شدن لانچر خودکار به شبکه مجازی وصل شو (ZeroTier)",
+            13.0,
+            if lan_ac_resp.hovered() { pal.title } else { pal.text },
+            Align2::RIGHT_TOP,
+        );
+        if lan_ac_resp.clicked() {
+            self.cfg.lan_auto_connect = !self.cfg.lan_auto_connect;
+            store::save_config(&self.cfg);
+        }
         y += 38.0;
         let sysb = Rect::from_min_size(pos2(right - 206.0, y), vec2(206.0, 32.0));
         if button(ui, &p, clip, sysb, "یافتن بازی‌های استیم و سیستم", Some("gamepad"), BtnStyle::Ghost, &pal, &self.icons, "set_sysgames") {
@@ -4550,6 +4683,7 @@ impl App {
             self.cfg.download_dir = self.dir_edit.trim().to_string();
             let lan_text = self.lan_network_edit.trim().to_lowercase();
             self.cfg.lan_network = if netplay::valid_network_id(&lan_text) { lan_text } else { String::new() };
+            self.lan_target = netplay::configured_network(&self.cfg);
             store::save_config(&self.cfg);
             self.rebuild_api();
             self.feed = None;
@@ -4859,6 +4993,8 @@ impl eframe::App for App {
         if active || installing || !self.running.is_empty() {
             ctx.request_repaint_after(Duration::from_millis(200));
         }
+        // v1.0.25: always-on-top in-game overlay window (Shift+F9).
+        self.draw_overlay(ctx);
     }
 }
 

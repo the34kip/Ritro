@@ -4,6 +4,7 @@ use crate::api;
 use crate::button;
 use crate::ft;
 use crate::gamecfg;
+use crate::netplay;
 use crate::social;
 use crate::voice;
 use crate::BtnStyle;
@@ -76,6 +77,18 @@ impl crate::App {
                     let _ = tx.send(crate::Msg::Social(SocialEvent::FriendsChanged(Err(e))));
                     ctx.request_repaint();
                 }
+            });
+        }
+        // v1.0.25: report this machine's virtual LAN IP to the Ritro site (friends/LAN list).
+        if self.lan.connected() && now >= self.lan_report_at {
+            self.lan_report_at = now + Duration::from_secs(60);
+            self.lan_reported = format!("{} {}", self.lan.network_id, self.lan.ip);
+            let api_c = self.api.clone();
+            let nwid = self.lan.network_id.clone();
+            let cidr = self.lan.ip_cidr.clone();
+            let bc = self.lan.broadcast.clone();
+            std::thread::spawn(move || {
+                let _ = social::lan_report(&api_c, &nwid, &cidr, &bc);
             });
         }
         if self.chat_with > 0 && !self.chat_inflight && now >= self.chat_poll_at {
@@ -213,14 +226,30 @@ impl crate::App {
                     let status = api::vs(&v, "status");
                     if status == "accepted" {
                         let code = api::vs(&v, "room_code");
+                        let nwid = api::vs(&v, "network_id");
+                        let host_ip = api::vs(&v, "host_zt_ip");
                         self.party_code = code.clone();
                         self.party_title = api::vs(&v, "title");
                         self.party_poll_at = Instant::now();
-                        self.say(&format!("دعوت قبول شد؛ به اتاق {} خوش آمدی.", code));
+                        // v1.0.25: the invite carries the host's ZeroTier network — join it
+                        // automatically, no manual network id or IP entry.
+                        if netplay::valid_network_id(&nwid) {
+                            self.lan_target = nwid.to_lowercase();
+                            self.connect_lan_to(nwid.to_lowercase());
+                        }
+                        if netplay::valid_ipv4(&host_ip) {
+                            self.set_lan_peers(vec![host_ip.clone()]);
+                        }
+                        self.voice_room_input = code.clone();
+                        self.say(&format!("دعوت قبول شد؛ به اتاق {} و شبکه مجازی وصل می‌شوی.", code));
                         self.go_screen(Screen::Friends);
                         // v1.0.24: join the virtual LAN and start the game in Goldberg LAN mode.
                         let inv_title = self.party_title.clone();
                         self.on_invite_accepted(&inv_title, 0, 0);
+                        // v1.0.25: voice room on the party code, relayed by Ritro.
+                        if !code.is_empty() {
+                            self.start_voice(code.clone());
+                        }
                     }
                     self.social_poll_at = Instant::now();
                 }
@@ -233,6 +262,27 @@ impl crate::App {
                     if !title.is_empty() {
                         self.party_title = title;
                     }
+                    // v1.0.25: follow the party host's ZeroTier network and feed
+                    // every member's reported ZeroTier IP into Goldberg's config.
+                    let pnet = social::party_network(&v);
+                    if netplay::valid_network_id(&pnet) {
+                        let pnet = pnet.to_lowercase();
+                        if pnet != self.lan_target {
+                            self.lan_target = pnet.clone();
+                            if !self.lan_busy {
+                                self.connect_lan_to(pnet);
+                            }
+                        }
+                    }
+                    if self.voice_room_input.is_empty() && !self.party_code.is_empty() {
+                        self.voice_room_input = self.party_code.clone();
+                    }
+                    let peers: Vec<String> = members
+                        .iter()
+                        .map(|m| m.zt_ip.clone())
+                        .filter(|s| !s.trim().is_empty())
+                        .collect();
+                    self.set_lan_peers(peers);
                     self.party_members = members;
                 }
                 Err(e) => {
@@ -566,7 +616,14 @@ impl crate::App {
             let (dot, mut st_line) = if self.lan_busy {
                 (pal.accent, "شبکه مجازی: در حال اتصال...".to_string())
             } else if connected {
-                (Color32::from_rgb(120, 200, 130), format!("شبکه مجازی متصل است · IP {} · {} همتاسه", self.lan.ip, self.lan.peers))
+                (
+                    Color32::from_rgb(120, 200, 130),
+                    if self.lan_peers.is_empty() {
+                        format!("شبکه مجازی متصل است · IP {} · {} همتاسه", self.lan.ip, self.lan.peers)
+                    } else {
+                        format!("شبکه مجازی متصل است · IP {} · {} آی‌پی هم‌بازی", self.lan.ip, self.lan_peers.len())
+                    },
+                )
             } else if !self.lan_err.is_empty() {
                 (Color32::from_rgb(220, 170, 90), format!("شبکه مجازی: {}", self.lan_err))
             } else if self.lan.message.is_empty() {

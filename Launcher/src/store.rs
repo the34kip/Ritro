@@ -39,6 +39,9 @@ pub struct Config {
     /// v1.0.24: install ZeroTier automatically on Windows when it is missing.
     #[serde(default = "default_true")]
     pub lan_auto_install: bool,
+    /// v1.0.25: join the virtual LAN (ZeroTier) automatically when the launcher starts.
+    #[serde(default = "default_true")]
+    pub lan_auto_connect: bool,
 }
 
 fn default_base() -> String {
@@ -121,6 +124,7 @@ impl Default for Config {
             github_saves_token: String::new(),
             lan_network: String::new(),
             lan_auto_install: true,
+            lan_auto_connect: true,
         }
     }
 }

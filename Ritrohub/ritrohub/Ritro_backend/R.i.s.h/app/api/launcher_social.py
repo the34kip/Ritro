@@ -10,6 +10,7 @@ revision and cannot collide with the site's own migrations.
 from __future__ import annotations
 
 import json
+import os
 import secrets
 import threading
 from datetime import datetime, timedelta, timezone
@@ -30,6 +31,10 @@ from app.services import profiles as profiles_service
 router = APIRouter(prefix="/api/launcher", tags=["launcher"])
 
 COOKIE_NAME = "ritro_session"
+
+# Default virtual LAN network (ZeroTier "Earth", public join) — kept in sync with
+# Launcher/src/netplay.rs BAKED_NETWORK_ID. RITRO_LAN_NETWORK overrides it.
+DEFAULT_LAN_NETWORK = "8056c2e21c000001"
 
 
 def utcnow() -> datetime:
@@ -111,6 +116,21 @@ class PartyMember(SocialBase):
     __table_args__ = (UniqueConstraint("party_code", "user_id", name="uq_launcher_party_member"),)
 
 
+class LauncherLan(SocialBase):
+    """The virtual LAN a launched client is on (reported by Launcher, v1.0.25).
+
+    Its own table (not a new column on an existing one) so create_all adds it
+    on any running database without an alembic revision.
+    """
+    __tablename__ = "launcher_lan"
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    network_id = Column(String(32), default="", nullable=False)
+    ip = Column(String(64), default="", nullable=False)
+    cidr = Column(String(64), default="", nullable=False)
+    broadcast = Column(String(64), default="", nullable=False)
+    updated_at = Column(DateTime(timezone=True), default=utcnow)
+
+
 _tables_ready = False
 _tables_lock = threading.Lock()
 
@@ -163,6 +183,40 @@ def _presence_info(db: Session, uid: int) -> tuple[str, str, int, str, int]:
     return (status, str(p.game_title or ""), int(p.appid or 0), str(p.slug or ""), updated)
 
 
+def _default_lan_network() -> str:
+    env = (os.environ.get("RITRO_LAN_NETWORK") or "").strip().lower()
+    if len(env) == 16 and all(ch in "0123456789abcdef" for ch in env):
+        return env
+    return DEFAULT_LAN_NETWORK
+
+
+def _lan_info(db: Session, uid: int) -> dict:
+    """Virtual LAN of one user as last reported by their Launcher.
+
+    A report older than 5 minutes counts as offline (the launcher stopped), so a
+    friend never connects to a stale ZeroTier IP.
+    """
+    row = db.get(LauncherLan, int(uid))
+    if row is None:
+        return {"network_id": _default_lan_network(), "zt_ip": "", "broadcast": "", "lan_updated": 0}
+    when = _aware(row.updated_at)
+    updated = int(when.timestamp()) if when else 0
+    age = (utcnow() - when).total_seconds() if when else 999999.0
+    nwid = str(row.network_id or "") or _default_lan_network()
+    if age > 300.0:
+        return {"network_id": nwid, "zt_ip": "", "broadcast": str(row.broadcast or ""), "lan_updated": updated}
+    return {"network_id": nwid, "zt_ip": str(row.ip or ""), "broadcast": str(row.broadcast or ""), "lan_updated": updated}
+
+
+def _apply_lan(target: dict, lan: dict) -> None:
+    target.update({
+        "zt_ip": lan["zt_ip"],
+        "lan_network": lan["network_id"],
+        "broadcast": lan["broadcast"],
+        "lan_updated": lan["lan_updated"],
+    })
+
+
 def _friend_payload(db: Session, other: User, me_id: int) -> dict:
     item = _user_public(other)
     status, game_title, appid, slug, updated = _presence_info(db, other.id)
@@ -173,6 +227,7 @@ def _friend_payload(db: Session, other: User, me_id: int) -> dict:
         "slug": slug,
         "last_seen": updated,
     })
+    _apply_lan(item, _lan_info(db, other.id))
     return item
 
 
@@ -251,6 +306,13 @@ class InviteRespondIn(BaseModel):
     accept: bool = True
 
 
+class LanIn(BaseModel):
+    network_id: str = Field(default="", max_length=32)
+    ip: str = Field(default="", max_length=64)
+    cidr: str = Field(default="", max_length=64)
+    broadcast: str = Field(default="", max_length=64)
+
+
 class PartyIn(BaseModel):
     code: str = Field(default="", max_length=12)
     title: str = Field(default="", max_length=200)
@@ -304,6 +366,7 @@ def social_state(user: User = Depends(token_user), db: Session = Depends(get_db)
         sender = db.get(User, inv.from_user_id)
         if sender is None:
             continue
+        host_lan = _lan_info(db, inv.from_user_id)
         invites.append({
             "id": int(inv.id),
             "from": _user_public(sender),
@@ -311,6 +374,9 @@ def social_state(user: User = Depends(token_user), db: Session = Depends(get_db)
             "appid": int(inv.appid or 0),
             "listing_id": int(inv.listing_id or 0),
             "room_code": str(inv.room_code or ""),
+            "network_id": host_lan["network_id"],
+            "host_zt_ip": host_lan["zt_ip"],
+            "broadcast": host_lan["broadcast"],
             "created_at": int(when.timestamp()) if when else 0,
         })
 
@@ -337,6 +403,7 @@ def social_state(user: User = Depends(token_user), db: Session = Depends(get_db)
             continue
         item = _user_public(u)
         item.update({"game_title": str(p.game_title or ""), "appid": int(p.appid or 0), "slug": str(p.slug or "")})
+        _apply_lan(item, _lan_info(db, p.user_id))
         playing.append(item)
 
     friends.sort(key=lambda x: (0 if x["status"] != "offline" else 1, x["display_name"] or x["username"]))
@@ -431,6 +498,27 @@ def set_presence(body: PresenceIn, user: User = Depends(token_user), db: Session
     p.updated_at = utcnow()
     db.commit()
     return {"ok": True}
+
+
+@router.post("/lan")
+def set_lan(body: LanIn, user: User = Depends(token_user), db: Session = Depends(get_db)):
+    """Launcher reports the virtual LAN it is on (ZeroTier network + assigned IP)."""
+    ensure_tables()
+    uid = int(user.id)
+    nwid = "".join(ch for ch in (body.network_id or "").strip().lower() if ch in "0123456789abcdef")[:16]
+    if len(nwid) != 16:
+        nwid = _default_lan_network()
+    row = db.get(LauncherLan, uid)
+    if row is None:
+        row = LauncherLan(user_id=uid)
+        db.add(row)
+    row.network_id = nwid
+    row.ip = (body.ip or "").strip()[:64]
+    row.cidr = (body.cidr or "").strip()[:64]
+    row.broadcast = (body.broadcast or "").strip()[:64]
+    row.updated_at = utcnow()
+    db.commit()
+    return {"ok": True, "network_id": nwid}
 
 
 @router.get("/chat/{user_id}")
@@ -543,7 +631,19 @@ def respond_invite(invite_id: int, body: InviteRespondIn, user: User = Depends(t
     if inv.status != "pending":
         raise HTTPException(status_code=409, detail="این دعوت قبلا پاسخ داده شده.")
     inv.status = "accepted" if body.accept else "declined"
-    out = {"ok": True, "status": inv.status, "room_code": inv.room_code, "title": inv.title, "appid": inv.appid, "listing_id": inv.listing_id}
+    host_lan = _lan_info(db, inv.from_user_id)
+    out = {
+        "ok": True,
+        "status": inv.status,
+        "room_code": inv.room_code,
+        "title": inv.title,
+        "appid": inv.appid,
+        "listing_id": inv.listing_id,
+        "network_id": host_lan["network_id"],
+        "host_zt_ip": host_lan["zt_ip"],
+        "broadcast": host_lan["broadcast"],
+        "from_user_id": int(inv.from_user_id),
+    }
     if body.accept and inv.room_code:
         _ensure_party(db, inv.room_code, inv.from_user_id, inv.title, inv.appid, inv.listing_id)
         mem = db.query(PartyMember).filter(PartyMember.party_code == inv.room_code, PartyMember.user_id == me).first()
@@ -591,13 +691,18 @@ def _party_payload(db: Session, party: Party) -> dict:
         item = _user_public(u)
         st, game_title, appid, slug, updated = _presence_info(db, u.id)
         item.update({"status": st, "game_title": game_title, "appid": appid, "slug": slug})
+        _apply_lan(item, _lan_info(db, u.id))
         out_members.append(item)
+    host_lan = _lan_info(db, party.host_id)
     return {
         "code": party.code,
         "host_id": int(party.host_id),
         "title": party.title,
         "appid": int(party.appid or 0),
         "listing_id": int(party.listing_id or 0),
+        "network_id": host_lan["network_id"],
+        "host_zt_ip": host_lan["zt_ip"],
+        "broadcast": host_lan["broadcast"],
         "members": out_members,
     }
 

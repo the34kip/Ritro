@@ -19,6 +19,10 @@ pub struct SocialUser {
     pub game_title: String,
     pub appid: i64,
     pub slug: String,
+    /// v1.0.25: the ZeroTier IP the friend last reported to the Ritro site.
+    pub zt_ip: String,
+    pub lan_network: String,
+    pub broadcast: String,
 }
 
 impl SocialUser {
@@ -35,6 +39,9 @@ impl SocialUser {
             game_title: api::vs(v, "game_title"),
             appid: api::vi(v, "appid"),
             slug: api::vs(v, "slug"),
+            zt_ip: api::vs(v, "zt_ip"),
+            lan_network: api::vs(v, "lan_network"),
+            broadcast: api::vs(v, "broadcast"),
         }
     }
 
@@ -72,6 +79,11 @@ pub struct InviteItem {
     pub appid: i64,
     pub listing_id: i64,
     pub room_code: String,
+    /// v1.0.25: the ZeroTier network the host is on, so accepting the invite
+    /// joins it automatically (no manual network id or IP entry).
+    pub network_id: String,
+    pub host_zt_ip: String,
+    pub broadcast: String,
 }
 
 impl InviteItem {
@@ -84,6 +96,9 @@ impl InviteItem {
             appid: api::vi(v, "appid"),
             listing_id: api::vi(v, "listing_id"),
             room_code: api::vs(v, "room_code"),
+            network_id: api::vs(v, "network_id"),
+            host_zt_ip: api::vs(v, "host_zt_ip"),
+            broadcast: api::vs(v, "broadcast"),
         }
     }
 }
@@ -252,6 +267,24 @@ pub fn set_presence(
     Ok(())
 }
 
+/// v1.0.25: report this machine's virtual LAN (ZeroTier network + assigned IP)
+/// to the Ritro site, so friends and party members see the current ZeroTier IP
+/// and peers can be written into Goldberg's config automatically.
+pub fn lan_report(api_client: &api::ApiClient, network_id: &str, cidr: &str, broadcast: &str) -> Result<(), String> {
+    let ip = cidr.split('/').next().unwrap_or("").trim().to_string();
+    post(
+        api_client,
+        "/api/launcher/lan",
+        &json!({
+            "network_id": network_id.trim().to_lowercase(),
+            "ip": ip,
+            "cidr": cidr.trim(),
+            "broadcast": broadcast.trim(),
+        }),
+    )?;
+    Ok(())
+}
+
 pub fn chat_history(api_client: &api::ApiClient, user_id: i64, after_id: i64) -> Result<Vec<ChatMsg>, String> {
     let v = get(api_client, &format!("/api/launcher/chat/{}?after_id={}", user_id, after_id))?;
     let rows = v
@@ -348,4 +381,13 @@ pub fn party_members(v: &Value) -> Vec<SocialUser> {
 
 pub fn party_title(v: &Value) -> String {
     api::vs(v, "title")
+}
+
+/// v1.0.25: the ZeroTier network the party host is on.
+pub fn party_network(v: &Value) -> String {
+    api::vs(v, "network_id")
+}
+
+pub fn party_broadcast(v: &Value) -> String {
+    api::vs(v, "broadcast")
 }

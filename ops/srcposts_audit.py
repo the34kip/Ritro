@@ -4,7 +4,7 @@ Run on the live API container by ops-run / ops-one (one JSON line in the run log
 ARG (plain or JSON in OPS_ARG_B64):
   "" or {}            -> read-only audit, prints SRCAUDIT {json}
   "apply"             -> split parts by crack/edition into separate ListingEdition rows
-  "dump"              -> dump approved+pending post listings + channel posts JSON (B64ZIP)
+  "dump"              -> dump approved+pending listings + channel posts JSON (B64ZIP)
   {"mode":"audit"}    -> same as read-only
 See docs/PALLY-COORDINATION.md 2026-12-23 for the request this answers.
 """
@@ -16,12 +16,22 @@ CHAN_RE = re.compile(r"^https?://t\.me/([A-Za-z][A-Za-z0-9_]{2,64})/?$", re.I)
 CRACK_RE = re.compile(
     r"\b(FitGirl|ElAmigos|DODI|RUNE|CODEX|Goldberg|OnlineFix|DARKSiDERS|PLAZA|TENOKE|SKIDROW|"
     r"EMPRESS|RELOADED|GOG|RAZOR1911|CPY|PROPHET|HOODLUM|TiNYiSO|SiMPLEX|DOGE|xatab|Canek77|"
-    r"Masquerade|Chovka|KaOs|R\.?G\.? Mechanics|DARKSiDE|RUNE\.?|SKiDROW)\b", re.I)
+    r"Masquerade|Chovka|KaOs|R\.?G\.? Mechanics|DARKSiDE|P2P|Steam\s*Backup)\b", re.I)
 EDITION_RE = re.compile(
     r"(Deluxe|Ultimate|Gold\s*Edition|Complete|Definitive|Premium|Digital\s*Deluxe|Standard|"
     r"Enhanced|Remastered|GOTY|Game of the Year|Collection|Bundle|Edition|Repack|Portable|"
     r"نسخه\s*[^\s]+|کرک\s*[^\s]+)", re.I)
-SIZE_RE = re.compile(r"(\d+(?:[.,]\d+)?\s*(?:KB|MB|GB|مگابایت|گیگابایت|مگ|گیگ))", re.I)
+SIZE_TOKEN_RE = re.compile(r"(\d+(?:[.,]\d+)?)\s*(KB|MB|GB|مگابایت|گیگابایت|مگ|گیگ)", re.I)
+VERSION_TOKEN_RE = re.compile(r"\bv\d+(?:\.\d+)+[a-z]?\b|\bv\d+\b", re.I)
+CANON = {
+    "fitgirl": "FitGirl", "elamigos": "ElAmigos", "dodi": "DODI", "rune": "RUNE",
+    "codex": "CODEX", "goldberg": "Goldberg", "onlinefix": "OnlineFix",
+    "darksiders": "DARKSiDERS", "plaza": "PLAZA", "tenoke": "TENOKE", "skidrow": "SKIDROW",
+    "empress": "EMPRESS", "reloaded": "RELOADED", "gog": "GOG", "razor1911": "RAZOR1911",
+    "cpy": "CPY", "prophet": "PROPHET", "hoodlum": "HOODLUM", "tinyiso": "TiNYiSO",
+    "simple": "SiMPLEX", "p2p": "P2P", "steam backup": "Steam Backup",
+}
+MAX_EDITIONS = 6
 
 
 def arg():
@@ -71,7 +81,7 @@ def detect_group(part):
     for text in (label, url):
         m = CRACK_RE.search(text)
         if m:
-            return m.group(1)[:40], "crack-re"
+            return " ".join(m.group(1).split())[:40], "crack-re"
     if label and not re.fullmatch(r"(دانلود|دانلود مستقیم|پارت\s*\d+|پست در کانال تلگرام|فایل در کانال تلگرام|لینک \d+)", label.strip(), re.I):
         m = EDITION_RE.search(label)
         if m:
@@ -95,6 +105,75 @@ def group_parts(parts):
     return groups
 
 
+def canonical_crack(name):
+    k = " ".join(str(name or "").split()).lower()
+    return CANON.get(k, " ".join(str(name or "").split()))
+
+
+def parse_size_mb(text):
+    m = SIZE_TOKEN_RE.search(str(text or ""))
+    if not m:
+        return 0.0
+    try:
+        n = float(m.group(1).replace(",", "."))
+    except ValueError:
+        return 0.0
+    unit = m.group(2).lower()
+    if unit.startswith("g") or unit.startswith("گیگ"):
+        return n * 1024.0
+    if unit == "kb":
+        return n / 1024.0
+    return n
+
+
+def total_size_label(parts):
+    sizes = []
+    for p in parts:
+        v = parse_size_mb(p.get("size") or "") or parse_size_mb(p.get("label") or "")
+        if v:
+            sizes.append(v)
+    if sizes and len(sizes) == len(parts):
+        total = sum(sizes)
+        if total >= 1024:
+            text = "%.1f GB" % (total / 1024.0)
+            return text.replace(".0 GB", " GB")
+        return "%d MB" % int(round(total))
+    return ""
+
+
+def platform_of(group):
+    text = fold(group.get("name")) + " " + " ".join(fold(p.get("label")) for p in group.get("parts", [])[:3])
+    if re.search(r"اندروید|android", text, re.I):
+        return "android"
+    if re.search(r"\bios\b|آی.?او.?اس|iphone|ipad", text, re.I):
+        return "ios"
+    if re.search(r"\b(ps[345]|playstation|xbox|switch|کنسول|console)\b", text, re.I):
+        return "console"
+    if re.search(r"لینوکس|linux", text, re.I):
+        return "linux"
+    return "pc"
+
+
+def title_for_group(group, gname):
+    if group.get("how") in ("crack-re", "field") or (gname and gname.lower() in CANON):
+        return canonical_crack(gname or group.get("name"))[:120]
+    lab = group.get("parts", [{}])[0].get("label") or ""
+    t = fold(lab)
+    t = re.sub(r"^[^:：]{1,40}[:：]\s*", "", t)
+    t = re.sub(r"^(?:خرید|دانلود)\s+", "", t)
+    t = re.sub(r"^فارسی\s*ساز\s*", "", t)
+    t = t.strip(" ()[]«»")
+    return (t or group.get("name") or "نسخه")[:120]
+
+
+def version_for_group(group):
+    for p in group.get("parts", [])[:3]:
+        m = VERSION_TOKEN_RE.search(p.get("label") or "")
+        if m:
+            return m.group(0)
+    return ""
+
+
 def main():
     a = arg()
     mode = str(a.get("mode") or "audit").lower()
@@ -112,8 +191,6 @@ def main():
             m = CHAN_RE.match(u) or POST_RE.match(u)
             if m:
                 chan_handles[m.group(1).lower()] = s
-            if "t.me" in u.lower():
-                chan_handles.setdefault(u.lower().replace("https://t.me/", "").strip("/").lower(), s)
 
         links_by_listing = {}
         try:
@@ -269,9 +346,75 @@ def main():
             key = "%s/%s" % (x["status"], x["kind"])
             audit["multi_ungrouped_by_kind_status"][key] = audit["multi_ungrouped_by_kind_status"].get(key, 0) + 1
 
+        if mode == "apply":
+            now = datetime.datetime.utcnow()
+            out = {"mode": "apply", "at": now.isoformat() + "Z", "ok": True, "changed": [], "skipped": [], "errors": []}
+            for r in rows:
+                if r.status not in ("approved", "pending"):
+                    continue
+                if editions_by_listing.get(r.id):
+                    continue
+                info = post_info(r)
+                parts = info["parts"]
+                if len(parts) < 2:
+                    continue
+                groups = group_parts(parts)
+                named = [g for g in groups if g["name"]]
+                if len(named) < 2:
+                    continue
+                if len(groups) > MAX_EDITIONS:
+                    out["skipped"].append({"id": r.id, "title": r.title[:80], "reason": "too_many_groups",
+                                           "groups": [g["name"] for g in groups]})
+                    continue
+                if any(not g["name"] for g in groups):
+                    out["skipped"].append({"id": r.id, "title": r.title[:80], "reason": "unnamed_group_left",
+                                           "groups": [g["name"] for g in groups]})
+                    continue
+                try:
+                    seen_platforms = set()
+                    made = []
+                    for idx, g in enumerate(groups):
+                        gname = canonical_crack(g["name"])
+                        gparts = []
+                        for p in g["parts"]:
+                            np = {"label": p["label"], "url": p["url"]}
+                            if p.get("size"):
+                                np["size"] = p["size"]
+                            np["crack"] = gname
+                            gparts.append(np)
+                        platform = platform_of(g)
+                        title = title_for_group(g, gname)
+                        version = version_for_group(g)
+                        size_label = total_size_label(g["parts"])
+                        is_default = platform not in seen_platforms
+                        seen_platforms.add(platform)
+                        ed = M.ListingEdition(
+                            listing_id=r.id, kind="edition", platform=platform,
+                            title=title[:120], version=(version or "")[:40],
+                            size_label=(size_label or "")[:40],
+                            file_format=(r.file_format or "")[:16], notes="",
+                            download_parts=gparts,
+                            archive_password=r.archive_password or "",
+                            is_default=is_default, sort_order=idx)
+                        db.add(ed)
+                        made.append({"title": title, "platform": platform, "parts": len(gparts), "size": size_label,
+                                     "version": version, "default": is_default})
+                    r.download_parts = []
+                    r.updated_at = now
+                    db.commit()
+                    out["changed"].append({"id": r.id, "title": str(r.title or "")[:80], "kind": r.kind,
+                                           "status": r.status, "editions": made})
+                except Exception as e:
+                    db.rollback()
+                    out["errors"].append("%s: %s: %s" % (r.id, type(e).__name__, str(e)[:160]))
+            out["changed_n"] = len(out["changed"])
+            out["skipped_n"] = len(out["skipped"])
+            print("SRCAPPLY " + json.dumps(out, ensure_ascii=False, default=str), flush=True)
+            print("B64ZIP:" + base64.b64encode(zlib.compress(json.dumps(out, ensure_ascii=False, default=str).encode("utf-8"), 9)).decode("ascii"), flush=True)
+            return
+
         if mode == "dump":
-            dump = {"at": audit["at"], "listings": [], "channel_posts": []}
-            # listings (approved + pending), full fields, no secrets
+            dump = {"at": audit["at"], "listings": [], "channel_posts": [], "channels": []}
             for r in rows:
                 if r.status not in ("approved", "pending"):
                     continue
@@ -295,55 +438,49 @@ def main():
                                 (src_by_id[sid] for sid in links_by_listing.get(r.id, []) if sid in src_by_id)],
                     "created_at": str(r.created_at), "published_at": str(r.published_at),
                 })
-            # channel posts: fetch public previews + parse with archive_search
             try:
-                import urllib.request, urllib.parse, time, ssl
+                import time, urllib.parse
                 from app.services import archive_search
-                ctx = ssl._create_unverified_context()
-                handles = list(chan_handles.keys())
-                for h in handles:
-                    s = chan_handles.get(h)
-                    if s is not None and not getattr(s, "is_active", True):
-                        continue
-                    name = getattr(s, "name", "") if s is not None else h
-                    url = getattr(s, "url", "") if s is not None else "https://t.me/" + h
-                    m = CHAN_RE.match(str(url or "").strip())
+                channel_map = {}
+                for h, src in chan_handles.items():
+                    m = CHAN_RE.match(str(getattr(src, "url", "") or "").strip())
                     handle = m.group(1) if m else h
+                    channel_map[handle.lower()] = {"handle": handle, "name": getattr(src, "name", "") or handle, "url": getattr(src, "url", "")}
+                for name in getattr(archive_search, "PUBLIC_CHANNELS", ()) or ():
+                    if str(name).lower() not in channel_map:
+                        channel_map[str(name).lower()] = {"handle": name, "name": name, "url": "https://t.me/%s" % name}
+                proxy = os.environ.get("RIT_BOT_PROXY") or ""
+                for key, meta in channel_map.items():
+                    handle = meta["handle"] or key
+                    dump["channels"].append({"handle": handle, "name": meta.get("name", ""), "url": meta.get("url", "")})
                     posts_by_id = {}
                     for q in (None, "فارسی ساز"):
                         page_url = "https://t.me/s/%s" % handle + ("?q=" + urllib.parse.quote(q) if q else "")
                         try:
-                            req = urllib.request.Request(page_url, headers={
-                                "User-Agent": "Mozilla/5.0 RitroSrcPostsAudit/1.0", "Accept-Language": "fa,en;q=0.8"})
-                            with urllib.request.urlopen(req, timeout=20, context=ctx) as resp:
-                                html = resp.read(3 * 1024 * 1024).decode("utf-8", "replace")
+                            html = archive_search.fetch_page_with_fallback(page_url, timeout=10, proxy=proxy)
                             for post in archive_search.parse_posts(html, channel=handle) or []:
                                 pid = int(post.get("id") or 0)
                                 if pid and pid not in posts_by_id:
                                     posts_by_id[pid] = post
                         except Exception as e:
                             dump.setdefault("channel_errors", []).append("%s: %s" % (handle, str(e)[:120]))
-                        time.sleep(1)
+                        time.sleep(0.5)
                     for pid in sorted(posts_by_id):
                         post = posts_by_id[pid]
                         dump["channel_posts"].append({
-                            "channel": handle, "source_name": name,
+                            "channel": handle, "source_name": meta.get("name", ""),
                             "id": pid, "url": post.get("url") or "https://t.me/%s/%d" % (handle, pid),
-                            "date": post.get("date") or "", "text": post.get("text") or "",
-                            "has_file": bool(post.get("file")), "file": post.get("file") or {},
-                            "links": post.get("links") or [], "photos": post.get("photos") or [],
+                            "text": post.get("text") or "",
+                            "has_file": bool(post.get("file")), "has_link": bool(post.get("link")),
+                            "is_list": bool(post.get("list")), "entries_n": len(post.get("entries") or []),
                         })
             except Exception as e:
                 dump["channel_posts_error"] = type(e).__name__ + ": " + str(e)[:200]
-            print("B64ZIP:" + base64.b64encode(zlib.compress(json.dumps(dump, ensure_ascii=False, default=str).encode("utf-8"), 9)).decode("ascii"), flush=True)
+            raw_dump = json.dumps(dump, ensure_ascii=False, default=str).encode("utf-8")
+            print("B64ZIP:" + base64.b64encode(zlib.compress(raw_dump, 9)).decode("ascii"), flush=True)
             print(json.dumps({"mode": "dump", "listings": len(dump["listings"]),
                               "channel_posts": len(dump["channel_posts"]),
-                              "channels": len(chan_handles)}, ensure_ascii=False), flush=True)
-            return
-
-        if mode == "apply":
-            # filled in after the read-only audit is reviewed
-            print(json.dumps({"mode": "apply", "ok": False, "error": "apply not implemented in this build"}, ensure_ascii=False))
+                              "channels": len(dump["channels"]), "bytes": len(raw_dump)}, ensure_ascii=False), flush=True)
             return
 
         compact = dict(audit)

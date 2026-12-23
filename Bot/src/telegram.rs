@@ -206,6 +206,24 @@ impl Api {
         outcome
     }
 
+    /// متن خالی از فرمت و بدون پیش‌نمایش لینک: هیچ عکس یا کارتی نمی‌رود.
+    pub fn send_message_plain(
+        &self,
+        chat_id: &str,
+        text: &str,
+        reply_to: Option<i64>,
+    ) -> ApiResult {
+        let mut params: Vec<(String, String)> = vec![
+            ("chat_id".to_string(), chat_id.to_string()),
+            ("text".to_string(), clip_text(text, MESSAGE_LIMIT)),
+            ("disable_web_page_preview".to_string(), "true".to_string()),
+        ];
+        if let Some(rid) = reply_to {
+            params.push(("reply_to_message_id".to_string(), rid.to_string()));
+        }
+        self.call("sendMessage", &params, CALL_TIMEOUT)
+    }
+
     pub fn copy_message(
         &self,
         chat_id: &str,

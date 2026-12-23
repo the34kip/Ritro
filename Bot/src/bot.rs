@@ -81,6 +81,8 @@ pub struct Hit {
     pub site_url: String,
     pub source: String,
     pub cover: String,
+    pub size: String,
+    pub version: String,
     pub score: f64,
     pub has_file: bool,
 }
@@ -270,6 +272,8 @@ impl App {
             let source = js(v.get("source")).trim().to_string();
             let id = ji(v.get("id")).unwrap_or(0);
             let cover = item_cover(&v);
+            let size = js(v.get("size")).trim().to_string();
+            let version = js(v.get("version")).trim().to_string();
             let hit = Hit {
                 id,
                 title: title.clone(),
@@ -278,6 +282,8 @@ impl App {
                 site_url,
                 source,
                 cover,
+                size,
+                version,
                 score: final_score,
                 has_file,
             };
@@ -354,16 +360,45 @@ pub fn fix_channel_handle(url: &str) -> String {
     out
 }
 
+#[allow(dead_code)]
 fn escape_md(text: &str) -> String {
     text.replace('[', "(").replace(']', ")").replace('(', "(").replace(')', ")")
 }
 fn listing_link(app: &App, v: &Value) -> String {
     app.post_url(v)
 }
+/// حجم و نسخه‌ای که در فهرست یا متن پست آمده، برای همان یک خط متنی.
+fn hit_meta(h: &Hit) -> String {
+    let mut bits: Vec<String> = Vec::new();
+    if !h.size.trim().is_empty() {
+        bits.push(h.size.trim().to_string());
+    }
+    if !h.version.trim().is_empty() {
+        bits.push(format!("نسخه {}", h.version.trim()));
+    }
+    bits.join(" · ")
+}
+
+/// یک نتیجه = یک خط متنی: عنوان، حجم/نسخه، لینک مستقیم. بدون عکس و کارت.
+fn hit_line(h: &Hit) -> String {
+    let mut parts: Vec<String> = vec![clip_first(h.title.trim(), 90)];
+    let meta = hit_meta(h);
+    if !meta.is_empty() {
+        parts.push(meta);
+    }
+    let link = hit_link(h);
+    if !link.is_empty() {
+        parts.push(link);
+    }
+    format!("• {}", parts.join(" — "))
+}
+
 fn format_reply(app: &App, hits: &[Hit]) -> String {
-    let mut lines = vec!["[بات فارسی ساز یاب](https://ritrohub.ir/bot)".to_string(), String::new()];
+    let base = app.cfg.site_base.trim_end_matches('/');
+    let mut lines = vec![format!("بات فارسی ساز یاب: {}/bot", base), String::new()];
     if hits.is_empty() {
-        lines.push("چیزی پیدا نشد.\nاسم بازی رو انگلیسی یا کامل‌تر بنویس؛ مثلاً /rit Red Dead Redemption 2".into());
+        lines.push("چیزی پیدا نشد.".into());
+        lines.push("اسم بازی رو انگلیسی یا کامل‌تر بنویس؛ مثلاً /rit Red Dead Redemption 2".into());
     } else {
         lines.push("چند تا جا پیدا کردم ببین کدوم به کارت میاد:".into());
         let mut order: Vec<String> = Vec::new();
@@ -382,15 +417,13 @@ fn format_reply(app: &App, hits: &[Hit]) -> String {
             lines.push(format!("از {}:", key));
             if let Some(items) = groups.get(&key) {
                 for h in items.iter() {
-                    let label = clip_first(&escape_md(&h.title), 75);
-                    lines.push(format!("• [{}]({})", label, h.link));
+                    lines.push(hit_line(h));
                 }
             }
         }
     }
     lines.push(String::new());
     lines.push("🍗 چیز دیگه ای میخوای ؟".into());
-    let _ = app;
     lines.join("\n")
 }
 fn overview(app: &App) -> String {
@@ -449,7 +482,8 @@ fn send(app: &App, api: &Api, chat: &str, body: &str, mid: Option<i64>, prev: &s
     } else {
         body.to_string()
     };
-    let o = api.send_message(chat, &out, mid, prev);
+    let _ = prev;
+    let o = api.send_message_plain(chat, &out, mid);
     if o.ok { app.commit_tick(chat, tick); }
     Record {
         action: action.into(),
@@ -507,6 +541,8 @@ fn hit_from_live(h: LiveHit) -> Hit {
         site_url: String::new(),
         source,
         cover,
+        size: h.size.trim().to_string(),
+        version: h.version.trim().to_string(),
         score: 0.8,
         has_file: false,
     }
@@ -520,65 +556,6 @@ fn hit_link(h: &Hit) -> String {
     } else {
         String::new()
     }
-}
-
-fn hit_caption(h: &Hit) -> String {
-    let title = clip_first(h.title.trim(), 90);
-    let source = if h.source.trim().is_empty() { "کانال تلگرام".to_string() } else { h.source.trim().to_string() };
-    let link = hit_link(h);
-    let mut cap = title;
-    if !source.is_empty() {
-        cap.push_str(&format!("\nاز {}", source));
-    }
-    if !link.is_empty() {
-        cap.push_str(&format!("\n{}", link));
-    }
-    cap
-}
-
-fn send_cards(api: &Api, chat: &str, hits: &[Hit], mid: Option<i64>) -> bool {
-    if hits.is_empty() {
-        return false;
-    }
-    let cards: Vec<(String, String)> = hits
-        .iter()
-        .map(|h| {
-            let cover = if h.cover.trim().is_empty() { FALLBACK_COVER.to_string() } else { h.cover.clone() };
-            (cover, hit_caption(h))
-        })
-        .collect();
-    if cards.len() == 1 {
-        let (photo, cap) = &cards[0];
-        let o = api.send_photo(chat, photo, cap, mid);
-        if o.ok {
-            return true;
-        }
-        if photo != FALLBACK_COVER {
-            let o2 = api.send_photo(chat, FALLBACK_COVER, cap, mid);
-            if o2.ok {
-                return true;
-            }
-        }
-        return false;
-    }
-    let o = api.send_media_group(chat, &cards, mid);
-    if o.ok {
-        return true;
-    }
-    let mut any = false;
-    for (photo, cap) in cards.iter() {
-        let mut r = api.send_photo(chat, photo, cap, None);
-        if !r.ok && photo != FALLBACK_COVER {
-            r = api.send_photo(chat, FALLBACK_COVER, cap, None);
-        }
-        if r.ok {
-            any = true;
-        }
-        if r.retry_after > 0 {
-            std::thread::sleep(Duration::from_secs(r.retry_after as u64 + 1));
-        }
-    }
-    any
 }
 
 fn query_game(text: &str) -> String {
@@ -656,18 +633,15 @@ pub fn handle_update(app: &Arc<App>, api: &Api, update: &Value) -> Record {
         let (body, preview, sent) = if !q.is_empty() {
             let hits = app.search_site(q, 5);
             results = hits.len();
-            let mut body = format_reply(app, &hits);
-            let mut preview = String::new();
-            let mut sent = false;
             let (line_opt, retry) = deliver(app, api, &chat_id, q, mid);
             retry_after = retry;
-            if let Some(line) = line_opt { body = line; sent = true; }
-            if !hits.is_empty() {
-                send_cards(api, &chat_id, &hits, mid);
-            } else if sent {
-                let _ = api.send_photo(&chat_id, FALLBACK_COVER, &body, mid);
-            }
-            (body, preview, sent)
+            let sent = line_opt.is_some();
+            let body = match line_opt {
+                Some(line) if hits.is_empty() => line,
+                Some(line) => format!("{}\n\n{}", line, format_reply(app, &hits)),
+                None => format_reply(app, &hits),
+            };
+            (body, String::new(), sent)
         } else { (overview(app), String::new(), false) };
         let mut rec = send(app, api, &chat_id, &body, mid, &preview, "command_rit", if q.is_empty() { None } else { Some(q.to_string()) });
         rec.file_sent = sent;
@@ -705,14 +679,11 @@ pub fn handle_update(app: &Arc<App>, api: &Api, update: &Value) -> Record {
         let local_hits = app.search_hits(&game, 3);
         let hits = if local_hits.is_empty() && line_opt.is_none() { app.search_live(&game, 3) } else { local_hits };
         let results = hits.len();
-        if !hits.is_empty() {
-            send_cards(api, &chat_id, &hits, mid);
-        } else if let Some(ref line) = line_opt {
-            let _ = api.send_photo(&chat_id, FALLBACK_COVER, line, mid);
-        }
-        let (body, preview, sent) = if let Some(line) = line_opt { (line, String::new(), true) } else {
-            let body = format_reply(app, &hits);
-            (body, String::new(), false)
+        let sent = line_opt.is_some();
+        let (body, preview) = match line_opt {
+            Some(line) if hits.is_empty() => (line, String::new()),
+            Some(line) => (format!("{}\n\n{}", line, format_reply(app, &hits)), String::new()),
+            None => (format_reply(app, &hits), String::new()),
         };
         let mut rec = send(app, api, &chat_id, &body, mid, &preview, "group_reply", Some(game.clone()));
         rec.file_sent = sent;
@@ -729,25 +700,18 @@ pub fn handle_update(app: &Arc<App>, api: &Api, update: &Value) -> Record {
         return rec;
     }
     let (line_opt, retry_after) = deliver(app, api, &chat_id, &game, mid);
-    if let Some(line) = line_opt {
-        let cover = app.search_hits(&game, 1).first().map(|h| h.cover.clone()).unwrap_or_else(|| FALLBACK_COVER.to_string());
-        if !api.send_photo(&chat_id, &cover, &line, mid).ok && cover != FALLBACK_COVER {
-            let _ = api.send_photo(&chat_id, FALLBACK_COVER, &line, mid);
-        }
-        let mut rec = send(app, api, &chat_id, &line, mid, "", "private_query", Some(game.clone()));
-        rec.file_sent = true;
-        rec.retry_after = rec.retry_after.max(retry_after);
-        app.note(&ct, &text, &game, rec.ok, true, "private_query", 1);
-        return rec;
-    }
     let hits = app.search_site(&game, 5);
     let results = hits.len();
-    let body = format_reply(app, &hits);
-    if !hits.is_empty() {
-        send_cards(api, &chat_id, &hits, mid);
-    }
-    let rec = send(app, api, &chat_id, &body, mid, "", "private_query", Some(game.clone()));
-    app.note(&ct, &text, &game, rec.ok, results > 0, "private_query", results);
+    let sent = line_opt.is_some();
+    let body = match line_opt {
+        Some(line) if hits.is_empty() => line,
+        Some(line) => format!("{}\n\n{}", line, format_reply(app, &hits)),
+        None => format_reply(app, &hits),
+    };
+    let mut rec = send(app, api, &chat_id, &body, mid, "", "private_query", Some(game.clone()));
+    rec.file_sent = sent;
+    rec.retry_after = rec.retry_after.max(retry_after);
+    app.note(&ct, &text, &game, rec.ok, results > 0 || sent, "private_query", results);
     rec
 }
 
@@ -873,9 +837,9 @@ mod tests {
     #[test]
     fn format_reply_groups_sources_without_panicking() {
         let hits = vec![
-            Hit { id: 1, title: "فارسی ساز Hollow Knight".into(), game: "Hollow Knight".into(), link: "https://t.me/Archatech_farsisaz/56".into(), site_url: "https://ritrohub.ir".into(), source: "ارچاتک".into(), cover: FALLBACK_COVER.into(), score: 0.9, has_file: false },
-            Hit { id: 2, title: "فارسی ساز Hollow Knight".into(), game: "Hollow Knight".into(), link: "https://t.me/NexusGamesIR/2393".into(), site_url: "https://ritrohub.ir".into(), source: "نکسوس گیم".into(), cover: FALLBACK_COVER.into(), score: 0.88, has_file: false },
-            Hit { id: 3, title: "فارسی ساز Hollow Knight".into(), game: "Hollow Knight".into(), link: "https://t.me/Archatech_farsisaz/57".into(), site_url: "https://ritrohub.ir".into(), source: "ارچاتک".into(), cover: FALLBACK_COVER.into(), score: 0.85, has_file: false },
+            Hit { id: 1, title: "فارسی ساز Hollow Knight".into(), game: "Hollow Knight".into(), link: "https://t.me/Archatech_farsisaz/56".into(), site_url: "https://ritrohub.ir".into(), source: "ارچاتک".into(), cover: FALLBACK_COVER.into(), size: String::new(), version: String::new(), score: 0.9, has_file: false },
+            Hit { id: 2, title: "فارسی ساز Hollow Knight".into(), game: "Hollow Knight".into(), link: "https://t.me/NexusGamesIR/2393".into(), site_url: "https://ritrohub.ir".into(), source: "نکسوس گیم".into(), cover: FALLBACK_COVER.into(), size: String::new(), version: String::new(), score: 0.88, has_file: false },
+            Hit { id: 3, title: "فارسی ساز Hollow Knight".into(), game: "Hollow Knight".into(), link: "https://t.me/Archatech_farsisaz/57".into(), site_url: "https://ritrohub.ir".into(), source: "ارچاتک".into(), cover: FALLBACK_COVER.into(), size: String::new(), version: String::new(), score: 0.85, has_file: false },
         ];
         let path = std::env::temp_dir().join(format!("ritro_bot_empty_{}.json", std::process::id()));
         let app = App::new(test_config(&path));
@@ -930,36 +894,44 @@ mod tests {
     }
 
     #[test]
-    fn live_hit_has_direct_link_and_cover() {
+    fn live_hit_is_one_text_line_with_link_size_and_version() {
         let hit = hit_from_live(LiveHit {
             id: 56,
             url: "https://t.me/Archatech_farsisaz/56".into(),
             game: "Hollow Knight".into(),
             channel: "Archatech_farsisaz".into(),
             photo: "https://cdn4.telegram-cdn.org/file/a.jpg".into(),
+            size: "1.2 GB".into(),
+            version: "1.4.3".into(),
         });
         assert_eq!(hit.link, "https://t.me/Archatech_farsisaz/56");
         assert_eq!(hit.source, "@Archatech_farsisaz");
-        assert_eq!(hit.cover, "https://cdn4.telegram-cdn.org/file/a.jpg");
-        let cap = hit_caption(&hit);
-        assert!(cap.contains("https://t.me/Archatech_farsisaz/56"));
-        assert!(cap.contains("از @Archatech_farsisaz"));
-        let no_photo = hit_from_live(LiveHit {
+        let line = hit_line(&hit);
+        assert!(line.starts_with("• "));
+        assert!(line.contains("https://t.me/Archatech_farsisaz/56"));
+        assert!(line.contains("1.2 GB"));
+        assert!(line.contains("1.4.3"));
+        assert!(!line.contains('\n'));
+        let bare = hit_from_live(LiveHit {
             id: 7,
             url: "https://t.me/NexusGamesIR/7".into(),
             game: "".into(),
             channel: "".into(),
             photo: "".into(),
+            size: "".into(),
+            version: "".into(),
         });
-        assert_eq!(no_photo.cover, FALLBACK_COVER);
-        assert!(hit_caption(&no_photo).contains("https://t.me/NexusGamesIR/7"));
+        let plain = hit_line(&bare);
+        assert!(plain.contains("https://t.me/NexusGamesIR/7"));
+        assert!(!plain.contains("—  —"));
+        assert!(!plain.contains(" — — "));
     }
 
     #[test]
-    fn every_hit_has_cover_and_link() {
+    fn every_hit_line_has_link_and_size() {
         let path = std::env::temp_dir().join(format!("ritro_bot_covers_{}.json", std::process::id()));
         let data = json!({"items": [
-            {"id": 1, "title": "فارسی ساز Far Cry 5", "game": "Far Cry 5", "url": "https://ritrohub.ir/far-cry-5/Localization/1", "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/steam/552520.webp", "source": "بازی پارس", "is_release": true},
+            {"id": 1, "title": "فارسی ساز Far Cry 5", "game": "Far Cry 5", "url": "https://ritrohub.ir/far-cry-5/Localization/1", "size": "1.2 GB", "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/steam/552520.webp", "source": "بازی پارس", "is_release": true},
             {"id": 2, "title": "فارسی ساز Far Cry 4", "game": "Far Cry 4", "url": "https://ritrohub.ir/far-cry-4/Localization/2", "source": "ارچاتک", "is_release": true}
         ]});
         std::fs::write(&path, data.to_string()).unwrap();
@@ -968,9 +940,32 @@ mod tests {
         assert_eq!(hits.len(), 2);
         for h in &hits {
             assert!(hit_link(h).starts_with("https://"));
-            assert!(h.cover.starts_with("https://cdn.jsdelivr.net/"));
-            assert!(hit_caption(h).contains(&hit_link(h)));
+            let line = hit_line(h);
+            assert!(line.starts_with("• "));
+            assert!(line.contains(&hit_link(h)));
+            assert!(!line.contains('\n'));
         }
+        let sized = hits.iter().find(|h| h.size == "1.2 GB").expect("listing size is kept");
+        assert!(hit_line(sized).contains("1.2 GB"));
+        let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn reply_is_plain_text_without_photo_or_markdown() {
+        let path = std::env::temp_dir().join(format!("ritro_bot_plain_{}.json", std::process::id()));
+        let data = json!({"items": [
+            {"id": 1, "title": "فارسی ساز Hollow Knight", "game": "Hollow Knight", "post_url": "https://t.me/Archatech_farsisaz/56", "size": "900 MB", "source": "ارچاتک", "has_link": true, "is_release": true}
+        ]});
+        std::fs::write(&path, data.to_string()).unwrap();
+        let app = App::new(test_config(&path));
+        let hits = app.search_hits("Hollow Knight", 5);
+        assert_eq!(hits.len(), 1);
+        let body = format_reply(&app, &hits);
+        assert!(body.contains("• "));
+        assert!(body.contains("900 MB"));
+        assert!(body.contains("https://t.me/Archatech_farsisaz/56"));
+        assert!(!body.contains("]("), "no markdown links");
+        assert!(!body.contains("!["));
         let _ = std::fs::remove_file(&path);
     }
 }

@@ -52,6 +52,10 @@ pub struct LiveHit {
     pub game: String,
     pub channel: String,
     pub photo: String,
+    /// «1.2 GB» یا «850 MB» اگر در متن پست آمده باشد.
+    pub size: String,
+    /// نسخه بازی اگر در متن پست آمده باشد.
+    pub version: String,
 }
 
 fn re_post_anchor() -> &'static Regex {
@@ -85,6 +89,42 @@ fn re_doc_mark() -> &'static Regex {
 fn re_promo_title() -> &'static Regex {
     static R: OnceLock<Regex> = OnceLock::new();
     R.get_or_init(|| Regex::new(r"فهرست|لیست|آرشیو|ارشیو|تریلر|تیزر|اطلاعیه|اخبار|تبلیغ|آموزش|قرعه|نظرسنجی|پیش\s*نمایش").unwrap())
+}
+
+fn re_size() -> &'static Regex {
+    static R: OnceLock<Regex> = OnceLock::new();
+    R.get_or_init(|| Regex::new(r"(?i)(\d+(?:[.,]\d+)?\s*(?:گیگابایت|مگابایت|گیگ|مگ|GB|MB))").unwrap())
+}
+fn re_version() -> &'static Regex {
+    static R: OnceLock<Regex> = OnceLock::new();
+    R.get_or_init(|| Regex::new(r"(?i)(?:نسخه|version|ver\.?|v)\s*[:：]?\s*(\d+(?:\.\d+){1,3})").unwrap())
+}
+
+/// حجم فایل از متن پست، با واحد یکدست (1.2 GB).
+pub fn size_from_text(text: &str) -> String {
+    let Some(cap) = re_size().captures(text) else { return String::new(); };
+    let raw = cap.get(1).map(|m| m.as_str()).unwrap_or("").trim();
+    if raw.is_empty() {
+        return String::new();
+    }
+    let mut out = raw.replace(',', ".");
+    let lower = out.to_lowercase();
+    for unit in ["gb", "mb"] {
+        if lower.ends_with(unit) {
+            let cut = out.len() - unit.len();
+            out = format!("{}{}", out[..cut].trim_end(), unit.to_uppercase());
+            break;
+        }
+    }
+    out
+}
+
+/// نسخه بازی از متن پست، مثل «1.4.3».
+pub fn version_from_text(text: &str) -> String {
+    re_version()
+        .captures(text)
+        .and_then(|c| c.get(1).map(|m| m.as_str().trim().to_string()))
+        .unwrap_or_default()
 }
 
 fn html_unescape(s: &str) -> String {
@@ -258,6 +298,8 @@ fn score_posts(query: &str, channel: &str, posts: &[LivePost], limit: usize) -> 
             game: if game.is_empty() { query.trim().to_string() } else { game },
             channel: channel.to_string(),
             photo: post.photo.clone(),
+            size: size_from_text(&post.text),
+            version: version_from_text(&post.text),
         };
         scored.push((score, post.has_file, post.id, hit));
     }
@@ -441,6 +483,15 @@ mod tests {
         assert_eq!(hits.len(), 1);
         assert_eq!(hits[0].url, "https://t.me/Archatech_farsisaz/56");
         assert_eq!(hits[0].photo, "https://cdn4.telegram-cdn.org/file/a.jpg");
+    }
+
+    #[test]
+    fn size_and_version_read_from_post_text() {
+        let text = "فارسی ساز Hollow Knight\nحجم: 1.8 GB\nنسخه بازی: 1.5.78";
+        assert_eq!(size_from_text(text), "1.8 GB");
+        assert_eq!(version_from_text(text), "1.5.78");
+        assert_eq!(size_from_text("بدون حجم"), "");
+        assert_eq!(version_from_text("بدون نسخه"), "");
     }
 
     #[test]

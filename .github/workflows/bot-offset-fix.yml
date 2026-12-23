@@ -1,0 +1,30 @@
+name: bot-offset-fix
+
+on:
+  push:
+    paths:
+      - ops/bot_offset_fix.py
+      - .github/workflows/bot-offset-fix.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Qualify offset helpers
+        run: python3 ops/bot_offset_fix.py
+
+      - name: Commit
+        run: |
+          git config user.name "pally-bot"
+          git config user.email "pally@ritrohub.ir"
+          git add Bot/src/bot.rs
+          git diff --cached --quiet || git commit -m "fix(bot): call the offset helpers on App"
+          git pull --rebase origin main || true
+          git push origin HEAD:main

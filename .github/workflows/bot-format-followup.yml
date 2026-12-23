@@ -1,0 +1,30 @@
+name: bot-format-followup
+
+on:
+  push:
+    paths:
+      - ops/bot_format_followup.py
+      - .github/workflows/bot-format-followup.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Apply format and follow-up patch
+        run: python3 ops/bot_format_followup.py
+
+      - name: Commit
+        run: |
+          git config user.name "pally-bot"
+          git config user.email "pally@ritrohub.ir"
+          git add Bot/src/bot.rs Bot/src/telegram.rs Bot/src/archive.rs
+          git diff --cached --quiet || git commit -m "fix(bot): numbered linked results, more follow-up, drop dubbing/news"
+          git pull --rebase origin main || true
+          git push origin HEAD:main

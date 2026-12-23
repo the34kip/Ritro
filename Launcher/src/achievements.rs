@@ -92,6 +92,40 @@ fn clean_hash(value: &str) -> String {
     }
 }
 
+/// v1.0.23: cache files (Achievement Watcher Next and friends) carry their own metadata
+/// next to the achievements (gameId, Count, checkedAt, fetchedAt, version, ...). Those
+/// keys are not achievements and must never turn into profile rows.
+pub fn is_meta_name(name: &str) -> bool {
+    let lower = name.trim().to_lowercase();
+    if lower.is_empty() || lower.starts_with('_') {
+        return true;
+    }
+    const META: &[&str] = &[
+        "appid", "app_id", "gameid", "game_id", "game", "game_title", "title", "name",
+        "achieved", "count", "total", "total_count", "unlocked_count", "checkedat",
+        "checked_at", "fetchedat", "fetched_at", "updatedat", "updated_at", "createdat",
+        "created_at", "lastupdate", "last_update", "version", "schema", "stats", "stat",
+        "achievement", "achievements", "achievement_list", "list", "items", "data", "rows",
+        "entries", "index", "language", "steamid", "username", "accountid", "comment",
+        "comments", "source", "path", "file", "type", "status", "current", "max",
+        "progress", "unlocked", "earned", "earned_time", "unlock_time", "unlocked_at",
+        "icon", "icon_hash", "timestamp",
+    ];
+    META.contains(&lower.as_str())
+}
+
+/// Only objects that actually look like an achievement entry (earned flag, unlock time
+/// or icon hash) are parsed; plain metadata objects are skipped.
+fn looks_like_achievement_entry(entry: &serde_json::Map<String, Value>) -> bool {
+    entry.contains_key("earned")
+        || entry.contains_key("unlocked")
+        || entry.contains_key("achieved")
+        || entry.contains_key("earned_time")
+        || entry.contains_key("unlocked_at")
+        || entry.contains_key("unlock_time")
+        || entry.contains_key("icon_hash")
+}
+
 fn push_row(
     map: &mut HashMap<(i64, String), AchRow>,
     appid: i64,
@@ -149,12 +183,13 @@ pub fn parse_achievements_json(appid: i64, text: &str, out: &mut HashMap<(i64, S
     match &value {
         Value::Object(obj) => {
             for (key, item) in obj {
-                if ["appid", "app_id", "game_title", "title", "name", "schema", "achievements", "stats"]
-                    .contains(&key.as_str())
-                {
+                if is_meta_name(key) || key.len() > 191 || key.trim().contains(' ') {
                     continue;
                 }
                 if let Some(entry) = item.as_object() {
+                    if !looks_like_achievement_entry(entry) {
+                        continue;
+                    }
                     let unlocked = entry
                         .get("earned")
                         .or_else(|| entry.get("unlocked"))
@@ -174,8 +209,8 @@ pub fn parse_achievements_json(appid: i64, text: &str, out: &mut HashMap<(i64, S
                         .and_then(|v| v.as_str())
                         .unwrap_or("");
                     push_row(out, root_appid, key.clone(), unlocked, stamp, &title, icon);
-                } else if let Some(flag) = parse_bool(item) {
-                    push_row(out, root_appid, key.clone(), flag, 0, &title, "");
+                } else if let Value::Bool(flag) = item {
+                    push_row(out, root_appid, key.clone(), *flag, 0, &title, "");
                 }
             }
             // Achievement Watcher Next wraps the list as {"achievements": {...}} or [...] .
@@ -191,7 +226,13 @@ fn parse_achievements_value(appid: i64, value: &Value, title: &str, out: &mut Ha
     match value {
         Value::Object(obj) => {
             for (key, item) in obj {
+                if is_meta_name(key) || key.len() > 191 || key.trim().contains(' ') {
+                    continue;
+                }
                 if let Some(entry) = item.as_object() {
+                    if !looks_like_achievement_entry(entry) {
+                        continue;
+                    }
                     let unlocked = entry
                         .get("earned")
                         .or_else(|| entry.get("unlocked"))
@@ -209,8 +250,8 @@ fn parse_achievements_value(appid: i64, value: &Value, title: &str, out: &mut Ha
                         .and_then(|v| v.as_str())
                         .unwrap_or("");
                     push_row(out, appid, key.clone(), unlocked, stamp, title, icon);
-                } else if let Some(flag) = parse_bool(item) {
-                    push_row(out, appid, key.clone(), flag, 0, title, "");
+                } else if let Value::Bool(flag) = item {
+                    push_row(out, appid, key.clone(), *flag, 0, title, "");
                 }
             }
         }
@@ -223,7 +264,7 @@ fn parse_achievements_value(appid: i64, value: &Value, title: &str, out: &mut Ha
                     .or_else(|| entry.get("id"))
                     .and_then(|v| v.as_str())
                     .unwrap_or("");
-                if name.is_empty() {
+                if name.is_empty() || is_meta_name(name) {
                     continue;
                 }
                 let unlocked = entry
@@ -251,9 +292,11 @@ fn parse_achievements_value(appid: i64, value: &Value, title: &str, out: &mut Ha
 
 /// Parse a RUNE/CODEX ini-style file: `[Achievements]` with `ACH_NAME=1` lines.
 pub fn parse_ini_achievements(appid: i64, text: &str, out: &mut HashMap<(i64, String), AchRow>) {
-    const SKIP: [&str; 14] = [
+    const SKIP: [&str; 26] = [
         "appid", "app_id", "realappid", "fakeappid", "language", "name", "steamid",
         "username", "accountid", "unlockall", "steam", "achievements", "version", "run",
+        "gameid", "game_id", "achieved", "count", "total", "checkedat", "fetchedat",
+        "updatedat", "createdat", "schema", "stats", "lastupdate",
     ];
     let mut in_section = true; // some files have no section header at all
     for raw in text.lines() {
@@ -275,7 +318,7 @@ pub fn parse_ini_achievements(appid: i64, text: &str, out: &mut HashMap<(i64, St
         if key.is_empty() || key.len() > 191 || key.contains(' ') {
             continue;
         }
-        if SKIP.contains(&key.to_lowercase().as_str()) {
+        if SKIP.contains(&key.to_lowercase().as_str()) || is_meta_name(key) {
             continue;
         }
         if let Some(flag) = parse_bool(&Value::String(value.to_string())) {
@@ -506,6 +549,8 @@ pub fn scan(installed_dirs: &[String]) -> Vec<AchRow> {
     }
 
     let mut rows: Vec<AchRow> = map.into_values().collect();
+    // v1.0.23: drop cache metadata that still slipped through (gameId, fetchedAt, ...).
+    rows.retain(|r| !is_meta_name(&r.api_name));
     rows.sort_by(|a, b| a.appid.cmp(&b.appid).then(a.api_name.cmp(&b.api_name)));
     rows
 }

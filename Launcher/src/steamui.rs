@@ -32,6 +32,65 @@ pub fn steam_capsule(appid: i64) -> String {
     format!("{}/covers/steam/{}.webp", RITRO_IMAGES, appid)
 }
 
+/// v1.0.23: an appid can be read out of a site cover path (covers/steam/<appid>.webp).
+pub fn appid_from_cover(cover: &str) -> Option<i64> {
+    let lower = cover.to_lowercase();
+    let marker = "covers/steam/";
+    let idx = lower.find(marker)?;
+    let rest = &lower[idx + marker.len()..];
+    let digits: String = rest.chars().take_while(|c| c.is_ascii_digit()).collect();
+    if digits.is_empty() {
+        None
+    } else {
+        digits.parse::<i64>().ok().filter(|id| *id > 0)
+    }
+}
+
+/// v1.0.23: a small shelf card painted with the site hover transform (scale 1.045,
+/// tilt 1.2 degrees, 190ms) — painted only, so the row never shifts.
+#[allow(clippy::too_many_arguments)]
+fn shelf_card(
+    ui: &egui::Ui,
+    p: &egui::Painter,
+    clip: Rect,
+    r: Rect,
+    cover_h: f32,
+    url: &str,
+    title: &str,
+    id: egui::Id,
+    covers: &CoverLoader,
+    pal: &Palette,
+) -> bool {
+    let resp = ui.interact(r, id, Sense::click());
+    let ht = ui.ctx().animate_bool_with_time(id.with("hov"), resp.hovered(), 0.19);
+    let scale = 1.0 + 0.045 * ht;
+    let angle = 1.2_f32.to_radians() * ht;
+    let center = r.center();
+    let cpx = p.with_clip_rect(clip.expand(10.0));
+    crate::hover_quad(&cpx, r, center, scale, angle, mix(pal.surface2, pal.hover, ht));
+    let cover_r = Rect::from_min_size(r.min, vec2(r.width(), cover_h));
+    crate::hover_quad(&cpx, cover_r, center, scale, angle, pal.surface);
+    if let Some(tex) = covers.textures.get(url) {
+        let u = covers.uv_for(url, cover_r.width() / cover_r.height().max(1.0));
+        let mut mesh = egui::Mesh::with_texture(tex.id());
+        mesh.add_rect_with_uv(cover_r, u, Color32::WHITE);
+        for v in &mut mesh.vertices {
+            v.pos = crate::rot_scale_pt(v.pos, center, scale, angle);
+        }
+        cpx.add(mesh);
+    }
+    let cp = p.with_clip_rect(r.intersect(clip));
+    ellipsis_line(
+        &cp,
+        Rect::from_min_size(pos2(r.left() + 8.0, cover_r.bottom() + 8.0), vec2(r.width() - 16.0, 18.0)),
+        title,
+        12.0,
+        mix(pal.title, pal.accent, ht),
+        Align2::RIGHT_TOP,
+    );
+    resp.clicked()
+}
+
 fn paint_cov(covers: &CoverLoader, p: &egui::Painter, url: &str, rect: Rect, tint: Color32) {
     if url.is_empty() || rect.width() <= 1.0 || rect.height() <= 1.0 {
         return;
@@ -70,6 +129,38 @@ impl crate::App {
             self.query.clear();
             self.kind.clear();
         }
+    }
+
+    /// v1.0.23: favourites prefer the Steam cover on jsDelivr (covers/steam/<appid>.webp)
+    /// and fall back to the site cover, so «اخیراً باز شده» cards never stay black.
+    fn fav_cover_url(&self, f: &crate::store::FavItem) -> String {
+        if f.steam_appid > 0 {
+            return steam_capsule(f.steam_appid);
+        }
+        if let Some(appid) = appid_from_cover(&f.cover) {
+            return steam_capsule(appid);
+        }
+        if let Some(it) = self.installed.iter().find(|it| {
+            (it.id > 0 && it.id == f.id)
+                || (!f.slug.is_empty() && it.slug == f.slug)
+                || (!f.title.is_empty() && it.title == f.title)
+        }) {
+            if it.steam_appid > 0 {
+                return steam_capsule(it.steam_appid);
+            }
+        }
+        if let Some(card) = self.feed.as_ref().and_then(|fd| {
+            fd.rows.iter().flat_map(|r| r.items.iter()).find(|c| {
+                (f.id > 0 && c.id == f.id)
+                    || (!f.slug.is_empty() && c.slug == f.slug)
+                    || (!f.title.is_empty() && c.title == f.title)
+            })
+        }) {
+            if card.steam_appid > 0 {
+                return steam_capsule(card.steam_appid);
+            }
+        }
+        api::abs_url(&self.cfg.base_url, &f.cover)
     }
 
     /// Scan the local emulator files for achievements on a background thread.
@@ -204,12 +295,15 @@ impl crate::App {
             y += 44.0 + 8.0;
             let active = self.screen == *screen
                 || (*screen == Screen::LibraryHome && self.screen == Screen::Detail);
-            let resp = ui.interact(rect, egui::Id::new(("steam_dock", i)), Sense::click()).on_hover_text(fa(label));
-            let hovered = resp.hovered();
-            let bg = if active { c.accent } else if hovered { c.surface2 } else { c.surface };
-            p.rect_filled(rect, 0.0, bg);
-            let fg = if active { c.accent_ink } else if hovered { c.title } else { c.muted };
-            let ir = Rect::from_center_size(rect.center(), vec2(20.0, 20.0));
+            let did = egui::Id::new(("steam_dock", i));
+            let resp = ui.interact(rect, did, Sense::click()).on_hover_text(fa(label));
+            let hover_t = ui.ctx().animate_bool_with_time(did.with("hov"), resp.hovered(), 0.15);
+            let bg = if active { c.accent } else { mix(c.surface, c.surface2, hover_t) };
+            let fg = if active { c.accent_ink } else { mix(c.muted, c.title, hover_t) };
+            let press = if resp.is_pointer_button_down_on() { 0.94_f32 } else { 1.0 };
+            let tr = Rect::from_center_size(rect.center(), rect.size() * press);
+            p.rect_filled(tr, 0.0, bg);
+            let ir = Rect::from_center_size(tr.center(), vec2(20.0, 20.0) * press);
             self.icons.draw(&p, icon, ir, fg);
             if resp.clicked() {
                 if *screen == Screen::Library {
@@ -221,11 +315,15 @@ impl crate::App {
         // Settings pinned to the bottom of the dock, same square tile.
         let srect = Rect::from_min_size(pos2(dock.center().x - 22.0, dock.bottom() - 56.0), vec2(44.0, 44.0));
         let active = self.screen == Screen::Settings;
-        let resp = ui.interact(srect, egui::Id::new("steam_dock_settings"), Sense::click()).on_hover_text(fa("تنظیمات"));
-        let bg = if active { c.accent } else if resp.hovered() { c.surface2 } else { c.surface };
-        p.rect_filled(srect, 0.0, bg);
-        let fg = if active { c.accent_ink } else if resp.hovered() { c.title } else { c.muted };
-        let ir = Rect::from_center_size(srect.center(), vec2(20.0, 20.0));
+        let sid = egui::Id::new("steam_dock_settings");
+        let resp = ui.interact(srect, sid, Sense::click()).on_hover_text(fa("تنظیمات"));
+        let hover_t = ui.ctx().animate_bool_with_time(sid.with("hov"), resp.hovered(), 0.15);
+        let bg = if active { c.accent } else { mix(c.surface, c.surface2, hover_t) };
+        let fg = if active { c.accent_ink } else { mix(c.muted, c.title, hover_t) };
+        let press = if resp.is_pointer_button_down_on() { 0.94_f32 } else { 1.0 };
+        let tr = Rect::from_center_size(srect.center(), srect.size() * press);
+        p.rect_filled(tr, 0.0, bg);
+        let ir = Rect::from_center_size(tr.center(), vec2(20.0, 20.0) * press);
         self.icons.draw(&p, "settings", ir, fg);
         if resp.clicked() {
             self.go_screen(Screen::Settings);
@@ -331,26 +429,24 @@ impl crate::App {
                 }
                 let url = if card.steam_appid > 0 {
                     steam_capsule(card.steam_appid)
+                } else if let Some(appid) = appid_from_cover(&card.cover) {
+                    steam_capsule(appid)
                 } else {
                     api::abs_url(base, &card.cover)
                 };
                 self.covers.want(&url);
-                let resp = ui.interact(r, egui::Id::new(("pick", i, card.id)), Sense::click());
-                let hovered = resp.hovered();
-                let cp = p.with_clip_rect(r.intersect(clip));
-                cp.rect_filled(r, 0.0, if hovered { pal.hover } else { pal.surface2 });
-                let cover_r = Rect::from_min_size(r.min, vec2(cw, ch - 40.0));
-                cp.rect_filled(cover_r, 0.0, pal.surface);
-                paint_cov(&self.covers, &cp, &url, cover_r, Color32::WHITE);
-                ellipsis_line(
-                    &cp,
-                    Rect::from_min_size(pos2(r.left() + 8.0, cover_r.bottom() + 8.0), vec2(cw - 16.0, 18.0)),
+                if shelf_card(
+                    ui,
+                    p,
+                    clip,
+                    r,
+                    ch - 40.0,
+                    &url,
                     &card.title,
-                    12.0,
-                    if hovered { pal.accent } else { pal.title },
-                    Align2::RIGHT_TOP,
-                );
-                if resp.clicked() {
+                    egui::Id::new(("pick", i, card.id)),
+                    &self.covers,
+                    pal,
+                ) {
                     clicked = Some((card.id, card.slug.clone()));
                 }
             }
@@ -464,7 +560,11 @@ impl crate::App {
         ftb(&p, pos2(main_right, y), Align2::RIGHT_TOP, &greet, 24.0, pal.title);
         y += 38.0;
         let total_secs: u64 = self.playtime.iter().map(|r| r.seconds).sum();
-        let unlocked = self.ach_rows.iter().filter(|r| r.unlocked).count();
+        let unlocked = self
+            .ach_rows
+            .iter()
+            .filter(|r| r.unlocked && !crate::achievements::is_meta_name(&r.api_name))
+            .count();
         let stats: [(String, String); 3] = [
             ("بازی‌های نصب شده".to_string(), format!("{}", self.installed.len())),
             ("زمان بازی".to_string(), if total_secs > 0 { library::format_playtime(total_secs) } else { "بدون سابقه".to_string() }),
@@ -577,7 +677,7 @@ impl crate::App {
         // Recently played / favourites shelf.
         let favs = self.favs.clone();
         if !favs.is_empty() {
-            ftb(&p, pos2(main_right, y), Align2::RIGHT_TOP, "اخیراً بازی شده", 17.0, pal.title);
+            ftb(&p, pos2(main_right, y), Align2::RIGHT_TOP, "اخیراً باز شده", 17.0, pal.title);
             y += 28.0;
             let cw = 132.0;
             let ch = 198.0;
@@ -592,23 +692,20 @@ impl crate::App {
                 if r.bottom() < clip.top() || r.top() > clip.bottom() {
                     continue;
                 }
-                let url = api::abs_url(&base, &f.cover);
+                let url = self.fav_cover_url(f);
                 self.covers.want(&url);
-                let resp = ui.interact(r, egui::Id::new(("recent", i, f.id)), Sense::click());
-                let hovered = resp.hovered();
-                p.rect_filled(r, 0.0, if hovered { pal.hover } else { pal.surface2 });
-                let cover_r = Rect::from_min_size(r.min, vec2(cw, ch - 40.0));
-                p.rect_filled(cover_r, 0.0, pal.surface);
-                paint_cov(&self.covers, &p, &url, cover_r, Color32::WHITE);
-                ellipsis_line(
+                if shelf_card(
+                    ui,
                     &p,
-                    Rect::from_min_size(pos2(r.left() + 8.0, cover_r.bottom() + 8.0), vec2(cw - 16.0, 18.0)),
+                    clip,
+                    r,
+                    ch - 40.0,
+                    &url,
                     &f.title,
-                    12.0,
-                    if hovered { pal.accent } else { pal.title },
-                    Align2::RIGHT_TOP,
-                );
-                if resp.clicked() {
+                    egui::Id::new(("recent", i, f.id)),
+                    &self.covers,
+                    &pal,
+                ) {
                     open_fav = Some(f.id);
                 }
             }
@@ -1031,7 +1128,11 @@ impl crate::App {
         y += 156.0;
 
         let total_secs: u64 = self.playtime.iter().map(|r| r.seconds).sum();
-        let unlocked = self.ach_rows.iter().filter(|r| r.unlocked).count();
+        let unlocked = self
+            .ach_rows
+            .iter()
+            .filter(|r| r.unlocked && !crate::achievements::is_meta_name(&r.api_name))
+            .count();
         let stats: [(String, String); 4] = [
             ("زمان بازی".to_string(), if total_secs > 0 { library::format_playtime(total_secs) } else { "—".to_string() }),
             ("بازی نصب شده".to_string(), format!("{}", self.installed.len())),
@@ -1094,19 +1195,57 @@ impl crate::App {
             }
             y += 44.0;
         }
-        let mut unlocked_rows: Vec<AchRow> = self.ach_rows.iter().filter(|r| r.unlocked).cloned().collect();
-        unlocked_rows.sort_by(|a, b| b.unlocked_at.cmp(&a.unlocked_at));
-        if !unlocked_rows.is_empty() {
-            y += 6.0;
-            ftb(&p, pos2(right, y), Align2::RIGHT_TOP, "اچیومنت‌های باز شده", 15.0, pal.title);
-            y += 26.0;
-            for row in unlocked_rows.iter().take(8) {
-                let title = if row.game_title.trim().is_empty() { format!("App {}", row.appid) } else { row.game_title.clone() };
-                ft(&p, pos2(right, y), Align2::RIGHT_TOP, &format!("{} — {}", title, row.api_name), 12.0, pal.accent);
-                if row.unlocked_at > 0 {
-                    ft(&p, pos2(left, y), Align2::LEFT_TOP, &rel_day(row.unlocked_at), 11.0, pal.faint);
+        // v1.0.23: clean achievement stats — only real achievements, grouped per game,
+        // and nothing for guests (no raw App/field dump on the profile).
+        if user.is_some() {
+            let mut unlocked_rows: Vec<AchRow> = self
+                .ach_rows
+                .iter()
+                .filter(|r| r.unlocked && !crate::achievements::is_meta_name(&r.api_name))
+                .cloned()
+                .collect();
+            unlocked_rows.sort_by(|a, b| b.unlocked_at.cmp(&a.unlocked_at));
+            let mut groups: Vec<(String, usize)> = Vec::new();
+            for row in &unlocked_rows {
+                let title = if row.game_title.trim().is_empty() {
+                    format!("App {}", row.appid)
+                } else {
+                    row.game_title.trim().to_string()
+                };
+                if let Some(g) = groups.iter_mut().find(|(t, _)| *t == title) {
+                    g.1 += 1;
+                } else {
+                    groups.push((title, 1));
                 }
-                y += 22.0;
+            }
+            groups.sort_by(|a, b| b.1.cmp(&a.1));
+            if !groups.is_empty() {
+                y += 6.0;
+                ftb(&p, pos2(right, y), Align2::RIGHT_TOP, "اچیومنت‌های باز شده", 15.0, pal.title);
+                y += 28.0;
+                for (title, count) in groups.iter().take(10) {
+                    let row = Rect::from_min_size(pos2(left, y), vec2(width, 40.0));
+                    if row.bottom() > clip.top() && row.top() < clip.bottom() {
+                        p.rect_filled(row, 0.0, pal.surface);
+                        ft(
+                            &p,
+                            pos2(left + 12.0, row.top() + 12.0),
+                            Align2::LEFT_TOP,
+                            &format!("{} اچیومنت باز شده", count),
+                            11.5,
+                            pal.accent,
+                        );
+                        ellipsis_line_bold(
+                            &p,
+                            Rect::from_min_size(pos2(row.left() + 190.0, row.top() + 10.0), vec2((width - 202.0).max(80.0), 20.0)),
+                            title,
+                            13.0,
+                            pal.title,
+                            Align2::RIGHT_TOP,
+                        );
+                    }
+                    y += 46.0;
+                }
             }
         }
         self.content_height = (y + self.scroll - content.top() + crate::PAD).max(0.0);
@@ -1167,24 +1306,24 @@ impl crate::App {
                 }
                 let url = if card.steam_appid > 0 {
                     steam_capsule(card.steam_appid)
+                } else if let Some(appid) = appid_from_cover(&card.cover) {
+                    steam_capsule(appid)
                 } else {
                     api::abs_url(&base, &card.cover)
                 };
                 self.covers.want(&url);
-                let resp = ui.interact(r, egui::Id::new(("comm_pick", i, card.id)), Sense::click());
-                p.rect_filled(r, 0.0, if resp.hovered() { pal.hover } else { pal.surface2 });
-                let cover_r = Rect::from_min_size(r.min, vec2(cw, ch - 40.0));
-                p.rect_filled(cover_r, 0.0, pal.surface);
-                paint_cov(&self.covers, &p, &url, cover_r, Color32::WHITE);
-                ellipsis_line(
+                if shelf_card(
+                    ui,
                     &p,
-                    Rect::from_min_size(pos2(r.left() + 8.0, cover_r.bottom() + 8.0), vec2(cw - 16.0, 18.0)),
+                    clip,
+                    r,
+                    ch - 40.0,
+                    &url,
                     &card.title,
-                    12.0,
-                    if resp.hovered() { pal.accent } else { pal.title },
-                    Align2::RIGHT_TOP,
-                );
-                if resp.clicked() {
+                    egui::Id::new(("comm_pick", i, card.id)),
+                    &self.covers,
+                    &pal,
+                ) {
                     open = Some(card.id);
                 }
             }
@@ -1211,22 +1350,20 @@ impl crate::App {
                 if r.bottom() < clip.top() || r.top() > clip.bottom() {
                     continue;
                 }
-                let url = api::abs_url(&base, &f.cover);
+                let url = self.fav_cover_url(f);
                 self.covers.want(&url);
-                let resp = ui.interact(r, egui::Id::new(("comm_fav", i, f.id)), Sense::click());
-                p.rect_filled(r, 0.0, if resp.hovered() { pal.hover } else { pal.surface2 });
-                let cover_r = Rect::from_min_size(r.min, vec2(cw, ch - 40.0));
-                p.rect_filled(cover_r, 0.0, pal.surface);
-                paint_cov(&self.covers, &p, &url, cover_r, Color32::WHITE);
-                ellipsis_line(
+                if shelf_card(
+                    ui,
                     &p,
-                    Rect::from_min_size(pos2(r.left() + 8.0, cover_r.bottom() + 8.0), vec2(cw - 16.0, 18.0)),
+                    clip,
+                    r,
+                    ch - 40.0,
+                    &url,
                     &f.title,
-                    12.0,
-                    if resp.hovered() { pal.accent } else { pal.title },
-                    Align2::RIGHT_TOP,
-                );
-                if resp.clicked() {
+                    egui::Id::new(("comm_fav", i, f.id)),
+                    &self.covers,
+                    &pal,
+                ) {
                     open = Some(f.id);
                 }
             }

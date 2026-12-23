@@ -127,7 +127,12 @@ fn apply_style(ctx: &egui::Context, pal: &Palette) {
     vis.widgets.active.rounding = egui::Rounding::same(0.0);
     vis.widgets.noninteractive.rounding = egui::Rounding::same(0.0);
     vis.widgets.open.rounding = egui::Rounding::same(0.0);
-    ctx.all_styles_mut(|style| style.visuals = vis.clone());
+    // v1.0.23: the site's input fill (#121212) and a 160ms state transition.
+    vis.extreme_bg_color = pal.surface2;
+    ctx.all_styles_mut(|style| {
+        style.visuals = vis.clone();
+        style.animation_time = 0.16;
+    });
     ctx.style_mut(|style| {
         style.spacing.item_spacing = vec2(8.0, 8.0);
         style.spacing.button_padding = vec2(10.0, 6.0);
@@ -209,17 +214,20 @@ impl Icons {
         }
     }
 
-    /// The site page background: #0b0b0b with the cat-logo tile repeated at 300px.
+    /// v1.0.23: the site page background — #0b0b0b with the crisp 512px cat tile
+    /// repeated at 280px (finer than the old 300px of a blurry 256px tile). The uv is
+    /// inset half a texel so bilinear sampling never picks up a seam between tiles.
     fn paint_bg(&self, p: &egui::Painter, rect: Rect) {
-        let tile = 300.0_f32;
+        let tile = 280.0_f32;
         let cp = p.with_clip_rect(rect);
         cp.rect_filled(rect, 0.0, Color32::from_rgb(0x0b, 0x0b, 0x0b));
+        let u = Rect::from_min_max(pos2(0.5 / 512.0, 0.5 / 512.0), pos2(511.5 / 512.0, 511.5 / 512.0));
         let mut y = rect.top();
         while y < rect.bottom() {
             let mut x = rect.left();
             while x < rect.right() {
-                let r = Rect::from_min_size(pos2(x, y), vec2(tile, tile));
-                cp.image(self.bg.id(), r, uv(), Color32::WHITE);
+                let r = Rect::from_min_max(pos2(x, y), pos2(x + tile, y + tile));
+                cp.image(self.bg.id(), r, u, Color32::WHITE);
                 x += tile;
             }
             y += tile;
@@ -345,16 +353,23 @@ fn button(
     if !rect.intersects(clip) || rect.width() < 4.0 {
         return false;
     }
-    let resp = ui.interact(rect, egui::Id::new(("btn", id)), Sense::click());
-    let hovered = resp.hovered();
+    let wid = egui::Id::new(("btn", id));
+    let resp = ui.interact(rect, wid, Sense::click());
+    // v1.0.23: the site's button transition — 140ms ease instead of snapping.
+    let hover_t = ui.ctx().animate_bool_with_time(wid.with("hov"), resp.hovered(), 0.14);
     let (fill, fg) = match style {
         BtnStyle::Primary => (
-            if hovered { mix(pal.accent, pal.title, 0.18) } else { pal.accent },
+            mix(pal.accent, mix(pal.accent, pal.title, 0.18), hover_t),
             pal.accent_ink,
         ),
-        BtnStyle::Ghost => (if hovered { pal.hover } else { pal.surface2 }, if hovered { pal.title } else { pal.text }),
-        BtnStyle::Danger => (if hovered { Color32::from_rgb(0x3a, 0x18, 0x18) } else { Color32::from_rgb(0x26, 0x12, 0x12) }, Color32::from_rgb(0xff, 0x8a, 0x8a)),
+        BtnStyle::Ghost => (mix(pal.surface2, pal.hover, hover_t), mix(pal.text, pal.title, hover_t)),
+        BtnStyle::Danger => (
+            mix(Color32::from_rgb(0x26, 0x12, 0x12), Color32::from_rgb(0x3a, 0x18, 0x18), hover_t),
+            Color32::from_rgb(0xff, 0x8a, 0x8a),
+        ),
     };
+    let press = if resp.is_pointer_button_down_on() { 1.0_f32 } else { 0.0 };
+    let rect = rect.translate(vec2(0.0, press));
     p.rect_filled(rect, 0.0, fill);
     let cp = p.with_clip_rect(rect);
     let galley = cp.layout_no_wrap(fa(label), font_bold(13.0), fg);
@@ -675,6 +690,7 @@ struct App {
 
     // view
     scroll: f32,
+    scroll_target: f32,
     content_height: f32,
     last_screen: Screen,
     toast: String,
@@ -810,6 +826,7 @@ impl App {
             next_key: 1,
             scan_busy: false,
             scroll: 0.0,
+            scroll_target: 0.0,
             content_height: 0.0,
             last_screen: Screen::Store,
             toast: String::new(),
@@ -1581,7 +1598,7 @@ impl App {
 
     fn open_detail(&mut self, id: i64) {
         self.screen = Screen::Detail;
-        self.scroll = 0.0;
+        self.scroll = 0.0; self.scroll_target = 0.0;
         self.content_height = 0.0;
         self.detail = None;
         self.detail_err.clear();
@@ -1787,6 +1804,7 @@ impl App {
                 title: d.title.clone(),
                 kind_label: d.kind_label.clone(),
                 cover: api::abs_url(&self.cfg.base_url, &d.cover),
+                steam_appid: d.steam_appid,
             });
             self.say("به کتابخانه اضافه شد.");
         }
@@ -1966,6 +1984,7 @@ impl App {
                                     title: c.title,
                                     kind_label: c.kind_label,
                                     cover: api::abs_url(&self.api.base(), &c.cover),
+                                    steam_appid: c.steam_appid,
                                 });
                                 changed = true;
                             }
@@ -2297,7 +2316,7 @@ impl App {
         };
         if button(ui, &p, top, chip_rect, &chip_label, Some("user"), BtnStyle::Ghost, &c, &self.icons, "top_account") {
             self.screen = Screen::Account;
-            self.scroll = 0.0;
+            self.scroll = 0.0; self.scroll_target = 0.0;
         }
 
     }
@@ -2331,7 +2350,7 @@ impl App {
             let galley = p.layout_no_wrap(fa(label), font(11.0), fg);
             p.galley(pos2(rect.center().x - galley.size().x / 2.0, ir.bottom() + 6.0), galley, fg);
             if resp.clicked() {
-                if *screen != self.screen { self.screen = *screen; self.scroll = 0.0; self.content_height = 0.0; }
+                if *screen != self.screen { self.screen = *screen; self.scroll = 0.0; self.scroll_target = 0.0; self.content_height = 0.0; }
                 if *screen == Screen::Store { self.search_mode = false; self.query.clear(); self.kind.clear(); }
             }
         }
@@ -2360,7 +2379,7 @@ impl App {
         self.query = self.search_input.trim().to_string();
         self.search_mode = true;
         self.screen = Screen::Store;
-        self.scroll = 0.0;
+        self.scroll = 0.0; self.scroll_target = 0.0;
         self.content_height = 0.0;
         self.load_list(false);
     }
@@ -2403,7 +2422,7 @@ impl App {
             if button(ui, &p, clip, rect, label, None, if active { BtnStyle::Primary } else { BtnStyle::Ghost }, &pal, &self.icons, ("chip", label)) {
                 self.kind = kind.to_string();
                 self.search_mode = true;
-                self.scroll = 0.0;
+                self.scroll = 0.0; self.scroll_target = 0.0;
                 self.content_height = 0.0;
                 self.load_list(false);
             }
@@ -2418,7 +2437,7 @@ impl App {
             if button(ui, &p, clip, rect, label, None, if active { BtnStyle::Primary } else { BtnStyle::Ghost }, &pal, &self.icons, ("sort", label)) {
                 self.sort = key.to_string();
                 if self.search_mode {
-                    self.scroll = 0.0;
+                    self.scroll = 0.0; self.scroll_target = 0.0;
                     self.content_height = 0.0;
                     self.load_list(false);
                 }
@@ -2432,7 +2451,7 @@ impl App {
                 self.search_mode = false;
                 self.query.clear();
                 self.kind.clear();
-                self.scroll = 0.0;
+                self.scroll = 0.0; self.scroll_target = 0.0;
                 self.content_height = 0.0;
             }
         }
@@ -2591,7 +2610,7 @@ impl App {
         let back = Rect::from_min_size(pos2(right - 108.0, y), vec2(108.0, 34.0));
         if button(ui, &p, clip, back, "بازگشت", Some("arrow-right"), BtnStyle::Ghost, &pal, &self.icons, "detail_back") {
             self.screen = Screen::Store;
-            self.scroll = 0.0;
+            self.scroll = 0.0; self.scroll_target = 0.0;
             self.content_height = 0.0;
         }
         y += 48.0;
@@ -3100,7 +3119,7 @@ impl App {
             let active = self.lib_tab == *tab;
             if button(ui, &p, clip, rect, label, None, if active { BtnStyle::Primary } else { BtnStyle::Ghost }, &pal, &self.icons, ("libtab", i)) {
                 self.lib_tab = *tab;
-                self.scroll = 0.0;
+                self.scroll = 0.0; self.scroll_target = 0.0;
                 self.content_height = 0.0;
             }
         }
@@ -3137,7 +3156,7 @@ impl App {
                 let active = self.lib_sort == (i as u8 + 1);
                 if button(ui, &p, clip, rect, label, None, if active { BtnStyle::Primary } else { BtnStyle::Ghost }, &pal, &self.icons, ("libsort", i)) {
                     self.lib_sort = if active { 0 } else { i as u8 + 1 };
-                    self.scroll = 0.0;
+                    self.scroll = 0.0; self.scroll_target = 0.0;
                     self.content_height = 0.0;
                 }
             }
@@ -3863,24 +3882,39 @@ impl App {
     // --- settings screen ---------------------------------------------------------------
 
     fn draw_settings(&mut self, ui: &mut egui::Ui, content: Rect) {
+        // v1.0.23: one solid panel behind the form so every label and field is readable
+        // on the page tile; fields use the site's #121212 fill with a #2a2a2a border.
         let pal = self.pal.clone();
         let p = ui.painter().with_clip_rect(content);
-        let left = content.left() + PAD + 40.0;
-        let right = content.right() - PAD - 40.0;
         let clip = content;
-        let fw = (right - left).min(520.0);
-        let mut y = content.top() + PAD;
+        let panel_w = (content.width() - 2.0 * PAD).min(720.0);
+        let panel = Rect::from_min_size(
+            pos2(content.right() - PAD - panel_w, content.top() + PAD),
+            vec2(panel_w, (content.height() - 2.0 * PAD).max(200.0)),
+        );
+        p.rect_filled(panel, 0.0, pal.surface);
+        let left = panel.left() + 22.0;
+        let right = panel.right() - 22.0;
+        let fw = right - left;
+        let mut y = panel.top() + 20.0;
+        let field_border = Color32::from_rgb(0x2a, 0x2a, 0x2a);
 
         ftb(&p, pos2(right, y), Align2::RIGHT_TOP, "تنظیمات", 20.0, pal.title);
-        y += 40.0;
+        y += 42.0;
 
-        ft(&p, pos2(right, y), Align2::RIGHT_TOP, "آدرس سایت", 13.0, pal.muted);
-        y += 22.0;
-        ui.put(Rect::from_min_size(pos2(right - fw, y), vec2(fw, 34.0)), egui::TextEdit::singleline(&mut self.base_edit).desired_width(fw));
-        y += 46.0;
+        ftb(&p, pos2(right, y), Align2::RIGHT_TOP, "آدرس سایت", 12.5, pal.text);
+        y += 26.0;
+        let url_rect = Rect::from_min_size(pos2(right - fw, y), vec2(fw, 38.0));
+        p.rect_filled(url_rect, 0.0, pal.surface2);
+        p.rect_stroke(url_rect, 0.0, Stroke::new(1.0, field_border));
+        ui.put(
+            url_rect.shrink2(vec2(10.0, 8.0)),
+            egui::TextEdit::singleline(&mut self.base_edit).frame(false).desired_width((fw - 20.0).max(40.0)),
+        );
+        y += 54.0;
 
-        ft(&p, pos2(right, y), Align2::RIGHT_TOP, "رنگ لهجه", 13.0, pal.muted);
-        y += 22.0;
+        ftb(&p, pos2(right, y), Align2::RIGHT_TOP, "رنگ لهجه", 12.5, pal.text);
+        y += 28.0;
         let swatches: [(&str, &str); 5] = [
             ("پیش فرض", "#EAEAEA"),
             ("سفید", "#ffffff"),
@@ -3890,13 +3924,21 @@ impl App {
         ];
         let mut sx = right;
         for (name, hex) in swatches {
-            let sw = Rect::from_min_size(pos2(sx - 34.0, y), vec2(34.0, 30.0));
+            let sw = Rect::from_min_size(pos2(sx - 40.0, y), vec2(40.0, 32.0));
             let [r, g, b] = parse_hex(hex);
             let active = self.cfg.accent.eq_ignore_ascii_case(hex);
-            let resp = ui.interact(sw, egui::Id::new(("sw", hex)), Sense::click());
+            let resp = ui.interact(sw, egui::Id::new(("sw", hex)), Sense::click()).on_hover_text(fa(name));
             p.rect_filled(sw, 0.0, Color32::from_rgb(r, g, b));
+            let outline = if active {
+                pal.accent
+            } else if resp.hovered() {
+                Color32::from_rgb(0x6a, 0x6a, 0x6a)
+            } else {
+                field_border
+            };
+            p.rect_stroke(sw, 0.0, Stroke::new(if active { 2.0 } else { 1.0 }, outline));
             if active {
-                p.line_segment([pos2(sw.left(), sw.bottom() + 3.0), pos2(sw.right(), sw.bottom() + 3.0)], Stroke::new(2.0, pal.accent));
+                p.line_segment([pos2(sw.left(), sw.bottom() + 4.0), pos2(sw.right(), sw.bottom() + 4.0)], Stroke::new(2.0, pal.accent));
             }
             if resp.clicked() {
                 self.accent_edit = hex.to_string();
@@ -3905,12 +3947,17 @@ impl App {
                 apply_style(&self.ctx, &self.pal);
                 store::save_config(&self.cfg);
             }
-            sx -= 42.0;
-            let _ = name;
+            sx -= 46.0;
         }
-        let hex_rect = Rect::from_min_size(pos2(sx - 130.0, y), vec2(120.0, 30.0));
-        ui.put(hex_rect, egui::TextEdit::singleline(&mut self.accent_edit).desired_width(120.0));
-        if button(ui, &p, clip, Rect::from_min_size(pos2(hex_rect.left() - 68.0, y), vec2(64.0, 30.0)), "اعمال", None, BtnStyle::Ghost, &pal, &self.icons, "acc_apply") {
+        let hex_rect = Rect::from_min_size(pos2(sx - 124.0, y), vec2(118.0, 32.0));
+        p.rect_filled(hex_rect, 0.0, pal.surface2);
+        p.rect_stroke(hex_rect, 0.0, Stroke::new(1.0, field_border));
+        ui.put(
+            hex_rect.shrink2(vec2(8.0, 6.0)),
+            egui::TextEdit::singleline(&mut self.accent_edit).frame(false).desired_width(102.0),
+        );
+        let apply_rect = Rect::from_min_size(pos2(hex_rect.left() - 70.0, y), vec2(64.0, 32.0));
+        if button(ui, &p, clip, apply_rect, "اعمال", None, BtnStyle::Ghost, &pal, &self.icons, "acc_apply") {
             let text = self.accent_edit.clone();
             let digits_len = text.trim_start_matches('#').len();
             self.cfg.accent = if digits_len == 3 || digits_len == 6 {
@@ -3923,38 +3970,67 @@ impl App {
             apply_style(&self.ctx, &self.pal);
             store::save_config(&self.cfg);
         }
-        y += 46.0;
+        y += 54.0;
 
-        ft(&p, pos2(right, y), Align2::RIGHT_TOP, "پوشه دانلود", 13.0, pal.muted);
-        y += 22.0;
-        ui.put(Rect::from_min_size(pos2(right - fw, y), vec2(fw, 34.0)), egui::TextEdit::singleline(&mut self.dir_edit).desired_width(fw));
-        y += 42.0;
-        let ob = Rect::from_min_size(pos2(right - 130.0, y), vec2(130.0, 32.0));
+        ftb(&p, pos2(right, y), Align2::RIGHT_TOP, "پوشه دانلود", 12.5, pal.text);
+        y += 26.0;
+        let dir_rect = Rect::from_min_size(pos2(right - fw, y), vec2(fw, 38.0));
+        p.rect_filled(dir_rect, 0.0, pal.surface2);
+        p.rect_stroke(dir_rect, 0.0, Stroke::new(1.0, field_border));
+        ui.put(
+            dir_rect.shrink2(vec2(10.0, 8.0)),
+            egui::TextEdit::singleline(&mut self.dir_edit).frame(false).desired_width((fw - 20.0).max(40.0)),
+        );
+        y += 50.0;
+        let ob = Rect::from_min_size(pos2(right - 140.0, y), vec2(140.0, 34.0));
         if button(ui, &p, clip, ob, "باز کردن پوشه", Some("folder"), BtnStyle::Ghost, &pal, &self.icons, "set_open_dir") {
             open_folder(Path::new(&self.cfg.download_dir));
         }
-        let db = Rect::from_min_size(pos2(ob.left() - 118.0, y), vec2(112.0, 32.0));
+        let db = Rect::from_min_size(pos2(ob.left() - 126.0, y), vec2(120.0, 34.0));
         if button(ui, &p, clip, db, "پوشه پیش فرض", None, BtnStyle::Ghost, &pal, &self.icons, "set_def_dir") {
             self.dir_edit = store::default_download_dir();
         }
+        y += 52.0;
+
+        // Checkbox drawn by hand so its label sits on the solid panel and stays readable.
+        let chk_row = Rect::from_min_size(pos2(left, y), vec2(fw, 28.0));
+        let chk_resp = ui.interact(chk_row, egui::Id::new("set_autoextract"), Sense::click());
+        let chk_box = Rect::from_min_size(pos2(right - 20.0, y + 3.0), vec2(20.0, 20.0));
+        p.rect_filled(chk_box, 0.0, if self.cfg.auto_extract { pal.accent } else { pal.surface2 });
+        p.rect_stroke(chk_box, 0.0, Stroke::new(1.0, if self.cfg.auto_extract { pal.accent } else { field_border }));
+        if self.cfg.auto_extract {
+            self.icons.draw(&p, "check", chk_box.shrink(3.0), pal.accent_ink);
+        }
+        ellipsis_line(
+            &p,
+            Rect::from_min_size(pos2(left, y + 4.0), vec2(fw - 34.0, 20.0)),
+            "بعد از دانلود، فایل زیپ خودکار استخراج شود",
+            13.0,
+            if chk_resp.hovered() { pal.title } else { pal.text },
+            Align2::RIGHT_TOP,
+        );
+        if chk_resp.clicked() {
+            self.cfg.auto_extract = !self.cfg.auto_extract;
+            store::save_config(&self.cfg);
+        }
         y += 48.0;
 
-        let chk_rect = Rect::from_min_size(pos2(right - fw, y), vec2(fw, 28.0));
+        ftb(&p, pos2(right, y), Align2::RIGHT_TOP, "توکن گیت‌هاب برای پشتیبان سیو بازی‌ها", 12.5, pal.text);
+        y += 26.0;
+        let tok_rect = Rect::from_min_size(pos2(right - fw, y), vec2(fw, 38.0));
+        p.rect_filled(tok_rect, 0.0, pal.surface2);
+        p.rect_stroke(tok_rect, 0.0, Stroke::new(1.0, field_border));
         ui.put(
-            chk_rect,
-            egui::Checkbox::new(&mut self.cfg.auto_extract, fa("بعد از دانلود، فایل زیپ خودکار استخراج شود")),
+            tok_rect.shrink2(vec2(10.0, 8.0)),
+            egui::TextEdit::singleline(&mut self.cfg.github_saves_token)
+                .frame(false)
+                .desired_width((fw - 20.0).max(40.0))
+                .password(true)
+                .hint_text(fa("ghp_...")),
         );
-        y += 40.0;
+        y += 52.0;
 
-        ft(&p, pos2(right, y), Align2::RIGHT_TOP, "توکن گیت‌هاب برای پشتیبان سیو بازی‌ها", 13.0, pal.muted);
-        y += 22.0;
-        ui.put(
-            Rect::from_min_size(pos2(right - fw, y), vec2(fw, 34.0)),
-            egui::TextEdit::singleline(&mut self.cfg.github_saves_token).desired_width(fw).password(true),
-        );
-        y += 44.0;
-
-        let save = Rect::from_min_size(pos2(right - 150.0, y), vec2(150.0, 36.0));
+        let save = Rect::from_min_size(pos2(right - 160.0, y), vec2(160.0, 38.0));
         if button(ui, &p, clip, save, "ذخیره تنظیمات", Some("check"), BtnStyle::Primary, &pal, &self.icons, "set_save") {
             self.cfg.base_url = self.base_edit.trim().trim_end_matches('/').to_string();
             if self.cfg.base_url.is_empty() {
@@ -3971,10 +4047,13 @@ impl App {
             self.load_feed();
             self.say("تنظیمات ذخیره شد.");
         }
-        y += 50.0;
-        ft(&p, pos2(right, y), Align2::RIGHT_TOP, "پریست AWNext و به‌روزرسانی", 13.0, pal.muted);
-        y += 22.0;
-        let pres = Rect::from_min_size(pos2(right - 230.0, y), vec2(230.0, 34.0));
+        y += 56.0;
+        p.line_segment([pos2(left, y), pos2(right, y)], Stroke::new(1.0, pal.line));
+        y += 18.0;
+
+        ftb(&p, pos2(right, y), Align2::RIGHT_TOP, "پریست AWNext و به‌روزرسانی", 12.5, pal.text);
+        y += 28.0;
+        let pres = Rect::from_min_size(pos2(right - 236.0, y), vec2(236.0, 34.0));
         if button(ui, &p, clip, pres, "نصب پریست Ritro در AWNext", Some("download"), BtnStyle::Ghost, &pal, &self.icons, "set_preset") {
             self.install_aw_preset();
         }
@@ -3984,12 +4063,12 @@ impl App {
             self.say("در حال بررسی به‌روزرسانی...");
             self.check_update();
         }
-        y += 46.0;
+        y += 48.0;
         let ver_text = format!("Ritro Launcher {}  ·  RitroHub", APP_VERSION);
-        ft(&p, pos2(right, y), Align2::RIGHT_TOP, &ver_text, 11.5, pal.faint);
+        ft(&p, pos2(right, y), Align2::RIGHT_TOP, &ver_text, 11.5, pal.muted);
         y += 24.0;
-        ft(&p, pos2(right, y), Align2::RIGHT_TOP, "فایل تنظیمات: config.json در پوشه داده برنامه", 11.0, pal.faint);
-        let _ = y;
+        ft(&p, pos2(right, y), Align2::RIGHT_TOP, "فایل تنظیمات: config.json در پوشه داده برنامه", 11.0, pal.muted);
+        let _ = (y, left);
     }
 
     // --- toast -------------------------------------------------------------------------
@@ -4024,14 +4103,36 @@ fn speed_label(speed: f32) -> String {
 fn card_cover_url(base: &str, card: &Card) -> String {
     if card.steam_appid > 0 {
         steamui::steam_capsule(card.steam_appid)
+    } else if let Some(appid) = steamui::appid_from_cover(&card.cover) {
+        steamui::steam_capsule(appid)
     } else {
         api::abs_url(base, &card.cover)
     }
 }
 
+/// Rotate and scale a point around a centre (the site's card hover transform).
+pub fn rot_scale_pt(pt: Pos2, center: Pos2, scale: f32, angle: f32) -> Pos2 {
+    let dx = (pt.x - center.x) * scale;
+    let dy = (pt.y - center.y) * scale;
+    let (s, c) = angle.sin_cos();
+    pos2(center.x + dx * c - dy * s, center.y + dx * s + dy * c)
+}
+
+/// Fill a quad with the hover transform (no layout change).
+pub fn hover_quad(p: &egui::Painter, rect: Rect, center: Pos2, scale: f32, angle: f32, color: Color32) {
+    let mut mesh = egui::Mesh::default();
+    mesh.add_colored_rect(rect, color);
+    for v in &mut mesh.vertices {
+        v.pos = rot_scale_pt(v.pos, center, scale, angle);
+    }
+    p.add(mesh);
+}
+
 /// Paint one 2:3 portrait tile (cover filling the tile, title and meta below, plus a
 /// pixel star rating) and return true when clicked. Square corners, no frame around the
-/// tile, the site's own accent for kind and star.
+/// tile, the site's own accent for kind and star. Hover matches the site card hover:
+/// the card alone scales 1.045 and tilts 1.2 degrees in 190ms, painted only so nothing
+/// in the layout moves.
 #[allow(clippy::too_many_arguments)]
 fn card_clicked(
     ui: &egui::Ui,
@@ -4046,70 +4147,67 @@ fn card_clicked(
     icons: &Icons,
     salt: &str,
 ) -> bool {
-    let resp = ui.interact(rect, egui::Id::new(("card", salt, card.id)), Sense::click());
-    let hovered = resp.hovered();
+    let cid = egui::Id::new(("card", salt, card.id));
+    let resp = ui.interact(rect, cid, Sense::click());
+    let ht = ui.ctx().animate_bool_with_time(cid.with("hov"), resp.hovered(), 0.19);
+    let scale = 1.0 + 0.045 * ht;
+    let angle = 1.2_f32.to_radians() * ht;
+    let center = rect.center();
     let cp = p.with_clip_rect(rect.intersect(clip));
-    // v1.0.22 site card: no block and no frame; a 2:3 cover on the page background,
-    // title and meta lines under the poster, square corners.
+    let cpx = p.with_clip_rect(clip.expand(10.0));
     let cover_h = (rect.width() * 1.5).min(rect.height() - 44.0).max(40.0);
     let cover_rect = Rect::from_min_size(rect.min, vec2(rect.width(), cover_h));
-    cp.rect_filled(cover_rect, 0.0, pal.surface);
-    let cover_clip = cp.with_clip_rect(cover_rect);
+    hover_quad(&cpx, cover_rect, center, scale, angle, pal.surface);
     if card.is_adult {
-        icons.draw(&cover_clip, "shield", Rect::from_center_size(cover_rect.center(), vec2(34.0, 34.0)), pal.faint);
-        ellipsis_line(&cover_clip, Rect::from_min_size(pos2(cover_rect.left() + 6.0, cover_rect.bottom() - 22.0), vec2(68.0, 18.0)), "محتوای +۱۸", 10.5, pal.accent, Align2::LEFT_TOP);
+        icons.draw(&cp, "shield", Rect::from_center_size(cover_rect.center(), vec2(34.0, 34.0)), pal.faint);
+        ellipsis_line(&cp, Rect::from_min_size(pos2(cover_rect.left() + 6.0, cover_rect.bottom() - 22.0), vec2(68.0, 18.0)), "محتوای +۱۸", 10.5, pal.accent, Align2::LEFT_TOP);
     } else if cover_url.is_empty() || cover_tex.is_none() {
-        // Site placeholder: the title's first letter in the accent colour on the dark tile.
         let letter = card.title.chars().find(|c| !c.is_whitespace()).map(|c| c.to_string()).unwrap_or_else(|| "?".to_string());
         let sz = (rect.width() * 0.30).clamp(26.0, 48.0);
-        let g = cover_clip.layout_no_wrap(letter, font_bold(sz), pal.accent);
-        let pos = pos2(
-            cover_rect.center().x - g.size().x / 2.0,
-            cover_rect.center().y - g.size().y / 2.0,
-        );
-        cover_clip.galley(pos, g, pal.accent);
+        let g = cp.layout_no_wrap(letter, font_bold(sz), pal.accent);
+        let pos = pos2(cover_rect.center().x - g.size().x / 2.0, cover_rect.center().y - g.size().y / 2.0);
+        cp.galley(pos, g, pal.accent);
     } else if let Some(t) = cover_tex {
-        let tint = if hovered { Color32::from_rgb(236, 236, 236) } else { Color32::WHITE };
-        cover_clip.image(t.id(), cover_rect, cover_uv, tint);
+        let tint = mix(Color32::WHITE, Color32::from_rgb(236, 236, 236), ht);
+        let mut mesh = egui::Mesh::with_texture(t.id());
+        mesh.add_rect_with_uv(cover_rect, cover_uv, tint);
+        for v in &mut mesh.vertices {
+            v.pos = rot_scale_pt(v.pos, center, scale, angle);
+        }
+        cpx.add(mesh);
     }
-    if hovered {
-        // Hover veil over the lower 58% plus the «مشاهده» tag, like the site hover.
+    if ht > 0.01 {
         let bands = 10;
         let zone = cover_rect.height() * 0.58;
         let bh = zone / bands as f32;
         for i in 0..bands {
             let fr = i as f32 / bands as f32;
-            let alpha = (150.0 * (1.0 - fr)).round().clamp(0.0, 255.0) as u8;
+            let alpha = (150.0 * (1.0 - fr) * ht).round().clamp(0.0, 255.0) as u8;
             let top_y = cover_rect.bottom() - (i as f32 + 1.0) * bh;
-            cover_clip.rect_filled(
-                Rect::from_min_size(pos2(cover_rect.left(), top_y), vec2(cover_rect.width(), bh + 0.5)),
-                0.0,
-                Color32::from_black_alpha(alpha),
-            );
+            hover_quad(&cpx, Rect::from_min_size(pos2(cover_rect.left(), top_y), vec2(cover_rect.width(), bh + 0.5)), center, scale, angle, Color32::from_black_alpha(alpha));
         }
-        let view = cover_clip.layout_no_wrap(fa("مشاهده"), font_bold(10.5), pal.accent);
-        let vw = view.size().x + 12.0;
-        let vr = Rect::from_min_size(pos2(cover_rect.left(), cover_rect.top()), vec2(vw, 20.0));
-        cover_clip.rect_filled(vr, 0.0, Color32::from_black_alpha(210));
-        cover_clip.galley(pos2(vr.left() + 6.0, vr.center().y - view.size().y / 2.0), view, pal.accent);
-        cp.rect_filled(Rect::from_min_size(pos2(cover_rect.left(), cover_rect.bottom() - 3.0), vec2(cover_rect.width(), 3.0)), 0.0, pal.accent);
+        let a8 = (255.0 * ht).round().clamp(0.0, 255.0) as u8;
+        hover_quad(&cpx, Rect::from_min_size(pos2(cover_rect.left(), cover_rect.bottom() - 3.0), vec2(cover_rect.width(), 3.0)), center, scale, angle, Color32::from_rgba_unmultiplied(pal.accent.r(), pal.accent.g(), pal.accent.b(), a8));
+        if ht > 0.45 {
+            let tl = rot_scale_pt(cover_rect.left_top(), center, scale, angle);
+            let view = cpx.layout_no_wrap(fa("مشاهده"), font_bold(10.5), pal.accent);
+            let vw = view.size().x + 12.0;
+            let vr = Rect::from_min_size(tl, vec2(vw, 20.0));
+            cpx.rect_filled(vr, 0.0, Color32::from_black_alpha((210.0 * ht).round().clamp(0.0, 255.0) as u8));
+            cpx.galley(pos2(vr.left() + 6.0, vr.center().y - view.size().y / 2.0), view, pal.accent);
+        }
     }
-
     let inner_left = rect.left() + 8.0;
     let inner_right = rect.right() - 8.0;
     let inner_w = (inner_right - inner_left).max(20.0);
-    // Title under the cover: bold, accent-coloured on hover.
     ellipsis_line_bold(
         &cp,
         Rect::from_min_size(pos2(inner_left, cover_rect.bottom() + 9.0), vec2(inner_w, 19.0)),
         &card.title,
         13.0,
-        if hovered { pal.accent } else { pal.title },
+        mix(pal.title, pal.accent, ht),
         Align2::RIGHT_TOP,
     );
-
-    // Meta line under the poster: star + rating on the right, kind label, then
-    // version/size on the left. Never on the art.
     let meta_top = cover_rect.bottom() + 31.0;
     let mut cursor = inner_right;
     let star_sz = 12.0;
@@ -4157,7 +4255,6 @@ fn card_clicked(
             Align2::LEFT_TOP,
         );
     }
-
     resp.clicked()
 }
 
@@ -4175,8 +4272,20 @@ impl eframe::App for App {
                 let delta = ctx.input(|i| i.smooth_scroll_delta.y);
                 if delta.abs() > 0.0 {
                     let max_scroll = (self.content_height - content.height() + PAD).max(0.0);
-                    self.scroll = (self.scroll - delta).clamp(0.0, max_scroll);
+                    self.scroll_target = (self.scroll_target - delta).clamp(0.0, max_scroll);
                 }
+            }
+        }
+        // v1.0.23: eased scrolling (the site's scroll-behavior: smooth).
+        {
+            let max_scroll = (self.content_height - content.height() + PAD).max(0.0);
+            self.scroll_target = self.scroll_target.clamp(0.0, max_scroll);
+            let diff = self.scroll_target - self.scroll;
+            if diff.abs() > 0.4 {
+                self.scroll += diff * 0.24;
+                ctx.request_repaint();
+            } else {
+                self.scroll = self.scroll_target;
             }
         }
         if self.screen != self.last_screen {

@@ -69,8 +69,9 @@ jobs:
           set -euo pipefail
           send_file_retry() {
             local src="$1" dest="$2"
+            if [ ! -f "$src" ]; then echo "send-file $dest: local file missing ($src)"; return 1; fi
             for attempt in 1 2 3; do
-              if base64 -w0 "$src" | timeout 300 ssh -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "$SSH_USER@$SSH_HOST" "base64 -d > '$dest'"; then return 0; fi
+              if gzip -c "$src" | base64 -w0 | timeout 300 ssh -o ConnectTimeout=15 -o ServerAliveInterval=30 -o ServerAliveCountMax=10 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "$SSH_USER@$SSH_HOST" "base64 -d | gunzip > '$dest'"; then return 0; fi
               echo "send-file $dest attempt $attempt failed; retrying in 5s"; sleep 5
             done
             return 1
@@ -96,12 +97,9 @@ jobs:
           FLAGS="--input /tmp/tg_pages.json"
           if [ "${PUBLISH_PENDING:-1}" = "1" ]; then FLAGS="$FLAGS --publish-pending"; fi
           if [ "${DRY_RUN:-0}" = "1" ]; then FLAGS="$FLAGS --dry-run"; fi
-          docker exec -w /app "$API" python /tmp/telegram_releases_sync.py $FLAGS > /tmp/tg_summary.json
-          docker exec "$API" cat /tmp/tg_summary.json
+          docker exec -w /app "$API" python /tmp/telegram_releases_sync.py $FLAGS
           REMOTE
-          ssh_script_retry /tmp/remote_sync.sh "PUBLISH_PENDING='$PUBLISH_PENDING' DRY_RUN='$DRY_RUN' bash -s" > /tmp/tg_summary.json
-          echo "=== sync summary ==="
-          cat /tmp/tg_summary.json
+          ssh_script_retry /tmp/remote_sync.sh "PUBLISH_PENDING='$PUBLISH_PENDING' DRY_RUN='$DRY_RUN' bash -s" | tee /tmp/tg_summary.json
 
       - name: Export bot listings from site database
         env:
@@ -112,7 +110,7 @@ jobs:
           send_file_retry() {
             local src="$1" dest="$2"
             for attempt in 1 2 3; do
-              if base64 -w0 "$src" | timeout 300 ssh -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "$SSH_USER@$SSH_HOST" "base64 -d > '$dest'"; then return 0; fi
+              if gzip -c "$src" | base64 -w0 | timeout 300 ssh -o ConnectTimeout=15 -o ServerAliveInterval=30 -o ServerAliveCountMax=10 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "$SSH_USER@$SSH_HOST" "base64 -d | gunzip > '$dest'"; then return 0; fi
               echo "send-file $dest attempt $attempt failed; retrying in 5s"; sleep 5
             done
             return 1

@@ -67,22 +67,38 @@ jobs:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true && '1' || '0' }}
         run: |
           set -euo pipefail
+          scp_retry() {
+            for attempt in 1 2 3; do
+              if timeout 180 scp -q -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "$@"; then return 0; fi
+              echo "scp attempt $attempt failed; retrying in 5s"; sleep 5
+            done
+            return 1
+          }
+          ssh_script_retry() {
+            local script="$1"; shift
+            for attempt in 1 2 3; do
+              if timeout 1500 ssh -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "$SSH_USER@$SSH_HOST" "$@" < "$script"; then return 0; fi
+              echo "ssh attempt $attempt failed; retrying in 5s"; sleep 5
+            done
+            return 1
+          }
           BASE=Ritrohub/ritrohub/Ritro_backend/R.i.s.h/scripts
-          scp -q -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "$BASE/telegram_releases_sync.py" "${SSH_USER}@${SSH_HOST}:/tmp/telegram_releases_sync.py"
-          scp -q -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "$BASE/telegram_known_posts.json" "${SSH_USER}@${SSH_HOST}:/tmp/telegram_known_posts.json"
-          scp -q -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 /tmp/tg_pages.json "${SSH_USER}@${SSH_HOST}:/tmp/tg_pages.json"
-          ssh -o ConnectTimeout=15 -o ServerAliveInterval=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" "PUBLISH_PENDING='$PUBLISH_PENDING' DRY_RUN='$DRY_RUN' bash -s" <<'REMOTE'
+          scp_retry "$BASE/telegram_releases_sync.py" "${SSH_USER}@${SSH_HOST}:/tmp/telegram_releases_sync.py"
+          scp_retry "$BASE/telegram_known_posts.json" "${SSH_USER}@${SSH_HOST}:/tmp/telegram_known_posts.json"
+          scp_retry /tmp/tg_pages.json "${SSH_USER}@${SSH_HOST}:/tmp/tg_pages.json"
+          cat > /tmp/remote_sync.sh <<'REMOTE'
           set -euo pipefail
           API=ritro1-api-1
           docker cp /tmp/telegram_releases_sync.py "$API:/tmp/telegram_releases_sync.py" >/dev/null
           docker cp /tmp/telegram_known_posts.json "$API:/tmp/telegram_known_posts.json" >/dev/null
           docker cp /tmp/tg_pages.json "$API:/tmp/tg_pages.json" >/dev/null
           FLAGS="--input /tmp/tg_pages.json"
-          if [ "$PUBLISH_PENDING" = "1" ]; then FLAGS="$FLAGS --publish-pending"; fi
-          if [ "$DRY_RUN" = "1" ]; then FLAGS="$FLAGS --dry-run"; fi
+          if [ "${PUBLISH_PENDING:-1}" = "1" ]; then FLAGS="$FLAGS --publish-pending"; fi
+          if [ "${DRY_RUN:-0}" = "1" ]; then FLAGS="$FLAGS --dry-run"; fi
           docker exec -w /app "$API" python /tmp/telegram_releases_sync.py $FLAGS > /tmp/tg_summary.json
+          docker exec "$API" cat /tmp/tg_summary.json
           REMOTE
-          ssh -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" "docker exec ritro1-api-1 cat /tmp/tg_summary.json" > /tmp/tg_summary.json
+          ssh_script_retry /tmp/remote_sync.sh "PUBLISH_PENDING='$PUBLISH_PENDING' DRY_RUN='$DRY_RUN' bash -s" > /tmp/tg_summary.json
           echo "=== sync summary ==="
           cat /tmp/tg_summary.json
 
@@ -92,27 +108,49 @@ jobs:
           SSH_HOST: ${{ secrets.SSH_HOST }}
         run: |
           set -euo pipefail
-          scp -q -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 Bot/scripts/export_site_library.py "${SSH_USER}@${SSH_HOST}:/tmp/export_site_library.py"
-          ssh -o ConnectTimeout=15 -o ServerAliveInterval=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" bash -s <<'REMOTE'
+          scp_retry() {
+            for attempt in 1 2 3; do
+              if timeout 180 scp -q -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "$@"; then return 0; fi
+              echo "scp attempt $attempt failed; retrying in 5s"; sleep 5
+            done
+            return 1
+          }
+          ssh_script_retry() {
+            local script="$1"; shift
+            for attempt in 1 2 3; do
+              if timeout 600 ssh -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "$SSH_USER@$SSH_HOST" "$@" < "$script"; then return 0; fi
+              echo "ssh attempt $attempt failed; retrying in 5s"; sleep 5
+            done
+            return 1
+          }
+          scp_retry Bot/scripts/export_site_library.py "${SSH_USER}@${SSH_HOST}:/tmp/export_site_library.py"
+          cat > /tmp/remote_export.sh <<'REMOTE'
           set -euo pipefail
           API=ritro1-api-1
           docker cp /tmp/export_site_library.py "$API:/tmp/export_site_library.py" >/dev/null
           docker exec -w /app "$API" python /tmp/export_site_library.py --kinds localization --out /tmp/bot_listings.json
           REMOTE
+          ssh_script_retry /tmp/remote_export.sh 'bash -s'
           mkdir -p Bot/data
-          ssh -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" "docker exec ritro1-api-1 cat /tmp/bot_listings.json" > /tmp/bot_listings.json
+          for attempt in 1 2 3; do
+            if timeout 120 ssh -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" "docker exec ritro1-api-1 cat /tmp/bot_listings.json" > /tmp/bot_listings.json; then break; fi
+            echo "fetch attempt $attempt failed; retrying in 5s"; sleep 5
+          done
           python - <<'PY'
           import json
           data = json.load(open('/tmp/bot_listings.json', encoding='utf-8'))
           items = data.get('items') or []
           print(f"exported listings from site DB: {len(items)}")
           for it in items[:8]:
-              print(' -', it.get('title'), '->', it.get('post_url') or it.get('url'))
+              print(' -', it.get('title'), '->', it.get('post_url'), '| cover:', it.get('cover'))
           if len(items) < 1:
               raise SystemExit('empty bot listings export')
           bad = [it.get('post_url', '') for it in items if 'Archatechfarsisaz' in (it.get('post_url') or '')]
           if bad:
               raise SystemExit(f'bad Archatech link in export: {bad[:3]}')
+          missing = [it.get('title') for it in items if not (it.get('post_url') or '').startswith('http') or not (it.get('cover') or '').startswith('http')]
+          if missing:
+              raise SystemExit(f'listing without direct link/cover: {missing[:3]}')
           with open('Bot/data/rit_bot_site_library.json', 'w', encoding='utf-8') as fh:
               json.dump(data, fh, ensure_ascii=False, indent=1)
           PY

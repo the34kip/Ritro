@@ -13,6 +13,7 @@ plain Persian sentence saying why it was refused.
 from __future__ import annotations
 
 import hashlib
+import os
 import re
 from uuid import uuid4
 
@@ -40,6 +41,8 @@ async def upload_submission_file(request: Request, file: UploadFile = File(...),
     original = upload_scan.normalize_name(file.filename or "file")
     extension = upload_scan.extension_of(original)
     safe_ext = extension if re.fullmatch(r"\.[a-z0-9]{1,10}", extension) else ""
+    if extension == ".exe":
+        raise field_error("file", "فایل اجرایی exe قبول نمی‌شه؛ بسته‌بندی zip بدون exe بفرست.")
     stored_name = f"{uuid4().hex}{safe_ext}"
     qdir = upload_scan.quarantine_dir()
     try:
@@ -82,6 +85,19 @@ async def upload_submission_file(request: Request, file: UploadFile = File(...),
     sha256 = digest.hexdigest()
     result = upload_scan.scan_file(target, original_name=original, max_bytes=cap)
     verdict = result["verdict"]
+    # Fail closed: a structural-only "clean" verdict is not enough for a public release.
+    # An antivirus answer (ClamAV on the host or the VirusTotal hash lookup) must exist.
+    require_av = os.getenv("UPLOAD_REQUIRE_AV", "1").strip().lower() not in {"0", "false", "no", "off"}
+    antivirus = result.get("antivirus") or {}
+    av_answered = bool((antivirus.get("clamav") or {}).get("available")
+                       or (antivirus.get("virustotal") or {}).get("available"))
+    if verdict == upload_scan.VERDICT_CLEAN and require_av and not av_answered:
+        verdict = upload_scan.VERDICT_SUSPICIOUS
+        reasons = list(result.get("reasons") or [])
+        reasons.append({"code": "antivirus_unavailable",
+                        "message": "اسکن آنتی ویروس روی سرور فعال نیست؛ فایل تا فعال شدن اسکن قبول نمی‌شه.",
+                        "count": 1, "details": []})
+        result = {**result, "verdict": verdict, "reasons": reasons}
     row = SubmissionUpload(
         user_id=user.id,
         original_name=original[:255],

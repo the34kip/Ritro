@@ -64,8 +64,9 @@
     if (browser && focusedSearch) {
       queueMicrotask(() => {
         const input = document.querySelector<HTMLInputElement>('.filter-q, .header-search input');
+        const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
         input?.focus();
-        input?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        input?.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
       });
     }
   });
@@ -88,7 +89,7 @@
          aria-label={labelOf(item)} title={labelOf(item)}
          aria-current={isActive(item.href) ? 'page' : undefined}>
         <span class="dock-ico">
-          <img decoding="async" class="px-icon" src={`/assets/icons/pixel/${item.pixel}.png`} width="20" height="20" alt="" aria-hidden="true" style="image-rendering:pixelated" />
+          <img decoding="async" class="px-icon" src={`/assets/icons/pixel/${item.pixel}.png`} width="20" height="20" alt="" aria-hidden="true" />
         </span>
         <span class="dock-label" aria-hidden="true">{labelOf(item)}</span>
       </a>
@@ -97,7 +98,7 @@
             aria-label={locale === 'en' ? 'More sections' : 'بخش‌های بیشتر'} title={locale === 'en' ? 'More' : 'بیشتر'}
             aria-expanded={moreOpen} aria-controls="dock-more" onclick={() => (moreOpen = !moreOpen)}>
       <span class="dock-ico">
-        <img decoding="async" class="px-icon" src="/assets/icons/pixel/more.png" width="20" height="20" alt="" aria-hidden="true" style="image-rendering:pixelated" />
+        <img decoding="async" class="px-icon" src="/assets/icons/pixel/more.png" width="20" height="20" alt="" aria-hidden="true" />
       </span>
       <span class="dock-label" aria-hidden="true">{locale === 'en' ? 'More' : 'بیشتر'}</span>
     </button>
@@ -108,7 +109,7 @@
       {#each moreItems as item (item.key)}
         <a class="dock-more-row" role="menuitem" href={item.href} class:is-active={isActive(item.href)}
            onclick={() => (moreOpen = false)}>
-          <img decoding="async" class="px-icon" src={`/assets/icons/pixel/${item.pixel}.png`} width="18" height="18" alt="" aria-hidden="true" style="image-rendering:pixelated" />
+          <img decoding="async" class="px-icon" src={`/assets/icons/pixel/${item.pixel}.png`} width="18" height="18" alt="" aria-hidden="true" />
           <span>{labelOf(item)}</span>
         </a>
       {/each}

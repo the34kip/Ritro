@@ -24,7 +24,7 @@ jobs:
         run: |
           git config user.name "pally-bot"
           git config user.email "pally@ritrohub.ir"
-          git add Bot/src/bot.rs Bot/scripts/export_site_library.py Bot/scripts/test_export_visibility.py .github/workflows/bot.yml
+          git add Bot/src/bot.rs Bot/scripts/export_site_library.py Bot/scripts/test_export_visibility.py
           git diff --cached --quiet || git commit -m "fix(bot): search Telegram channels live on library miss, export bot-only localizations"
           git pull --rebase origin main || true
           git push origin HEAD:main

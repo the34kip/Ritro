@@ -1,0 +1,30 @@
+name: bot-aliases
+
+on:
+  push:
+    paths:
+      - ops/bot_aliases.py
+      - .github/workflows/bot-aliases.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Apply alias table patch
+        run: python3 ops/bot_aliases.py
+
+      - name: Commit
+        run: |
+          git config user.name "pally-bot"
+          git config user.email "pally@ritrohub.ir"
+          git add Bot/src/text.rs Bot/src/archive.rs Bot/src/bot.rs
+          git diff --cached --quiet || git commit -m "fix(bot): shared alias table, miss log, size format"
+          git pull --rebase origin main || true
+          git push origin HEAD:main

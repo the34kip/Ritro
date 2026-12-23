@@ -1,0 +1,432 @@
+/*
+ * RITRO DESIGN SYSTEM — R1
+ * Consolidated site stylesheet entry point.
+ *
+ * This file intentionally composes the existing, audited page/component styles
+ * in their original cascade order. It replaces the eight stylesheet imports in
+ * +layout.svelte with one import, while retaining the legacy source files as
+ * dependencies until the later, reference-checked cleanup phase.
+ *
+ * card-hover.css is deliberately omitted: the hover contract below lives in
+ * this file (whole card grows 1.045 and tilts 1.2deg around center in ~190ms;
+ * inner images/videos never scale, blur or dim).
+ */
+
+/* Existing base and page/component styling, preserved in cascade order. */
+@import './app.css';
+@import './glass-dusk.css';
+@import './glass-dusk-2.css';
+@import './glass-dusk-3.css';
+@import './glass-dusk-4.css';
+@import './glass-dusk-5.css';
+@import './glass-dusk-6.css';
+
+/* -------------------------------------------------------------------------
+   R1 canonical tokens
+   ------------------------------------------------------------------------- */
+:root {
+  color-scheme: dark;
+
+  --c-bg: #000000;
+  --c-surface: #0b0b0b;
+  --c-surface-2: #121212;
+  --c-hover: #1c1c1c;
+  --c-line: #1a1a1a;
+  --c-field-line: #2a2a2a;
+  --c-ink: #ffffff;
+  --c-text: #c9c9c9;
+  --c-text-muted: #9a9a9a;
+  --c-text-dim: #666666;
+  --c-accent: #eaeaea;
+  --c-accent-ink: #000000;
+
+  --radius: 0px;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+
+  --content: 1240px;
+  --gutter: clamp(14px, 3.4vw, 32px);
+  --header-h: 56px;
+  --dock-space: 88px;
+  --tap: 40px;
+
+  --dur-press: 90ms;
+  --dur-fast: 120ms;
+  --dur-hover: 150ms;
+  --dur-move: 180ms;
+  --dur-reveal: 220ms;
+  --dur-shine: 260ms;
+  --ease-out: cubic-bezier(.22, .61, .36, 1);
+  --ease-standard: cubic-bezier(.4, 0, .2, 1);
+}
+
+/* Resolve the live admin/cover accent on the actual site root, not on :root. */
+.site-shell,
+.bare-shell {
+  --c-accent: var(--accent, #eaeaea);
+  --c-accent-ink: var(--accent-ink, #000000);
+}
+
+/* -------------------------------------------------------------------------
+   Matte header — 56px, no blur, no scroll glass, no animated hairline.
+   ------------------------------------------------------------------------- */
+.site-header,
+.site-header.is-scrolled {
+  min-height: var(--header-h);
+  background: var(--c-bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: none;
+}
+
+.site-header:after {
+  display: none;
+  content: none;
+}
+
+.header-inner {
+  min-height: var(--header-h);
+}
+
+/* -------------------------------------------------------------------------
+   Desktop dock — 64px rail, 44px tiles, 14px edge offset.
+   Keep the existing markup and navigation behavior unchanged.
+   ------------------------------------------------------------------------- */
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    --dock-space: 88px;
+  }
+
+  .site-shell main {
+    padding-left: var(--dock-space);
+  }
+
+  .site-shell > .dock {
+    left: 14px;
+    right: auto;
+    top: 50%;
+    bottom: auto;
+    width: 64px;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    transform: translateY(-50%);
+    background: transparent;
+    border: 0;
+  }
+
+  .site-shell .dock-list {
+    width: 64px;
+    height: auto;
+    min-height: 0;
+    padding: 12px 10px;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    background: var(--c-surface);
+  }
+
+  .site-shell .dock-tile {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    gap: 3px;
+    background: var(--c-surface-2);
+    color: var(--c-text);
+    border: 0;
+    transition: background-color var(--dur-hover) var(--ease-standard),
+                color var(--dur-hover) var(--ease-standard),
+                opacity var(--dur-hover) var(--ease-standard);
+  }
+
+  .site-shell .dock-tile:hover {
+    background: var(--c-hover);
+    color: var(--c-ink);
+    transform: none;
+  }
+
+  .site-shell .dock-tile.is-active,
+  .site-shell .dock-tile.is-active:hover {
+    background: var(--c-accent);
+    color: var(--c-accent-ink);
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Mobile dock — preserve the existing bottom navigation and safe-area logic.
+   ------------------------------------------------------------------------- */
+@media (hover: none) and (pointer: coarse) {
+  :root {
+    --tap: 56px;
+    --header-h: 56px;
+    --dock-h: 68px;
+    --dock-gap: 12px;
+    --gutter: 14px;
+    --s1: 6px;
+    --s2: 12px;
+    --s3: 18px;
+    --s4: 24px;
+    --s5: 32px;
+    --s6: 40px;
+    --s7: 56px;
+  }
+
+  .site-shell > .dock {
+    left: 10px;
+    right: 10px;
+    top: auto;
+    bottom: calc(var(--dock-gap) + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    height: auto;
+    min-height: 0;
+    display: block;
+    padding: 0;
+    transform: none;
+    background: var(--c-surface);
+    border: 0;
+  }
+
+  .site-shell .dock-list {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    padding: 5px;
+    gap: 4px;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: stretch;
+  }
+
+  .site-shell .dock-tile {
+    width: auto;
+    min-width: 0;
+    height: calc(var(--dock-h) - 10px);
+    min-height: 0;
+    flex: 1 1 0;
+    padding: 4px 2px;
+    gap: 3px;
+    transform: none;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Interaction contract (owner 2026-12-23 13:01-13:02):
+   - whole-card hover grows 1.045 and tilts 1.2deg around center in ~190ms ease
+   - only the card transforms: translate3d + will-change + hidden backface
+   - inner images/videos never scale, blur or dim on hover
+   - the hovered card lifts above its neighbours; tracks stay black and no
+     layout moves
+   - press feedback remains short and does not change layout
+   - visible keyboard focus is retained
+   ------------------------------------------------------------------------- */
+@media (hover: hover) {
+  .site-shell article.scard[class],
+  .site-shell article.ptile[class],
+  .site-shell article.lrow[class],
+  .site-shell .gd-cover-card[class],
+  .site-shell .swt[class],
+  .site-shell .store-kind-tile[class],
+  .site-shell .sfeat-card[class],
+  .site-shell .scat-tile[class],
+  .site-shell .collection-card[class] {
+    transform-origin: center center;
+    transition: transform 190ms ease,
+                background-color var(--dur-hover) var(--ease-standard),
+                color var(--dur-hover) var(--ease-standard),
+                opacity var(--dur-hover) var(--ease-standard);
+    will-change: transform;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .site-shell article.scard[class]:hover,
+  .site-shell article.ptile[class]:hover,
+  .site-shell article.lrow[class]:hover,
+  .site-shell .gd-cover-card[class]:hover,
+  .site-shell .swt[class]:hover,
+  .site-shell .store-kind-tile[class]:hover,
+  .site-shell .sfeat-card[class]:hover,
+  .site-shell .scat-tile[class]:hover,
+  .site-shell .collection-card[class]:hover {
+    transform: translate3d(0, 0, 0) scale(1.045) rotate(1.2deg);
+    position: relative;
+    z-index: 8;
+  }
+
+  /* black tracks, no reflow while a card grows */
+  .site-shell .srow-track,
+  .site-shell .tile-track,
+  .site-shell .related-track,
+  .site-shell .swgrid-grid,
+  .site-shell .sbigrow-grid,
+  .site-shell .scat-track {
+    background: #000;
+    overflow-anchor: none;
+  }
+}
+
+/* inner media never transforms inside a card (hover included) */
+.site-shell .scard img,
+.site-shell .scard video,
+.site-shell .ptile img,
+.site-shell .ptile video,
+.site-shell .lrow img,
+.site-shell .lrow video,
+.site-shell .gd-cover-card img,
+.site-shell .gd-cover-card video,
+.site-shell .swt img,
+.site-shell .swt video,
+.site-shell .store-kind-tile img,
+.site-shell .store-kind-tile video,
+.site-shell .sfeat-card img,
+.site-shell .sfeat-card video,
+.site-shell .scat-tile img,
+.site-shell .scat-tile video,
+.site-shell .collection-card img,
+.site-shell .collection-card video {
+  transform: none !important;
+  transition: none !important;
+}
+
+/* no hover dimming/brightening on card covers: keep each cover's base look */
+.site-shell .store-kind-tile:hover .store-kind-art > img {
+  transform: none !important;
+  filter: saturate(.88) brightness(.76);
+}
+.site-shell .swt:hover .swt-media > img {
+  transform: none !important;
+  filter: none;
+}
+.site-shell .sfeat-card:hover .sfeat-media > img {
+  transform: none !important;
+  filter: none;
+}
+.site-shell .scat-tile:hover .scat-media > img {
+  transform: none !important;
+  filter: brightness(.55) saturate(.9);
+}
+.site-shell .ptile:hover .ptile-media > img,
+.site-shell .lrow:hover .lrow-cover > img {
+  transform: none !important;
+}
+
+/* cover collage keeps its rotated base layout on hover: no zoom, no brighten */
+.site-shell .scat-tile:hover .collage-plane,
+.site-shell .store-kind-tile:hover .collage-plane,
+.site-shell .collection-card:hover .collage-plane {
+  transform: translate(-50%, -50%) rotate(-24deg);
+  transition: none;
+  filter: none;
+}
+
+.site-shell .btn,
+.site-shell .chip,
+.site-shell .tab,
+.site-shell .kind,
+.site-shell .tag,
+.site-shell .tag-chip,
+.site-shell .gallery-tab,
+.site-shell .dock-tile,
+.site-shell .dock-more-row {
+  transition-duration: var(--dur-hover);
+}
+
+.site-shell .btn:active {
+  transform: scale(.97);
+  transition-duration: var(--dur-press);
+}
+
+.site-shell .chip:active,
+.site-shell .tab:active,
+.site-shell .gallery-tab:active,
+.site-shell .tag:active,
+.site-shell .dock-tile:active {
+  transform: scale(.94);
+  transition-duration: var(--dur-press);
+}
+
+.site-shell :focus-visible,
+.bare-shell :focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+}
+
+/* -------------------------------------------------------------------------
+   Global shape and matte-surface guardrails.
+   Preserve image treatments, backgrounds, and role colours already in use.
+   ------------------------------------------------------------------------- */
+.site-shell *,
+.site-shell *::before,
+.site-shell *::after,
+.bare-shell *,
+.bare-shell *::before,
+.bare-shell *::after {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.site-shell *,
+.bare-shell * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .site-shell *,
+  .site-shell *::before,
+  .site-shell *::after,
+  .bare-shell *,
+  .bare-shell *::before,
+  .bare-shell *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .site-shell .btn:active,
+  .site-shell .chip:active,
+  .site-shell .tab:active,
+  .site-shell .gallery-tab:active,
+  .site-shell .tag:active,
+  .site-shell .dock-tile:active {
+    transform: none;
+  }
+
+  .site-shell article.scard[class],
+  .site-shell article.ptile[class],
+  .site-shell article.lrow[class],
+  .site-shell .gd-cover-card[class],
+  .site-shell .swt[class],
+  .site-shell .store-kind-tile[class],
+  .site-shell .sfeat-card[class],
+  .site-shell .scat-tile[class],
+  .site-shell .collection-card[class] {
+    transition: none;
+    will-change: auto;
+  }
+
+  .site-shell article.scard[class]:hover,
+  .site-shell article.ptile[class]:hover,
+  .site-shell article.lrow[class]:hover,
+  .site-shell .gd-cover-card[class]:hover,
+  .site-shell .swt[class]:hover,
+  .site-shell .store-kind-tile[class]:hover,
+  .site-shell .sfeat-card[class]:hover,
+  .site-shell .scat-tile[class]:hover,
+  .site-shell .collection-card[class]:hover {
+    transform: none;
+  }
+}

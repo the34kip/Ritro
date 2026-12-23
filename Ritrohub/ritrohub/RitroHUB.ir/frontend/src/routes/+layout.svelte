@@ -2,14 +2,7 @@
   import '@fontsource/pixelify-sans/400.css';
   import '@fontsource/pixelify-sans/500.css';
   import '@fontsource/pixelify-sans/600.css';
-  import '../app.css';
-  import '../card-hover.css';
-  import '../glass-dusk.css';
-  import '../glass-dusk-2.css';
-  import '../glass-dusk-3.css';
-  import '../glass-dusk-4.css';
-  import '../glass-dusk-5.css';
-  import '../glass-dusk-6.css';
+  import '../ritro-design-system-r1.css';
   import SiteHeader from '$lib/components/SiteHeader.svelte';
   import Dock from '$lib/components/Dock.svelte';
   import SiteFooter from '$lib/components/SiteFooter.svelte';

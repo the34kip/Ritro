@@ -374,6 +374,9 @@ def _payload(row: DownloadListing, *, include_private: bool = False, full: bool 
                 if isinstance(item, dict) else item
                 for item in public_editions
             ]
+        # Public Steam App ID: the listing page keys its Steam hero, logotype and
+        # Open Graph cover off it for every visitor, not only staff.
+        out["steam_appid"] = int(row.steam_appid) if getattr(row, "steam_appid", None) else None
         out.update({
             "body": row.body,
             "requirements_min": row.requirements_min,

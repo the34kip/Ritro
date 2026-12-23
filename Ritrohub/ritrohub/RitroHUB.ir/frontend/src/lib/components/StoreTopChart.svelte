@@ -70,6 +70,13 @@
   }
 
   const fa = (value: number) => Number(value || 0).toLocaleString(locale === 'en' ? 'en-US' : 'fa-IR');
+  // The 16:9 preview panel uses the game's Steam hero; the 2:3 thumb keeps the cover.
+  function wideImage(card: any): string {
+    const aid = String(card?.steam_appid ?? '').replace(/\D/g, '');
+    if (aid) return `https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/heroes/steam/${aid}.webp`;
+    const a = cardArt(card, locale);
+    return a.image || card.cover || '';
+  }
   const KIND_EN: Record<string, string> = {
     game: 'Game', featured: 'Featured', mod: 'Mod',
     localization: 'Persian localization', tool: 'Tool'
@@ -150,7 +157,7 @@
 
       {#if activeCard}
         {@const art = cardArt(activeCard, locale)}
-        {@const image = art.image || activeCard.cover || ''}
+        {@const image = wideImage(activeCard)}
         {@const activeTitle = displayTitle(activeCard.title)}
         {@const hasRating = Number(activeCard.rating_count ?? 0) > 0 && Number(activeCard.rating_avg ?? 0) > 0}
         <aside class="schart-preview" aria-live="polite">

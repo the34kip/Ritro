@@ -19,7 +19,6 @@
   import SteamRow from '$lib/components/SteamRow.svelte';
   import Seo from '$lib/components/Seo.svelte';
   import StoreCarousel from '$lib/components/StoreCarousel.svelte';
-  import StoreBoxShelf from '$lib/components/StoreBoxShelf.svelte';
   import StoreWideGrid from '$lib/components/StoreWideGrid.svelte';
   import StoreTopChart from '$lib/components/StoreTopChart.svelte';
   import StoreCategoryRow from '$lib/components/StoreCategoryRow.svelte';
@@ -130,8 +129,6 @@
     sendLink: 'Send the first link',
     allDownloads: 'All downloads',
     featuredTitle: 'Featured on Ritrohub',
-    shelfDealsTitle: 'Special picks',
-    shelfDealsSub: 'Ritrohub picks, free to download',
     forYouTitle: 'For you',
     topSellersTitle: 'Top sellers',
     catTitle: 'Browse by category',
@@ -170,8 +167,6 @@
     sendLink: 'فرم پشتیبانی',
     allDownloads: 'همهٔ دانلودها',
     featuredTitle: 'ویژه‌های ریتروهاب',
-    shelfDealsTitle: 'پیشنهادهای ویژه',
-    shelfDealsSub: 'منتخب ریتروهاب، رایگان برای دانلود',
     forYouTitle: 'برای تو',
     topSellersTitle: 'پرفروش‌ترین‌ها',
     catTitle: 'مرور بر اساس دسته‌بندی',
@@ -398,7 +393,6 @@
     ]).filter((card: any) => Boolean(card?.cover)).slice(0, 9)
   );
   // (b) Boxed shelf: the picks (3 wide tiles a page)
-  let shelfDeals = $derived((dealsRow ?? []).filter((card: any) => Boolean(card?.cover)).slice(0, 9));
   // (c) Wide tiles grid
   let forYouCards = $derived.by(() => {
     const rowByKey = new Map<string, any>();
@@ -601,6 +595,15 @@
   let heroLogoCandidates = $derived(featuredAppid ? [`${STEAM_IMG}/logos/steam/${featuredAppid}.png`, `${STEAM_IMG}/logos/steam/${featuredAppid}.webp`] : []);
   let heroLogoIdx = $state(0);
   let heroLogo = $derived(heroLogoCandidates[heroLogoIdx] || '');
+  // Share card art: the featured game's 2:3 Steam cover on jsDelivr (absolute).
+  let homeOgImage = $derived.by(() => {
+    const card: any = featuredCard;
+    const aid = String(card?.steam_appid ?? '').replace(/\D/g, '');
+    if (aid) return `${STEAM_IMG}/covers/steam/${aid}.webp`;
+    const cover = String(card?.cover || '');
+    return /^https:\/\//.test(cover) ? cover : '';
+  });
+  let homeOgSize = $derived(homeOgImage ? { width: 600, height: 900 } : null);
   let lastHeroKey = '';
   $effect(() => {
     if (lastHeroKey === featuredKey) return;
@@ -614,6 +617,8 @@
   title={txt.seoTitle}
   description={txt.seoDesc}
   path="/"
+  image={homeOgImage}
+  imageSize={homeOgSize}
   keywords="دانلود بازی, دانلود بازی کامپیوتر, دانلود فارسی‌ساز, دانلود ماد بازی, دانلود ابزار بازی, نسخه کامپیوتر, ریتروهاب"
   {locale}
   jsonld={[
@@ -711,11 +716,6 @@
   {#if featuredCarousel.length}
     <StoreCarousel items={featuredCarousel} title={txt.featuredTitle} eyebrow="FEATURED"
       moreHref="/downloads?sort=popular" moreLabel={txt.pagesMore} {locale} />
-  {/if}
-
-  {#if shelfDeals.length}
-    <StoreBoxShelf id="rh-picks" title={txt.shelfDealsTitle} subtitle={txt.shelfDealsSub}
-      items={shelfDeals} moreHref="/downloads?sort=rating" moreLabel={txt.pagesMore} {locale} />
   {/if}
 
   {#if forYouCards.length}

@@ -147,6 +147,42 @@
   }
   // What «کپی همهٔ لینک‌ها» copies: the open build's own parts, never another build's.
   let copyParts = $derived<any[]>(editions.length ? editionParts(openEdition) : (listing.download_parts ?? []));
+  // Downloads grouped per crack/edition name (FitGirl, ElAmigos, DODI, RUNE ...): each crack
+  // its own section with part count and total size, and the raw link hidden behind copy.
+  const CRACK_RE = /(fitgirl|elamigos|dodi|rune|codex|plaza|skidrow|reloaded|flt|tenoke|razor1911|goldberg|online-fix|empress|hoodlum|steam\s*backup|بکاپ\s*استیم)/i;
+  function crackGroupName(part: any): string {
+    const explicit = String(part?.crack ?? part?.edition_name ?? part?.group ?? '').trim();
+    if (explicit) return explicit;
+    const label = String(part?.label ?? '');
+    const m = label.match(CRACK_RE);
+    return m ? m[0].replace(/\s+/g, ' ').replace(/^./, (c) => c.toUpperCase()) : '';
+  }
+  function sizeMb(text: any): number {
+    const m = String(text ?? '').match(/([0-9]+(?:[.,][0-9]+)?)\s*(gb|gig|mb|mega|kb|k)/i);
+    if (!m) return 0;
+    const n = parseFloat(m[1].replace(',', '.'));
+    const u = m[2].toLowerCase();
+    if (u.startsWith('g')) return n * 1024;
+    if (u.startsWith('m')) return n;
+    return n / 1024;
+  }
+  function sizeText(mb: number): string {
+    if (!mb) return '';
+    if (mb >= 1024) return `${(mb / 1024).toFixed(mb >= 10240 ? 0 : 1)} GB`;
+    return `${Math.round(mb)} MB`;
+  }
+  let flatGroups = $derived.by(() => {
+    const list = (Array.isArray(parts) ? parts : []) as any[];
+    const out: { name: string; items: { part: any; index: number }[]; sizeMb: number }[] = [];
+    list.forEach((part, index) => {
+      const name = crackGroupName(part);
+      let g = out.find((x) => x.name.toLowerCase() === name.toLowerCase());
+      if (!g) { g = { name, items: [], sizeMb: 0 }; out.push(g); }
+      g.items.push({ part, index });
+      g.sizeMb += sizeMb(part.size);
+    });
+    return out;
+  });
   // Every part of every build of this listing, for the accordion's own count line.
   let totalParts = $derived(editions.reduce((sum: number, row: any) => sum + ((row.download_parts ?? []).length), 0));
   // The parts the download block draws: the chosen edition's own, and only its own. When
@@ -182,12 +218,12 @@
   let heroSrc = $derived(heroCandidates[heroIdx] || listing?.cover || '');
   let logoCandidates = $derived.by(() => {
     const out: string[] = [];
-    const fromListing = allImages.find((src) => /(^|\/)logo\.(png|webp)(\?|$)/i.test(String(src)) || /steamstatic.*\/logo\.png/i.test(String(src)));
-    if (fromListing) out.push(String(fromListing));
     if (steamAppid) {
       out.push(`${RITRO_IMG}/logos/steam/${steamAppid}.png`);
       out.push(`${RITRO_IMG}/logos/steam/${steamAppid}.webp`);
     }
+    const fromListing = allImages.find((src) => /(^|\/)logo\.(png|webp)(\?|$)/i.test(String(src)) || /steamstatic.*\/logo\.png/i.test(String(src)));
+    if (fromListing) out.push(String(fromListing));
     return Array.from(new Set(out));
   });
   let logoIdx = $state(0);
@@ -403,6 +439,14 @@
   // the page always names that card, even when an older payload left share_image empty,
   // instead of falling back to the raw cover (which is not 1200×630 and may be a webp).
   let shareCard = $derived(String(listing.share_image ?? '').trim() || shareImagePath(listing));
+  // Open Graph art: the game's 2:3 Steam cover on jsDelivr (absolute), never our own domain.
+  let coverIsJsd = $derived(/^https:\/\/cdn\.jsdelivr\.net\/gh\/the34kip\/ritro-images@/.test(String(listing?.cover ?? '')));
+  let ogImage = $derived.by(() => {
+    if (steamAppid) return `${RITRO_IMG}/covers/steam/${steamAppid}.webp`;
+    if (coverIsJsd) return String(listing.cover);
+    return shareCard;
+  });
+  let ogImageSize = $derived.by(() => (steamAppid || coverIsJsd) ? { width: 600, height: 900 } : { width: 1200, height: 630 });
   // Release 102: the head now carries the Persian search phrase («دانلود بازی … نسخه
   // کامپیوتر»، «دانلود ماد …»، «دانلود فارسی‌ساز …»), the real version/size/tags, and a
   // keywords line; all from the listing payload itself (see $lib/seo).
@@ -729,8 +773,8 @@
   title={headTitle}
   description={headDescription}
   path={listingPath}
-  image={shareCard}
-  imageSize={{ width: 1200, height: 630 }}
+  image={ogImage}
+  imageSize={ogImageSize}
   type="article"
   robots={listing.status === 'approved' ? '' : ROBOTS_NOINDEX}
   keywords={headKeywords}
@@ -1064,8 +1108,8 @@
                           {/if}
                         </div>
                         {#if part.url}
-                          <a class="part-url shine" href={part.url} target="_blank" rel="noopener noreferrer nofollow"
-                             onclick={() => countDownload(listing.slug, index + 1)} dir="ltr">{part.url}</a>
+                          <button class="part-copy shine" type="button" title={part.url} onclick={() => copyText(part.url, 'لینک کپی شد')}>
+                            <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/copy.png" width="14" height="14" alt="" aria-hidden="true" style="image-rendering:pixelated" />کپی لینک</button>
                         {/if}
                         <ReportBrokenLink slug={listing.slug} partIndex={index + 1} partLabel={part.label || `پارت ${index + 1}`} />
                       </li>
@@ -1095,28 +1139,42 @@
         {#if activeEdition.notes}<p class="muted small pre">{activeEdition.notes}</p>{/if}
       {/if}
       {#if parts.length}
-        <ol class="parts">
-          {#each parts as part, index}
-            <li>
-              <div class="part-main">
-                <span class="part-name"><span class="part-label">{part.label || `پارت ${index + 1}`}</span>{#if part.size}<span class="part-size">{part.size}</span>{/if}</span>
-                {#if part.hosted || !part.url}
-                  <button class="part-btn shine" class:primary={index === 0} type="button"
-                          onclick={() => startDownload(part, index, null)}
-                          disabled={downloadBusyKey === `0:${index}`}>دانلود</button>
-                {:else}
-                  <a class="part-btn shine" class:primary={index === 0} href={part.url} target="_blank" rel="noopener noreferrer nofollow"
-                     onclick={() => countDownload(listing.slug, index + 1)}>دانلود</a>
-                {/if}
-              </div>
-              {#if part.url}
-                <a class="part-url shine" href={part.url} target="_blank" rel="noopener noreferrer nofollow"
-                   onclick={() => countDownload(listing.slug, index + 1)} dir="ltr">{part.url}</a>
+        {#each flatGroups as group (group.name || 'all')}
+          <section class="crack-group">
+            <header class="crack-head">
+              <span class="crack-title" dir="auto">{group.name || 'لینک‌های دانلود'}</span>
+              <span class="crack-meta">{fa(group.items.length)} پارت{#if group.sizeMb} · {sizeText(group.sizeMb)}{/if}</span>
+              {#if group.items.length > 1}
+                <button class="part-copy crack-copy" type="button" onclick={() => copyText(group.items.map((x) => String(x.part?.url || '')).filter(Boolean).join('\n'), 'لینک‌های این بخش کپی شد')}>
+                  <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/copy.png" width="13" height="13" alt="" aria-hidden="true" style="image-rendering:pixelated" />کپی همه</button>
               {/if}
-              <ReportBrokenLink slug={listing.slug} partIndex={index + 1} partLabel={part.label || `پارت ${index + 1}`} />
-            </li>
-          {/each}
-        </ol>
+            </header>
+            <ol class="parts">
+              {#each group.items as row (row.index)}
+                {@const part = row.part}
+                {@const index = row.index}
+                <li>
+                  <div class="part-main">
+                    <span class="part-name"><span class="part-label">{part.label || `پارت ${index + 1}`}</span>{#if part.size}<span class="part-size">{part.size}</span>{/if}</span>
+                    {#if part.hosted || !part.url}
+                      <button class="part-btn shine" class:primary={index === 0} type="button"
+                              onclick={() => startDownload(part, index, null)}
+                              disabled={downloadBusyKey === `0:${index}`}>دانلود</button>
+                    {:else}
+                      <a class="part-btn shine" class:primary={index === 0} href={part.url} target="_blank" rel="noopener noreferrer nofollow"
+                         onclick={() => countDownload(listing.slug, index + 1)}>دانلود</a>
+                    {/if}
+                  </div>
+                  {#if part.url}
+                    <button class="part-copy shine" type="button" title={part.url} onclick={() => copyText(part.url, 'لینک کپی شد')}>
+                      <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/copy.png" width="13" height="13" alt="" aria-hidden="true" style="image-rendering:pixelated" />کپی لینک</button>
+                  {/if}
+                  <ReportBrokenLink slug={listing.slug} partIndex={index + 1} partLabel={part.label || `پارت ${index + 1}`} />
+                </li>
+              {/each}
+            </ol>
+          </section>
+        {/each}
       {:else if ownHosted}
         <div class="part-main">
           <span class="part-label">فایلی برای این مطلب بارگذاری نشده</span>
@@ -1829,6 +1887,13 @@ button.part-btn:disabled{opacity:.5;cursor:default}
 }
 .part-url:hover{color:var(--accent)}
 .parts li :global(.report) {grid-column:2}
+.part-copy{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 10px;background:var(--surface-3);color:var(--w-72);font-size:var(--fs-cap);white-space:nowrap;cursor:pointer}
+.part-copy:hover{color:var(--ink)}
+.crack-group{display:grid;gap:6px;margin:0 0 14px}
+.crack-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 10px;background:var(--surface-2);border:1px solid var(--gd-line,var(--line))}
+.crack-title{font-family:var(--face-title);font-weight:800;font-size:var(--fs-h3);color:var(--ink)}
+.crack-meta{font-size:var(--fs-cap);color:var(--w-56)}
+.crack-copy{margin-inline-start:auto}
 .item-report{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;margin-top:var(--s3);padding-top:var(--s3);border-top:0}
 .full-form{font-size:var(--fs-cap);color:var(--w-38);border-bottom:0}
 .full-form:hover{color:var(--w-80)}

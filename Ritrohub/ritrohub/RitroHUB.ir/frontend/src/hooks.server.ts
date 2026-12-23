@@ -17,7 +17,7 @@ import { apiBase } from '$lib/server/apiBase';
  */
 const MAINT_COOKIE = 'ritro_maint';
 const MAINT_QUERY = 'maint_key';
-const OPEN_PREFIXES = ['/_app/', '/app/', '/assets/', '/favicon', '/manifest.webmanifest', '/sw.js', '/offline.html', '/robots.txt', '/auth'];
+const OPEN_PREFIXES = ['/_app/', '/app/', '/assets/', '/favicon', '/manifest.webmanifest', '/sw.js', '/offline.html', '/robots.txt', '/auth', '/share/'];
 
 function isOpenPath(pathname: string): boolean {
   return OPEN_PREFIXES.some((prefix) => pathname.startsWith(prefix));
@@ -147,6 +147,13 @@ export const handle: Handle = async ({ event, resolve }) => {
     // opens the site while maintenance is on.
     const status = await fetchMaintenanceStatus(event.url, event.request);
     if (status && status.maintenance) {
+      // Link-preview crawlers (Telegram, X/Twitter, Facebook, Discord, Slack, WhatsApp,
+      // LinkedIn) read the page HTML so shared listing links show their Open Graph card,
+      // even while maintenance hides the site from people.
+      const ua = event.request.headers.get('user-agent') || '';
+      if (/(TelegramBot|Twitterbot|facebookexternalhit|Discordbot|Slackbot|LinkedInBot|WhatsApp|Embedly|SkypePreview|Pinterest|redditbot|Bluesky)/i.test(ua)) {
+        return resolve(event);
+      }
       const keyParam = searchParams.get(MAINT_QUERY);
       if (keyParam && status.bypass) {
         // A valid bypass link: remember it in a cookie, then go to the clean address.

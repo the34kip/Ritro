@@ -27,10 +27,21 @@
     size?: 'sm' | 'md' | 'lg';
   } = $props();
 
+  const RITRO_IMG = 'https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main';
   let broken = $state(false);
   let href = $derived(listingPath(card));
   let art = $derived(cardArt(card, locale));
-  let image = $derived(art.image || card.cover || '');
+  let appid = $derived(String((card as any)?.steam_appid ?? (card as any)?.steam?.appid ?? '').replace(/\D/g, ''));
+  // Wide 16:9 tiles show the game's landscape Steam hero; portrait covers stay 2:3.
+  let imageCandidates = $derived.by(() => {
+    const out: string[] = [];
+    if (appid) out.push(`${RITRO_IMG}/heroes/steam/${appid}.webp`);
+    const own = art.image || card.cover || '';
+    if (own && !out.includes(own)) out.push(own);
+    return out;
+  });
+  let imageIdx = $state(0);
+  let image = $derived(imageCandidates[imageIdx] || '');
   let coverOk = $derived(Boolean(image) && !broken);
   let adultHidden = $derived(adultBlurred(card.is_adult, image));
   let title = $derived(displayTitle(card.title));
@@ -55,7 +66,7 @@
   <span class="swt-media" class:has-overlay={art.overlay}>
     {#if coverOk}
       <img class:adult-blur={adultHidden} src={image} alt="" loading={index < 2 ? 'eager' : 'lazy'}
-           decoding="async" onerror={() => (broken = true)} />
+           decoding="async" onerror={() => { if (imageIdx < imageCandidates.length - 1) imageIdx += 1; else broken = true; }} />
     {:else}
       <span class="swt-letter">{initialFor(card.title)}</span>
     {/if}

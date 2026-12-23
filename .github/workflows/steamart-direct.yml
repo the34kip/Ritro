@@ -1,0 +1,41 @@
+name: steamart-direct
+on:
+  workflow_dispatch:
+    inputs:
+      appids:
+        description: "comma appids (blank = default set)"
+        required: false
+        default: ""
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode scripts
+        run: |
+          base64 -d .github/scripts/steamart_direct_runner.b64 | gunzip > /tmp/runner.py
+          base64 -d .github/scripts/steamart_direct_apply.b64 | gunzip > ops/steamart_db_apply.py
+          base64 -d .github/scripts/steamart_direct_patch.b64 | gunzip > /tmp/patch_frontend.py
+          python3 -m py_compile /tmp/runner.py ops/steamart_db_apply.py /tmp/patch_frontend.py
+      - name: Patch frontend to direct Steam CDN
+        run: python3 /tmp/patch_frontend.py
+      - name: Install deps
+        run: pip install --quiet requests
+      - name: Collect direct Steam art URLs
+        env:
+          APPIDS: ${{ inputs.appids }}
+        run: python3 /tmp/runner.py "$APPIDS"
+      - name: Commit frontend + manifest + db script
+        run: |
+          set -e
+          git config user.name pally-sync
+          git config user.email pally-sync@users.noreply.github.com
+          git add Ritrohub/ritrohub ops/steamart_direct.json ops/steamart_db_apply.py
+          git commit -m "feat(steamart): direct Steam CDN URLs for all art slots + manifest" || exit 0
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin main || true
+            git push origin HEAD:main && break || sleep 3
+          done

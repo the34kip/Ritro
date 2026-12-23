@@ -209,7 +209,7 @@ impl App {
         let u = js(v.get("url")).trim().to_string();
         let base = self.cfg.site_base.trim_end_matches('/');
         if u.starts_with("http://") || u.starts_with("https://") {
-            let rest = u.split("://", 1).nth(1).unwrap_or("");
+            let rest = u.split("://").nth(1).unwrap_or("");
             let has_path = rest.split('/').nth(1).map(|p| !p.is_empty()).unwrap_or(false);
             if has_path { return u; }
         }

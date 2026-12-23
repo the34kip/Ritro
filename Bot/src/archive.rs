@@ -91,6 +91,47 @@ fn re_promo_title() -> &'static Regex {
     R.get_or_init(|| Regex::new(r"فهرست|لیست|آرشیو|ارشیو|تریلر|تیزر|اطلاعیه|اخبار|تبلیغ|آموزش|قرعه|نظرسنجی|پیش\s*نمایش").unwrap())
 }
 
+fn re_news_hard() -> &'static Regex {
+    static R: OnceLock<Regex> = OnceLock::new();
+    R.get_or_init(|| Regex::new(r"(?i)تفاوت|تأثیر|تاثیر|بررسی|دلیل|اخبار|خبرگزاری|تریلر|تیزر|مقایسه|بهترین|بدترین|بنچمارک|benchmark|dlss|fsr|ray\s*tracing|ری\s*تریسینگ|گیم\s*پلی|گیم‌پلی|تغییرات").unwrap())
+}
+fn re_news_soft() -> &'static Regex {
+    static R: OnceLock<Regex> = OnceLock::new();
+    R.get_or_init(|| Regex::new(r"(?i)حجم|تبدیل|نظرسنجی").unwrap())
+}
+fn re_download() -> &'static Regex {
+    static R: OnceLock<Regex> = OnceLock::new();
+    R.get_or_init(|| Regex::new(r"(?i)دانلود|فایل|لینک|نسخه|\.(?:rar|zip|7z|part\d)|پیوست|دریافت").unwrap())
+}
+
+/// پست خبری یا تحلیلی (تفاوت، بررسی، DLSS…) فارسی‌ساز قابل دانلود نیست.
+pub fn is_noise_post(title: &str, full: &str, has_file: bool) -> bool {
+    if re_news_hard().is_match(title) || re_news_hard().is_match(full) {
+        return true;
+    }
+    if has_file || re_download().is_match(full) {
+        return false;
+    }
+    re_news_soft().is_match(full) || re_news_soft().is_match(title)
+}
+
+/// عنوان پست باید خودِ بازی را صدا بزند، نه یک اشاره در وسط متن.
+pub fn title_matches(needle: &str, title: &str, game: &str) -> bool {
+    let hay = normalize(&format!("{} {}", title, game));
+    let tokens: Vec<&str> = needle
+        .split_whitespace()
+        .filter(|w| w.chars().count() >= 2)
+        .collect();
+    if tokens.is_empty() {
+        return true;
+    }
+    let hits = tokens.iter().filter(|t| hay.contains(**t)).count();
+    if tokens.len() == 1 {
+        return hits == 1 || similarity(needle, &hay) >= 0.75;
+    }
+    hits * 2 >= tokens.len()
+}
+
 fn re_size() -> &'static Regex {
     static R: OnceLock<Regex> = OnceLock::new();
     R.get_or_init(|| Regex::new(r"(?i)(\d+(?:[.,]\d+)?\s*(?:گیگابایت|مگابایت|گیگ|مگ|GB|MB))").unwrap())
@@ -281,17 +322,39 @@ fn score_posts(query: &str, channel: &str, posts: &[LivePost], limit: usize) -> 
     let mut scored: Vec<(f64, bool, i64, LiveHit)> = Vec::new();
     for post in posts {
         if post.text.trim().is_empty() { continue; }
+        let title = post
+            .text
+            .lines()
+            .map(|l| l.trim())
+            .find(|l| !l.is_empty())
+            .unwrap_or("")
+            .to_string();
+        if is_noise_post(&title, &post.text, post.has_file) {
+            continue;
+        }
         let game = game_hint(&post.text);
-        let candidates = [game.clone(), post.text.clone()];
+        let candidates = [game.clone(), title.clone()];
         let mut score = best_score(&needle, &candidates);
         if !game.is_empty() {
             score = score.max(similarity(&needle, &game));
         }
-        if score < MATCH_THRESHOLD { continue; }
+        if score < MATCH_THRESHOLD {
+            continue;
+        }
+        if !title_matches(&needle, &title, &game) {
+            continue;
+        }
         let has_rel = has_localization_marker(&post.text);
-        if !has_rel && score < 0.85 { continue; }
-        if post.has_file { score += 0.03; }
-        if has_rel { score += 0.02; }
+        let download = post.has_file || re_download().is_match(&post.text);
+        if !has_rel && !download && score < 0.85 {
+            continue;
+        }
+        if download {
+            score += 0.12;
+        }
+        if has_rel {
+            score += 0.03;
+        }
         let hit = LiveHit {
             id: post.id,
             url: post.url.clone(),
@@ -483,6 +546,46 @@ mod tests {
         assert_eq!(hits.len(), 1);
         assert_eq!(hits[0].url, "https://t.me/Archatech_farsisaz/56");
         assert_eq!(hits[0].photo, "https://cdn4.telegram-cdn.org/file/a.jpg");
+    }
+
+    const NEWS_PAGE: &str = r#"
+<div class="tgme_widget_message_wrap"><div class="tgme_widget_message" data-post="FarsiSazWorld/900">
+<div class="tgme_widget_message_text js-message_text">GTA V؛ تفاوت حجم نسخه‌ها و تاثیر DLSS روی کارت‌های قدیمی</div>
+</div></div>
+"#;
+
+    const DL_PAGE: &str = r#"
+<div class="tgme_widget_message_wrap"><div class="tgme_widget_message" data-post="FarsiSazWorld/901">
+<div class="tgme_widget_message_text js-message_text">فارسی ساز GTA V<br>نسخه 1.2 — حجم 6.5 GB<br>لینک دانلود: https://t.me/FarsiSazWorld/901</div>
+</div></div>
+"#;
+
+    #[test]
+    fn news_posts_are_not_answers() {
+        let posts = parse_posts(NEWS_PAGE, "FarsiSazWorld");
+        assert_eq!(posts.len(), 1);
+        let hits = score_posts("GTA V", "FarsiSazWorld", &posts, 5);
+        assert!(hits.is_empty(), "news post must not be a result");
+        assert!(is_noise_post("تفاوت حجم نسخه‌ها", "تفاوت حجم نسخه‌ها", false));
+        assert!(is_noise_post("بررسی فارسی ساز GTA V", "بررسی کامل", false));
+        assert!(!is_noise_post("فارسی ساز GTA V", "نسخه 1.2 فایل", false));
+    }
+
+    #[test]
+    fn download_post_beats_plain_mention() {
+        let posts = parse_posts(DL_PAGE, "FarsiSazWorld");
+        assert_eq!(posts.len(), 1);
+        let hits = score_posts("gta v", "FarsiSazWorld", &posts, 5);
+        assert_eq!(hits.len(), 1);
+        assert_eq!(hits[0].url, "https://t.me/FarsiSazWorld/901");
+        assert!(hits[0].size.starts_with("6.5"));
+    }
+
+    #[test]
+    fn body_mention_is_not_a_title_match() {
+        assert!(!title_matches("gta v", "اخبار هفته: راکستار و gta", "اخبار هفته"));
+        assert!(title_matches("gta v", "فارسی ساز gta v", "gta v"));
+        assert!(title_matches("هالو نایت", "فارسی ساز hollow knight", "hollow knight"));
     }
 
     #[test]

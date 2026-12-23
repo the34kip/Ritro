@@ -126,6 +126,26 @@ impl App {
         let mut guard = self.insights.lock().unwrap();
         let _ = guard.record(ev);
     }
+    fn offset_path(cfg: &Config) -> std::path::PathBuf {
+        cfg.data_dir().join("telegram_offset.json")
+    }
+
+    fn load_offset(cfg: &Config) -> i64 {
+        offset_from_json(&fs::read_to_string(Self::offset_path(cfg)).unwrap_or_default())
+    }
+
+    fn save_offset(cfg: &Config, offset: i64) {
+        if offset <= 0 {
+            return;
+        }
+        let dir = cfg.data_dir();
+        let _ = fs::create_dir_all(&dir);
+        let path = Self::offset_path(cfg);
+        if let Ok(text) = serde_json::to_string(&json!({ "offset": offset })) {
+            let _ = fs::write(path, text);
+        }
+    }
+
     fn counts_path(cfg: &Config) -> std::path::PathBuf {
         cfg.data_dir().join("chat_counts.json")
     }
@@ -336,6 +356,20 @@ impl App {
 }
 
 /// Fixes old Archatech channel links (t.me/Archatechfarsisaz/... -> t.me/Archatech_farsisaz/...).
+/// آخرین offset ذخیره‌شده؛ تا یک ری‌استارت، همان پیام‌ها دوباره جواب نگیرند.
+fn offset_from_json(raw: &str) -> i64 {
+    let text = raw.trim();
+    if text.is_empty() {
+        return 0;
+    }
+    let value: Value = serde_json::from_str(text).unwrap_or(Value::Null);
+    match value.get("offset") {
+        Some(Value::Number(n)) => n.as_i64().unwrap_or(0),
+        Some(Value::String(s)) => s.trim().parse().unwrap_or(0),
+        _ => 0,
+    }
+}
+
 pub fn fix_channel_handle(url: &str) -> String {
     let mut out = url.to_string();
     loop {
@@ -756,7 +790,8 @@ pub fn run_poll_loop(app: Arc<App>) {
     let _ = register_commands(&api);
     println!("[rit-bot] library: {} file(s) indexed", app.load_library(false));
     println!("[rit-bot] listings loaded: {}", app.synced(false).len());
-    let mut offset: i64 = 0;
+    let mut offset: i64 = load_offset(&app.cfg);
+    println!("[rit-bot] resuming from update offset {}", offset);
     let mut failures = 0usize;
     loop {
         let mut p: Vec<(String, String)> = vec![("timeout".into(), POLL.to_string()), ("allowed_updates".into(), "[\"message\"]".into())];
@@ -790,6 +825,7 @@ pub fn run_poll_loop(app: Arc<App>) {
                     std::thread::sleep(Duration::from_secs(wait));
                 }
             }
+            save_offset(&app.cfg, offset);
         }
     }
 }
@@ -818,6 +854,14 @@ mod tests {
             insights_file: String::new(),
             insights_off: true,
         }
+    }
+
+    #[test]
+    fn offset_roundtrips_through_json() {
+        assert_eq!(offset_from_json(""), 0);
+        assert_eq!(offset_from_json("not json"), 0);
+        assert_eq!(offset_from_json(&json!({"offset": 4242}).to_string()), 4242);
+        assert_eq!(offset_from_json(&json!({"offset": "77"}).to_string()), 77);
     }
 
     #[test]

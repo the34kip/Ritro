@@ -1,0 +1,51 @@
+name: fix-bg-tile
+on:
+  push:
+    paths:
+      - '.github/workflows/fix-bg-tile.yml'
+permissions:
+  contents: write
+concurrency:
+  group: fix-bg-tile
+  cancel-in-progress: false
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Assemble exact tile and verify sha256
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import base64, hashlib, zlib
+          parts = []
+          for p in sorted(Path('.github/tileparts').glob('part*')):
+              crc = p.name.split('_')[1].split('.')[0]
+              text = p.read_text().strip()
+              got = format(zlib.crc32(text.encode()) & 0xffffffff, '08x')
+              if got != crc:
+                  raise SystemExit('chunk crc mismatch %s got %s' % (p, got))
+              parts.append(text)
+          data = base64.b64decode(''.join(parts))
+          sha = hashlib.sha256(data).hexdigest()
+          want = '99558928f8fb2e2dbfca8d29d1baa8751e99d3dbcbb72ac8a59e2c86a281dede'
+          if sha != want or len(data) != 9351:
+              raise SystemExit('sha mismatch %s len %d' % (sha, len(data)))
+          for target in [
+              Path('Ritrohub/ritrohub/RitroHUB.ir/frontend/static/assets/brand/bg-tile.jpg'),
+              Path('Launcher/assets/brand/bg-tile.jpg'),
+          ]:
+              target.write_bytes(data)
+          print('tile written', sha, len(data))
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "pally"
+          git config user.email "pally@users.noreply.github.com"
+          git rm -rq .github/tileparts
+          git rm -q .github/workflows/fix-bg-tile.yml
+          git add -A
+          git commit -m "bg-tile: exact 512x512 new dark cat tile (sha256 verified)"
+          git push origin HEAD:main || (git pull --rebase origin main && git push origin HEAD:main)

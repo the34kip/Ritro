@@ -29,7 +29,7 @@
       fa: 'کاوش',
       en: 'Explore',
       items: [
-        { href: '/downloads', fa: 'دانلودها', en: 'Downloads' },
+        { href: '/downloads', fa: 'دانلود‌ها', en: 'Downloads' },
         { href: '/github', fa: 'پروژه‌های گیت‌هاب', en: 'GitHub projects' },
         { href: '/collections', fa: 'مجموعه‌ها', en: 'Collections' },
         { href: '/tags', fa: 'برچسب‌ها', en: 'Tags' },
@@ -122,7 +122,7 @@
 
     <div class="ft-brandrow">
       <div class="ft-brandpair">
-        <a class="footer-brand" href="/" aria-label="ریتروهاب">
+        <a class="footer-brand" href="/" aria-label={locale === 'en' ? 'RitroHub' : 'ریتروهاب'}>
           <picture>
             <source srcset="/assets/brand/ritrohub-cat.webp?v=4" type="image/webp" />
             <img class="footer-cat" src="/assets/brand/ritrohub-cat.png?v=4" alt="" width="512" height="512" loading="lazy" decoding="async" />
@@ -143,8 +143,8 @@
     </div>
 
     <div class="ft-legal">
-      <p class="copyright">© 2026 ریتروهاب. تمام حقوق محفوظ است.</p>
-      <p>همهٔ نام‌ها و نشان‌های تجاری متعلق به صاحبانشان است.</p>
+      <p class="copyright">{locale === 'en' ? '© 2026 RitroHub. All rights reserved.' : '© 2026 ریتروهاب. تمام حقوق محفوظ است.'}</p>
+      <p>{locale === 'en' ? 'All names and trademarks belong to their owners.' : 'همهٔ نام‌ها و نشان‌های تجاری متعلق به صاحبانشان است.'}</p>
     </div>
 
     <div class="ft-social">
@@ -152,10 +152,10 @@
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M21.9 4.3 19 19.1c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.5-.2L6.6 13.1l-4.4-1.4c-1-.3-1-1 .2-1.4l17.3-6.7c.8-.3 1.5.2 1.2 1z"/></svg>
       </a>
       <a class="social-bale" href={BALE_CHANNEL_URL} target="_blank" rel="noopener" title={BALE_CHANNEL_TITLE} aria-label={BALE_CHANNEL_TITLE}>
-        <img src="/assets/icons/pixel/bale.png" width="24" height="24" alt="" loading="lazy" decoding="async" style="image-rendering:pixelated" />
+        <img src="/assets/icons/pixel/bale.png" width="24" height="24" alt="" loading="lazy" decoding="async" />
       </a>
       <a class="social-bot" href={BOT_URL} target="_blank" rel="noopener noreferrer" title={locale === 'en' ? 'Ritro bot' : 'بات فارسی ساز یاب'} aria-label={locale === 'en' ? 'Ritro bot' : 'بات فارسی ساز یاب'}>
-        <img src="/assets/icons/pixel/bot.png" width="24" height="24" alt="" loading="lazy" decoding="async" style="image-rendering:pixelated" />
+        <img src="/assets/icons/pixel/bot.png" width="24" height="24" alt="" loading="lazy" decoding="async" />
       </a>
       {#if email}
         <a href="mailto:{email}" aria-label={locale === 'en' ? 'Email' : 'ایمیل'}>
@@ -180,8 +180,8 @@
 
     <div class="footer-sources">
       <div class="sources-head">
-        <h2>منابع</h2>
-        <p>لینک‌ها و مودها از این سایت‌ها میاد و هر مطلب هم منبع خودش رو نشون می‌ده</p>
+        <h2>{locale === 'en' ? 'Sources' : 'منابع'}</h2>
+        <p>{locale === 'en' ? 'Links and mods come from these sites, and every post shows its own source' : 'لینک‌ها و مودها از این سایت‌ها میاد و هر مطلب هم منبع خودش رو نشون می‌ده'}</p>
       </div>
       {#if active.length}
         <ul class="sources-list">
@@ -193,7 +193,7 @@
                   <span><bdi dir="auto">{source.name}</bdi></span>
                 </a>
               {:else}
-                <span class="source-plain" title="لینک این منبع هنوز ثبت نشده">
+                <span class="source-plain" title={locale === 'en' ? 'No link recorded for this source yet' : 'لینک این منبع هنوز ثبت نشده'}>
                   {#if source.logo}<img src={source.logo} alt="" loading="lazy" decoding="async" />{/if}
                   <span><bdi dir="auto">{source.name}</bdi></span>
                 </span>
@@ -202,7 +202,7 @@
           {/each}
         </ul>
       {:else}
-        <p class="sources-empty">هنوز منبعی ثبت نشده</p>
+        <p class="sources-empty">{locale === 'en' ? 'No sources added yet' : 'هنوز منبعی ثبت نشده'}</p>
       {/if}
     </div>
 

@@ -325,9 +325,11 @@ pub fn fix_channel_handle(url: &str) -> String {
     let mut out = url.to_string();
     loop {
         let lower = out.to_ascii_lowercase();
-        let pos = match lower.find("archatehfarsisaz") {
-            Some(p) => p,
-            None => break,
+        let (pos, token_len) = match (lower.find("archatehfarsisaz"), lower.find("archatechfarsisaz")) {
+            (Some(a), Some(b)) => if a <= b { (a, "archatehfarsisaz".len()) } else { (b, "archatechfarsisaz".len()) },
+            (Some(a), None) => (a, "archatehfarsisaz".len()),
+            (None, Some(b)) => (b, "archatechfarsisaz".len()),
+            (None, None) => break,
         };
         let prefix_start = match lower[..pos].rfind("t.me/") {
             Some(p) => Some(p + 5),
@@ -338,7 +340,7 @@ pub fn fix_channel_handle(url: &str) -> String {
             None => false,
         };
         if !inside_link { break; }
-        out.replace_range(pos..pos + "archatehfarsisaz".len(), "Archatech_farsisaz");
+        out.replace_range(pos..pos + token_len, "Archatech_farsisaz");
     }
     out
 }

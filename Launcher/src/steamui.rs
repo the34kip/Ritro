@@ -136,10 +136,11 @@ impl crate::App {
         p.image(self.icons.logo.id(), logo_rect, crate::uv(), Color32::WHITE);
 
         // Steam-style main tabs: store / library / community / profile.
-        let tabs: [(&str, Screen); 4] = [
+        let tabs: [(&str, Screen); 5] = [
             ("فروشگاه", Screen::Store),
             ("کتابخانه", Screen::LibraryHome),
             ("انجمن", Screen::Community),
+            ("دوستان", Screen::Friends),
             ("پروفایل", Screen::Profile),
         ];
         let mut tx = logo_rect.left() - 26.0;
@@ -215,11 +216,12 @@ impl crate::App {
             [pos2(dock.right(), dock.top()), pos2(dock.right(), dock.bottom())],
             Stroke::new(1.0, Color32::from_rgb(0x1a, 0x1a, 0x1a)),
         );
-        let tabs: [(&str, Screen, &'static str); 5] = [
+        let tabs: [(&str, Screen, &'static str); 6] = [
             ("کتابخانه", Screen::LibraryHome, "gamepad"),
             ("فروشگاه", Screen::Store, "home"),
             ("دانلودها", Screen::Library, "download"),
             ("انجمن", Screen::Community, "heart"),
+            ("دوستان", Screen::Friends, "link"),
             ("پروفایل", Screen::Profile, "user"),
         ];
         let mut y = dock.top() + 10.0;
@@ -912,11 +914,7 @@ impl crate::App {
         if button(ui, p, box_rect, b_acc, "نوشتن حساب شبیه‌ساز", None, BtnStyle::Ghost, pal, &self.icons, "gc_acc") {
             if let Some(it) = &inst {
                 let dir = PathBuf::from(&it.path);
-                let msg = gamecfg::apply_emulator_account(&dir, &self.gc.emulator_account);
-                self.gc_msg = match msg {
-                    Ok(m) => m,
-                    Err(e) => format!("خطا: {}", e),
-                };
+                self.gc_msg = self.apply_identity_to(&dir);
             } else {
                 self.gc_msg = "اول بازی را نصب یا در کتابخانه پیدا کن.".to_string();
             }
@@ -974,6 +972,29 @@ impl crate::App {
             if button(ui, p, box_rect, b_patch, plabel, Some("check"), if self.gc.patch_applied { BtnStyle::Primary } else { BtnStyle::Ghost }, pal, &self.icons, "gc_patch") {
                 self.gc.patch_applied = !self.gc.patch_applied;
                 gamecfg::save(&self.gc_key, &self.gc);
+            }
+            let b_rest = Rect::from_min_size(pos2(right - 12.0 - 110.0 - 10.0 - 150.0 - 10.0 - 210.0, iy), vec2(210.0, 30.0));
+            if button(ui, p, box_rect, b_rest, "بازگردانی سیو از گیت‌هاب", Some("download"), BtnStyle::Ghost, pal, &self.icons, "gc_savr") {
+                let repo = self.gc.saves_repo.clone();
+                let token = self.cfg.github_saves_token.clone();
+                let dir = if !self.gc.save_dir.trim().is_empty() {
+                    self.gc.save_dir.clone()
+                } else {
+                    it.path.clone()
+                };
+                let path = if self.gc.saves_path.trim().is_empty() { format!("saves/{}", self.gc_key) } else { self.gc.saves_path.clone() };
+                if repo.trim().is_empty() || token.trim().is_empty() {
+                    self.gc_msg = "مخزن و توکن گیت‌هاب را در تنظیمات مشخص کن.".to_string();
+                } else {
+                    self.gc_msg = "در حال برگرداندن سیوها از گیت‌هاب...".to_string();
+                    let tx = self.tx.clone();
+                    let ctx = self.ctx.clone();
+                    std::thread::spawn(move || {
+                        let res = gamecfg::github_restore_saves(Path::new(&dir), &repo, &token, &path);
+                        let _ = tx.send(crate::Msg::GithubSaves(res));
+                        ctx.request_repaint();
+                    });
+                }
             }
             iy += 38.0;
         } else {

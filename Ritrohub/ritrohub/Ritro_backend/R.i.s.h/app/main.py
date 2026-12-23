@@ -42,6 +42,7 @@ from app.api import (
     google,
     groups,
     import_mods,
+    launcher_social,
     link_import,
     maintenance as maintenance_api,
     media,
@@ -389,6 +390,10 @@ app.include_router(bot_sync.router)
 app.include_router(bot_files.router)
 app.include_router(backup_admin.router)
 app.include_router(pally_ops.router)
+try:
+    app.include_router(launcher_social.router)
+except Exception:  # optional launcher API must never break the site
+    pass
 
 
 @app.get("/api")

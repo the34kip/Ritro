@@ -6,6 +6,9 @@ mod api;
 mod covers;
 mod detect;
 mod download;
+mod friends_ui;
+mod social;
+mod voice;
 mod gamecfg;
 mod install;
 mod library;
@@ -519,6 +522,7 @@ enum Msg {
     Restore(Result<String, String>, String),
     AchScan(Vec<achievements::AchRow>),
     GithubSaves(Result<String, String>),
+    Social(friends_ui::SocialEvent),
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -531,6 +535,7 @@ enum Screen {
     Profile,
     Account,
     Settings,
+    Friends,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -628,6 +633,31 @@ struct App {
     gc: gamecfg::GameConfig,
     gc_key: String,
     gc_msg: String,
+    social: social::SocialState,
+    social_user_loaded: bool,
+    social_err: String,
+    social_poll_at: Instant,
+    social_inflight: bool,
+    social_add_code: String,
+    social_add_msg: String,
+    chat_with: i64,
+    chat_msgs: Vec<social::ChatMsg>,
+    chat_input: String,
+    chat_poll_at: Instant,
+    chat_inflight: bool,
+    party_code: String,
+    party_title: String,
+    party_members: Vec<social::SocialUser>,
+    party_poll_at: Instant,
+    party_join_input: String,
+    voice_room_input: String,
+    voice_on: bool,
+    voice_room: String,
+    voice_handle: Option<voice::VoiceHandle>,
+    voice_status: String,
+    presence_at: Instant,
+    avatar_url: String,
+    avatar_bytes: Option<Vec<u8>>,
 }
 
 impl App {
@@ -731,6 +761,31 @@ impl App {
             gc: gamecfg::GameConfig::default(),
             gc_key: String::new(),
             gc_msg: String::new(),
+            social: social::SocialState::default(),
+            social_user_loaded: false,
+            social_err: String::new(),
+            social_poll_at: Instant::now(),
+            social_inflight: false,
+            social_add_code: String::new(),
+            social_add_msg: String::new(),
+            chat_with: 0,
+            chat_msgs: Vec::new(),
+            chat_input: String::new(),
+            chat_poll_at: Instant::now(),
+            chat_inflight: false,
+            party_code: String::new(),
+            party_title: String::new(),
+            party_members: Vec::new(),
+            party_poll_at: Instant::now(),
+            party_join_input: String::new(),
+            voice_room_input: String::new(),
+            voice_on: false,
+            voice_room: String::new(),
+            voice_handle: None,
+            voice_status: String::new(),
+            presence_at: Instant::now(),
+            avatar_url: String::new(),
+            avatar_bytes: None,
         };
 
         // Restore paused downloads from the previous run (resume continues from .part file).
@@ -1636,6 +1691,12 @@ impl App {
         store::save_config(&self.cfg);
         self.rebuild_api();
         self.user = None;
+        self.social = social::SocialState::default();
+        self.chat_with = 0;
+        self.chat_msgs.clear();
+        self.party_code.clear();
+        self.party_members.clear();
+        self.stop_voice();
         self.say("از حساب خارج شدی.");
     }
 
@@ -2013,6 +2074,7 @@ impl App {
                     }
                     Err(e) => self.say(&format!("بازگردانی نشد: {}", e)),
                 },
+                Msg::Social(ev) => self.handle_social_event(ev),
             }
         }
 
@@ -2093,6 +2155,7 @@ impl App {
             }
             library::save_playtime(&self.playtime);
         }
+        self.tick_social();
         self.tick_installs();
     }
 
@@ -3570,10 +3633,25 @@ impl App {
     }
 
     fn launch_installed(&mut self, item: &store::InstalledItem) {
+        // v1.0.21: auto-apply a crack folder when the game still needs one, and
+        // write the signed-in Ritro profile (name, avatar, steam id) into Goldberg.
+        let game_dir = PathBuf::from(&item.path);
+        if game_dir.is_dir() {
+            let crack_n = gamecfg::auto_apply_crack(&game_dir);
+            if self.user.is_some() {
+                let msg = self.apply_identity_to(&game_dir);
+                if crack_n > 0 {
+                    self.say(&format!("{} فایل کرک خودکار اعمال شد و {}", crack_n, msg));
+                }
+            } else if crack_n > 0 {
+                self.say(&format!("{} فایل کرک خودکار اعمال شد.", crack_n));
+            }
+        }
         match library::find_launch_exe(&item.path, &item.file, &item.title) {
             Some(exe) => match library::launch(&exe, &item.title) {
                 Ok(run) => {
                     self.running.push(run);
+                    self.presence_at = Instant::now();
                     self.say(&format!("{} اجرا شد.", item.title));
                 }
                 Err(e) => self.say(&e),
@@ -4045,6 +4123,7 @@ impl eframe::App for App {
                     Screen::Profile => self.draw_profile(ui, content),
                     Screen::Account => self.draw_account(ui, content),
                     Screen::Settings => self.draw_settings(ui, content),
+                    Screen::Friends => self.draw_friends(ui, content),
                 }
                 if let Some((id, _slug)) = self.pending_open.take() {
                     self.open_detail(id);

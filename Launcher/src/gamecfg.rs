@@ -330,3 +330,187 @@ pub fn github_upload_saves(
     }
     Ok(format!("سیوها به {}/{} فرستاده شد.", repo, file_path))
 }
+
+
+// --- v1.0.21: Goldberg identity, saves restore, automatic crack apply ---------------
+
+/// Write the signed-in Ritro profile into Goldberg's steam_settings: account name,
+/// steam id, account id and avatar.png, so the game shows the user's Ritro identity.
+pub fn apply_goldberg_identity(
+    game_dir: &Path,
+    name: &str,
+    public_id: &str,
+    steam_id: &str,
+    avatar_png: Option<&[u8]>,
+) -> Result<String, String> {
+    let display = if name.trim().is_empty() { "RitroUser".to_string() } else { name.trim().to_string() };
+    if !game_dir.is_dir() {
+        return Err("پوشه بازی پیدا نشد.".to_string());
+    }
+    let settings = game_dir.join("steam_settings");
+    fs::create_dir_all(&settings).map_err(|e| format!("ساخت پوشه steam_settings ممکن نشد: {}", e))?;
+    fs::write(settings.join("account_name.txt"), display.as_bytes()).map_err(|e| e.to_string())?;
+    let pid = if public_id.trim().is_empty() { "1" } else { public_id.trim() };
+    let _ = fs::write(settings.join("account_id.txt"), pid.as_bytes());
+    let sid = if steam_id.trim().is_empty() { "76561197960265729" } else { steam_id.trim() };
+    let _ = fs::write(settings.join("user_steam_id.txt"), sid.as_bytes());
+    let mut wrote_avatar = false;
+    if let Some(bytes) = avatar_png {
+        if bytes.len() > 100 {
+            if let Ok(img) = image::load_from_memory(bytes) {
+                if img.save(settings.join("avatar.png")).is_ok() {
+                    wrote_avatar = true;
+                }
+            } else if fs::write(settings.join("avatar.png"), bytes).is_ok() {
+                wrote_avatar = true;
+            }
+        }
+    }
+    let _ = apply_emulator_account(game_dir, &display);
+    Ok(format!(
+        "نام «{}»{} برای شبیه‌ساز بازی نوشته شد.",
+        display,
+        if wrote_avatar { " و آواتار" } else { "" }
+    ))
+}
+
+fn base64_decode(input: &str) -> Result<Vec<u8>, String> {
+    let mut out = Vec::with_capacity(input.len() * 3 / 4);
+    let mut buf = 0u32;
+    let mut bits = 0u32;
+    for c in input.bytes() {
+        let val = match c {
+            b'A'..=b'Z' => (c - b'A') as u32,
+            b'a'..=b'z' => (c - b'a' + 26) as u32,
+            b'0'..=b'9' => (c - b'0' + 52) as u32,
+            b'+' | b'-' => 62,
+            b'/' | b'_' => 63,
+            b'=' => break,
+            _ => continue,
+        };
+        buf = (buf << 6) | val;
+        bits += 6;
+        if bits >= 8 {
+            bits -= 8;
+            out.push(((buf >> bits) & 0xff) as u8);
+        }
+    }
+    Ok(out)
+}
+
+/// Download `<saves_path>/saves.zip` from the GitHub saves repo and unpack it into dir.
+pub fn github_restore_saves(dir: &Path, repo: &str, token: &str, path_in_repo: &str) -> Result<String, String> {
+    use std::io::Read;
+    let repo = repo.trim().trim_start_matches("https://github.com/").trim_end_matches('/');
+    let token = token.trim();
+    if repo.is_empty() || !repo.contains('/') {
+        return Err("مخزن گیت‌هاب را به شکل owner/repo بنویس.".to_string());
+    }
+    if token.is_empty() {
+        return Err("توکن گیت‌هاب در تنظیمات ثبت نشده.".to_string());
+    }
+    let path = path_in_repo.trim().trim_matches('/');
+    let path = if path.is_empty() { "saves".to_string() } else { path.to_string() };
+    let url = format!("https://api.github.com/repos/{}/contents/{}/saves.zip", repo, path);
+    let client = crate::api::http();
+    let resp = client
+        .get(&url)
+        .header("Authorization", format!("Bearer {}", token))
+        .header("User-Agent", "RitroLauncher")
+        .send()
+        .map_err(|e| format!("اتصال به گیت‌هاب برقرار نشد: {}", e))?;
+    let status = resp.status();
+    if !status.is_success() {
+        return Err(format!("فایل سیو روی گیت‌هاب پیدا نشد ({})", status.as_u16()));
+    }
+    let v: serde_json::Value = resp.json().map_err(|e| e.to_string())?;
+    let b64 = v.get("content").and_then(|x| x.as_str()).unwrap_or("");
+    let clean: String = b64.chars().filter(|c| !c.is_whitespace()).collect();
+    let bytes = base64_decode(&clean)?;
+    if !dir.is_dir() {
+        return Err("پوشه مقصد سیو پیدا نشد.".to_string());
+    }
+    let mut archive = zip::ZipArchive::new(std::io::Cursor::new(bytes)).map_err(|e| format!("زیپ سیو خوانده نشد: {}", e))?;
+    let mut count = 0usize;
+    for i in 0..archive.len() {
+        let mut file = match archive.by_index(i) {
+            Ok(f) => f,
+            Err(_) => continue,
+        };
+        let name = file.name().replace('\', "/");
+        if name.contains("..") || name.starts_with('/') {
+            continue;
+        }
+        let out = dir.join(&name);
+        if name.ends_with('/') {
+            let _ = fs::create_dir_all(&out);
+            continue;
+        }
+        if let Some(parent) = out.parent() {
+            let _ = fs::create_dir_all(parent);
+        }
+        let mut buf = Vec::new();
+        if file.read_to_end(&mut buf).is_ok() && fs::write(&out, &buf).is_ok() {
+            count += 1;
+        }
+    }
+    Ok(format!("{} فایل سیو از گیت‌هاب برگردانده شد.", count))
+}
+
+/// When the game root has no crack yet but a crack/emulator subfolder sits next to it
+/// (Crack, CODEX, RUNE, Online-Fix, Goldberg...), copy that folder over the root.
+pub fn auto_apply_crack(game_dir: &Path) -> usize {
+    if !game_dir.is_dir() {
+        return 0;
+    }
+    if !detect_crack(game_dir).names.is_empty() {
+        return 0;
+    }
+    let names = [
+        "crack", "codex", "rune", "online-fix", "onlinefix", "goldberg", "elamigos", "fitgirl",
+        "tenoke", "empress", "nodvd", "cracked",
+    ];
+    let rd = match fs::read_dir(game_dir) {
+        Ok(r) => r,
+        Err(_) => return 0,
+    };
+    for ent in rd.flatten() {
+        let path = ent.path();
+        if !path.is_dir() {
+            continue;
+        }
+        let low = path
+            .file_name()
+            .map(|s| s.to_string_lossy().to_lowercase())
+            .unwrap_or_default();
+        let looks_like = names.iter().any(|n| low == *n || low.contains(n)) || !detect_crack(&path).names.is_empty();
+        if !looks_like {
+            continue;
+        }
+        let mut copied = 0usize;
+        let _ = copy_crack_tree(&path, game_dir, &mut copied);
+        if copied > 0 {
+            return copied;
+        }
+    }
+    0
+}
+
+fn copy_crack_tree(src: &Path, dst: &Path, copied: &mut usize) -> std::io::Result<()> {
+    for ent in fs::read_dir(src)?.flatten() {
+        let path = ent.path();
+        let out = dst.join(ent.file_name());
+        if path.is_dir() {
+            fs::create_dir_all(&out)?;
+            copy_crack_tree(&path, &out, copied)?;
+        } else if path.is_file() {
+            if let Some(parent) = out.parent() {
+                let _ = fs::create_dir_all(parent);
+            }
+            if fs::copy(&path, &out).is_ok() {
+                *copied += 1;
+            }
+        }
+    }
+    Ok(())
+}

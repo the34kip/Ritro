@@ -1,12 +1,21 @@
-//! Minimal archive helpers for the Persian-localization finder bot.
+//! Live Telegram channel search for the Persian-localization finder bot.
 //!
-//! The local archive index and built-in/extra archive listings were removed from
-//! replies on 2026-12-21: replies now only show real results found in the site listings
-//! (or delivered from the Telegram file library).
+//! Reads the public preview pages (`https://t.me/s/<channel>?q=<term>`) of the
+//! source channels, parses posts (text, direct post URL, attached cover photo) and
+//! scores them against the user's game query with the same matcher as the site
+//! listings. Used when a query has no match in `Bot/data/rit_bot_site_library.json`.
 
 use crate::config::Config;
+use crate::telegram::{build_client, pct_encode};
+use crate::text::{best_score, canonical_text, clip_first, extract_game, normalize, similarity, MATCH_THRESHOLD};
 use regex::Regex;
-use std::sync::OnceLock;
+use std::collections::{HashMap, HashSet};
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
+
+pub const USER_AGENT: &str = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 RitroBot/1.0";
+pub const FETCH_TIMEOUT: u64 = 8;
+pub const CACHE_SECONDS: u64 = 300;
 
 fn re_public_post_url() -> &'static Regex {
     static R: OnceLock<Regex> = OnceLock::new();
@@ -26,12 +35,419 @@ pub fn preview_url_from_body(body: &str, site_hits: &[String]) -> String {
     String::new()
 }
 
-pub struct Archive {
-    pub cfg: Config,
+#[derive(Clone, Debug)]
+pub struct LivePost {
+    pub id: i64,
+    pub url: String,
+    pub text: String,
+    pub photo: String,
+    pub has_file: bool,
+    pub has_link: bool,
 }
 
-impl Archive {
-    pub fn new(cfg: Config) -> Self {
-        Archive { cfg }
+#[derive(Clone, Debug)]
+pub struct LiveHit {
+    pub id: i64,
+    pub url: String,
+    pub game: String,
+    pub channel: String,
+    pub photo: String,
+}
+
+fn re_post_anchor() -> &'static Regex {
+    static R: OnceLock<Regex> = OnceLock::new();
+    R.get_or_init(|| Regex::new(r#"data-post="([A-Za-z0-9_]+)/(\d+)""#).unwrap())
+}
+fn re_any_tag() -> &'static Regex {
+    static R: OnceLock<Regex> = OnceLock::new();
+    R.get_or_init(|| Regex::new(r"<[^>]+>").unwrap())
+}
+fn re_br() -> &'static Regex {
+    static R: OnceLock<Regex> = OnceLock::new();
+    R.get_or_init(|| Regex::new(r"(?i)<\s*br\s*/?\s*>").unwrap())
+}
+fn re_block_end() -> &'static Regex {
+    static R: OnceLock<Regex> = OnceLock::new();
+    R.get_or_init(|| Regex::new(r"(?i)<\s*/\s*(?:p|div|li|blockquote)\s*>").unwrap())
+}
+fn re_photo_url() -> &'static Regex {
+    static R: OnceLock<Regex> = OnceLock::new();
+    R.get_or_init(|| Regex::new(r#"(?i)background-image:url\(['"]?((?:https?:)?//[^'")\s]+)"#).unwrap())
+}
+fn re_fa_marker() -> &'static Regex {
+    static R: OnceLock<Regex> = OnceLock::new();
+    R.get_or_init(|| Regex::new(r"(?i)فارسی[\s\u{200b}-\u{200f}\u{0640}]*ساز").unwrap())
+}
+fn re_doc_mark() -> &'static Regex {
+    static R: OnceLock<Regex> = OnceLock::new();
+    R.get_or_init(|| Regex::new(r#"(?i)class="[^"]*tgme_widget_message_document"#).unwrap())
+}
+fn re_promo_title() -> &'static Regex {
+    static R: OnceLock<Regex> = OnceLock::new();
+    R.get_or_init(|| Regex::new(r"فهرست|لیست|آرشیو|ارشیو|تریلر|تیزر|اطلاعیه|اخبار|تبلیغ|آموزش|قرعه|نظرسنجی|پیش\s*نمایش").unwrap())
+}
+
+fn html_unescape(s: &str) -> String {
+    s.replace("&amp;", "&")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&#39;", "'")
+        .replace("&apos;", "'")
+        .replace("&nbsp;", " ")
+        .replace("&zwnj;", "\u{200c}")
+}
+
+pub fn strip_tags(fragment: &str) -> String {
+    let text = re_br().replace_all(fragment, "\n");
+    let text = re_block_end().replace_all(&text, "\n");
+    let text = re_any_tag().replace_all(&text, "");
+    let text = html_unescape(&text).replace('\r', "");
+    let mut out: Vec<String> = Vec::new();
+    for line in text.split('\n') {
+        let norm = line.split_whitespace().collect::<Vec<_>>().join(" ");
+        if norm.is_empty() && (out.is_empty() || out.last().map(|s| s.is_empty()).unwrap_or(false)) {
+            continue;
+        }
+        out.push(norm);
+    }
+    out.join("\n").trim().to_string()
+}
+
+fn div_inner(block: &str, marker: &str) -> String {
+    let Some(start) = block.find(marker) else { return String::new(); };
+    let Some(open_end) = block[start..].find('>') else { return String::new(); };
+    let body_start = start + open_end + 1;
+    let body = &block[body_start..];
+    let mut depth = 1usize;
+    for cap in Regex::new(r"(?i)<\s*(/?)\s*div\b[^>]*>").unwrap().captures_iter(body) {
+        let closing = cap.get(1).map(|m| !m.as_str().is_empty()).unwrap_or(false);
+        if closing {
+            depth = depth.saturating_sub(1);
+        } else {
+            depth += 1;
+        }
+        if depth == 0 {
+            if let Some(m0) = cap.get(0) {
+                return body[..m0.start()].to_string();
+            }
+        }
+    }
+    body.to_string()
+}
+
+pub fn message_text(block: &str) -> String {
+    for marker in ["class=\"tgme_widget_message_text", "js-message_text"] {
+        let inner = div_inner(block, marker);
+        if !inner.trim().is_empty() {
+            return strip_tags(&inner);
+        }
+    }
+    String::new()
+}
+
+pub fn photo_url(block: &str) -> String {
+    let Some(cap) = re_photo_url().captures(block) else { return String::new(); };
+    let Some(m) = cap.get(1) else { return String::new(); };
+    let raw = html_unescape(m.as_str().trim());
+    if raw.starts_with("//") {
+        format!("https:{}", raw)
+    } else if raw.starts_with("http://") || raw.starts_with("https://") {
+        raw
+    } else {
+        String::new()
+    }
+}
+
+fn has_localization_marker(text: &str) -> bool {
+    re_fa_marker().is_match(&text.replace('ي', "ی").replace('ك', "ک"))
+}
+
+pub fn parse_posts(page: &str, channel: &str) -> Vec<LivePost> {
+    let anchors: Vec<(usize, String, i64)> = re_post_anchor()
+        .captures_iter(page)
+        .filter_map(|cap| {
+            let m0 = cap.get(0)?;
+            let name = cap.get(1)?.as_str().to_string();
+            let id = cap.get(2)?.as_str().parse::<i64>().ok()?;
+            Some((m0.start(), name, id))
+        })
+        .collect();
+    let mut posts: Vec<LivePost> = Vec::new();
+    let mut seen: HashSet<i64> = HashSet::new();
+    for index in 0..anchors.len() {
+        let (start, name, post_id) = anchors[index].clone();
+        if !name.eq_ignore_ascii_case(channel) || seen.contains(&post_id) {
+            continue;
+        }
+        let end = if index + 1 < anchors.len() { anchors[index + 1].0 } else { page.len() };
+        let block = &page[start..end];
+        let mut text = message_text(block);
+        if text.is_empty() {
+            continue;
+        }
+        if re_promo_title().is_match(&text) && !re_fa_marker().is_match(&text) {
+            continue;
+        }
+        seen.insert(post_id);
+        let photo = photo_url(block);
+        posts.push(LivePost {
+            id: post_id,
+            url: format!("https://t.me/{}/{}", channel, post_id),
+            text,
+            photo,
+            has_file: re_doc_mark().is_match(block),
+            has_link: block.contains("http://") || block.contains("https://"),
+        });
+    }
+    posts.sort_by_key(|p| p.id);
+    posts
+}
+
+pub fn query_url(channel: &str, query: &str) -> String {
+    format!("https://t.me/s/{}?q={}", channel, pct_encode(query.trim()))
+}
+
+/// Search terms for a query: the normalized original plus its canonical (alias-expanded)
+/// form, so «هالونایت» searches both the Persian spelling and "hollow knight".
+pub fn search_terms(query: &str) -> Vec<String> {
+    let base = normalize(query);
+    let mut terms: Vec<String> = Vec::new();
+    let mut push = |value: String| {
+        let t = value.trim().to_string();
+        if t.chars().count() >= 2 && !terms.iter().any(|x: &String| x.to_lowercase() == t.to_lowercase()) {
+            terms.push(t);
+        }
+    };
+    push(base.clone());
+    let canonical = canonical_text(&base);
+    push(canonical.clone());
+    let core = crate::text::core_text(&canonical);
+    push(core);
+    terms.truncate(3);
+    terms
+}
+
+fn game_hint(text: &str) -> String {
+    let first = text.split('\n').map(|l| l.trim()).find(|l| !l.is_empty()).unwrap_or("");
+    let g = extract_game(first);
+    let value = if g.is_empty() { first.to_string() } else { g };
+    clip_first(value.trim_matches(|c: char| " -–—:،,.•🎮⁺₊⊰⊱".contains(c)), 70)
+}
+
+fn score_posts(query: &str, channel: &str, posts: &[LivePost], limit: usize) -> Vec<LiveHit> {
+    let needle = normalize(query);
+    if needle.is_empty() { return Vec::new(); }
+    let mut scored: Vec<(f64, bool, i64, LiveHit)> = Vec::new();
+    for post in posts {
+        if post.text.trim().is_empty() { continue; }
+        let game = game_hint(&post.text);
+        let candidates = [game.clone(), post.text.clone()];
+        let mut score = best_score(&needle, &candidates);
+        if !game.is_empty() {
+            score = score.max(similarity(&needle, &game));
+        }
+        if score < MATCH_THRESHOLD { continue; }
+        let has_rel = has_localization_marker(&post.text);
+        if !has_rel && score < 0.85 { continue; }
+        if post.has_file { score += 0.03; }
+        if has_rel { score += 0.02; }
+        let hit = LiveHit {
+            id: post.id,
+            url: post.url.clone(),
+            game: if game.is_empty() { query.trim().to_string() } else { game },
+            channel: channel.to_string(),
+            photo: post.photo.clone(),
+        };
+        scored.push((score, post.has_file, post.id, hit));
+    }
+    scored.sort_by(|a, b| {
+        b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal)
+            .then(b.1.cmp(&a.1))
+            .then(b.2.cmp(&a.2))
+    });
+    let mut seen: HashSet<String> = HashSet::new();
+    let mut out: Vec<LiveHit> = Vec::new();
+    for (_, _, _, hit) in scored {
+        let key = format!("{}|{}", normalize(&hit.game), normalize(&hit.channel));
+        if !seen.insert(key) { continue; }
+        out.push(hit);
+        if out.len() >= limit.max(1) { break; }
+    }
+    out
+}
+
+fn fetch_page(client: &reqwest::blocking::Client, url: &str) -> Option<String> {
+    if let Ok(resp) = client
+        .get(url)
+        .header("User-Agent", USER_AGENT)
+        .header("Accept", "text/html,application/xhtml+xml")
+        .header("Accept-Language", "fa,en;q=0.8")
+        .header("Cache-Control", "no-cache")
+        .send()
+    {
+        if let Ok(text) = resp.text() {
+            if !text.trim().is_empty() && text.contains("tgme_widget_message") {
+                return Some(text);
+            }
+        }
+    }
+    // Fallback mirror when t.me is blocked or slow.
+    let mirror = format!("https://r.jina.ai/{}", url);
+    if let Ok(resp) = client
+        .get(&mirror)
+        .header("User-Agent", USER_AGENT)
+        .header("Accept", "text/html")
+        .header("X-Return-Format", "html")
+        .send()
+    {
+        if let Ok(text) = resp.text() {
+            if text.contains("tgme_widget_message") {
+                return Some(text);
+            }
+        }
+    }
+    None
+}
+
+fn cache() -> &'static Mutex<HashMap<String, (Instant, Vec<LiveHit>)>> {
+    static C: OnceLock<Mutex<HashMap<String, (Instant, Vec<LiveHit>)>>> = OnceLock::new();
+    C.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+pub fn clear_live_cache() {
+    if let Ok(mut g) = cache().lock() {
+        g.clear();
+    }
+}
+
+pub fn live_search(cfg: &Config, query: &str, limit: usize) -> Vec<LiveHit> {
+    let key = format!("{}|{}", normalize(query), limit);
+    if let Ok(g) = cache().lock() {
+        if let Some((at, hits)) = g.get(&key) {
+            if at.elapsed().as_secs() < CACHE_SECONDS {
+                return hits.clone();
+            }
+        }
+    }
+    let terms = search_terms(query);
+    if terms.is_empty() {
+        return Vec::new();
+    }
+    let channels = cfg.archive_channels();
+    let client = match build_client(FETCH_TIMEOUT.max(1), &cfg.proxy) {
+        Ok(c) => c,
+        Err(_) => return Vec::new(),
+    };
+    let mut tasks: Vec<(String, String)> = Vec::new();
+    for channel in &channels {
+        for term in &terms {
+            tasks.push((channel.clone(), term.clone()));
+        }
+    }
+    let mut collected: Vec<LiveHit> = Vec::new();
+    let deadline = Instant::now() + Duration::from_secs(18);
+    std::thread::scope(|scope| {
+        let mut handles = Vec::new();
+        for (channel, term) in tasks.into_iter() {
+            let c = client.clone();
+            handles.push(scope.spawn(move || {
+                let url = query_url(&channel, &term);
+                let page = fetch_page(&c, &url)?;
+                let posts = parse_posts(&page, &channel);
+                if posts.is_empty() { return None; }
+                Some(score_posts(query, &channel, &posts, limit.max(4)))
+            }));
+        }
+        for handle in handles {
+            let remaining = deadline.saturating_duration_since(Instant::now());
+            if remaining.is_zero() {
+                continue;
+            }
+            if let Ok(Some(mut hits)) = handle.join() {
+                collected.append(&mut hits);
+            }
+        }
+    });
+    collected.sort_by(|a, b| {
+        let sa = similarity(query, &a.game);
+        let sb = similarity(query, &b.game);
+        sb.partial_cmp(&sa).unwrap_or(std::cmp::Ordering::Equal)
+            .then(a.id.cmp(&b.id))
+    });
+    let mut seen_url: HashSet<String> = HashSet::new();
+    let mut out: Vec<LiveHit> = Vec::new();
+    for hit in collected {
+        if !seen_url.insert(hit.url.clone()) { continue; }
+        out.push(hit);
+        if out.len() >= limit.max(1) { break; }
+    }
+    if let Ok(mut g) = cache().lock() {
+        if g.len() > 256 {
+            g.clear();
+        }
+        g.insert(key, (Instant::now(), out.clone()));
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const PAGE: &str = r#"
+<div class="tgme_widget_message_wrap"><div class="tgme_widget_message" data-post="Archatech_farsisaz/56">
+<a class="tgme_widget_message_photo_wrap" style="background-image:url('https://cdn4.telegram-cdn.org/file/a.jpg')"></a>
+<div class="tgme_widget_message_text js-message_text">فارسی ساز Hollow Knight<br>برای PC</div>
+<div class="tgme_widget_message_document_wrapper"><div class="tgme_widget_message_document_title">HollowKnight-Farsi.rar</div></div>
+</div></div>
+<div class="tgme_widget_message_wrap"><div class="tgme_widget_message" data-post="NexusGamesIR/2393">
+<a class="tgme_widget_message_photo_wrap" style="background-image:url('//cdn4.telegram-cdn.org/file/b.jpg')"></a>
+<div class="tgme_widget_message_text js-message_text">⁺₊ بازی کاملاً فارسی‌شده ⊰ Angel Engine ⊱<br>دانلود از ربات: https://t.me/NexusGamesIR_bot?start=1</div>
+</div></div>
+"#;
+
+    #[test]
+    fn parse_posts_extracts_direct_link_and_cover() {
+        let posts = parse_posts(PAGE, "Archatech_farsisaz");
+        assert_eq!(posts.len(), 1);
+        assert_eq!(posts[0].id, 56);
+        assert_eq!(posts[0].url, "https://t.me/Archatech_farsisaz/56");
+        assert!(posts[0].text.contains("Hollow Knight"));
+        assert!(posts[0].has_file);
+        assert_eq!(posts[0].photo, "https://cdn4.telegram-cdn.org/file/a.jpg");
+    }
+
+    #[test]
+    fn announcement_with_photo_keeps_link_and_photo() {
+        let posts = parse_posts(PAGE, "NexusGamesIR");
+        assert_eq!(posts.len(), 1);
+        assert_eq!(posts[0].id, 2393);
+        assert!(posts[0].has_link);
+        assert_eq!(posts[0].photo, "https://cdn4.telegram-cdn.org/file/b.jpg");
+        assert!(posts[0].text.contains("Angel Engine"));
+    }
+
+    #[test]
+    fn search_terms_include_persian_alias_expansion() {
+        let terms = search_terms("هالونایت");
+        assert!(terms.iter().any(|t| t.contains("hollow knight")));
+    }
+
+    #[test]
+    fn score_posts_matches_query_with_direct_link() {
+        let posts = parse_posts(PAGE, "Archatech_farsisaz");
+        let hits = score_posts("Hollow Knight", "Archatech_farsisaz", &posts, 5);
+        assert_eq!(hits.len(), 1);
+        assert_eq!(hits[0].url, "https://t.me/Archatech_farsisaz/56");
+        assert_eq!(hits[0].photo, "https://cdn4.telegram-cdn.org/file/a.jpg");
+    }
+
+    #[test]
+    fn query_url_encodes_space_and_persian() {
+        let u = query_url("NexusGamesIR", "Hollow Knight");
+        assert!(u.starts_with("https://t.me/s/NexusGamesIR?q="));
+        assert!(u.contains("Hollow"));
+        assert!(!u.contains(' '));
     }
 }

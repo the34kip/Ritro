@@ -80,6 +80,7 @@ pub struct Hit {
     pub link: String,
     pub site_url: String,
     pub source: String,
+    pub cover: String,
     pub score: f64,
     pub has_file: bool,
 }
@@ -205,14 +206,22 @@ impl App {
         items
     }
     fn listing_url(&self, v: &Value) -> String {
-        let u = js(v.get("url"));
-        if u.starts_with("http://") || u.starts_with("https://") { return u; }
-        format!("{}/{}", self.cfg.site_base.trim_end_matches('/'), ji(v.get("id")).unwrap_or(0))
+        let u = js(v.get("url")).trim().to_string();
+        let base = self.cfg.site_base.trim_end_matches('/');
+        if u.starts_with("http://") || u.starts_with("https://") {
+            let rest = u.split("://", 1).nth(1).unwrap_or("");
+            let has_path = rest.split('/').nth(1).map(|p| !p.is_empty()).unwrap_or(false);
+            if has_path { return u; }
+        }
+        format!("{}/{}", base, ji(v.get("id")).unwrap_or(0))
     }
     fn post_url(&self, v: &Value) -> String {
-        let u = fix_channel_handle(js(v.get("post_url")).trim());
-        if u.starts_with("https://") || u.starts_with("http://") { return u; }
-        if u.starts_with("t.me/") || u.starts_with("telegram.me/") { return format!("https://{}", u); }
+        for key in ["post_url", "link"] {
+            let raw = fix_channel_handle(js(v.get(key)).trim());
+            if raw.is_empty() { continue; }
+            if raw.starts_with("https://") || raw.starts_with("http://") { return raw; }
+            if raw.starts_with("t.me/") || raw.starts_with("telegram.me/") { return format!("https://{}", raw); }
+        }
         self.listing_url(v)
     }
     fn is_promo_title(title: &str) -> bool {
@@ -256,10 +265,11 @@ impl App {
             if title.contains("فارسی") || title.contains("ترجمه") || title.contains("زیرنویس") || title.contains("بومی") {
                 final_score += 0.02;
             }
-            let link = self.post_url(&v);
             let site_url = self.listing_url(&v);
+            let link = { let l = self.post_url(&v); if l.trim().is_empty() { site_url.clone() } else { l } };
             let source = js(v.get("source")).trim().to_string();
             let id = ji(v.get("id")).unwrap_or(0);
+            let cover = item_cover(&v);
             let hit = Hit {
                 id,
                 title: title.clone(),
@@ -267,6 +277,7 @@ impl App {
                 link,
                 site_url,
                 source,
+                cover,
                 score: final_score,
                 has_file,
             };
@@ -442,6 +453,100 @@ fn send(app: &App, api: &Api, chat: &str, body: &str, mid: Option<i64>, prev: &s
 
 // نام بازی را از هر پیام متنی بیرون می‌کشد؛ کلمات پرکننده مثل «فارسی ساز»، «رو داری»، «هست؟»،
 // «ترجمه فارسی» و «میخوام» حذف می‌شوند و اگر عبارت فارسی‌ساز بعد از نام بازی آمده باشد هم پیدا می‌شود.
+const FALLBACK_COVER: &str = "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp";
+
+fn item_cover(v: &Value) -> String {
+    for key in ["cover", "image", "cover_url"] {
+        let u = js(v.get(key)).trim().to_string();
+        if u.starts_with("https://") || u.starts_with("http://") {
+            return u;
+        }
+    }
+    if let Some(images) = v.get("images").and_then(|x| x.as_array()) {
+        for image in images {
+            let u = image.as_str().unwrap_or("").trim();
+            if u.starts_with("https://") || u.starts_with("http://") {
+                return u.to_string();
+            }
+        }
+    }
+    if let Some(appid) = ji(v.get("steam_appid")) {
+        if appid > 0 {
+            return format!("https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/steam/{}.webp", appid);
+        }
+    }
+    FALLBACK_COVER.to_string()
+}
+
+fn hit_link(h: &Hit) -> String {
+    if !h.link.trim().is_empty() {
+        h.link.trim().to_string()
+    } else if !h.site_url.trim().is_empty() {
+        h.site_url.trim().to_string()
+    } else {
+        String::new()
+    }
+}
+
+fn hit_caption(h: &Hit) -> String {
+    let title = clip_first(h.title.trim(), 90);
+    let source = if h.source.trim().is_empty() { "کانال تلگرام".to_string() } else { h.source.trim().to_string() };
+    let link = hit_link(h);
+    let mut cap = title;
+    if !source.is_empty() {
+        cap.push_str(&format!("\nاز {}", source));
+    }
+    if !link.is_empty() {
+        cap.push_str(&format!("\n{}", link));
+    }
+    cap
+}
+
+fn send_cards(api: &Api, chat: &str, hits: &[Hit], mid: Option<i64>) -> bool {
+    if hits.is_empty() {
+        return false;
+    }
+    let cards: Vec<(String, String)> = hits
+        .iter()
+        .map(|h| {
+            let cover = if h.cover.trim().is_empty() { FALLBACK_COVER.to_string() } else { h.cover.clone() };
+            (cover, hit_caption(h))
+        })
+        .collect();
+    if cards.len() == 1 {
+        let (photo, cap) = &cards[0];
+        let o = api.send_photo(chat, photo, cap, mid);
+        if o.ok {
+            return true;
+        }
+        if photo != FALLBACK_COVER {
+            let o2 = api.send_photo(chat, FALLBACK_COVER, cap, mid);
+            if o2.ok {
+                return true;
+            }
+        }
+        return false;
+    }
+    let o = api.send_media_group(chat, &cards, mid);
+    if o.ok {
+        return true;
+    }
+    let mut any = false;
+    for (photo, cap) in cards.iter() {
+        let mut r = api.send_photo(chat, photo, cap, None);
+        if !r.ok && photo != FALLBACK_COVER {
+            r = api.send_photo(chat, FALLBACK_COVER, cap, None);
+        }
+        if r.ok {
+            any = true;
+        }
+        if r.retry_after > 0 {
+            std::thread::sleep(Duration::from_secs(r.retry_after as u64 + 1));
+        }
+    }
+    any
+}
+
 fn query_game(text: &str) -> String {
     let clean = strip_bot_mention(text);
     if clean.is_empty() {
@@ -518,12 +623,16 @@ pub fn handle_update(app: &Arc<App>, api: &Api, update: &Value) -> Record {
             let hits = app.search_site(q, 5);
             results = hits.len();
             let mut body = format_reply(app, &hits);
-            let urls: Vec<String> = hits.iter().map(|h| h.link.clone()).collect();
-            let mut preview = preview_url_from_body(&body, &urls);
+            let mut preview = String::new();
             let mut sent = false;
             let (line_opt, retry) = deliver(app, api, &chat_id, q, mid);
             retry_after = retry;
-            if let Some(line) = line_opt { body = line; preview.clear(); sent = true; }
+            if let Some(line) = line_opt { body = line; sent = true; }
+            if !hits.is_empty() {
+                send_cards(api, &chat_id, &hits, mid);
+            } else if sent {
+                let _ = api.send_photo(&chat_id, FALLBACK_COVER, &body, mid);
+            }
             (body, preview, sent)
         } else { (overview(app), String::new(), false) };
         let mut rec = send(app, api, &chat_id, &body, mid, &preview, "command_rit", if q.is_empty() { None } else { Some(q.to_string()) });
@@ -559,14 +668,16 @@ pub fn handle_update(app: &Arc<App>, api: &Api, update: &Value) -> Record {
             return Record::ignored("not_a_request");
         }
         let (line_opt, retry_after) = deliver(app, api, &chat_id, &game, mid);
-        let mut results = 0usize;
+        let hits = app.search_site(&game, 3);
+        let results = hits.len();
+        if !hits.is_empty() {
+            send_cards(api, &chat_id, &hits, mid);
+        } else if let Some(ref line) = line_opt {
+            let _ = api.send_photo(&chat_id, FALLBACK_COVER, line, mid);
+        }
         let (body, preview, sent) = if let Some(line) = line_opt { (line, String::new(), true) } else {
-            let hits = app.search_site(&game, 3);
-            results = hits.len();
             let body = format_reply(app, &hits);
-            let urls: Vec<String> = hits.iter().map(|h| h.link.clone()).collect();
-            let prev = preview_url_from_body(&body, &urls);
-            (body, prev, false)
+            (body, String::new(), false)
         };
         let mut rec = send(app, api, &chat_id, &body, mid, &preview, "group_reply", Some(game.clone()));
         rec.file_sent = sent;
@@ -584,6 +695,10 @@ pub fn handle_update(app: &Arc<App>, api: &Api, update: &Value) -> Record {
     }
     let (line_opt, retry_after) = deliver(app, api, &chat_id, &game, mid);
     if let Some(line) = line_opt {
+        let cover = app.search_site(&game, 1).first().map(|h| h.cover.clone()).unwrap_or_else(|| FALLBACK_COVER.to_string());
+        if !api.send_photo(&chat_id, &cover, &line, mid).ok && cover != FALLBACK_COVER {
+            let _ = api.send_photo(&chat_id, FALLBACK_COVER, &line, mid);
+        }
         let mut rec = send(app, api, &chat_id, &line, mid, "", "private_query", Some(game.clone()));
         rec.file_sent = true;
         rec.retry_after = rec.retry_after.max(retry_after);
@@ -593,9 +708,10 @@ pub fn handle_update(app: &Arc<App>, api: &Api, update: &Value) -> Record {
     let hits = app.search_site(&game, 5);
     let results = hits.len();
     let body = format_reply(app, &hits);
-    let urls: Vec<String> = hits.iter().map(|h| h.link.clone()).collect();
-    let preview = preview_url_from_body(&body, &urls);
-    let rec = send(app, api, &chat_id, &body, mid, &preview, "private_query", Some(game.clone()));
+    if !hits.is_empty() {
+        send_cards(api, &chat_id, &hits, mid);
+    }
+    let rec = send(app, api, &chat_id, &body, mid, "", "private_query", Some(game.clone()));
     app.note(&ct, &text, &game, rec.ok, results > 0, "private_query", results);
     rec
 }
@@ -722,9 +838,9 @@ mod tests {
     #[test]
     fn format_reply_groups_sources_without_panicking() {
         let hits = vec![
-            Hit { id: 1, title: "فارسی ساز Hollow Knight".into(), game: "Hollow Knight".into(), link: "https://t.me/Archatech_farsisaz/56".into(), site_url: "https://ritrohub.ir".into(), source: "ارچاتک".into(), score: 0.9, has_file: false },
-            Hit { id: 2, title: "فارسی ساز Hollow Knight".into(), game: "Hollow Knight".into(), link: "https://t.me/NexusGamesIR/2393".into(), site_url: "https://ritrohub.ir".into(), source: "نکسوس گیم".into(), score: 0.88, has_file: false },
-            Hit { id: 3, title: "فارسی ساز Hollow Knight".into(), game: "Hollow Knight".into(), link: "https://t.me/Archatech_farsisaz/57".into(), site_url: "https://ritrohub.ir".into(), source: "ارچاتک".into(), score: 0.85, has_file: false },
+            Hit { id: 1, title: "فارسی ساز Hollow Knight".into(), game: "Hollow Knight".into(), link: "https://t.me/Archatech_farsisaz/56".into(), site_url: "https://ritrohub.ir".into(), source: "ارچاتک".into(), cover: FALLBACK_COVER.into(), score: 0.9, has_file: false },
+            Hit { id: 2, title: "فارسی ساز Hollow Knight".into(), game: "Hollow Knight".into(), link: "https://t.me/NexusGamesIR/2393".into(), site_url: "https://ritrohub.ir".into(), source: "نکسوس گیم".into(), cover: FALLBACK_COVER.into(), score: 0.88, has_file: false },
+            Hit { id: 3, title: "فارسی ساز Hollow Knight".into(), game: "Hollow Knight".into(), link: "https://t.me/Archatech_farsisaz/57".into(), site_url: "https://ritrohub.ir".into(), source: "ارچاتک".into(), cover: FALLBACK_COVER.into(), score: 0.85, has_file: false },
         ];
         let path = std::env::temp_dir().join(format!("ritro_bot_empty_{}.json", std::process::id()));
         let app = App::new(test_config(&path));
@@ -776,5 +892,24 @@ mod tests {
     fn query_game_drops_sale_word() {
         assert_eq!(query_game("فروش Far Cry"), "far cry");
         assert_eq!(query_game("فروش فارسی‌ساز Far Cry 5"), "far cry 5");
+    }
+
+    #[test]
+    fn every_hit_has_cover_and_link() {
+        let path = std::env::temp_dir().join(format!("ritro_bot_covers_{}.json", std::process::id()));
+        let data = json!({"items": [
+            {"id": 1, "title": "فارسی ساز Far Cry 5", "game": "Far Cry 5", "url": "https://ritrohub.ir/far-cry-5/Localization/1", "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/steam/552520.webp", "source": "بازی پارس", "is_release": true},
+            {"id": 2, "title": "فارسی ساز Far Cry 4", "game": "Far Cry 4", "url": "https://ritrohub.ir/far-cry-4/Localization/2", "source": "ارچاتک", "is_release": true}
+        ]});
+        std::fs::write(&path, data.to_string()).unwrap();
+        let app = App::new(test_config(&path));
+        let hits = app.search_hits("Far Cry", 5);
+        assert_eq!(hits.len(), 2);
+        for h in &hits {
+            assert!(hit_link(h).starts_with("https://"));
+            assert!(h.cover.starts_with("https://cdn.jsdelivr.net/"));
+            assert!(hit_caption(h).contains(&hit_link(h)));
+        }
+        let _ = std::fs::remove_file(&path);
     }
 }

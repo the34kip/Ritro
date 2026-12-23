@@ -125,7 +125,8 @@ def map_cover_url(value: str) -> str:
     if url.startswith("https://cdn.jsdelivr.net/") or url.startswith("https://raw.githubusercontent.com/"):
         return url
     if url.startswith("https://ritrohub.ir/") or url.startswith("http://ritrohub.ir/"):
-        url = "/" + url.split("://", 1)[1].split("/", 1)[1]
+        rest = url.split("://", 1)[1]
+        url = "/" + rest.split("/", 1)[1] if "/" in rest else "/"
     marker = "/data/uploads/"
     if marker in url:
         rel = url.split(marker, 1)[1].lstrip("/")

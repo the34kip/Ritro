@@ -250,4 +250,91 @@ impl Api {
         }
         self.call("sendDocument", &params, DOCUMENT_TIMEOUT)
     }
+
+    pub fn send_photo(
+        &self,
+        chat_id: &str,
+        photo: &str,
+        caption: &str,
+        reply_to: Option<i64>,
+    ) -> ApiResult {
+        let mut params: Vec<(String, String)> = vec![
+            ("chat_id".to_string(), chat_id.to_string()),
+            ("photo".to_string(), photo.trim().to_string()),
+            ("caption".to_string(), clip_text(caption, 1024)),
+        ];
+        if let Some(rid) = reply_to {
+            params.push(("reply_to_message_id".to_string(), rid.to_string()));
+        }
+        let with_markdown: Vec<(String, String)> = params
+            .iter()
+            .cloned()
+            .chain(std::iter::once((
+                "parse_mode".to_string(),
+                "Markdown".to_string(),
+            )))
+            .collect();
+        let outcome = self.call("sendPhoto", &with_markdown, CALL_TIMEOUT);
+        if outcome.ok {
+            return outcome;
+        }
+        if markdown_rejected(&outcome.error) {
+            return self.call("sendPhoto", &params, CALL_TIMEOUT);
+        }
+        outcome
+    }
+
+    pub fn send_media_group(
+        &self,
+        chat_id: &str,
+        photos: &[(String, String)],
+        reply_to: Option<i64>,
+    ) -> ApiResult {
+        if photos.len() < 2 {
+            if let Some((photo, caption)) = photos.first() {
+                return self.send_photo(chat_id, photo, caption, reply_to);
+            }
+            return fail("no photos".to_string(), 0);
+        }
+        let build = |markdown: bool| -> String {
+            let media: Vec<Value> = photos
+                .iter()
+                .take(10)
+                .map(|(photo, caption)| {
+                    let mut item = json!({
+                        "type": "photo",
+                        "media": photo,
+                        "caption": clip_text(caption, 1024),
+                    });
+                    if markdown {
+                        item["parse_mode"] = json!("Markdown");
+                    }
+                    item
+                })
+                .collect();
+            Value::Array(media).to_string()
+        };
+        let mut params: Vec<(String, String)> = vec![
+            ("chat_id".to_string(), chat_id.to_string()),
+            ("media".to_string(), build(true)),
+        ];
+        if let Some(rid) = reply_to {
+            params.push(("reply_to_message_id".to_string(), rid.to_string()));
+        }
+        let outcome = self.call("sendMediaGroup", &params, DOCUMENT_TIMEOUT);
+        if outcome.ok {
+            return outcome;
+        }
+        if markdown_rejected(&outcome.error) {
+            let mut plain: Vec<(String, String)> = vec![
+                ("chat_id".to_string(), chat_id.to_string()),
+                ("media".to_string(), build(false)),
+            ];
+            if let Some(rid) = reply_to {
+                plain.push(("reply_to_message_id".to_string(), rid.to_string()));
+            }
+            return self.call("sendMediaGroup", &plain, DOCUMENT_TIMEOUT);
+        }
+        outcome
+    }
 }

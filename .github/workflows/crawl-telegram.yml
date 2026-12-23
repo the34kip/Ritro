@@ -2,15 +2,16 @@ name: crawl-telegram
 
 # Every 3 hours: read every Telegram channel source's public preview, extract real
 # فارسی‌ساز release posts, create/update approved localization listings on the site,
-# publish the pending channel listings once, and refresh Bot/data/rit_bot_site_library.json
-# so the Rust bot answers with direct t.me/<channel>/<id> links.
+# publish the pending channel listings once, then export every approved localization
+# listing straight from the API database into Bot/data/rit_bot_site_library.json so
+# the Rust bot answers with fresh listings even while the site is in maintenance.
 on:
   schedule:
     - cron: "17 */3 * * *"
   workflow_dispatch:
     inputs:
       publish_pending:
-        description: "Also publish the pending channel listings (37-107) after cleaning"
+        description: "Also publish the pending channel listings after cleaning"
         type: boolean
         default: true
       dry_run:
@@ -45,20 +46,18 @@ jobs:
 
       - name: Setup SSH
         env:
-          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          SSH_KEY_B64: ${{ secrets.SSH_PRIVATE_KEY_B64 }}
+          KEY_B64: ${{ secrets.SSH_PRIVATE_KEY_B64 }}
+          KEY_RAW: ${{ secrets.SSH_PRIVATE_KEY }}
           SSH_HOST: ${{ secrets.SSH_HOST }}
         run: |
+          set -e
           mkdir -p ~/.ssh
-          if [ -n "$SSH_KEY_B64" ]; then
-            printf '%s' "$SSH_KEY_B64" | base64 -d > ~/.ssh/id_ed25519
-          elif [ -n "$SSH_KEY" ]; then
-            printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
-          else
-            echo "No SSH private key secret"; exit 1
-          fi
-          chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+          python3 .github/scripts/setup_ssh.py
+          for i in 1 2 3 4 5 6; do
+            ssh-keyscan -T 10 -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && break || sleep 5
+          done || true
+          touch ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
 
       - name: Sync releases into site
         env:
@@ -69,56 +68,53 @@ jobs:
         run: |
           set -euo pipefail
           BASE=Ritrohub/ritrohub/Ritro_backend/R.i.s.h/scripts
-          scp -q "$BASE/telegram_releases_sync.py" "$SSH_USER@$SSH_HOST:/tmp/telegram_releases_sync.py"
-          scp -q "$BASE/telegram_known_posts.json" "$SSH_USER@$SSH_HOST:/tmp/telegram_known_posts.json"
-          scp -q /tmp/tg_pages.json "$SSH_USER@$SSH_HOST:/tmp/tg_pages.json"
-          ssh "$SSH_USER@$SSH_HOST" "PUBLISH_PENDING='$PUBLISH_PENDING' DRY_RUN='$DRY_RUN' bash -s" <<'REMOTE'
+          scp -q -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "$BASE/telegram_releases_sync.py" "${SSH_USER}@${SSH_HOST}:/tmp/telegram_releases_sync.py"
+          scp -q -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "$BASE/telegram_known_posts.json" "${SSH_USER}@${SSH_HOST}:/tmp/telegram_known_posts.json"
+          scp -q -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 /tmp/tg_pages.json "${SSH_USER}@${SSH_HOST}:/tmp/tg_pages.json"
+          ssh -o ConnectTimeout=15 -o ServerAliveInterval=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" "PUBLISH_PENDING='$PUBLISH_PENDING' DRY_RUN='$DRY_RUN' bash -s" <<'REMOTE'
           set -euo pipefail
           API=ritro1-api-1
           docker cp /tmp/telegram_releases_sync.py "$API:/tmp/telegram_releases_sync.py" >/dev/null
           docker cp /tmp/telegram_known_posts.json "$API:/tmp/telegram_known_posts.json" >/dev/null
           docker cp /tmp/tg_pages.json "$API:/tmp/tg_pages.json" >/dev/null
-          FLAGS="--input /tmp/tg_pages.json --export /tmp/bot_listings.json"
+          FLAGS="--input /tmp/tg_pages.json"
           if [ "$PUBLISH_PENDING" = "1" ]; then FLAGS="$FLAGS --publish-pending"; fi
           if [ "$DRY_RUN" = "1" ]; then FLAGS="$FLAGS --dry-run"; fi
           docker exec -w /app "$API" python /tmp/telegram_releases_sync.py $FLAGS > /tmp/tg_summary.json
           REMOTE
-          ssh "$SSH_USER@$SSH_HOST" "docker exec ritro1-api-1 cat /tmp/tg_summary.json" > /tmp/tg_summary.json
+          ssh -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" "docker exec ritro1-api-1 cat /tmp/tg_summary.json" > /tmp/tg_summary.json
           echo "=== sync summary ==="
           cat /tmp/tg_summary.json
+
+      - name: Export bot listings from site database
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          set -euo pipefail
+          scp -q -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 Bot/scripts/export_site_library.py "${SSH_USER}@${SSH_HOST}:/tmp/export_site_library.py"
+          ssh -o ConnectTimeout=15 -o ServerAliveInterval=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" bash -s <<'REMOTE'
+          set -euo pipefail
+          API=ritro1-api-1
+          docker cp /tmp/export_site_library.py "$API:/tmp/export_site_library.py" >/dev/null
+          docker exec -w /app "$API" python /tmp/export_site_library.py --kinds localization --out /tmp/bot_listings.json
+          REMOTE
           mkdir -p Bot/data
-          ssh "$SSH_USER@$SSH_HOST" "docker exec ritro1-api-1 cat /tmp/bot_listings.json" > /tmp/bot_listings.json
+          ssh -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" "docker exec ritro1-api-1 cat /tmp/bot_listings.json" > /tmp/bot_listings.json
           python - <<'PY'
           import json
           data = json.load(open('/tmp/bot_listings.json', encoding='utf-8'))
           items = data.get('items') or []
-          print(f"exported listings: {len(items)}")
-          for it in items[:5]:
-              print(' -', it.get('title'), '->', it.get('post_url'))
+          print(f"exported listings from site DB: {len(items)}")
+          for it in items[:8]:
+              print(' -', it.get('title'), '->', it.get('post_url') or it.get('url'))
           if len(items) < 1:
               raise SystemExit('empty bot listings export')
+          bad = [it.get('post_url', '') for it in items if 'Archatechfarsisaz' in (it.get('post_url') or '')]
+          if bad:
+              raise SystemExit(f'bad Archatech link in export: {bad[:3]}')
           with open('Bot/data/rit_bot_site_library.json', 'w', encoding='utf-8') as fh:
               json.dump(data, fh, ensure_ascii=False, indent=1)
-          PY
-
-      - name: Verify live site API
-        run: |
-          python - <<'PY'
-          import json, urllib.request
-          url = "https://ritrohub.ir/api/public/listings?kind=localization&limit=100"
-          req = urllib.request.Request(url, headers={"User-Agent": "ritro-verify/1.0"})
-          with urllib.request.urlopen(req, timeout=30) as resp:
-              data = json.loads(resp.read().decode("utf-8"))
-          items = data.get("items") or []
-          total = data.get("total")
-          titles = [str(i.get("title") or "") for i in items]
-          has_ultra = any("ULTRAKILL" in t.upper() for t in titles)
-          has_stray = any("STRAY" in t.upper() for t in titles)
-          print(json.dumps({"total_localization": total, "page_items": len(items),
-                            "has_ULTRAKILL": has_ultra, "has_Stray": has_stray,
-                            "sample": titles[:8]}, ensure_ascii=False))
-          if not items:
-              raise SystemExit("site API returned no localization listings")
           PY
 
       - name: Commit bot listings data
@@ -129,7 +125,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "bot listings data unchanged"
           else
-            git commit -m "chore(bot): sync Telegram فارسی‌ساز listings"
+            git commit -m "chore(bot): sync فارسی‌ساز listings from site DB"
             git pull --rebase origin main || true
             git push origin HEAD:main
           fi

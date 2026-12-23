@@ -14,6 +14,7 @@ use crate::{
 };
 use eframe::egui::{self, pos2, vec2, Align2, Color32, Rect, Sense, Stroke};
 use std::path::{Path, PathBuf};
+use std::time::Instant;
 
 // v1.0.22: Steam art served from the site's own jsDelivr image repo
 // (the34kip/ritro-images): covers/steam, heroes/steam, logos/steam.

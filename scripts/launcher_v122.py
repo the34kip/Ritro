@@ -29,3 +29,20 @@ import subprocess
 _next = ROOT / "scripts" / "launcher_v123.py"
 if _next.is_file():
     raise SystemExit(subprocess.call([sys.executable, str(_next)]))
+
+# v1.0.23 fix: FavItem needs the steam_appid field (the v1.0.23 patch skipped it
+# when another struct already carried the marker).
+_st = ROOT / "Launcher" / "src" / "store.rs"
+if _st.is_file():
+    _t = _st.read_text(encoding="utf-8")
+    _i = _t.find("pub struct FavItem {")
+    if _i >= 0:
+        _j = _t.find("\n}\n", _i)
+        if _j > _i:
+            _block = _t[_i:_j]
+            if "steam_appid" not in _block:
+                _add = "\n    /// v1.0.23: Steam App ID so the launcher can load the cover from jsDelivr.\n    #[serde(default)]\n    pub steam_appid: i64,"
+                _st.write_text(_t[:_j] + _add + _t[_j:], encoding="utf-8")
+                print("patched: FavItem.steam_appid")
+            else:
+                print("ok (already): FavItem.steam_appid")

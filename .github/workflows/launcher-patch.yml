@@ -17,23 +17,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Apply launcher v1.0.21 patch
         run: python3 scripts/launcher_v121.py
-      - name: Fix path separator literal in gamecfg
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("Launcher/src/gamecfg.rs")
-          lines = p.read_text(encoding="utf-8").splitlines()
-          changed = False
-          for i, line in enumerate(lines):
-              if "file.name().replace(" in line and "chr(92)" not in line:
-                  lines[i] = '        let name = file.name().replace(chr(92), "/");'
-                  changed = True
-          if changed:
-              p.write_text("\n".join(lines) + "\n", encoding="utf-8")
-              print("fixed path separator literal")
-          else:
-              print("path separator literal already ok")
-          PY
+      - name: Apply launcher v1.0.21 compile fixes
+        run: python3 scripts/launcher_v121_fix1.py
       - name: Syntax check backend
         run: python3 -m py_compile Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/main.py Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/api/launcher_social.py
       - name: Commit launcher source changes
@@ -44,7 +29,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "launcher source already up to date"
           else
-            git commit -m "fix(launcher): path separator literal in saves restore"
+            git commit -m "fix(launcher): v1.0.21 compile fixes (voice sockets, capture stop clones, path separator)"
             for attempt in 1 2 3 4 5; do
               if git pull --rebase origin main && git push origin HEAD:main; then break; fi
               echo "push attempt $attempt failed"; sleep 5

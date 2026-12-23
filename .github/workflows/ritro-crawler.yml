@@ -19,9 +19,9 @@ on:
         required: false
         default: "12"
       budget:
-        description: "seconds budget (max 560 for the ssh window)"
+        description: "seconds budget inside the crawler"
         required: false
-        default: "520"
+        default: "780"
       publish_games:
         description: "new game drafts as approved instead of pending"
         required: false
@@ -38,7 +38,7 @@ concurrency:
 jobs:
   crawl:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Setup SSH
@@ -69,7 +69,7 @@ jobs:
           SKIP: ${{ inputs.skip }}
         run: |
           set -uo pipefail
-          ARG_JSON=$(python3 -c 'import json,os; print(json.dumps({"dry_run": os.environ.get("DRY","true").lower() in ("1","true","yes"), "max_new_games": int(os.environ.get("MNG") or 6), "max_per_source": int(os.environ.get("MPS") or 3), "art_limit": int(os.environ.get("ART") or 12), "budget": float(os.environ.get("BUD") or 520), "publish_games": os.environ.get("PUB","false").lower() in ("1","true","yes"), "skip": [x.strip() for x in (os.environ.get("SKIP") or "").split(",") if x.strip()]}))')
+          ARG_JSON=$(python3 -c 'import json,os; print(json.dumps({"dry_run": os.environ.get("DRY","true").lower() in ("1","true","yes"), "max_new_games": int(os.environ.get("MNG") or 6), "max_per_source": int(os.environ.get("MPS") or 3), "art_limit": int(os.environ.get("ART") or 12), "budget": float(os.environ.get("BUD") or 780), "publish_games": os.environ.get("PUB","false").lower() in ("1","true","yes"), "skip": [x.strip() for x in (os.environ.get("SKIP") or "").split(",") if x.strip()]}))')
           ARG_B64=$(printf '%s' "$ARG_JSON" | base64 -w0)
           echo "arg=$ARG_JSON"
           python3 - <<'PY'
@@ -86,7 +86,7 @@ jobs:
             done
           done
           set +e
-          timeout 700 ssh -o ConnectTimeout=20 -o ServerAliveInterval=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" \
+          timeout 1400 ssh -o ConnectTimeout=20 -o ServerAliveInterval=10 -o ServerAliveCountMax=120 -o TCPKeepAlive=yes -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" \
             "docker cp /tmp/weekly_crawler.py ritro1-api-1:/tmp/weekly_crawler.py && docker cp /tmp/crawlsrc.py ritro1-api-1:/tmp/crawlsrc.py && docker exec -e PYTHONUNBUFFERED=1 -e PYTHONPATH=/app -e WEEKLY_ARG_B64='${ARG_B64}' -w /app ritro1-api-1 python -u /tmp/weekly_crawler.py; rc=\$?; docker exec ritro1-api-1 rm -f /tmp/weekly_crawler.py /tmp/crawlsrc.py; exit \$rc" 2>&1 | tail -c 60000
           rc=${PIPESTATUS[0]}
           echo "crawler_rc=$rc"

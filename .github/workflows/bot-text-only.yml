@@ -1,0 +1,30 @@
+name: bot-text-only
+
+on:
+  push:
+    paths:
+      - ops/bot_text_only.py
+      - .github/workflows/bot-text-only.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Apply text-only patch
+        run: python3 ops/bot_text_only.py
+
+      - name: Commit
+        run: |
+          git config user.name "pally-bot"
+          git config user.email "pally@ritrohub.ir"
+          git add Bot/src/bot.rs Bot/src/telegram.rs Bot/src/archive.rs
+          git diff --cached --quiet || git commit -m "fix(bot): text-only replies with title, size/version and direct t.me link"
+          git pull --rebase origin main || true
+          git push origin HEAD:main

@@ -53,6 +53,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
       - name: Install Rust (stable)
         uses: dtolnay/rust-toolchain@stable
 
@@ -78,7 +83,11 @@ jobs:
             git show HEAD:Bot/data/rit_bot_site_library.json > data/rit_bot_site_library.json
           fi
 
-      - name: Refresh listings from the site database
+      - name: Fetch source channel previews
+        working-directory: ${{ github.workspace }}
+        run: python ops/fetch_telegram_pages.py /tmp/tg_pages.json
+
+      - name: Crawl source channels and refresh listings from site DB
         continue-on-error: true
         working-directory: ${{ github.workspace }}
         env:
@@ -86,6 +95,7 @@ jobs:
           KEY_RAW: ${{ secrets.SSH_PRIVATE_KEY }}
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
+          SYNC_CHANNELS: ${{ (github.event_name == 'schedule' || inputs.mode == 'run' || inputs.mode == '' || inputs.mode == null) && '1' || '0' }}
         run: |
           set -euo pipefail
           trap 'rm -f Bot/data/refresh_tmp.json' EXIT
@@ -96,13 +106,32 @@ jobs:
           done || true
           touch ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
+          if [ "$SYNC_CHANNELS" = "1" ]; then
+            BASE=Ritrohub/ritrohub/Ritro_backend/R.i.s.h/scripts
+            set +e
+            scp -q -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "$BASE/telegram_releases_sync.py" "${SSH_USER}@${SSH_HOST}:/tmp/telegram_releases_sync.py" \
+              && scp -q -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "$BASE/telegram_known_posts.json" "${SSH_USER}@${SSH_HOST}:/tmp/telegram_known_posts.json" \
+              && scp -q -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 /tmp/tg_pages.json "${SSH_USER}@${SSH_HOST}:/tmp/tg_pages.json" \
+              && ssh -o ConnectTimeout=15 -o ServerAliveInterval=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" "PUBLISH_PENDING='1' DRY_RUN='0' bash -s" <<'REMOTE'
+            set -euo pipefail
+            API=ritro1-api-1
+            docker cp /tmp/telegram_releases_sync.py "$API:/tmp/telegram_releases_sync.py" >/dev/null
+            docker cp /tmp/telegram_known_posts.json "$API:/tmp/telegram_known_posts.json" >/dev/null
+            docker cp /tmp/tg_pages.json "$API:/tmp/tg_pages.json" >/dev/null
+            docker exec -w /app "$API" python /tmp/telegram_releases_sync.py --input /tmp/tg_pages.json --publish-pending > /tmp/tg_summary.json
+            docker exec "$API" cat /tmp/tg_summary.json
+REMOTE
+            sync_rc=$?
+            set -e
+            if [ "$sync_rc" -ne 0 ]; then echo "::warning::channel sync failed (rc=$sync_rc); continuing with the current site DB"; fi
+          fi
           scp -q -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 Bot/scripts/export_site_library.py "${SSH_USER}@${SSH_HOST}:/tmp/export_site_library.py"
-          ssh -o ConnectTimeout=15 -o ServerAliveInterval=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" bash -s <<'REMOTE'
+          ssh -o ConnectTimeout=15 -o ServerAliveInterval=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" bash -s <<'REMOTE2'
           set -euo pipefail
           API=ritro1-api-1
           docker cp /tmp/export_site_library.py "$API:/tmp/export_site_library.py" >/dev/null
           docker exec -w /app "$API" python /tmp/export_site_library.py --kinds localization --out /tmp/bot_listings.json
-          REMOTE
+REMOTE2
           ssh -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" "docker exec ritro1-api-1 cat /tmp/bot_listings.json" > Bot/data/refresh_tmp.json
           python3 - <<'PY'
           import json, os

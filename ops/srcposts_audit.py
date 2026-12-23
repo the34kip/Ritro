@@ -182,39 +182,48 @@ def main():
         need_split = []
         pending_post = []
         approved_post = []
+        all_split = []
+        all_multi = []
+        games_info = []
         for r in rows:
-            info = post_info(r)
-            if not info["is_tg"]:
-                continue
             if r.status not in ("approved", "pending"):
                 continue
+            info = post_info(r)
             parts = info["parts"]
             groups = group_parts(parts)
             named = [g for g in groups if g["name"]]
             eds = editions_by_listing.get(r.id, [])
             has_cover = bool(r.images) or bool(getattr(r, "gallery_media", None))
             title = str(r.title or "")
-            item = {
+            split_needed = len(parts) > 1 and len(named) >= 2 and not eds
+            base_item = {
                 "id": r.id, "slug": r.slug, "kind": r.kind, "status": r.status,
                 "title": title, "handle": info["handle"], "post_url": info["post_url"],
+                "source": str(r.source_site_name or ""), "source_url": str(r.source_site_url or "")[:160],
                 "steam_appid": r.steam_appid, "cover": has_cover,
                 "tags": list(r.tags or []), "body_len": len(str(r.body or "")),
                 "file_size": str(r.file_size_label or ""),
                 "parts_n": len(parts), "editions_n": len(eds),
                 "groups": [{"name": g["name"], "n": len(g["parts"]), "how": g["how"]} for g in groups],
-                "parts": [{"label": p["label"], "url": p["url"][:160], "crack": p["crack"]} for p in parts][:14],
+                "parts": [{"label": p["label"], "url": p["url"][:160], "crack": p["crack"], "size": p["size"]} for p in parts][:20],
             }
-            split_needed = len(parts) > 1 and len(named) >= 2 and not eds
             if split_needed:
-                item["needs_split"] = True
-                need_split.append(item)
+                base_item["needs_split"] = True
+                all_split.append(base_item)
             elif len(parts) > 1 and not eds:
-                item["mixed_ungrouped"] = True
+                base_item["mixed_ungrouped"] = True
+                all_multi.append(base_item)
+            if r.kind == "game" and len(parts) > 1:
+                games_info.append({k: base_item[k] for k in ("id", "title", "kind", "status", "source", "parts_n", "editions_n", "groups", "parts")})
+            if not info["is_tg"]:
+                continue
+            if split_needed:
+                need_split.append(base_item)
             if r.status == "pending":
-                pending_post.append(item)
+                pending_post.append(base_item)
             else:
-                approved_post.append(item)
-            audit_items.append(item)
+                approved_post.append(base_item)
+            audit_items.append(base_item)
 
         audit = {
             "at": datetime.datetime.utcnow().isoformat() + "Z",
@@ -224,8 +233,18 @@ def main():
                                  for s in sources if "t.me" in str(s.url or "").lower()],
             "post_listings": len(audit_items),
             "post_by_status_kind": {},
-            "need_split": len(need_split),
-            "need_split_ids": [x["id"] for x in need_split],
+            "need_split_post": len(need_split),
+            "need_split_post_ids": [x["id"] for x in need_split],
+            "split_candidates_all": len(all_split),
+            "split_candidates_ids": [x["id"] for x in all_split],
+            "split_candidates_by_kind_status": {},
+            "split_candidate_samples": [{"id": x["id"], "title": x["title"], "kind": x["kind"], "status": x["status"],
+                                         "source": x["source"], "groups": x["groups"], "parts": x["parts"]} for x in all_split[:60]],
+            "multi_ungrouped_all": len(all_multi),
+            "multi_ungrouped_by_kind_status": {},
+            "multi_ungrouped_samples": [{"id": x["id"], "title": x["title"], "kind": x["kind"], "status": x["status"],
+                                         "source": x["source"], "parts": x["parts"]} for x in all_multi[:40]],
+            "games_multi_parts": games_info[:40],
             "pending_without_cover": [x["id"] for x in pending_post if not x["cover"]],
             "pending_without_appid": [x["id"] for x in pending_post if not x["steam_appid"]],
             "approved_without_cover": [x["id"] for x in approved_post if not x["cover"]],
@@ -243,6 +262,12 @@ def main():
         for x in audit_items:
             key = "%s/%s" % (x["status"], x["kind"])
             audit["post_by_status_kind"][key] = audit["post_by_status_kind"].get(key, 0) + 1
+        for x in all_split:
+            key = "%s/%s" % (x["status"], x["kind"])
+            audit["split_candidates_by_kind_status"][key] = audit["split_candidates_by_kind_status"].get(key, 0) + 1
+        for x in all_multi:
+            key = "%s/%s" % (x["status"], x["kind"])
+            audit["multi_ungrouped_by_kind_status"][key] = audit["multi_ungrouped_by_kind_status"].get(key, 0) + 1
 
         if mode == "dump":
             dump = {"at": audit["at"], "listings": [], "channel_posts": []}

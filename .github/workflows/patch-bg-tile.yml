@@ -1,0 +1,47 @@
+name: patch-bg-tile
+on:
+  push:
+    paths:
+      - '.github/workflows/patch-bg-tile.yml'
+permissions:
+  contents: write
+concurrency:
+  group: patch-bg-tile
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Patch tile references, launcher tile and service worker
+        run: |
+          cp Ritrohub/ritrohub/RitroHUB.ir/frontend/static/assets/brand/bg-tile.jpg Launcher/assets/brand/bg-tile.jpg
+          python3 - <<'PY'
+          from pathlib import Path
+          fe = Path('Ritrohub/ritrohub/RitroHUB.ir/frontend')
+          jobs = [
+              (fe / 'src/app.css', "url('/assets/brand/bg-tile.jpg')", "url('/assets/brand/bg-tile.jpg?v=5')"),
+              (fe / 'src/lib/components/SiteBackground.svelte', "url('/assets/brand/bg-tile.jpg')", "url('/assets/brand/bg-tile.jpg?v=5')"),
+              (fe / 'src/lib/api.ts', "DEFAULT_BACKGROUND_IMAGE = '/assets/brand/bg-tile.jpg'", "DEFAULT_BACKGROUND_IMAGE = '/assets/brand/bg-tile.jpg?v=5'"),
+              (fe / 'static/sw.js', "const VERSION = 'ritro-v5';", "const VERSION = 'ritro-v6';"),
+          ]
+          for path, old, new in jobs:
+              text = path.read_text(encoding='utf-8')
+              if new in text and old not in text:
+                  print('already patched', path)
+              elif old in text:
+                  path.write_text(text.replace(old, new), encoding='utf-8')
+                  print('patched', path)
+              else:
+                  raise SystemExit('pattern missing in %s' % path)
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "pally"
+          git config user.email "pally@users.noreply.github.com"
+          git rm -q .github/workflows/patch-bg-tile.yml
+          git add -A
+          git commit -m "Update bg-tile to new dark cat tile; cache-bust (?v=5), SW ritro-v6; launcher tile"
+          git push origin HEAD:main || (git pull --rebase origin main && git push origin HEAD:main)

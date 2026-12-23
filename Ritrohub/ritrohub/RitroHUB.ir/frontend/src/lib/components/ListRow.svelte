@@ -12,6 +12,7 @@
   import { listingPath } from '$lib/urls';
   import { displayTitle, normalizeSize } from '$lib/display';
   import { adultBlurred, adultClickReveal } from '$lib/adult.svelte';
+  import { cardCover } from '$lib/steamArt';
 
   export type RowItem = {
     id: number | string;
@@ -70,7 +71,7 @@
   let dlHosted = $derived(Boolean(item.first_part_hosted));
   let coverCandidates = $derived.by(() => {
     const out: string[] = [];
-    for (const src of [item.cover, ...(Array.isArray(item.images) ? item.images : [])]) {
+    for (const src of [cardCover(item as any), item.cover, ...(Array.isArray(item.images) ? item.images : [])]) {
       const text = String(src ?? '').trim();
       if (text && !out.includes(text)) out.push(text);
     }

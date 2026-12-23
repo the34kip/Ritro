@@ -11,6 +11,7 @@
   import { listingPath } from '$lib/urls';
   import { displayTitle, normalizeSize } from '$lib/display';
   import { cardArt } from '$lib/cardArt';
+  import { cardCover, cardWide } from '$lib/steamArt';
   import type { FeedCard } from '$lib/api';
   import { adultBlurred } from '$lib/adult.svelte';
 
@@ -70,10 +71,10 @@
   }
 
   const fa = (value: number) => Number(value || 0).toLocaleString(locale === 'en' ? 'en-US' : 'fa-IR');
-  // The 16:9 preview panel uses the game's Steam hero; the 2:3 thumb keeps the cover.
+  // The wide preview panel uses the Steam library_capsule; the 2:3 thumb keeps the cover.
   function wideImage(card: any): string {
-    const aid = String(card?.steam_appid ?? '').replace(/\D/g, '');
-    if (aid) return `https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/heroes/steam/${aid}.webp`;
+    const wide = cardWide(card, 'md');
+    if (wide) return wide;
     const a = cardArt(card, locale);
     return a.image || card.cover || '';
   }
@@ -127,14 +128,15 @@
           {@const titleText = displayTitle(card.title)}
           {@const bits = tagsOf(card)}
           {@const date = dateOf(card)}
+          {@const thumb = cardCover(card)}
           <a class="schart-row" class:is-active={index === active}
              href={listingPath(card)} title={titleText}
              onmouseenter={() => (active = index)} onfocus={() => (active = index)}>
             <span class="schart-rank">{fa(index + 1)}</span>
             <span class="schart-thumb">
-              {#if card.cover}
-                <img src={card.cover} alt="" loading={index < 3 ? 'eager' : 'lazy'} decoding="async"
-                     class:adult-blur={adultBlurred(card.is_adult, card.cover)} />
+              {#if thumb}
+                <img src={thumb} alt="" loading={index < 3 ? 'eager' : 'lazy'} decoding="async"
+                     class:adult-blur={adultBlurred(card.is_adult, thumb)} />
               {:else}
                 <span class="swt-letter">{initialFor(card.title)}</span>
               {/if}

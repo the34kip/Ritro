@@ -16,6 +16,7 @@
   import { displayTitle, normalizeSize } from '$lib/display';
   import type { FeedCard } from '$lib/api';
   import { adultBlurred, adultClickReveal } from '$lib/adult.svelte';
+  import { cardCover } from '$lib/steamArt';
 
   let {
     featured,
@@ -35,8 +36,9 @@
 
   let broken = $state(false);
   let href = $derived(listingPath(featured));
-  let coverOk = $derived(Boolean(featured.cover) && !broken);
-  let adultHidden = $derived(adultBlurred(featured.is_adult, featured.cover));
+  let posterSrc = $derived(cardCover(featured) || String(featured.cover ?? ''));
+  let coverOk = $derived(Boolean(posterSrc) && !broken);
+  let adultHidden = $derived(adultBlurred(featured.is_adult, posterSrc));
   let isSaved = $derived(saved[featured.slug ?? ''] ?? Boolean(featured.in_library ?? featured.favourite));
   let shownSide = $derived((side ?? []).slice(0, 5));
   let featuredTitle = $derived(displayTitle(featured.title));
@@ -66,9 +68,9 @@
 
 <section class="shero" aria-labelledby="shero-title">
   <a class="shero-poster" class:adult-host={adultHidden} href={href} title={featuredTitle}
-     onclick={(event) => adultClickReveal(featured.is_adult, featured.cover, event)}>
+     onclick={(event) => adultClickReveal(featured.is_adult, posterSrc, event)}>
     {#if coverOk}
-      <img class:adult-blur={adultHidden} src={featured.cover} alt="" loading="eager" decoding="async" fetchpriority="high"
+      <img class:adult-blur={adultHidden} src={posterSrc} alt="" loading="eager" decoding="async" fetchpriority="high"
            onerror={() => (broken = true)} />
       {#if adultHidden}<span class="shero-badge">محتوای +۱۸</span>{/if}
     {:else}
@@ -109,12 +111,13 @@
     <aside class="shero-side" aria-label={locale === 'en' ? 'Featured items' : 'موارد ویژه'}>
       {#each shownSide as card, index (card.id ?? card.slug ?? index)}
         {@const sideTitle = displayTitle(card.title)}
+        {@const sideImg = cardCover(card)}
         <a class="shero-side-item" href={listingPath(card)} title={sideTitle}>
           <span class="shero-side-thumb">
-            {#if card.cover}
-              <img src={card.cover} alt="" loading="lazy" decoding="async"
-                   class:adult-blur={adultBlurred(card.is_adult, card.cover)}
-                   onclick={(event) => adultClickReveal(card.is_adult, card.cover, event)} />
+            {#if sideImg}
+              <img src={sideImg} alt="" loading="lazy" decoding="async"
+                   class:adult-blur={adultBlurred(card.is_adult, sideImg)}
+                   onclick={(event) => adultClickReveal(card.is_adult, sideImg, event)} />
             {:else}
               <span class="shero-side-letter">{initialFor(card.title)}</span>
             {/if}

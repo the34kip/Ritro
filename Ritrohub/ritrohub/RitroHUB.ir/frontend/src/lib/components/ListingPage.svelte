@@ -210,6 +210,7 @@
     const out: string[] = [];
     if (listingHero) out.push(listingHero);
     if (steamAppid) out.push(`${RITRO_IMG}/heroes/steam/${steamAppid}.webp`);
+    if (steamAppid) out.push(`${RITRO_IMG}/capsules/steam/${steamAppid}.webp`);
     if (listing?.cover) out.push(String(listing.cover));
     for (const src of allImages) if (src && !out.includes(String(src))) out.push(String(src));
     return out;

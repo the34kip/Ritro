@@ -49,7 +49,10 @@
   const fa = (value: number) => Number(value || 0).toLocaleString(locale === 'en' ? 'en-US' : 'fa-IR');
   const coverList = (cards: any[], extra: any = null): string[] => {
     const out: string[] = [];
-    for (const value of [...asList(extra), ...asList(cards).map((card: any) => card?.cover)]) {
+    for (const value of [...asList(extra), ...asList(cards).map((card: any) => {
+      const aid = String(card?.steam_appid ?? card?.steam?.appid ?? '').replace(/\D/g, '');
+      return aid ? `https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/steam/${aid}.webp` : card?.cover;
+    })]) {
       const src = String(value ?? '').trim();
       if (src && !out.includes(src) && out.length < 12) out.push(src);
     }
@@ -587,6 +590,7 @@
   let heroArtCandidates = $derived.by(() => {
     const out: string[] = [];
     if (featuredAppid) out.push(`${STEAM_IMG}/heroes/steam/${featuredAppid}.webp`);
+    if (featuredAppid) out.push(`${STEAM_IMG}/capsules/steam/${featuredAppid}.webp`);
     if ((featuredCard as any)?.cover) out.push(String((featuredCard as any).cover));
     return out;
   });

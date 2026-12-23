@@ -12,6 +12,7 @@
   import { listingPath } from '$lib/urls';
   import { displayTitle, normalizeSize } from '$lib/display';
   import { cardArt } from '$lib/cardArt';
+  import { cardWide } from '$lib/steamArt';
   import type { FeedCard } from '$lib/api';
   import { adultBlurred, adultClickReveal } from '$lib/adult.svelte';
 
@@ -31,11 +32,12 @@
   let broken = $state(false);
   let href = $derived(listingPath(card));
   let art = $derived(cardArt(card, locale));
-  let appid = $derived(String((card as any)?.steam_appid ?? (card as any)?.steam?.appid ?? '').replace(/\D/g, ''));
-  // Wide 16:9 tiles show the game's landscape Steam hero; portrait covers stay 2:3.
+  // Wide slots use the Steam library_capsule (1232x706) for md/lg tiles and the 460x215
+  // store header for sm tiles; a portrait cover is only the last fallback.
   let imageCandidates = $derived.by(() => {
     const out: string[] = [];
-    if (appid) out.push(`${RITRO_IMG}/heroes/steam/${appid}.webp`);
+    const wide = cardWide(card, size);
+    if (wide) out.push(wide);
     const own = art.image || card.cover || '';
     if (own && !out.includes(own)) out.push(own);
     return out;

@@ -658,15 +658,31 @@ def match_title(title: str, *, get=None, threshold: float = 0.86) -> dict:
 
 
 def artwork_urls(appid: int, data: dict | None = None) -> dict:
-    """The trusted Steam artwork URLs for one app: header banner and logo."""
+    """The trusted Steam artwork URLs for one app, one per art type (owner 14:59-15:00).
+
+    cover (2:3 library_600x900), capsule (1232x706 library_capsule), header (460x215),
+    hero (library_hero), logo (transparent game logo). The caller tries each URL in
+    order and tolerates a miss; wrong-guest art never falls into another slot.
+    """
     data = data or {}
+    aid = int(appid)
+    shared = STEAM_SHARED_CDN
     banner = ""
     for key in ("header_image", "capsule_imagev5", "capsule_image"):
         value = _trusted_image(data.get(key))
         if value:
             banner = value
             break
-    return {"banner_url": banner, "logo_url": logo_url(appid)}
+    return {
+        "banner_url": banner,
+        "header_url": shared.format(appid=aid, name="header.jpg"),
+        "capsule_url": shared.format(appid=aid, name="library_capsule_2x.jpg"),
+        "capsule_small_url": shared.format(appid=aid, name="library_capsule.jpg"),
+        "hero_url": shared.format(appid=aid, name="library_hero_2x.jpg"),
+        "hero_small_url": shared.format(appid=aid, name="library_hero.jpg"),
+        "cover_url": shared.format(appid=aid, name="library_600x900_2x.jpg"),
+        "logo_url": logo_url(aid),
+    }
 
 
 def steam_company_lookup(appid: int) -> dict:

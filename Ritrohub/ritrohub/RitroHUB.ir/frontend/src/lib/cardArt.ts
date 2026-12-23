@@ -1,11 +1,11 @@
 /**
  * Card art for the store.
- *  - Mod cards: the game's own cover, darkened, behind the big white Persian word «مود».
- *    Only mods carry the big word (owner 21:19).
- *  - Everything else (games, فارسی‌ساز, tools) is plain like Steam: the item's own cover
- *    (or the related game's cover for a فارسی‌ساز with no upload of its own), no big label.
- * Signature kept for callers that still pass a row label; it is ignored now.
+ *  - Mod cards: the game's own 2:3 Steam cover, darkened, behind the big white Persian «مود».
+ *  - Everything else reads the item's portrait cover: for a Steam App ID that is the
+ *    library_600x900 cover on ritro-images (covers/steam/<appid>.webp), never a hero or
+ *    screenshot; otherwise the stored cover.
  */
+import { cardCover } from './steamArt';
 export type CardArt = { image: string; label: string; overlay: boolean };
 
 export function kindOverlayLabel(kind: unknown, locale: 'fa' | 'en' = 'fa'): string {
@@ -16,8 +16,8 @@ export function kindOverlayLabel(kind: unknown, locale: 'fa' | 'en' = 'fa'): str
 
 export function cardArt(card: any, locale: 'fa' | 'en' = 'fa', _rowLabel = ''): CardArt {
   const kind = String(card?.kind ?? '');
-  const own = String(card?.cover ?? '');
-    if (kind === 'mod') {
+  const own = cardCover(card) || String(card?.cover ?? '');
+  if (kind === 'mod') {
     return { image: own, label: kindOverlayLabel('mod', locale), overlay: true };
   }
   if (kind === 'localization') {

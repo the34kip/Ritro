@@ -17,9 +17,9 @@ on:
           - search
           - insights
       query:
-        description: "search mode: game names to test, comma-separated (e.g. ULTRAKILL,Angel Engine,Far Cry)"
+        description: "search mode: game names to test, comma-separated (e.g. ULTRAKILL,Far Cry,Red Dead Redemption 2)"
         required: false
-        default: "ULTRAKILL,Angel Engine,سایبرپانک,جی تی ای شیش,دارک سولز,Far Cry"
+        default: "ULTRAKILL,Far Cry,Red Dead Redemption 2,دارک سولز,سایبرپانک"
         type: string
 
 permissions:
@@ -99,6 +99,21 @@ jobs:
         run: |
           set -euo pipefail
           trap 'rm -f Bot/data/refresh_tmp.json' EXIT
+          scp_retry() {
+            for attempt in 1 2 3; do
+              if timeout 180 scp -q -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "$@"; then return 0; fi
+              echo "scp attempt $attempt failed; retrying in 5s"; sleep 5
+            done
+            return 1
+          }
+          ssh_script_retry() {
+            local script="$1"; shift
+            for attempt in 1 2 3; do
+              if timeout 1500 ssh -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "$SSH_USER@$SSH_HOST" "$@" < "$script"; then return 0; fi
+              echo "ssh attempt $attempt failed; retrying in 5s"; sleep 5
+            done
+            return 1
+          }
           mkdir -p ~/.ssh
           python3 .github/scripts/setup_ssh.py
           for i in 1 2 3 4 5 6; do
@@ -108,37 +123,47 @@ jobs:
           chmod 600 ~/.ssh/known_hosts
           if [ "$SYNC_CHANNELS" = "1" ]; then
             BASE=Ritrohub/ritrohub/Ritro_backend/R.i.s.h/scripts
+            scp_retry "$BASE/telegram_releases_sync.py" "${SSH_USER}@${SSH_HOST}:/tmp/telegram_releases_sync.py"
+            scp_retry "$BASE/telegram_known_posts.json" "${SSH_USER}@${SSH_HOST}:/tmp/telegram_known_posts.json"
+            scp_retry /tmp/tg_pages.json "${SSH_USER}@${SSH_HOST}:/tmp/tg_pages.json"
+            cat > /tmp/remote_sync.sh <<'REMOTE'
+          set -euo pipefail
+          API=ritro1-api-1
+          docker cp /tmp/telegram_releases_sync.py "$API:/tmp/telegram_releases_sync.py" >/dev/null
+          docker cp /tmp/telegram_known_posts.json "$API:/tmp/telegram_known_posts.json" >/dev/null
+          docker cp /tmp/tg_pages.json "$API:/tmp/tg_pages.json" >/dev/null
+          docker exec -w /app "$API" python /tmp/telegram_releases_sync.py --input /tmp/tg_pages.json --publish-pending > /tmp/tg_summary.json
+          docker exec "$API" cat /tmp/tg_summary.json
+REMOTE
             set +e
-            scp -q -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "$BASE/telegram_releases_sync.py" "${SSH_USER}@${SSH_HOST}:/tmp/telegram_releases_sync.py" \
-              && scp -q -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "$BASE/telegram_known_posts.json" "${SSH_USER}@${SSH_HOST}:/tmp/telegram_known_posts.json" \
-              && scp -q -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 /tmp/tg_pages.json "${SSH_USER}@${SSH_HOST}:/tmp/tg_pages.json" \
-              && ssh -o ConnectTimeout=15 -o ServerAliveInterval=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" "PUBLISH_PENDING='1' DRY_RUN='0' bash -s" <<'REMOTE'
-            set -euo pipefail
-            API=ritro1-api-1
-            docker cp /tmp/telegram_releases_sync.py "$API:/tmp/telegram_releases_sync.py" >/dev/null
-            docker cp /tmp/telegram_known_posts.json "$API:/tmp/telegram_known_posts.json" >/dev/null
-            docker cp /tmp/tg_pages.json "$API:/tmp/tg_pages.json" >/dev/null
-            docker exec -w /app "$API" python /tmp/telegram_releases_sync.py --input /tmp/tg_pages.json --publish-pending > /tmp/tg_summary.json
-            docker exec "$API" cat /tmp/tg_summary.json
-          REMOTE
+            ssh_script_retry /tmp/remote_sync.sh 'bash -s' > /tmp/tg_summary.json
             sync_rc=$?
             set -e
+            echo "=== channel sync summary ==="
+            cat /tmp/tg_summary.json || true
             if [ "$sync_rc" -ne 0 ]; then echo "::warning::channel sync failed (rc=$sync_rc); continuing with the current site DB"; fi
           fi
-          scp -q -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 Bot/scripts/export_site_library.py "${SSH_USER}@${SSH_HOST}:/tmp/export_site_library.py"
-          ssh -o ConnectTimeout=15 -o ServerAliveInterval=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" bash -s <<'REMOTE2'
+          scp_retry Bot/scripts/export_site_library.py "${SSH_USER}@${SSH_HOST}:/tmp/export_site_library.py"
+          cat > /tmp/remote_export.sh <<'REMOTE2'
           set -euo pipefail
           API=ritro1-api-1
           docker cp /tmp/export_site_library.py "$API:/tmp/export_site_library.py" >/dev/null
           docker exec -w /app "$API" python /tmp/export_site_library.py --kinds localization --out /tmp/bot_listings.json
-          REMOTE2
-          ssh -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" "docker exec ritro1-api-1 cat /tmp/bot_listings.json" > Bot/data/refresh_tmp.json
+REMOTE2
+          ssh_script_retry /tmp/remote_export.sh 'bash -s'
+          for attempt in 1 2 3; do
+            if timeout 120 ssh -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" "docker exec ritro1-api-1 cat /tmp/bot_listings.json" > Bot/data/refresh_tmp.json; then break; fi
+            echo "fetch attempt $attempt failed; retrying in 5s"; sleep 5
+          done
           python3 - <<'PY'
           import json, os
           data = json.load(open('Bot/data/refresh_tmp.json', encoding='utf-8'))
           items = data.get('items') or []
           if not items:
               raise SystemExit('empty export from site DB')
+          missing = [it.get('title') for it in items if not (it.get('post_url') or '').startswith('http') or not (it.get('cover') or '').startswith('http')]
+          if missing:
+              raise SystemExit(f'listing without link/cover: {missing[:3]}')
           os.replace('Bot/data/refresh_tmp.json', 'Bot/data/rit_bot_site_library.json')
           print(f"fresh listings from site DB: {len(items)}")
           PY

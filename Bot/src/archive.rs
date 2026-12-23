@@ -131,14 +131,16 @@ pub fn title_matches(needle: &str, title: &str, game: &str) -> bool {
     if !query_digits.is_empty() && query_digits != digits_of(&hay) {
         return false;
     }
-    let tokens: Vec<&str> = needle
+    let hay_canon = crate::text::canonical_text(&hay);
+    let tokens: Vec<String> = crate::text::canonical_text(needle)
         .split_whitespace()
         .filter(|w| w.chars().count() >= 2)
+        .map(|w| w.to_string())
         .collect();
     if tokens.is_empty() {
         return true;
     }
-    let hits = tokens.iter().filter(|t| hay.contains(**t)).count();
+    let hits = tokens.iter().filter(|t| hay_canon.contains(t.as_str())).count();
     if tokens.len() == 1 {
         return hits == 1 || similarity(needle, &hay) >= 0.75;
     }

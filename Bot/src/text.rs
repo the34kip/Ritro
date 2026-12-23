@@ -327,8 +327,8 @@ pub fn alias_text(value: &str) -> String {
 }
 
 pub fn canonical_text(value: &str) -> String {
-    let lowered = value.to_lowercase();
-    let value: &str = lowered.as_str();
+    let normalized = normalize(value);
+    let value: &str = normalized.as_str();
     let chars: Vec<char> = value.chars().collect();
     let mut spaced = String::with_capacity(value.len() + 8);
     for i in 0..chars.len() {

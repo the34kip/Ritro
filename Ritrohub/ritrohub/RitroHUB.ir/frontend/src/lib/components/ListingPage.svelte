@@ -210,7 +210,7 @@
     const out: string[] = [];
     if (listingHero) out.push(listingHero);
     if (steamAppid) out.push(`https://shared.steamstatic.com/store_item_assets/steam/apps/${steamAppid}/library_hero_2x.jpg`);
-    if (steamAppid) out.push(`https://shared.steamstatic.com/store_item_assets/steam/apps/${steamAppid}/library_capsule_2x.jpg`);
+    if (steamAppid) out.push(`https://shared.steamstatic.com/store_item_assets/steam/apps/${steamAppid}/capsule_616x353.jpg`);
     if (listing?.cover) out.push(String(listing.cover));
     for (const src of allImages) if (src && !out.includes(String(src))) out.push(String(src));
     return out;

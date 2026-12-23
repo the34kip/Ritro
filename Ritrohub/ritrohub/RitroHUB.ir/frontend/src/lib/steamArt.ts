@@ -2,7 +2,7 @@
  * Steam art slots. Direct Steam CDN links per App ID (owner 17:17):
  * every slot uses Steam's own asset URL, never a mirrored copy.
  *  - cover:    library_600x900_2x.jpg (2:3 portrait cards/library)
- *  - capsule:  library_capsule_2x.jpg (big horizontal, 1232x706)
+ *  - capsule:  capsule_616x353.jpg (big horizontal, 1232x706)
  *  - header:   header.jpg (460x215 small horizontal)
  *  - hero:     library_hero_2x.jpg (hero banners)
  *  - logo:     logo.png (transparent game logo)
@@ -24,7 +24,7 @@ export function steamArtUrl(appid: string, type: SteamArtType, n = 1): string {
   if (!id) return '';
   switch (type) {
     case 'cover': return `${STEAM_CDN}/${id}/library_600x900_2x.jpg`;
-    case 'capsule': return `${STEAM_CDN}/${id}/library_capsule_2x.jpg`;
+    case 'capsule': return `${STEAM_CDN}/${id}/capsule_616x353.jpg`;
     case 'header': return `${STEAM_CDN}/${id}/header.jpg`;
     case 'hero': return `${STEAM_CDN}/${id}/library_hero_2x.jpg`;
     case 'logo': return `${STEAM_CDN}/${id}/logo.png`;

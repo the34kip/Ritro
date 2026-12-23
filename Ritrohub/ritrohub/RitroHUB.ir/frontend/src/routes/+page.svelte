@@ -590,7 +590,7 @@
   let heroArtCandidates = $derived.by(() => {
     const out: string[] = [];
     if (featuredAppid) out.push(`https://shared.steamstatic.com/store_item_assets/steam/apps/${featuredAppid}/library_hero_2x.jpg`);
-    if (featuredAppid) out.push(`https://shared.steamstatic.com/store_item_assets/steam/apps/${featuredAppid}/library_capsule_2x.jpg`);
+    if (featuredAppid) out.push(`https://shared.steamstatic.com/store_item_assets/steam/apps/${featuredAppid}/capsule_616x353.jpg`);
     if ((featuredCard as any)?.cover) out.push(String((featuredCard as any).cover));
     return out;
   });

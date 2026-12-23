@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Ritro Launcher v1.0.24 bundle loader (idempotent). Run from anywhere in the repo."""
+import base64
+import gzip
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
+ROOT = Path(__file__).resolve().parent.parent
+EXPECT = "1ebea7a3a9ffdc913e667a3fc9445b42a27320b6184e1ab747b6ffaefad23e7c"
+
+
+def git(*args):
+    return subprocess.call(["git", *args], cwd=str(ROOT))
+
+
+def main():
+    mainp = ROOT / "Launcher" / "src" / "main.rs"
+    if mainp.is_file() and "mod netplay;" in mainp.read_text(encoding="utf-8"):
+        print("v124: already applied")
+        return 0
+    sc = ROOT / "scripts"
+    parts = []
+    for i in range(1, 8):
+        p = sc / ("launcher_v124.c%02d.b64" % i)
+        if not p.is_file():
+            print("v124: missing chunk %s" % p.name)
+            return 1
+        parts.append(p.read_text(encoding="ascii").strip())
+    raw = gzip.decompress(base64.b64decode("".join(parts)))
+    if hashlib.sha256(raw).hexdigest() != EXPECT:
+        print("v124: bundle sha256 mismatch")
+        return 1
+    bundle = json.loads(raw.decode("utf-8"))
+    patch_file = ROOT / "tmp" / "launcher_v124.patch"
+    patch_file.parent.mkdir(parents=True, exist_ok=True)
+    patch_file.write_text(bundle["patch"], encoding="utf-8")
+    rc = git("apply", "--whitespace=nowarn", str(patch_file))
+    if rc != 0:
+        print("v124: git apply failed with %d" % rc)
+        return rc
+    tile = base64.b64decode(bundle["tile_b64"])
+    for rel in [
+        "Launcher/assets/brand/bg-tile.jpg",
+        "Ritrohub/ritrohub/RitroHUB.ir/frontend/static/assets/brand/bg-tile.jpg",
+    ]:
+        p = ROOT / rel
+        if p.parent.is_dir():
+            p.write_bytes(tile)
+            print("v124: tile ->", rel)
+    git("config", "user.name", "pally-launcher")
+    git("config", "user.email", "pally-launcher@users.noreply.github.com")
+    git(
+        "add",
+        "-A",
+        "Launcher/src",
+        "Launcher/assets/brand/bg-tile.jpg",
+        "Ritrohub/ritrohub/RitroHUB.ir/frontend/static/assets/brand/bg-tile.jpg",
+    )
+    if subprocess.call(["git", "diff", "--cached", "--quiet"], cwd=str(ROOT)) != 0:
+        git("commit", "-m", "ci(launcher): v1.0.24 virtual LAN, offline mode, system games, image cache, bg tile stripes")
+        if git("push", "origin", "HEAD:main") != 0:
+            git("pull", "--rebase", "origin", "main")
+            git("push", "origin", "HEAD:main")
+    print("v124: applied")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

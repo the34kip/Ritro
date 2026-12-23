@@ -1,0 +1,24 @@
+name: launcher-tests
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "Launcher/src/**"
+      - "Launcher/Cargo.toml"
+      - ".github/workflows/launcher-tests.yml"
+
+jobs:
+  test:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: Launcher
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Launcher -> target
+      - name: cargo test
+        run: cargo test --release --quiet

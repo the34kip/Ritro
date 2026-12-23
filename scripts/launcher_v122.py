@@ -47,4 +47,11 @@ if _st.is_file():
             else:
                 print("ok (already): FavItem.steam_appid")
 
+# v1.0.24: virtual LAN + offline mode source bundle (idempotent).
+_next2 = ROOT / "scripts" / "launcher_v124.py"
+if _next2.is_file():
+    _rc2 = subprocess.call([sys.executable, str(_next2)])
+    if _rc2 != 0:
+        _rc = _rc2
+
 raise SystemExit(_rc)

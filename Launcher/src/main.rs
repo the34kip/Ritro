@@ -28,7 +28,7 @@ use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-const TOP_H: f32 = 48.0;
+const TOP_H: f32 = 56.0; // v1.0.22: the site header height
 const DOCK_W: f32 = 64.0;
 const PAD: f32 = 16.0;
 const APP_VERSION: &str = match option_env!("RITRO_BUILD_VERSION") { Some(v) => v, None => "1.0.0" };
@@ -140,6 +140,7 @@ struct Icons {
     map: HashMap<&'static str, egui::TextureHandle>,
     cat: egui::TextureHandle,
     logo: egui::TextureHandle,
+    bg: egui::TextureHandle,
 }
 
 fn tex_from_bytes(ctx: &egui::Context, name: &str, bytes: &[u8], nearest: bool) -> Option<egui::TextureHandle> {
@@ -197,12 +198,31 @@ impl Icons {
             .unwrap_or_else(|| ctx.load_texture("brand_cat_fallback", egui::ColorImage::from_rgba_unmultiplied([1, 1], &[0xab, 0xad, 0x7c, 255]), egui::TextureOptions::LINEAR));
         let logo = tex_from_bytes(ctx, "brand_logo", include_bytes!("../assets/brand/logo.png"), false)
             .unwrap_or_else(|| ctx.load_texture("brand_logo_fallback", egui::ColorImage::from_rgba_unmultiplied([1, 1], &[0xab, 0xad, 0x7c, 255]), egui::TextureOptions::LINEAR));
-        Icons { map, cat, logo }
+        let bg = tex_from_bytes(ctx, "brand_bg", include_bytes!("../assets/brand/bg-tile.jpg"), false)
+            .unwrap_or_else(|| ctx.load_texture("brand_bg_fallback", egui::ColorImage::from_rgba_unmultiplied([1, 1], &[0x0b, 0x0b, 0x0b, 255]), egui::TextureOptions::LINEAR));
+        Icons { map, cat, logo, bg }
     }
 
     fn draw(&self, p: &egui::Painter, name: &str, rect: Rect, tint: Color32) {
         if let Some(t) = self.map.get(name) {
             p.image(t.id(), rect, uv(), tint);
+        }
+    }
+
+    /// The site page background: #0b0b0b with the cat-logo tile repeated at 300px.
+    fn paint_bg(&self, p: &egui::Painter, rect: Rect) {
+        let tile = 300.0_f32;
+        let cp = p.with_clip_rect(rect);
+        cp.rect_filled(rect, 0.0, Color32::from_rgb(0x0b, 0x0b, 0x0b));
+        let mut y = rect.top();
+        while y < rect.bottom() {
+            let mut x = rect.left();
+            while x < rect.right() {
+                let r = Rect::from_min_size(pos2(x, y), vec2(tile, tile));
+                cp.image(self.bg.id(), r, uv(), Color32::WHITE);
+                x += tile;
+            }
+            y += tile;
         }
     }
 }
@@ -217,8 +237,20 @@ fn font(size: f32) -> FontId {
     FontId::new(size, FontFamily::Proportional)
 }
 
+fn bold_family() -> FontFamily {
+    FontFamily::Name(Arc::from("rita_bold"))
+}
+
+fn font_bold(size: f32) -> FontId {
+    FontId::new(size, bold_family())
+}
+
 fn ft(p: &egui::Painter, pos: Pos2, anchor: Align2, text: &str, size: f32, color: Color32) -> Rect {
     p.text(pos, anchor, fa(text), font(size), color)
+}
+
+fn ftb(p: &egui::Painter, pos: Pos2, anchor: Align2, text: &str, size: f32, color: Color32) -> Rect {
+    p.text(pos, anchor, fa(text), font_bold(size), color)
 }
 
 /// Draw wrapped text inside `clip`, return the height used.
@@ -231,6 +263,40 @@ fn paragraph(p: &egui::Painter, clip: Rect, pos: Pos2, width: f32, text: &str, s
     let h = galley.size().y;
     cp.galley(pos, galley, color);
     h
+}
+
+fn paragraph_bold(p: &egui::Painter, clip: Rect, pos: Pos2, width: f32, text: &str, size: f32, color: Color32) -> f32 {
+    if text.trim().is_empty() {
+        return 0.0;
+    }
+    let cp = p.with_clip_rect(clip);
+    let galley = cp.layout(fa(text), font_bold(size), color, width.max(40.0));
+    let h = galley.size().y;
+    cp.galley(pos, galley, color);
+    h
+}
+
+fn ellipsis_line_bold(p: &egui::Painter, max_rect: Rect, text: &str, size: f32, color: Color32, align: Align2) {
+    let cp = p.with_clip_rect(max_rect);
+    let shaped = fa(text);
+    let galley = cp.layout_no_wrap(shaped, font_bold(size), color);
+    let pos = if align == Align2::RIGHT_TOP {
+        pos2(max_rect.right() - galley.size().x, max_rect.top())
+    } else if align == Align2::LEFT_TOP {
+        max_rect.left_top()
+    } else if align == Align2::CENTER_CENTER {
+        pos2(
+            max_rect.center().x - galley.size().x / 2.0,
+            max_rect.center().y - galley.size().y / 2.0,
+        )
+    } else if align == Align2::LEFT_CENTER {
+        pos2(max_rect.left(), max_rect.center().y - galley.size().y / 2.0)
+    } else if align == Align2::RIGHT_CENTER {
+        pos2(max_rect.right() - galley.size().x, max_rect.center().y - galley.size().y / 2.0)
+    } else {
+        max_rect.left_top()
+    };
+    cp.galley(pos, galley, color);
 }
 
 fn ellipsis_line(p: &egui::Painter, max_rect: Rect, text: &str, size: f32, color: Color32, align: Align2) {
@@ -291,7 +357,7 @@ fn button(
     };
     p.rect_filled(rect, 0.0, fill);
     let cp = p.with_clip_rect(rect);
-    let galley = cp.layout_no_wrap(fa(label), font(13.0), fg);
+    let galley = cp.layout_no_wrap(fa(label), font_bold(13.0), fg);
     let icon_sz = 16.0;
     let gap = if icon.is_some() { 6.0 } else { 0.0 };
     let total = galley.size().x + if icon.is_some() { icon_sz + gap } else { 0.0 };
@@ -679,6 +745,13 @@ impl App {
         if let Some(fam) = fonts.families.get_mut(&FontFamily::Monospace) {
             fam.insert(0, "estedad".to_owned());
         }
+        fonts.font_data.insert(
+            "estedad_bold".to_owned(),
+            egui::FontData::from_static(include_bytes!("../assets/fonts/Estedad-Bold.ttf")).into(),
+        );
+        let mut bold_fam = fonts.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();
+        bold_fam.insert(0, "estedad_bold".to_owned());
+        fonts.families.insert(bold_family(), bold_fam);
         ctx.set_fonts(fonts);
 
         let icons = Icons::new(&ctx);
@@ -2373,7 +2446,7 @@ impl App {
             } else {
                 format!("نتایج جستجو برای «{}» ({} مورد)", self.query, self.results_total)
             };
-            ft(&p, pos2(right, y), Align2::RIGHT_TOP, &head, 16.0, pal.title);
+            ftb(&p, pos2(right, y), Align2::RIGHT_TOP, &head, 16.0, pal.title);
             y += 30.0;
             if self.results_loading && self.results.is_empty() {
                 ft(&p, pos2(right, y), Align2::RIGHT_TOP, "در حال جستجو...", 14.0, pal.muted);
@@ -2390,7 +2463,7 @@ impl App {
             }
             let cards: Vec<Card> = self.results.clone();
             for c in &cards {
-                let url = api::abs_url(&base, &c.cover);
+                let url = card_cover_url(&base, c);
                 self.covers.want(&url);
             }
             let (ny, clicked) = self.card_grid(ui, &p, clip, &cards, left, right, y, CARD_W, CARD_H, 12.0, "res", &base, &pal);
@@ -2433,13 +2506,13 @@ impl App {
                     // Release 105: the store homepage is rows of 2:3 portrait tiles, the
                     // Top Picks block is no longer part of the site home.
                     for row in &feed.rows {
-                        ft(&p, pos2(right, y), Align2::RIGHT_TOP, &row.title, 18.0, pal.title);
+                        ftb(&p, pos2(right, y), Align2::RIGHT_TOP, &row.title, 18.0, pal.title);
                         if !row.eyebrow.is_empty() {
                             ft(&p, pos2(right - 200.0, y + 5.0), Align2::RIGHT_TOP, &row.eyebrow, 11.0, pal.accent);
                         }
                         y += 30.0;
                         for c in &row.items {
-                            let url = api::abs_url(&base, &c.cover);
+                            let url = card_cover_url(&base, c);
                             self.covers.want(&url);
                         }
                         let (ny, clicked) = self.card_grid(ui, &p, clip, &row.items, left, right, y, CARD_W, CARD_H, 12.0, &row.key, &base, &pal);
@@ -2487,7 +2560,7 @@ impl App {
                 for (i, card) in chunk.iter().enumerate() {
                     let x = right - cw - (i as f32) * (cw + gap);
                     let rect = Rect::from_min_size(pos2(x, y), vec2(cw, ch));
-                    let card_url = api::abs_url(base, &card.cover);
+                    let card_url = card_cover_url(base, card);
                     let cover_uv = self.covers.uv_for(&card_url, cw / (cw * 1.5));
                     if card_clicked(ui, p, clip, rect, card, &card_url, self.covers.textures.get(&card_url), cover_uv, pal, &self.icons, salt) {
                         clicked = Some((card.id, card.slug.clone()));
@@ -2552,6 +2625,8 @@ impl App {
         let hero_max_h = 420.0_f32.min((content.height() - 140.0).max(240.0));
         let hero_url = if self.gallery_idx < detail.images.len() && !detail.images[self.gallery_idx].is_empty() {
             api::abs_url(&base, &detail.images[self.gallery_idx])
+        } else if detail.steam_appid > 0 {
+            steamui::steam_capsule(detail.steam_appid)
         } else {
             api::abs_url(&base, &detail.cover)
         };
@@ -2583,7 +2658,7 @@ impl App {
             ft(&p, pos2(right, iy), Align2::RIGHT_TOP, &detail.kind_label, 12.0, pal.accent);
             iy += 22.0;
         }
-        let title_h = paragraph(&p, clip, pos2(info_left, iy), info_w, &detail.title, 24.0, pal.title);
+        let title_h = paragraph_bold(&p, clip, pos2(info_left, iy), info_w, &detail.title, 24.0, pal.title);
         iy += title_h + 8.0;
         let mut meta: Vec<String> = Vec::new();
         if !detail.version.is_empty() {
@@ -2730,7 +2805,7 @@ impl App {
 
         // Description / body
         if !detail.description.trim().is_empty() || !detail.body.trim().is_empty() {
-            ft(&p, pos2(right, y), Align2::RIGHT_TOP, "توضیحات", 16.0, pal.title);
+            ftb(&p, pos2(right, y), Align2::RIGHT_TOP, "توضیحات", 16.0, pal.title);
             y += 28.0;
             if !detail.description.trim().is_empty() {
                 y += paragraph(&p, clip, pos2(left, y), width, &detail.description, 13.0, pal.text) + 8.0;
@@ -2743,7 +2818,7 @@ impl App {
 
         // Requirements
         if !detail.requirements_min.trim().is_empty() || !detail.requirements_recommended.trim().is_empty() {
-            ft(&p, pos2(right, y), Align2::RIGHT_TOP, "سیستم مورد نیاز", 16.0, pal.title);
+            ftb(&p, pos2(right, y), Align2::RIGHT_TOP, "سیستم مورد نیاز", 16.0, pal.title);
             y += 28.0;
             let col_gap = 16.0;
             let col_w = if width > 640.0 { (width - col_gap) / 2.0 } else { width };
@@ -2776,7 +2851,7 @@ impl App {
             ft(&p, pos2(right, y), Align2::RIGHT_TOP, "در حال خواندن اخبار و آپدیت‌ها...", 12.0, pal.muted);
             y += 24.0;
         } else if !self.updates.is_empty() {
-            ft(&p, pos2(right, y), Align2::RIGHT_TOP, "اخبار و آپدیت‌ها", 16.0, pal.title);
+            ftb(&p, pos2(right, y), Align2::RIGHT_TOP, "اخبار و آپدیت‌ها", 16.0, pal.title);
             y += 28.0;
             for up in self.updates.iter().take(5) {
                 let mut head = up.version.trim().to_string();
@@ -2805,7 +2880,7 @@ impl App {
         }
 
         // Downloads
-        ft(&p, pos2(right, y), Align2::RIGHT_TOP, "دانلود", 16.0, pal.title);
+        ftb(&p, pos2(right, y), Align2::RIGHT_TOP, "دانلود", 16.0, pal.title);
         y += 28.0;
         if !detail.archive_password.trim().is_empty() {
             let txt = format!("رمز فایل: {}", detail.archive_password);
@@ -2935,7 +3010,7 @@ impl App {
 
         // Reviews & rating
         y += 10.0;
-        ft(&p, pos2(right, y), Align2::RIGHT_TOP, "نظرها و امتیاز", 16.0, pal.title);
+        ftb(&p, pos2(right, y), Align2::RIGHT_TOP, "نظرها و امتیاز", 16.0, pal.title);
         y += 28.0;
         if detail.rating_count > 0 {
             ft(&p, pos2(right, y), Align2::RIGHT_TOP, &format!("میانگین {:.1} از 5 ({} رای)", detail.rating_avg, detail.rating_count), 12.0, pal.muted);
@@ -3670,12 +3745,12 @@ impl App {
         let clip = content;
         let mut y = content.top() + PAD;
 
-        ft(&p, pos2(right, y), Align2::RIGHT_TOP, "حساب ریترو", 20.0, pal.title);
+        ftb(&p, pos2(right, y), Align2::RIGHT_TOP, "حساب ریترو", 20.0, pal.title);
         y += 40.0;
 
         if let Some(user) = self.user.clone() {
             p.rect_filled(Rect::from_min_size(pos2(left, y), vec2(right - left, 116.0)), 0.0, pal.surface);
-            ft(&p, pos2(right - 16.0, y + 14.0), Align2::RIGHT_TOP, &format!("@{}", user.username), 16.0, pal.title);
+            ftb(&p, pos2(right - 16.0, y + 14.0), Align2::RIGHT_TOP, &format!("@{}", user.username), 16.0, pal.title);
             let name = if user.display_name.trim().is_empty() { user.username.clone() } else { user.display_name.clone() };
             ft(&p, pos2(right - 16.0, y + 42.0), Align2::RIGHT_TOP, &name, 13.0, pal.text);
             let mut line = format!("سطح {}  ·  نقش {}", user.level, if user.role.is_empty() { "عضو" } else { user.role.as_str() });
@@ -3728,7 +3803,7 @@ impl App {
             ft(&p, pos2(right, y), Align2::RIGHT_TOP, "دانلود فایل های میزبانی شده روی سرور ریترو با همین حساب انجام می شود.", 12.0, pal.muted);
             y += 24.0;
         } else {
-            ft(&p, pos2(right, y), Align2::RIGHT_TOP, "ورود با نام کاربری و رمز عبور سایت", 15.0, pal.title);
+            ftb(&p, pos2(right, y), Align2::RIGHT_TOP, "ورود با نام کاربری و رمز عبور سایت", 15.0, pal.title);
             y += 30.0;
             let fw = (right - left).min(420.0);
             let id_rect = Rect::from_min_size(pos2(right - fw, y), vec2(fw, 36.0));
@@ -3748,7 +3823,7 @@ impl App {
             y += 50.0;
             p.line_segment([pos2(left, y), pos2(right, y)], Stroke::new(1.0, pal.line));
             y += 20.0;
-            ft(&p, pos2(right, y), Align2::RIGHT_TOP, "یا ورود با توکن API", 15.0, pal.title);
+            ftb(&p, pos2(right, y), Align2::RIGHT_TOP, "یا ورود با توکن API", 15.0, pal.title);
             y += 26.0;
             ft(&p, pos2(right, y), Align2::RIGHT_TOP, "در سایت وارد شو، از بخش حساب یک توکن بساز و همان را اینجا بگذار.", 12.0, pal.muted);
             y += 24.0;
@@ -3796,7 +3871,7 @@ impl App {
         let fw = (right - left).min(520.0);
         let mut y = content.top() + PAD;
 
-        ft(&p, pos2(right, y), Align2::RIGHT_TOP, "تنظیمات", 20.0, pal.title);
+        ftb(&p, pos2(right, y), Align2::RIGHT_TOP, "تنظیمات", 20.0, pal.title);
         y += 40.0;
 
         ft(&p, pos2(right, y), Align2::RIGHT_TOP, "آدرس سایت", 13.0, pal.muted);
@@ -3945,6 +4020,15 @@ fn speed_label(speed: f32) -> String {
     }
 }
 
+/// v1.0.22: the site stores Steam covers on jsDelivr (covers/steam/<appid>.webp).
+fn card_cover_url(base: &str, card: &Card) -> String {
+    if card.steam_appid > 0 {
+        steamui::steam_capsule(card.steam_appid)
+    } else {
+        api::abs_url(base, &card.cover)
+    }
+}
+
 /// Paint one 2:3 portrait tile (cover filling the tile, title and meta below, plus a
 /// pixel star rating) and return true when clicked. Square corners, no frame around the
 /// tile, the site's own accent for kind and star.
@@ -3965,13 +4049,11 @@ fn card_clicked(
     let resp = ui.interact(rect, egui::Id::new(("card", salt, card.id)), Sense::click());
     let hovered = resp.hovered();
     let cp = p.with_clip_rect(rect.intersect(clip));
-    // Site SteamCard look: a #121212 block, sharp corners, a 2:3 cover on top, title and
-    // meta lines under it, no border or shadow.
-    let bg = if hovered { mix(pal.surface2, pal.title, 0.055) } else { pal.surface2 };
-    cp.rect_filled(rect, 0.0, bg);
+    // v1.0.22 site card: no block and no frame; a 2:3 cover on the page background,
+    // title and meta lines under the poster, square corners.
     let cover_h = (rect.width() * 1.5).min(rect.height() - 44.0).max(40.0);
     let cover_rect = Rect::from_min_size(rect.min, vec2(rect.width(), cover_h));
-    cp.rect_filled(cover_rect, 0.0, pal.bg);
+    cp.rect_filled(cover_rect, 0.0, pal.surface);
     let cover_clip = cp.with_clip_rect(cover_rect);
     if card.is_adult {
         icons.draw(&cover_clip, "shield", Rect::from_center_size(cover_rect.center(), vec2(34.0, 34.0)), pal.faint);
@@ -3980,7 +4062,7 @@ fn card_clicked(
         // Site placeholder: the title's first letter in the accent colour on the dark tile.
         let letter = card.title.chars().find(|c| !c.is_whitespace()).map(|c| c.to_string()).unwrap_or_else(|| "?".to_string());
         let sz = (rect.width() * 0.30).clamp(26.0, 48.0);
-        let g = cover_clip.layout_no_wrap(letter, font(sz), pal.accent);
+        let g = cover_clip.layout_no_wrap(letter, font_bold(sz), pal.accent);
         let pos = pos2(
             cover_rect.center().x - g.size().x / 2.0,
             cover_rect.center().y - g.size().y / 2.0,
@@ -3988,20 +4070,10 @@ fn card_clicked(
         cover_clip.galley(pos, g, pal.accent);
     } else if let Some(t) = cover_tex {
         let tint = if hovered { Color32::from_rgb(236, 236, 236) } else { Color32::WHITE };
-        // Cover-fit: crop using the image's real size instead of stretching it.
         cover_clip.image(t.id(), cover_rect, cover_uv, tint);
     }
-    // Kind badge (top start, like the site's card badge) and the hover veil.
-    let badge = if card.kind_label.is_empty() { card.kind.clone() } else { card.kind_label.clone() };
-    if !badge.is_empty() && !card.is_adult {
-        let g = cover_clip.layout_no_wrap(fa(&badge), font(10.5), pal.accent);
-        let bw = g.size().x + 12.0;
-        let brect = Rect::from_min_size(pos2(cover_rect.right() - bw, cover_rect.top()), vec2(bw, 20.0));
-        cover_clip.rect_filled(brect, 0.0, Color32::from_black_alpha(210));
-        cover_clip.galley(pos2(brect.left() + 6.0, brect.center().y - g.size().y / 2.0), g, pal.accent);
-    }
     if hovered {
-        // Gradient over the lower 58% of the cover, like the site's hover overlay.
+        // Hover veil over the lower 58% plus the «مشاهده» tag, like the site hover.
         let bands = 10;
         let zone = cover_rect.height() * 0.58;
         let bh = zone / bands as f32;
@@ -4015,20 +4087,19 @@ fn card_clicked(
                 Color32::from_black_alpha(alpha),
             );
         }
-        let view = cover_clip.layout_no_wrap(fa("مشاهده"), font(10.5), pal.accent);
+        let view = cover_clip.layout_no_wrap(fa("مشاهده"), font_bold(10.5), pal.accent);
         let vw = view.size().x + 12.0;
         let vr = Rect::from_min_size(pos2(cover_rect.left(), cover_rect.top()), vec2(vw, 20.0));
         cover_clip.rect_filled(vr, 0.0, Color32::from_black_alpha(210));
         cover_clip.galley(pos2(vr.left() + 6.0, vr.center().y - view.size().y / 2.0), view, pal.accent);
-        // Thin accent line under the cover on hover, like the site's active marks.
         cp.rect_filled(Rect::from_min_size(pos2(cover_rect.left(), cover_rect.bottom() - 3.0), vec2(cover_rect.width(), 3.0)), 0.0, pal.accent);
     }
 
     let inner_left = rect.left() + 8.0;
     let inner_right = rect.right() - 8.0;
     let inner_w = (inner_right - inner_left).max(20.0);
-    // Title under the cover: one line, accent-coloured on hover.
-    ellipsis_line(
+    // Title under the cover: bold, accent-coloured on hover.
+    ellipsis_line_bold(
         &cp,
         Rect::from_min_size(pos2(inner_left, cover_rect.bottom() + 9.0), vec2(inner_w, 19.0)),
         &card.title,
@@ -4037,7 +4108,8 @@ fn card_clicked(
         Align2::RIGHT_TOP,
     );
 
-    // Meta line: pixel star + rating on the right, version/size on the left.
+    // Meta line under the poster: star + rating on the right, kind label, then
+    // version/size on the left. Never on the art.
     let meta_top = cover_rect.bottom() + 31.0;
     let mut cursor = inner_right;
     let star_sz = 12.0;
@@ -4050,6 +4122,15 @@ fn card_clicked(
         let star_rect = Rect::from_min_size(pos2(cursor - tw - 4.0 - star_sz, meta_top + 1.5), vec2(star_sz, star_sz));
         icons.draw(&cp, "star", star_rect, if has_rating { pal.accent } else { pal.faint });
         cursor -= tw + 4.0 + star_sz + 6.0;
+    }
+    let badge = if card.kind_label.is_empty() { card.kind.clone() } else { card.kind_label.clone() };
+    if !badge.is_empty() && !card.is_adult {
+        let kg = cp.layout_no_wrap(fa(&badge), font(10.5), pal.accent);
+        let kw = kg.size().x;
+        if cursor - kw - 6.0 >= inner_left {
+            cp.galley(pos2(cursor - kw, meta_top + 2.0), kg, pal.accent);
+            cursor -= kw + 8.0;
+        }
     }
     let mut tail = String::new();
     let ver = card.version.trim();
@@ -4113,6 +4194,10 @@ impl eframe::App for App {
                 self.draw_steam_top(ui);
                 let area = ui.max_rect();
                 self.draw_steam_dock(ui, area);
+                // v1.0.22: the site's cat-logo tile background behind every page.
+                let page_rect = Rect::from_min_max(pos2(area.left() + DOCK_W, area.top() + TOP_H), pos2(area.right(), area.bottom()));
+                let bg_painter = ui.painter().clone();
+                self.icons.paint_bg(&bg_painter, page_rect);
                 let content = self.draw_update_bar(ui, Rect::from_min_max(pos2(area.left() + DOCK_W, area.top() + TOP_H), pos2(area.right(), area.bottom())));
                 match self.screen {
                     Screen::Store => self.draw_store(ui, content),

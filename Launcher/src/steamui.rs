@@ -9,25 +9,27 @@ use crate::api::Detail;
 use crate::covers::CoverLoader;
 use crate::gamecfg;
 use crate::{
-    button, ellipsis_line, fa, font, ft, kind_icon, library, mix, open_folder,
-    open_url, BtnStyle, Palette, Screen,
+    button, ellipsis_line, ellipsis_line_bold, fa, font, ft, ftb, kind_icon, library, mix,
+    open_folder, open_url, BtnStyle, Palette, Screen,
 };
 use eframe::egui::{self, pos2, vec2, Align2, Color32, Rect, Sense, Stroke};
 use std::path::{Path, PathBuf};
 
-const STEAM_CDN: &str = "https://cdn.cloudflare.steamstatic.com/steam/apps";
+// v1.0.22: Steam art served from the site's own jsDelivr image repo
+// (the34kip/ritro-images): covers/steam, heroes/steam, logos/steam.
+const RITRO_IMAGES: &str = "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main";
 
 pub fn steam_hero(appid: i64) -> String {
-    format!("{}/{}/library_hero.jpg", STEAM_CDN, appid)
+    format!("{}/heroes/steam/{}.webp", RITRO_IMAGES, appid)
 }
 pub fn steam_header(appid: i64) -> String {
-    format!("{}/{}/header.jpg", STEAM_CDN, appid)
+    format!("{}/covers/steam/{}.webp", RITRO_IMAGES, appid)
 }
 pub fn steam_logo(appid: i64) -> String {
-    format!("{}/{}/logo.png", STEAM_CDN, appid)
+    format!("{}/logos/steam/{}.webp", RITRO_IMAGES, appid)
 }
 pub fn steam_capsule(appid: i64) -> String {
-    format!("{}/{}/library_600x900_2x.jpg", STEAM_CDN, appid)
+    format!("{}/covers/steam/{}.webp", RITRO_IMAGES, appid)
 }
 
 fn paint_cov(covers: &CoverLoader, p: &egui::Painter, url: &str, rect: Rect, tint: Color32) {
@@ -109,79 +111,50 @@ impl crate::App {
     // --- shell: top tab bar ------------------------------------------------------------
 
     pub fn draw_steam_top(&mut self, ui: &mut egui::Ui) {
+        // v1.0.22 site header: pure black bar, one quiet hairline, brand -> search -> account.
         let area = ui.max_rect();
         let p = ui.painter().clone();
         let c = self.pal.clone();
         let top = Rect::from_min_size(area.min, vec2(area.width(), crate::TOP_H));
-        p.rect_filled(top, 0.0, Color32::from_rgb(0x0b, 0x0b, 0x0b));
+        p.rect_filled(top, 0.0, c.bg);
         p.line_segment(
             [pos2(area.left(), crate::TOP_H), pos2(area.right(), crate::TOP_H)],
-            Stroke::new(1.0, Color32::from_rgb(0x1d, 0x1d, 0x1d)),
+            Stroke::new(1.0, c.line),
         );
 
-        // Brand on the right: cat + RITROHUB logotype.
-        let cat_h = 30.0;
+        // Brand on the right: the site's white-on-transparent cat + RITROHUB logotype.
+        let cat_h = 32.0;
         let cat_w = cat_h * (512.0 / 396.0);
         let cat_rect = Rect::from_min_size(
             pos2(area.right() - crate::PAD - cat_w, (crate::TOP_H - cat_h) / 2.0),
             vec2(cat_w, cat_h),
         );
         p.image(self.icons.cat.id(), cat_rect, crate::uv(), Color32::WHITE);
-        let logo_h = 18.0;
+        let logo_h = 22.0;
         let logo_w = logo_h * (519.0 / 161.0);
         let logo_rect = Rect::from_min_size(
-            pos2(cat_rect.left() - 8.0 - logo_w, (crate::TOP_H - logo_h) / 2.0),
+            pos2(cat_rect.left() - 10.0 - logo_w, (crate::TOP_H - logo_h) / 2.0),
             vec2(logo_w, logo_h),
         );
         p.image(self.icons.logo.id(), logo_rect, crate::uv(), Color32::WHITE);
 
-        // Steam-style main tabs: store / library / community / profile.
-        let tabs: [(&str, Screen); 5] = [
-            ("فروشگاه", Screen::Store),
-            ("کتابخانه", Screen::LibraryHome),
-            ("انجمن", Screen::Community),
-            ("دوستان", Screen::Friends),
-            ("پروفایل", Screen::Profile),
-        ];
-        let mut tx = logo_rect.left() - 26.0;
-        for (i, (label, scr)) in tabs.iter().enumerate() {
-            let w = 84.0;
-            let rect = Rect::from_min_size(pos2(tx - w, area.top()), vec2(w, crate::TOP_H));
-            tx -= w;
-            let resp = ui.interact(rect, egui::Id::new(("topnav", i)), Sense::click());
-            let active = self.screen == *scr
-                || (*scr == Screen::Store && self.screen == Screen::Detail)
-                || (*scr == Screen::LibraryHome && self.screen == Screen::Library);
-            let fg = if active || resp.hovered() { c.title } else { c.muted };
-            ft(&p, rect.center(), Align2::CENTER_CENTER, label, 13.5, fg);
-            if active {
-                p.rect_filled(
-                    Rect::from_min_size(pos2(rect.left() + 14.0, area.top() + crate::TOP_H - 2.0), vec2(w - 28.0, 2.0)),
-                    0.0,
-                    c.accent,
-                );
-            }
-            if resp.clicked() {
-                self.go_screen(*scr);
-            }
-        }
-
-        // Search field left of the tabs.
-        let search_w = (area.width() * 0.20).clamp(170.0, 260.0);
+        // Search field sits right beside the brand, the same order as the site header.
+        let search_w = (area.width() * 0.22).clamp(180.0, 300.0);
         let field_rect = Rect::from_min_size(
-            pos2(tx - 10.0 - search_w, (crate::TOP_H - 30.0) / 2.0),
-            vec2(search_w, 30.0),
+            pos2(logo_rect.left() - 18.0 - search_w, (crate::TOP_H - 34.0) / 2.0),
+            vec2(search_w, 34.0),
         );
         if field_rect.left() > area.left() + 190.0 {
             p.rect_filled(field_rect, 0.0, c.surface2);
-            let icon_rect = Rect::from_center_size(pos2(field_rect.right() - 16.0, field_rect.center().y), vec2(15.0, 15.0));
-            let edit_rect = Rect::from_min_max(field_rect.min, pos2(field_rect.right() - 30.0, field_rect.bottom()));
+            p.rect_stroke(field_rect, 0.0, Stroke::new(1.0, c.line));
+            let icon_rect = Rect::from_center_size(pos2(field_rect.right() - 18.0, field_rect.center().y), vec2(16.0, 16.0));
+            let edit_rect = Rect::from_min_max(field_rect.min, pos2(field_rect.right() - 34.0, field_rect.bottom()));
             let resp = ui.put(
-                edit_rect.shrink2(vec2(8.0, 4.0)),
+                edit_rect.shrink2(vec2(8.0, 5.0)),
                 egui::TextEdit::singleline(&mut self.search_input)
                     .frame(false)
                     .desired_width((edit_rect.width() - 16.0).max(40.0))
-                    .hint_text(fa("جستجو در ریترو")),
+                    .hint_text(fa("دنبال بازی، مود یا فارسی ساز بگرد")),
             );
             let btn_resp = ui.interact(icon_rect, egui::Id::new("steam_top_search"), Sense::click());
             self.icons.draw(&p, "search", icon_rect, if btn_resp.hovered() { c.accent } else { c.muted });
@@ -190,9 +163,9 @@ impl crate::App {
             }
         }
 
-        // Account chip on the far left: name + level (the launcher has no wallet).
+        // Account chip on the far left (the site places it last, after search).
         let chip_w = 150.0;
-        let chip_rect = Rect::from_min_size(pos2(area.left() + crate::PAD, (crate::TOP_H - 30.0) / 2.0), vec2(chip_w, 30.0));
+        let chip_rect = Rect::from_min_size(pos2(area.left() + crate::PAD, (crate::TOP_H - 34.0) / 2.0), vec2(chip_w, 34.0));
         let chip_label = match &self.user {
             Some(u) => {
                 let name = if u.display_name.trim().is_empty() { u.username.clone() } else { u.display_name.clone() };
@@ -208,13 +181,14 @@ impl crate::App {
     // --- shell: left vertical dock -----------------------------------------------------
 
     pub fn draw_steam_dock(&mut self, ui: &mut egui::Ui, area: Rect) {
+        // v1.0.22 site dock: vertical column of 44x44 square tiles, accent fill when active.
         let p = ui.painter().clone();
         let c = self.pal.clone();
         let dock = Rect::from_min_max(pos2(area.left(), area.top() + crate::TOP_H), pos2(area.left() + crate::DOCK_W, area.bottom()));
-        p.rect_filled(dock, 0.0, Color32::from_rgb(0x05, 0x05, 0x05));
+        p.rect_filled(dock, 0.0, c.bg);
         p.line_segment(
             [pos2(dock.right(), dock.top()), pos2(dock.right(), dock.bottom())],
-            Stroke::new(1.0, Color32::from_rgb(0x1a, 0x1a, 0x1a)),
+            Stroke::new(1.0, c.line),
         );
         let tabs: [(&str, Screen, &'static str); 6] = [
             ("کتابخانه", Screen::LibraryHome, "gamepad"),
@@ -224,26 +198,19 @@ impl crate::App {
             ("دوستان", Screen::Friends, "link"),
             ("پروفایل", Screen::Profile, "user"),
         ];
-        let mut y = dock.top() + 10.0;
+        let mut y = dock.top() + 12.0;
         for (i, (label, screen, icon)) in tabs.iter().enumerate() {
-            let rect = Rect::from_min_size(pos2(dock.left() + 6.0, y), vec2(crate::DOCK_W - 12.0, 56.0));
-            y += 56.0 + 4.0;
+            let rect = Rect::from_min_size(pos2(dock.center().x - 22.0, y), vec2(44.0, 44.0));
+            y += 44.0 + 8.0;
             let active = self.screen == *screen
                 || (*screen == Screen::LibraryHome && self.screen == Screen::Detail);
-            let resp = ui.interact(rect, egui::Id::new(("steam_dock", i)), Sense::click());
+            let resp = ui.interact(rect, egui::Id::new(("steam_dock", i)), Sense::click()).on_hover_text(fa(label));
             let hovered = resp.hovered();
-            if active || hovered {
-                p.rect_filled(rect, 0.0, c.surface2);
-            }
-            if active {
-                p.rect_filled(Rect::from_min_size(pos2(rect.left(), rect.top() + 6.0), vec2(3.0, rect.height() - 12.0)), 0.0, c.accent);
-            }
-            let fg = if active { c.accent } else if hovered { c.title } else { c.muted };
-            let ic_sz = 19.0;
-            let ir = Rect::from_min_size(pos2(rect.center().x - ic_sz / 2.0, rect.top() + 8.0), vec2(ic_sz, ic_sz));
+            let bg = if active { c.accent } else if hovered { c.surface2 } else { c.surface };
+            p.rect_filled(rect, 0.0, bg);
+            let fg = if active { c.accent_ink } else if hovered { c.title } else { c.muted };
+            let ir = Rect::from_center_size(rect.center(), vec2(20.0, 20.0));
             self.icons.draw(&p, icon, ir, fg);
-            let galley = p.layout_no_wrap(fa(label), font(10.5), fg);
-            p.galley(pos2(rect.center().x - galley.size().x / 2.0, ir.bottom() + 5.0), galley, fg);
             if resp.clicked() {
                 if *screen == Screen::Library {
                     self.lib_tab = crate::LibTab::Downloading;
@@ -251,18 +218,15 @@ impl crate::App {
                 self.go_screen(*screen);
             }
         }
-        // Settings pinned to the bottom of the dock.
-        let srect = Rect::from_min_size(pos2(dock.left() + 6.0, dock.bottom() - 64.0), vec2(crate::DOCK_W - 12.0, 56.0));
+        // Settings pinned to the bottom of the dock, same square tile.
+        let srect = Rect::from_min_size(pos2(dock.center().x - 22.0, dock.bottom() - 56.0), vec2(44.0, 44.0));
         let active = self.screen == Screen::Settings;
-        let resp = ui.interact(srect, egui::Id::new("steam_dock_settings"), Sense::click());
-        if active || resp.hovered() {
-            p.rect_filled(srect, 0.0, c.surface2);
-        }
-        let fg = if active { c.accent } else if resp.hovered() { c.title } else { c.muted };
-        let ir = Rect::from_center_size(pos2(srect.center().x, srect.center().y - 10.0), vec2(19.0, 19.0));
+        let resp = ui.interact(srect, egui::Id::new("steam_dock_settings"), Sense::click()).on_hover_text(fa("تنظیمات"));
+        let bg = if active { c.accent } else if resp.hovered() { c.surface2 } else { c.surface };
+        p.rect_filled(srect, 0.0, bg);
+        let fg = if active { c.accent_ink } else if resp.hovered() { c.title } else { c.muted };
+        let ir = Rect::from_center_size(srect.center(), vec2(20.0, 20.0));
         self.icons.draw(&p, "settings", ir, fg);
-        let galley = p.layout_no_wrap(fa("تنظیمات"), font(10.5), fg);
-        p.galley(pos2(srect.center().x - galley.size().x / 2.0, ir.bottom() + 5.0), galley, fg);
         if resp.clicked() {
             self.go_screen(Screen::Settings);
         }
@@ -325,7 +289,7 @@ impl crate::App {
             bottom_gradient(&cp, rect, 0.75, 220.0);
             ft(&cp, pos2(rect.right() - 22.0, rect.top() + 18.0), Align2::RIGHT_TOP, "ویژه", 11.5, pal.accent);
             let title = if hero.title.trim().is_empty() { "پیشنهاد ویژه".to_string() } else { hero.title.clone() };
-            ellipsis_line(
+            ellipsis_line_bold(
                 &cp,
                 Rect::from_min_size(pos2(rect.left() + 24.0, rect.bottom() - 96.0), vec2(width * 0.6, 40.0)),
                 &title,
@@ -351,7 +315,7 @@ impl crate::App {
         // Special picks row under the hero.
         let picks: Vec<api::Card> = cards.iter().skip(1).take(6).cloned().collect();
         if !picks.is_empty() {
-            ft(p, pos2(right, y), Align2::RIGHT_TOP, "پیشنهاد ویژه", 17.0, pal.title);
+            ftb(p, pos2(right, y), Align2::RIGHT_TOP, "پیشنهاد ویژه", 17.0, pal.title);
             y += 28.0;
             let mut px = right;
             let cw = 132.0;
@@ -413,7 +377,7 @@ impl crate::App {
         let pane = Rect::from_min_max(pos2(list_left, content.top()), pos2(right, content.bottom()));
         p.rect_filled(pane, 0.0, pal.surface);
         let mut ly = content.top() + 14.0;
-        ft(&p, pos2(right - 14.0, ly), Align2::RIGHT_TOP, &format!("کتابخانه ({})", self.installed.len()), 15.0, pal.title);
+        ftb(&p, pos2(right - 14.0, ly), Align2::RIGHT_TOP, &format!("کتابخانه ({})", self.installed.len()), 15.0, pal.title);
         ly += 30.0;
         let s_rect = Rect::from_min_size(pos2(pane.left() + 12.0, ly), vec2(pane.width() - 24.0, 30.0));
         p.rect_filled(s_rect, 0.0, pal.surface2);
@@ -497,7 +461,7 @@ impl crate::App {
             None => String::new(),
         };
         let greet = if name.is_empty() { "خوش برگشتی".to_string() } else { format!("خوش برگشتی، {}", name) };
-        ft(&p, pos2(main_right, y), Align2::RIGHT_TOP, &greet, 24.0, pal.title);
+        ftb(&p, pos2(main_right, y), Align2::RIGHT_TOP, &greet, 24.0, pal.title);
         y += 38.0;
         let total_secs: u64 = self.playtime.iter().map(|r| r.seconds).sum();
         let unlocked = self.ach_rows.iter().filter(|r| r.unlocked).count();
@@ -513,7 +477,7 @@ impl crate::App {
             sx -= card_w + 10.0;
             if r.bottom() > clip.top() && r.top() < clip.bottom() {
                 p.rect_filled(r, 0.0, pal.surface);
-                ft(&p, pos2(r.right() - 12.0, r.top() + 10.0), Align2::RIGHT_TOP, value, 19.0, pal.title);
+                ftb(&p, pos2(r.right() - 12.0, r.top() + 10.0), Align2::RIGHT_TOP, value, 19.0, pal.title);
                 ft(&p, pos2(r.right() - 12.0, r.top() + 38.0), Align2::RIGHT_TOP, label, 11.0, pal.muted);
             }
             let _ = i;
@@ -613,7 +577,7 @@ impl crate::App {
         // Recently played / favourites shelf.
         let favs = self.favs.clone();
         if !favs.is_empty() {
-            ft(&p, pos2(main_right, y), Align2::RIGHT_TOP, "اخیراً بازی شده", 17.0, pal.title);
+            ftb(&p, pos2(main_right, y), Align2::RIGHT_TOP, "اخیراً بازی شده", 17.0, pal.title);
             y += 28.0;
             let cw = 132.0;
             let ch = 198.0;
@@ -726,7 +690,7 @@ impl crate::App {
                 }
             }
             let title_y = rect.bottom() - 46.0;
-            ellipsis_line(
+            ellipsis_line_bold(
                 &cp,
                 Rect::from_min_size(pos2(rect.left() + 24.0, title_y), vec2(width * 0.62, 30.0)),
                 &detail.title,
@@ -790,7 +754,7 @@ impl crate::App {
 
         // Achievements of this game (from the local emulator files).
         if detail.steam_appid > 0 {
-            ft(p, pos2(right, y), Align2::RIGHT_TOP, "اچیومنت‌ها", 16.0, pal.title);
+            ftb(p, pos2(right, y), Align2::RIGHT_TOP, "اچیومنت‌ها", 16.0, pal.title);
             y += 28.0;
             let rows: Vec<AchRow> = self
                 .ach_rows
@@ -837,7 +801,7 @@ impl crate::App {
         }
 
         // Per-game config, crack/patch management, emulator account, saves.
-        ft(p, pos2(right, y), Align2::RIGHT_TOP, "تنظیمات بازی، کرک و سیو", 16.0, pal.title);
+        ftb(p, pos2(right, y), Align2::RIGHT_TOP, "تنظیمات بازی، کرک و سیو", 16.0, pal.title);
         y += 28.0;
         let box_rect = Rect::from_min_size(pos2(left, y), vec2(width, 420.0));
         let box_h;
@@ -1049,7 +1013,7 @@ impl crate::App {
             let letter = name.chars().next().map(|c| c.to_string()).unwrap_or_else(|| "?".to_string());
             let g = p.layout_no_wrap(letter, font(36.0), pal.accent);
             p.galley(pos2(avatar.center().x - g.size().x / 2.0, avatar.center().y - g.size().y / 2.0), g, pal.accent);
-            ft(&p, pos2(avatar.left() - 18.0, banner.top() + 26.0), Align2::RIGHT_TOP, &name, 22.0, pal.title);
+            ftb(&p, pos2(avatar.left() - 18.0, banner.top() + 26.0), Align2::RIGHT_TOP, &name, 22.0, pal.title);
             if !username.is_empty() {
                 ft(&p, pos2(avatar.left() - 18.0, banner.top() + 56.0), Align2::RIGHT_TOP, &format!("@{}", username), 12.5, pal.muted);
             }
@@ -1081,7 +1045,7 @@ impl crate::App {
             sx -= cw + 10.0;
             if r.bottom() > clip.top() && r.top() < clip.bottom() {
                 p.rect_filled(r, 0.0, pal.surface);
-                ft(&p, pos2(r.right() - 12.0, r.top() + 10.0), Align2::RIGHT_TOP, value, 17.0, pal.title);
+                ftb(&p, pos2(r.right() - 12.0, r.top() + 10.0), Align2::RIGHT_TOP, value, 17.0, pal.title);
                 ft(&p, pos2(r.right() - 12.0, r.top() + 36.0), Align2::RIGHT_TOP, label, 11.0, pal.muted);
             }
             let _ = i;
@@ -1111,7 +1075,7 @@ impl crate::App {
         }
 
         // Recent activity: recent play sessions.
-        ft(&p, pos2(right, y), Align2::RIGHT_TOP, "فعالیت اخیر", 17.0, pal.title);
+        ftb(&p, pos2(right, y), Align2::RIGHT_TOP, "فعالیت اخیر", 17.0, pal.title);
         y += 28.0;
         let mut recs: Vec<library::PlayRecord> = self.playtime.clone();
         recs.sort_by(|a, b| b.last_played.cmp(&a.last_played));
@@ -1134,7 +1098,7 @@ impl crate::App {
         unlocked_rows.sort_by(|a, b| b.unlocked_at.cmp(&a.unlocked_at));
         if !unlocked_rows.is_empty() {
             y += 6.0;
-            ft(&p, pos2(right, y), Align2::RIGHT_TOP, "اچیومنت‌های باز شده", 15.0, pal.title);
+            ftb(&p, pos2(right, y), Align2::RIGHT_TOP, "اچیومنت‌های باز شده", 15.0, pal.title);
             y += 26.0;
             for row in unlocked_rows.iter().take(8) {
                 let title = if row.game_title.trim().is_empty() { format!("App {}", row.appid) } else { row.game_title.clone() };
@@ -1159,7 +1123,7 @@ impl crate::App {
         let base = self.cfg.base_url.clone();
         let mut y = content.top() + crate::PAD - self.scroll;
 
-        ft(&p, pos2(right, y), Align2::RIGHT_TOP, "انجمن ریترو", 24.0, pal.title);
+        ftb(&p, pos2(right, y), Align2::RIGHT_TOP, "انجمن ریترو", 24.0, pal.title);
         y += 36.0;
         ft(&p, pos2(right, y), Align2::RIGHT_TOP, "کانال‌ها، ربات فارسی‌ساز‌یاب و بازی‌های محبوب بین کاربران", 12.5, pal.muted);
         y += 28.0;
@@ -1186,7 +1150,7 @@ impl crate::App {
             .map(|f| f.top_picks.clone())
             .unwrap_or_default();
         if !picks.is_empty() {
-            ft(&p, pos2(right, y), Align2::RIGHT_TOP, "محبوب بین کاربران ریترو", 17.0, pal.title);
+            ftb(&p, pos2(right, y), Align2::RIGHT_TOP, "محبوب بین کاربران ریترو", 17.0, pal.title);
             y += 28.0;
             let mut cx = right;
             let cw = 132.0;
@@ -1232,7 +1196,7 @@ impl crate::App {
 
         let favs = self.favs.clone();
         if !favs.is_empty() {
-            ft(&p, pos2(right, y), Align2::RIGHT_TOP, "بازی‌های پسندیده شما", 17.0, pal.title);
+            ftb(&p, pos2(right, y), Align2::RIGHT_TOP, "بازی‌های پسندیده شما", 17.0, pal.title);
             y += 28.0;
             let mut cx = right;
             let cw = 132.0;

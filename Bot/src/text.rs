@@ -403,6 +403,7 @@ pub fn match_forms(text: &str) -> Vec<String> {
 fn digits_in(text: &str) -> String {
     let mut digits: Vec<char> = text.chars().filter(|c| c.is_ascii_digit()).collect();
     digits.sort();
+    digits.dedup();
     digits.into_iter().collect()
 }
 

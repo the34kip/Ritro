@@ -32,6 +32,11 @@ jobs:
             python scripts/patch_launcher_r116_mut.py
           fi
 
+      - name: Apply site theme patch (v1.0.22)
+        shell: bash
+        working-directory: .
+        run: python scripts/launcher_v122.py
+
       - name: Point update check at this repo
         shell: bash
         working-directory: .
@@ -45,11 +50,11 @@ jobs:
         run: |
           git config user.name "pally-launcher"
           git config user.email "pally-launcher@users.noreply.github.com"
-          git add Launcher/src
+          git add Launcher/src Launcher/assets/brand/bg-tile.jpg
           if git diff --cached --quiet; then
             echo "launcher source already up to date"
           else
-            git commit -m "ci(launcher): point update check at the34kip/Ritro releases"
+            git commit -m "ci(launcher): site theme patch (v1.0.22) and update check at the34kip/Ritro releases"
             git push origin HEAD:main || (git pull --rebase origin main && git push origin HEAD:main)
           fi
 
@@ -201,6 +206,7 @@ jobs:
             - Silent install: `RitroLauncher-Setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART` (optional: `/ALLUSERS`, `/CURRENTUSER`, `/DIR="..."`, `/TASKS="desktopicon"`, `/LAUNCH=1`)
             - Update check URL: https://api.github.com/repos/the34kip/Ritro/releases/latest
             - App version: ${{ steps.meta.outputs.version }}
+            - v1.0.22 theme: site cat-logo tile background, site header and vertical icon dock, Estedad Bold headings, 2:3 covers from jsDelivr ritro-images (covers/steam), cards with title and rating under the poster
           files: |
             Launcher/target/release/ritro-launcher.exe
             Launcher/dist/RitroLauncher-Setup.exe

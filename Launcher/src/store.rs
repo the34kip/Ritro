@@ -177,6 +177,9 @@ pub struct FavItem {
     pub kind_label: String,
     #[serde(default)]
     pub cover: String,
+    /// v1.0.23: Steam App ID so the launcher can load the cover from jsDelivr.
+    #[serde(default)]
+    pub steam_appid: i64,
 }
 
 pub fn load_favs() -> Vec<FavItem> {

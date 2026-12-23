@@ -1,0 +1,29 @@
+name: gallery-order-patch
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: gallery-order-patch
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply gallery ordering patch
+        run: |
+          python3 scripts/_patch_gallery_order.py
+          rm -f scripts/_patch_gallery_order.py .github/workflows/gallery-order-patch.yml
+      - name: Commit back
+        run: |
+          if git diff --quiet && git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git config user.name "pally-sync"
+          git config user.email "pally-sync@users.noreply.github.com"
+          git add -A
+          git commit -m "site: gallery shows 1080p Steam screenshots first, hides hero/logo art"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push origin HEAD:main; then break; fi
+            sleep 3
+          done

@@ -116,8 +116,21 @@ pub fn is_noise_post(title: &str, full: &str, has_file: bool) -> bool {
 }
 
 /// عنوان پست باید خودِ بازی را صدا بزند، نه یک اشاره در وسط متن.
+/// اعداد جستجو و عنوان باید یکی باشند؛ GTA 5 با پست GTA IV جور نیست.
+fn digits_of(text: &str) -> String {
+    let canon = crate::text::canonical_text(&normalize(text));
+    let mut digits: Vec<char> = canon.chars().filter(|c| c.is_ascii_digit()).collect();
+    digits.sort();
+    digits.dedup();
+    digits.into_iter().collect()
+}
+
 pub fn title_matches(needle: &str, title: &str, game: &str) -> bool {
     let hay = normalize(&format!("{} {}", title, game));
+    let query_digits = digits_of(needle);
+    if !query_digits.is_empty() && query_digits != digits_of(&hay) {
+        return false;
+    }
     let tokens: Vec<&str> = needle
         .split_whitespace()
         .filter(|w| w.chars().count() >= 2)
@@ -138,7 +151,7 @@ fn re_size() -> &'static Regex {
 }
 fn re_version() -> &'static Regex {
     static R: OnceLock<Regex> = OnceLock::new();
-    R.get_or_init(|| Regex::new(r"(?i)(?:نسخه|version|ver\.?|v)\s*[:：]?\s*(\d+(?:\.\d+){1,3})").unwrap())
+    R.get_or_init(|| Regex::new(r"(?i)(?:نسخه|version|ver\.?|v)[^\d\n]{0,16}(\d+(?:\.\d+){1,3})").unwrap())
 }
 
 /// حجم فایل از متن پست، با واحد یکدست (1.2 GB).

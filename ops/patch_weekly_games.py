@@ -101,7 +101,7 @@ def main() -> int:
         print("patch_weekly_games: target missing", TARGET, file=sys.stderr)
         return 1
     src = io.open(TARGET, encoding="utf-8").read()
-    if MARK in src and "_persian_text" in src and MARK_PROG in src:
+    if MARK in src and "def _persian_text(" in src and MARK_PROG in src:
         print("patch_weekly_games: already applied")
         return 0
     out = src
@@ -115,7 +115,7 @@ def main() -> int:
     elif "_status = \"approved\" if (ARGS.get(\"publish_games\")" not in out:
         print("patch_weekly_games: status line not found", file=sys.stderr)
         return 3
-    if "_persian_text(" not in out.split("def main()")[0]:
+    if "def _persian_text(" not in out:
         anchor = "\n\ndef main():\n"
         if anchor not in out:
             print("patch_weekly_games: main() anchor not found", file=sys.stderr)

@@ -831,7 +831,7 @@ pub fn run_poll_loop(app: Arc<App>) {
     let _ = register_commands(&api);
     println!("[rit-bot] library: {} file(s) indexed", app.load_library(false));
     println!("[rit-bot] listings loaded: {}", app.synced(false).len());
-    let mut offset: i64 = load_offset(&app.cfg);
+    let mut offset: i64 = App::load_offset(&app.cfg);
     println!("[rit-bot] resuming from update offset {}", offset);
     let mut failures = 0usize;
     loop {
@@ -866,7 +866,7 @@ pub fn run_poll_loop(app: Arc<App>) {
                     std::thread::sleep(Duration::from_secs(wait));
                 }
             }
-            save_offset(&app.cfg, offset);
+            App::save_offset(&app.cfg, offset);
         }
     }
 }

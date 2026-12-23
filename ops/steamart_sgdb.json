@@ -1,0 +1,52 @@
+{
+  "generated": "2026-12-23",
+  "source": "SteamGridDB API v2 heroes/grids/logos by steam appid (static, en preferred, matching dimensions: hero 1920x620/3840x1240, grid 600x900 cover, grid 920x430 capsule, transparent logo)",
+  "cdn": "https://cdn2.steamgriddb.com",
+  "appids": {
+    "6900": {
+      "capsule": "https://cdn2.steamgriddb.com/grid/d6d0e2580fc6082a70b4fdb3fe54269f.jpg"
+    },
+    "2129530": {
+      "capsule": "https://cdn2.steamgriddb.com/grid/18eeeff30c1953e8c8e16faddd92e78b.png"
+    },
+    "3241660": {
+      "capsule": "https://cdn2.steamgriddb.com/grid/303066e1eee874d633d89ccf8e369567.png"
+    },
+    "381840": {
+      "cover": "https://cdn2.steamgriddb.com/grid/58032b54074c012eb5e20efeb51b93f5.png",
+      "hero": "https://cdn2.steamgriddb.com/hero/4e9e522510b41cda61ce6460b460fec3.jpg",
+      "logo": "https://cdn2.steamgriddb.com/logo/65a579da11fa712149bca347ecfcb208.png",
+      "note": "SteamGridDB base game Trials Fusion (id 2877) for the Awesome Level Max DLC appid"
+    },
+    "3654560": {
+      "cover": "https://cdn2.steamgriddb.com/grid/ff4bf2b35971ab9136bf25f3419b9029.png",
+      "capsule": "https://cdn2.steamgriddb.com/grid/c1ae7f65d560a6cba5a0f6675e1c320e.png",
+      "logo": "https://cdn2.steamgriddb.com/logo/966042b001f36180eac8e8bc2563ad35.png"
+    },
+    "3768760": {
+      "cover": "https://cdn2.steamgriddb.com/grid/9cd0f2a7c17876d6721916f09bce496c.png",
+      "capsule": "https://cdn2.steamgriddb.com/grid/500d8e241f646daf35ff245bf885dc3b.png",
+      "logo": "https://cdn2.steamgriddb.com/logo/c764eb5714114e3eb470cd04f3873b86.png"
+    },
+    "3796990": {
+      "cover": "https://cdn2.steamgriddb.com/grid/aa33aa6a2cd88547835c1b97ee11b249.png",
+      "capsule": "https://cdn2.steamgriddb.com/grid/7066a3df18889c56483516d1a949f311.png",
+      "hero": "https://cdn2.steamgriddb.com/hero/309f9c1587ee1d24ef7a40ed71003aad.png",
+      "logo": "https://cdn2.steamgriddb.com/logo/69119d4f2670e411071c9cb8d7d01b27.png",
+      "note": "SteamGridDB base game Euro Truck Simulator 2 (id 2442) for the Iceland DLC appid"
+    },
+    "4084710": {
+      "cover": "https://cdn2.steamgriddb.com/grid/2e3af7de74a212d3499169b9e326109d.png",
+      "capsule": "https://cdn2.steamgriddb.com/grid/2ace13134c6340b40fa8fc24c949c584.jpg",
+      "hero": "https://cdn2.steamgriddb.com/hero/5552bc53a9d05ca5b28c8b1077d0c3f4.jpg",
+      "logo": "https://cdn2.steamgriddb.com/logo/1104d61c6ad1a0f71e795bbf74c9b0ca.png"
+    },
+    "4150720": {
+      "cover": "https://cdn2.steamgriddb.com/grid/09cfd1b4216add661c6527bf49e062bc.png",
+      "capsule": "https://cdn2.steamgriddb.com/grid/6d7a30ebd8e19133b0a0da064bf563c2.png",
+      "hero": "https://cdn2.steamgriddb.com/hero/41330960426a6e34becad53ed1d49fbf.png",
+      "logo": "https://cdn2.steamgriddb.com/logo/1f01d77384514bb195e42952ab4a1ee7.png"
+    }
+  },
+  "no_art": ["2738170", "872470", "936070", "3399660", "3469910", "3522360", "5219010"]
+}

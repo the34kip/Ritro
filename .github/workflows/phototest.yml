@@ -1,0 +1,23 @@
+name: phototest
+
+on:
+  workflow_dispatch:
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Send test result card via sendPhoto
+        env:
+          RIT_BOT_TOKEN: ${{ secrets.RIT_BOT_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$RIT_BOT_TOKEN"
+          curl -sS --max-time 40 -X POST "https://api.telegram.org/bot${RIT_BOT_TOKEN}/sendPhoto" \
+            -d chat_id=8026871112 \
+            -d photo="https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp" \
+            -d caption="تست کارت نتیجه: فارسی‌ساز Farcry 3 — https://t.me/Archatech_farsisaz/101" \
+            -o /tmp/resp.json -w 'http=%{http_code}\n'
+          python3 -c "import json;d=json.load(open('/tmp/resp.json'));print('ok',d.get('ok'));print('desc',d.get('description'));print('msg_id',(d.get('result') or {}).get('message_id'))"
+          python3 -c "import json,sys;sys.exit(0 if json.load(open('/tmp/resp.json')).get('ok') else 1)"

@@ -52,6 +52,8 @@ jobs:
             ssh-keyscan -T 10 -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && break || sleep 5
           done || true
           touch ~/.ssh/known_hosts; chmod 600 ~/.ssh/known_hosts
+      - name: Patch crawler (Persian text + publish switch + progress)
+        run: python3 ops/patch_weekly_games.py
       - name: Run weekly crawler on server
         env:
           SSH_USER: ${{ secrets.SSH_USER }}
@@ -93,24 +95,46 @@ jobs:
           set -e
           printf 'rc=%s\n' "$RC" >> /tmp/weekly_out.txt
           tail -c 4000 /tmp/weekly_out.txt || true
-          python3 - <<'PY' || echo publish_failed
-          import base64, json, os, urllib.request
+          PUB_RC=0
+          python3 - <<'PY' || PUB_RC=$?
+          import base64, json, os, time, urllib.error, urllib.request
           data = open("/tmp/weekly_out.txt", "rb").read()
           path = "tools/r42/out_weekly.txt"
           api = "https://api.github.com/repos/the34kip/Ritro/contents/" + path
           hdr = {"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json", "User-Agent": "pally"}
-          sha = None
-          try:
-              req = urllib.request.Request(api + "?ref=pally-r42b", headers=hdr)
-              with urllib.request.urlopen(req, timeout=30) as r:
-                  sha = json.loads(r.read().decode()).get("sha")
-          except Exception:
-              sha = None
-          body = {"message": "weekly crawler output", "content": base64.b64encode(data).decode(), "branch": "pally-r42b"}
-          if sha:
-              body["sha"] = sha
-          req = urllib.request.Request(api, data=json.dumps(body).encode(), headers=hdr, method="PUT")
-          with urllib.request.urlopen(req, timeout=30) as r:
-              print("published")
+          last = None
+          for attempt in range(5):
+              try:
+                  sha = None
+                  try:
+                      req = urllib.request.Request(api + "?ref=main", headers=hdr)
+                      with urllib.request.urlopen(req, timeout=30) as r:
+                          sha = json.loads(r.read().decode()).get("sha")
+                  except urllib.error.HTTPError as exc:
+                      if exc.code != 404:
+                          raise
+                      sha = None
+                  body = {"message": "weekly crawler output", "content": base64.b64encode(data).decode(), "branch": "main"}
+                  if sha:
+                      body["sha"] = sha
+                  req = urllib.request.Request(api, data=json.dumps(body).encode(), headers=hdr, method="PUT")
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      print("published to main")
+                  last = None
+                  break
+              except Exception as exc:
+                  last = exc
+                  time.sleep(3 * (attempt + 1))
+          if last is not None:
+              raise last
           PY
-          exit $RC
+          echo "crawler_rc=$RC publish_rc=$PUB_RC"
+          if [ "$RC" -ne 0 ]; then
+            echo "::error::weekly crawler failed with rc=$RC"
+            exit "$RC"
+          fi
+          if [ "$PUB_RC" -ne 0 ]; then
+            echo "::error::publishing weekly output failed with rc=$PUB_RC"
+            exit "$PUB_RC"
+          fi
+          exit 0

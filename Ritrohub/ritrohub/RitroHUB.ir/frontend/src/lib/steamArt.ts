@@ -2,7 +2,7 @@
  * Steam art slots. Direct Steam CDN links per App ID (owner 17:17):
  * every slot uses Steam's own asset URL, never a mirrored copy.
  *  - cover:    library_600x900_2x.jpg (2:3 portrait cards/library)
- *  - capsule:  capsule_616x353.jpg (big horizontal, 1232x706)
+ *  - capsule:  capsule_616x353.jpg (big horizontal)
  *  - header:   header.jpg (460x215 small horizontal)
  *  - hero:     library_hero_2x.jpg (hero banners)
  *  - logo:     logo.png (transparent game logo)
@@ -34,13 +34,15 @@ export function steamArtUrl(appid: string, type: SteamArtType, n = 1): string {
   }
 }
 
-/** Portrait 2:3 art for cards (direct Steam cover by App ID, else the stored cover). */
+/** Portrait art for cards: direct Steam cover by App ID, else the listing cover (also direct Steam). */
 export function cardCover(card: any): string {
+  const direct = String(card?.cover ?? '');
+  if (direct.includes('steamstatic.com')) return direct;
   const id = steamAppid(card);
-  return id ? steamArtUrl(id, 'cover') : String(card?.cover ?? '');
+  return id ? steamArtUrl(id, 'cover') : direct;
 }
 
-/** Wide horizontal art: big wide tiles use library_capsule, small ones the 460x215 header. */
+/** Wide horizontal art: big wide tiles use capsule, small ones the 460x215 header. */
 export function cardWide(card: any, size: 'sm' | 'md' | 'lg' = 'md'): string {
   const id = steamAppid(card);
   if (id) return steamArtUrl(id, size === 'sm' ? 'header' : 'capsule');

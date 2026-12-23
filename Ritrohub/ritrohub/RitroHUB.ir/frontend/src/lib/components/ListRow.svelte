@@ -32,6 +32,7 @@
     in_library?: boolean;
     favourite?: boolean;
     is_adult?: boolean;
+  is_paid?: boolean; price_toman?: number | null;
     is_paid?: boolean;
     price_toman?: number | null;
     images?: string[];

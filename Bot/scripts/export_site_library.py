@@ -9,9 +9,10 @@ working while the public site is in maintenance (no HTTP API involved):
 
 The output is Bot/data/rit_bot_site_library.json, the file the Rust bot in Bot/
 reads through RIT_SYNC_LISTINGS_FILE. Every approved localization listing is
-exported (title, kind, summary, tags, size, site URL, t.me post link(s) when the
-listing has one, source name/URL, flags, publish time). Channel handles are
-canonicalized (t.me/Archatechfarsisaz -> t.me/Archatech_farsisaz).
+exported with title, kind, summary, tags, size, site URL, a direct link
+(post_url: the t.me post when the listing has one, else the site listing page),
+cover image on jsDelivr (with a fallback card), source name/URL, flags and publish
+time. Channel handles are canonicalized (Archatechfarsisaz -> Archatech_farsisaz).
 """
 from __future__ import annotations
 
@@ -29,6 +30,9 @@ if str(ROOT) not in sys.path:
 SITE_BASE = "https://ritrohub.ir"
 DEFAULT_KINDS = "localization"
 MAX_ITEMS = 1000
+CDN_BASE = "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/"
+FALLBACK_COVER = CDN_BASE + "covers/fallback.webp"
+STEAM_COVER_URL = CDN_BASE + "covers/steam/%d.webp"
 
 # Old/typo channel handles that appeared in bot data -> the real channel username.
 CHANNEL_ALIASES = {
@@ -113,17 +117,64 @@ def game_from_title(title: str) -> str:
     return (stripped or value)[:80]
 
 
+def map_cover_url(value: str) -> str:
+    """Return a Telegram-fetchable cover URL (jsDelivr/GitHub), or empty."""
+    url = str(value or "").strip()
+    if not url:
+        return ""
+    if url.startswith("https://cdn.jsdelivr.net/") or url.startswith("https://raw.githubusercontent.com/"):
+        return url
+    if url.startswith("https://ritrohub.ir/") or url.startswith("http://ritrohub.ir/"):
+        url = "/" + url.split("://", 1)[1].split("/", 1)[1]
+    marker = "/data/uploads/"
+    if marker in url:
+        rel = url.split(marker, 1)[1].lstrip("/")
+        if rel and not rel.startswith(".."):
+            return CDN_BASE + rel
+    marker2 = "/assets/"
+    if url.startswith(marker2):
+        rel = url.lstrip("/")
+        if rel and not rel.startswith(".."):
+            return "https://cdn.jsdelivr.net/gh/the34kip/Ritro@main/Ritrohub/ritrohub/RitroHUB.ir/frontend/static/" + rel
+    if url.startswith("https://"):
+        return url
+    return ""
+
+
+def cover_for(row, rows_by_id: dict) -> str:
+    for image in getattr(row, "images", None) or []:
+        mapped = map_cover_url(str(image or ""))
+        if mapped:
+            return mapped
+    appid = getattr(row, "steam_appid", None)
+    if appid and int(appid) > 0:
+        return STEAM_COVER_URL % int(appid)
+    game_row = rows_by_id.get(int(getattr(row, "game_listing_id", 0) or 0))
+    if game_row is not None:
+        for image in getattr(game_row, "images", None) or []:
+            mapped = map_cover_url(str(image or ""))
+            if mapped:
+                return mapped
+        gappid = getattr(game_row, "steam_appid", None)
+        if gappid and int(gappid) > 0:
+            return STEAM_COVER_URL % int(gappid)
+    return FALLBACK_COVER
+
+
 def build_payload(db, kinds: list[str]) -> dict:
     from app.models import DownloadListing, ListingSource, SourceSite
     from app.services import urls as site_urls
 
-    rows = (
-        db.query(DownloadListing)
-        .filter(DownloadListing.status == "approved", DownloadListing.kind.in_(kinds))
-        .order_by(DownloadListing.published_at.desc().nullslast(), DownloadListing.id.desc())
-        .limit(MAX_ITEMS)
-        .all()
-    )
+    all_rows = db.query(DownloadListing).all()
+    rows_by_id = {int(r.id): r for r in all_rows}
+    rows = [
+        r
+        for r in all_rows
+        if r.status == "approved" and r.kind in kinds
+    ]
+    rows.sort(key=lambda r: (r.published_at.timestamp() if r.published_at else 0, int(r.id or 0)), reverse=True)
+    rows = rows[:MAX_ITEMS]
+
     links_by_listing: dict[int, list[int]] = {}
     for link in db.query(ListingSource).all():
         links_by_listing.setdefault(int(link.listing_id), []).append(int(link.source_id))
@@ -131,7 +182,8 @@ def build_payload(db, kinds: list[str]) -> dict:
 
     items: list[dict] = []
     for row in rows:
-        title = clean_title(getattr(row, "title", "") or "")
+        raw_title = " ".join(str(getattr(row, "title", "") or "").split()).strip()
+        title = clean_title(raw_title)
         if not title:
             continue
         linked_source = None
@@ -158,6 +210,7 @@ def build_payload(db, kinds: list[str]) -> dict:
             url = str(path)
         else:
             url = SITE_BASE.rstrip("/") + "/" + str(path).lstrip("/")
+        direct_link = tme_links[0] if tme_links else url
 
         summary = str(getattr(row, "summary", "") or getattr(row, "description", "") or "")
         summary = " ".join(summary.split())[:300]
@@ -175,6 +228,7 @@ def build_payload(db, kinds: list[str]) -> dict:
                 published_at = int(when.timestamp())
             except Exception:
                 published_at = 0
+        cover = cover_for(row, rows_by_id)
         items.append(
             {
                 "id": int(getattr(row, "id", 0) or 0),
@@ -186,8 +240,12 @@ def build_payload(db, kinds: list[str]) -> dict:
                 "tags": tags,
                 "size": str(getattr(row, "file_size_label", "") or ""),
                 "url": url,
-                "post_url": tme_links[0] if tme_links else "",
+                "link": direct_link,
+                "post_url": direct_link,
                 "tme_links": tme_links,
+                "cover": cover,
+                "image": cover,
+                "steam_appid": int(getattr(row, "steam_appid", 0) or 0) or None,
                 "source": source_name,
                 "source_url": source_url,
                 "has_link": True,
@@ -198,7 +256,7 @@ def build_payload(db, kinds: list[str]) -> dict:
             }
         )
     return {
-        "version": 2,
+        "version": 3,
         "updated_at": int(time.time()),
         "generator": "Bot/scripts/export_site_library.py",
         "count": len(items),
@@ -234,17 +292,18 @@ def main() -> int:
         "ok": True,
         "out": str(out),
         "count": len(items),
+        "with_cover": sum(1 for it in items if it.get("cover") and it.get("cover") != FALLBACK_COVER),
+        "fallback_cover": sum(1 for it in items if it.get("cover") == FALLBACK_COVER),
         "with_post_url": sum(1 for it in items if it.get("post_url")),
-        "without_post_url": sum(1 for it in items if not it.get("post_url")),
         "sources": by_source,
         "samples": [
             {
                 "title": it["title"],
                 "game": it["game"],
                 "post_url": it["post_url"],
-                "url": it["url"],
+                "cover": it["cover"],
             }
-            for it in items[:8]
+            for it in items[:5]
         ],
     }
     print(json.dumps(summary, ensure_ascii=False))

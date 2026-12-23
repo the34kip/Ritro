@@ -1007,6 +1007,18 @@ def listing_path(row) -> str:
 
 
 def listing_url(row) -> str:
+    if str(getattr(row, "moderation_note", "") or "").startswith("bot_only_tg_post"):
+        try:
+            for part in (getattr(row, "download_parts", None) or []):
+                u = str((part or {}).get("url") if isinstance(part, dict) else part or "")
+                tail = u.rstrip("/").split("/")[-1]
+                if "t.me/" in u and tail.isdigit():
+                    return u
+        except Exception:
+            pass
+        src_url = str(getattr(row, "source_site_url", "") or "")
+        if "t.me/" in src_url:
+            return src_url
     preset = str(getattr(row, "url", "") or "").strip()
     if preset.startswith(("http://", "https://")):
         return preset
@@ -1022,8 +1034,11 @@ def localization_rows(db, limit: int = SEARCH_WINDOW):
     if db is None:
         return synced_listing_rows(limit)
     from app.models import DownloadListing
+    from sqlalchemy import and_, or_
     return (db.query(DownloadListing)
-              .filter(DownloadListing.status == PUBLIC_STATUS,
+              .filter(or_(DownloadListing.status == PUBLIC_STATUS,
+                          and_(DownloadListing.status == "unpublished",
+                               DownloadListing.moderation_note.like("bot_only_tg_post%"))),
                       DownloadListing.kind == LOCALIZATION_KIND)
               .order_by(DownloadListing.published_at.desc().nullslast(),
                         DownloadListing.id.desc())

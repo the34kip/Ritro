@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * Release 104: the one list row of the directory, tags, library and related blocks —
-   * a 96px square cover, one-line title, one meta line and the actions. A flagged cover
+   * a 64x96 (2:3) cover, one-line title, one meta line and the actions. A flagged cover
    * stays blurred behind a «محتوای +۱۸» badge until the visitor reveals it.
    * 22 Dec (owner 21:16): the rating star moved inside the cover corner and got bigger.
    */
@@ -32,7 +32,8 @@
     in_library?: boolean;
     favourite?: boolean;
     is_adult?: boolean;
-  is_paid?: boolean; price_toman?: number | null;
+    is_paid?: boolean;
+    price_toman?: number | null;
     images?: string[];
     url?: string;
     first_part_url?: string;
@@ -142,11 +143,11 @@
     <div class="lrow-actions">
       {#if dlHosted && onDownload}
         <button class="lrow-act primary" type="button" onclick={() => onDownload?.(item)}>
-          <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/download.png" width="13" height="13" alt="" aria-hidden="true" style="image-rendering:pixelated" />{locale === 'en' ? 'Download' : 'دانلود'}
+          <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/download.png" width="13" height="13" alt="" aria-hidden="true" />{locale === 'en' ? 'Download' : 'دانلود'}
         </button>
       {:else if dl}
         <a class="lrow-act primary" href={dl} target="_blank" rel="noopener noreferrer nofollow" onclick={() => onDownload?.(item)}>
-          <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/download.png" width="13" height="13" alt="" aria-hidden="true" style="image-rendering:pixelated" />{locale === 'en' ? 'Download' : 'دانلود'}
+          <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/download.png" width="13" height="13" alt="" aria-hidden="true" />{locale === 'en' ? 'Download' : 'دانلود'}
         </a>
       {/if}
       <a class="lrow-act" href={href}>{locale === 'en' ? 'Page' : 'صفحه'}</a>

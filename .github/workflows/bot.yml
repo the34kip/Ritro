@@ -17,9 +17,9 @@ on:
           - search
           - insights
       query:
-        description: "search mode: game names to test, comma-separated (e.g. ULTRAKILL,Angel Engine)"
+        description: "search mode: game names to test, comma-separated (e.g. ULTRAKILL,Angel Engine,Far Cry)"
         required: false
-        default: "ULTRAKILL,Angel Engine,سایبرپانک,جی تی ای شیش,دارک سولز"
+        default: "ULTRAKILL,Angel Engine,سایبرپانک,جی تی ای شیش,دارک سولز,Far Cry"
         type: string
 
 permissions:
@@ -77,6 +77,42 @@ jobs:
           if git cat-file -e HEAD:Bot/data/rit_bot_site_library.json 2>/dev/null; then
             git show HEAD:Bot/data/rit_bot_site_library.json > data/rit_bot_site_library.json
           fi
+
+      - name: Refresh listings from the site database
+        continue-on-error: true
+        working-directory: ${{ github.workspace }}
+        env:
+          KEY_B64: ${{ secrets.SSH_PRIVATE_KEY_B64 }}
+          KEY_RAW: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          set -euo pipefail
+          trap 'rm -f Bot/data/refresh_tmp.json' EXIT
+          mkdir -p ~/.ssh
+          python3 .github/scripts/setup_ssh.py
+          for i in 1 2 3 4 5 6; do
+            ssh-keyscan -T 10 -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && break || sleep 5
+          done || true
+          touch ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          scp -q -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 Bot/scripts/export_site_library.py "${SSH_USER}@${SSH_HOST}:/tmp/export_site_library.py"
+          ssh -o ConnectTimeout=15 -o ServerAliveInterval=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" bash -s <<'REMOTE'
+          set -euo pipefail
+          API=ritro1-api-1
+          docker cp /tmp/export_site_library.py "$API:/tmp/export_site_library.py" >/dev/null
+          docker exec -w /app "$API" python /tmp/export_site_library.py --kinds localization --out /tmp/bot_listings.json
+          REMOTE
+          ssh -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" "docker exec ritro1-api-1 cat /tmp/bot_listings.json" > Bot/data/refresh_tmp.json
+          python3 - <<'PY'
+          import json, os
+          data = json.load(open('Bot/data/refresh_tmp.json', encoding='utf-8'))
+          items = data.get('items') or []
+          if not items:
+              raise SystemExit('empty export from site DB')
+          os.replace('Bot/data/refresh_tmp.json', 'Bot/data/rit_bot_site_library.json')
+          print(f"fresh listings from site DB: {len(items)}")
+          PY
 
       - name: Build bot
         run: cargo build --release

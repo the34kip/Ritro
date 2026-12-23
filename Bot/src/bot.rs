@@ -210,8 +210,9 @@ impl App {
         format!("{}/{}", self.cfg.site_base.trim_end_matches('/'), ji(v.get("id")).unwrap_or(0))
     }
     fn post_url(&self, v: &Value) -> String {
-        let u = js(v.get("post_url"));
-        if u.starts_with("https://t.me/") || u.starts_with("http://t.me/") { return u; }
+        let u = fix_channel_handle(js(v.get("post_url")).trim());
+        if u.starts_with("https://") || u.starts_with("http://") { return u; }
+        if u.starts_with("t.me/") || u.starts_with("telegram.me/") { return format!("https://{}", u); }
         self.listing_url(v)
     }
     fn is_promo_title(title: &str) -> bool {
@@ -308,6 +309,29 @@ impl App {
     }
 }
 
+/// Fixes old Archatech channel links (t.me/Archatechfarsisaz/... -> t.me/Archatech_farsisaz/...).
+pub fn fix_channel_handle(url: &str) -> String {
+    let mut out = url.to_string();
+    loop {
+        let lower = out.to_ascii_lowercase();
+        let pos = match lower.find("archatehfarsisaz") {
+            Some(p) => p,
+            None => break,
+        };
+        let prefix_start = match lower[..pos].rfind("t.me/") {
+            Some(p) => Some(p + 5),
+            None => lower[..pos].rfind("telegram.me/").map(|p| p + 12),
+        };
+        let inside_link = match prefix_start {
+            Some(start) => !lower[start..pos].contains('/'),
+            None => false,
+        };
+        if !inside_link { break; }
+        out.replace_range(pos..pos + "archatehfarsisaz".len(), "Archatech_farsisaz");
+    }
+    out
+}
+
 fn escape_md(text: &str) -> String {
     text.replace('[', "(").replace(']', ")").replace('(', "(").replace(')', ")")
 }
@@ -388,6 +412,7 @@ fn deliver(app: &App, api: &Api, chat: &str, game: &str, mid: Option<i64>) -> (O
     if o.ok { return (Some(line), 0); }
     (None, o.retry_after)
 }
+#[allow(dead_code)]
 fn reply_bot(msg: &Value) -> bool {
     let r = match msg.get("reply_to_message") { Some(x) if x.is_object() => x, _ => return false };
     let a = match r.get("from") { Some(x) => x, None => return false };
@@ -447,6 +472,12 @@ fn query_game(text: &str) -> String {
         }
     }
     String::new()
+}
+
+pub fn is_group_finder_request(text: &str) -> bool {
+    let clean = strip_bot_mention(text);
+    let (req, g) = analyse_message(&clean);
+    req && !g.is_empty() && has_query_letters(&g)
 }
 
 pub fn handle_update(app: &Arc<App>, api: &Api, update: &Value) -> Record {
@@ -509,14 +540,13 @@ pub fn handle_update(app: &Arc<App>, api: &Api, update: &Value) -> Record {
     if text.trim().is_empty() { return Record::ignored("no_text"); }
     if text.chars().count() > 400 { return Record::ignored("too_long"); }
     let clean_msg = strip_bot_mention(&text);
-    let addressed = reply_bot(msg) || text.to_lowercase().contains(&format!("@{}", BOT_USERNAME.to_lowercase()));
     if in_group {
-        // گروه: با ریپلای یا منشن، یا وقتی پیام یک درخواست روشن فارسی‌ساز است
+        // Groups: only a clear finder request about فارسی‌ساز gets an answer; reply/@mention alone stays private-chat only.
         let requested = {
             let (req, g) = analyse_message(&clean_msg);
             req && !g.is_empty() && has_query_letters(&g)
         };
-        if !addressed && !requested { return Record::ignored("not_addressed"); }
+        if !requested { return Record::ignored("not_addressed"); }
         let game = query_game(&text);
         if game.is_empty() || !has_query_letters(&game) {
             let talk = small_talk_answer(&text);
@@ -724,5 +754,27 @@ mod tests {
         assert!(body.contains("از ارچاتک:"));
         assert!(body.contains("از نکسوس گیم:"));
         let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn archatech_channel_links_are_canonical() {
+        assert_eq!(fix_channel_handle("https://t.me/Archatechfarsisaz/109"), "https://t.me/Archatech_farsisaz/109");
+        assert_eq!(fix_channel_handle("https://t.me/Archatech_farsisaz/109"), "https://t.me/Archatech_farsisaz/109");
+        assert_eq!(fix_channel_handle("t.me/archatehfarsisaz/56"), "t.me/Archatech_farsisaz/56");
+    }
+
+    #[test]
+    fn group_only_answers_finder_requests() {
+        assert!(is_group_finder_request("فارسی ساز GTA رو داری؟"));
+        assert!(is_group_finder_request("@Ritro_peak_bot فارسی ساز Far Cry رو داری؟"));
+        assert!(!is_group_finder_request("سلام"));
+        assert!(!is_group_finder_request("باشه ممنون"));
+        assert!(!is_group_finder_request("عجب بازی خوبی بود"));
+    }
+
+    #[test]
+    fn query_game_drops_sale_word() {
+        assert_eq!(query_game("فروش Far Cry"), "far cry");
+        assert_eq!(query_game("فروش فارسی‌ساز Far Cry 5"), "far cry 5");
     }
 }

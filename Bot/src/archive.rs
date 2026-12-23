@@ -15,7 +15,7 @@ fn re_public_post_url() -> &'static Regex {
 
 pub fn preview_url_from_body(body: &str, site_hits: &[String]) -> String {
     if let Some(m) = re_public_post_url().find(body) {
-        return m.as_str().to_string();
+        return crate::bot::fix_channel_handle(m.as_str());
     }
     for url in site_hits {
         let u = url.trim();

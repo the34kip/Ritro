@@ -865,6 +865,12 @@ fn token_match(query_token: &str, candidate_token: &str) -> f64 {
         return 1.0;
     }
     if query_token.chars().count() < 3 || candidate_token.chars().count() < 3 {
+        if query_token.chars().count() >= 2
+            && candidate_token.chars().count() >= 2
+            && (candidate_token.starts_with(query_token) || query_token.starts_with(candidate_token))
+        {
+            return 0.7;
+        }
         return 0.0;
     }
     if candidate_token.contains(query_token) || query_token.contains(candidate_token) {
@@ -1076,17 +1082,19 @@ const QUESTION_PHRASES: [&str; 10] = [
     "سراغ داره",
 ];
 
-const HEAD_FILLERS: [&str; 41] = [
+const HEAD_FILLERS: [&str; 42] = [
     "سلام", "درود", "بچه ها", "بچهها", "دوستان", "رفقا", "کسی", "یکی", "از دوستان",
     "از بچه ها", "کسی از بچه ها", "از رفقا", "لطفا", "ممنون", "ببخشید", "یه سوال",
     "اسم بازی", "بازی", "این بازی", "این", "اون", "نسخه", "و", "از", "برای", "برای من",
     "برا", "واسه", "توی", "تو", "با", "در", "درباره", "درباره ی", "مورد", "رو", "را",
     "که", "ها", "های", "ـ",
+    "فروش",
 ];
 
-const TAIL_FILLERS: [&str; 19] = [
+const TAIL_FILLERS: [&str; 20] = [
     "رو", "را", "از", "برای", "برای من", "برا", "واسه", "توی", "تو", "با", "در", "و",
     "بازی", "این بازی", "که", "ها", "های", "ـ", "کسی",
+    "فروش",
 ];
 
 fn sorted_fillers(list: &[&'static str]) -> Vec<&'static str> {

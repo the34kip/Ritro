@@ -341,9 +341,16 @@ def _create_draft_from_steam(db: Session, actor: User, appid: int, lookup: dict,
     clean = validate_listing_payload(raw, require_parts=False)
     clean["steam_appid"] = int(appid)
     company_rows = companies.ensure_steam_companies(db, entries=company_entries)
-    return downloads_api._create_listing(db, None, actor, clean, status="pending",
-                                         sources=[source_row],
-                                         company_id=company_rows[0].id if company_rows else None)
+    row = downloads_api._create_listing(db, None, actor, clean, status="pending",
+                                        sources=[source_row],
+                                        company_id=company_rows[0].id if company_rows else None)
+    try:
+        from app.services import steam_import as _steam_import
+        if row is not None and not getattr(row, "company_id", None):
+            _steam_import.apply_steam_companies(db, row, int(appid))
+    except Exception:
+        pass
+    return row
 
 
 def _worker(actor_id: int | None, run_db_id: int, options: dict,

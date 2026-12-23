@@ -462,6 +462,16 @@ def normalize_parts(raw: Any, *, required: bool = True) -> list[dict]:
                 size_text = ""
             if size_text:
                 part["size"] = size_text
+        # Group tag for the download list: the crack/edition name (FitGirl, ElAmigos, DODI, RUNE)
+        # so the page draws one section per crack with its own parts.
+        crack_raw = str(item.get("crack") or item.get("edition") or item.get("group") or "").strip()
+        if crack_raw:
+            try:
+                crack_text = clean_text(crack_raw, field="download_parts", max_length=40)
+            except DownloadValidationError:
+                crack_text = ""
+            if crack_text:
+                part["crack"] = crack_text
         out.append(part)
     if required and not out:
         raise DownloadValidationError("download_parts", "حداقل یک لینک دانلود لازم است.")

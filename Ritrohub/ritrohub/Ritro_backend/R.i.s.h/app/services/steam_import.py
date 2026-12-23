@@ -667,3 +667,37 @@ def artwork_urls(appid: int, data: dict | None = None) -> dict:
             banner = value
             break
     return {"banner_url": banner, "logo_url": logo_url(appid)}
+
+
+def steam_company_lookup(appid: int) -> dict:
+    """Steam appdetails developers/publishers for one App ID (empty on failure)."""
+    try:
+        data = fetch_app_details(int(appid))
+    except Exception:
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    return {"developers": data.get("developers") or [], "publishers": data.get("publishers") or []}
+
+
+def apply_steam_companies(db, listing, appid: int | None = None) -> list[str]:
+    """Record the listing's developer/publisher from Steam appdetails instead of a fixed name."""
+    from app.services import companies as company_service
+    aid = int(appid or getattr(listing, "steam_appid", 0) or 0)
+    if not aid or listing is None:
+        return []
+    lookup = steam_company_lookup(aid)
+    entries = company_service.steam_company_entries(lookup, limit=3) if lookup else []
+    if not entries:
+        return []
+    rows = company_service.ensure_steam_companies(db, entries=entries)
+    if not rows:
+        return []
+    try:
+        company_service.ensure_for_listing(db, listing, company_id=rows[0].id)
+    except Exception:
+        pass
+    listing.companies = [{"name": e.get("name"), "logo": e.get("logo") or "", "url": e.get("url") or ""}
+                         for e in entries if e.get("name")]
+    db.flush()
+    return [str(e.get("name")) for e in entries if e.get("name")]

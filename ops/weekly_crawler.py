@@ -439,19 +439,40 @@ def run():
                             tag_names = []
                         if not tag_names:
                             tag_names = ["بازی"]
+                        groups = [g for g in (page.get("download_groups") or []) if isinstance(g, dict)]
+                        url_group = {}
+                        for g in groups:
+                            gname = str(g.get("crack") or g.get("label") or g.get("version") or "").strip()[:40]
+                            for gu in (g.get("urls") or []):
+                                if gname:
+                                    url_group[str(gu)] = gname
                         clean_parts = []
                         for i, p in enumerate(parts[:6], 1):
                             lab = str(p.get("label") or "دانلود").strip()[:58]
                             if len(parts) > 1:
                                 lab = f"{lab} ({i})"[:60]
-                            clean_parts.append({"label": lab, "url": str(p["url"])})
+                            item = {"label": lab, "url": str(p["url"])}
+                            gname = url_group.get(str(p["url"])) or str(p.get("crack") or p.get("group") or "").strip()[:40]
+                            if gname:
+                                item["crack"] = gname
+                            clean_parts.append(item)
+                        comp_entries = []
+                        try:
+                            det = steam_import.fetch_app_details(int(appid)) or {}
+                            from app.services import companies as _companies
+                            comp_entries = _companies.steam_company_entries(
+                                {"developers": det.get("developers") or [], "publishers": det.get("publishers") or []}, limit=3)
+                        except Exception:
+                            comp_entries = []
+                        comp_payload = [{"name": e.get("name"), "logo": e.get("logo") or "", "url": e.get("url") or ""}
+                                        for e in comp_entries if e.get("name")]
                         raw = {
                             "title": title[:120], "kind": "game", "summary": summary, "description": desc[:600],
                             "body": body, "source_site_name": str(match.get("site_name") or "منبع")[:120],
                             "source_site_url": post_url, "source_site_logo": "", "images": images,
                             "gallery_media": [], "requirements_min": str(page.get("requirements_min") or lk.get("requirements_min") or "")[:2000],
                             "requirements_recommended": str(page.get("requirements_recommended") or lk.get("requirements_recommended") or "")[:2000],
-                            "companies": [], "download_parts": clean_parts,
+                            "companies": comp_payload, "download_parts": clean_parts,
                             "archive_password": str(page.get("archive_password") or "")[:120],
                             "tags": tag_names, "contributor_name": "Pally", "file_size_label": str((page.get("metadata") or {}).get("file_size") or "")[:40],
                             "file_format": "", "version": str(page.get("version") or "")[:40], "video_url": "",
@@ -463,6 +484,15 @@ def run():
                             clean["steam_appid"] = int(appid)
                             src_row = resolve_or_create_source(db, str(match.get("site_name") or "منبع"), str(match.get("site_base") or post_url))
                             draft = dl_api._create_listing(db, None, actor, clean, status="pending", sources=[src_row])
+                            try:
+                                if comp_entries and draft is not None and not getattr(draft, "company_id", None):
+                                    from app.services import companies as _companies
+                                    crow = _companies.ensure_steam_companies(db, entries=comp_entries)
+                                    if crow:
+                                        draft.company_id = crow[0].id
+                                        db.flush()
+                            except Exception:
+                                pass
                             ginfo["created"].append({"id": draft.id, "appid": appid, "title": draft.title[:70], "site": match.get("site_name"), "parts": len(clean_parts)})
                             have.add(int(appid))
                             existing_urls.add(steam_crawl.normalize_site_url(post_url))

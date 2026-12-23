@@ -77,11 +77,30 @@ jobs:
           restore-keys: |
             bot-data-
 
-      - name: Keep freshly synced listings from the repo
+      - name: Keep freshest listings between cache and repo
         run: |
-          if git cat-file -e HEAD:Bot/data/rit_bot_site_library.json 2>/dev/null; then
-            git show HEAD:Bot/data/rit_bot_site_library.json > data/rit_bot_site_library.json
-          fi
+          python3 - <<'PY'
+          import json, os, subprocess
+          cur = 'data/rit_bot_site_library.json'
+          cur_count = 0
+          if os.path.exists(cur):
+              try:
+                  cur_count = len(json.load(open(cur, encoding='utf-8')).get('items') or [])
+              except Exception:
+                  cur_count = 0
+          raw = subprocess.run(['git', 'show', 'HEAD:Bot/data/rit_bot_site_library.json'], capture_output=True, text=True)
+          repo_count = 0
+          if raw.returncode == 0:
+              try:
+                  repo_count = len(json.loads(raw.stdout).get('items') or [])
+              except Exception:
+                  repo_count = 0
+          if raw.returncode == 0 and repo_count >= cur_count:
+              open(cur, 'w', encoding='utf-8').write(raw.stdout)
+              print(f"listings from repo: {repo_count}")
+          else:
+              print(f"keeping cached listings: {cur_count}")
+          PY
 
       - name: Fetch source channel previews
         working-directory: ${{ github.workspace }}

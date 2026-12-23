@@ -114,7 +114,7 @@
 
 <header class="site-header" class:is-scrolled={scrolled}>
   <div class="header-inner">
-    <a class="brand" href="/" aria-label="ریتروهاب — خانه">
+    <a class="brand" href="/" aria-label={locale === 'en' ? 'RitroHub — Home' : 'ریتروهاب — خانه'}>
       <picture>
         <source srcset="/assets/brand/ritrohub-cat.webp?v=4" type="image/webp" />
         <img class="brand-mark" src="/assets/brand/ritrohub-cat.png?v=4" alt="" width="32" height="32" decoding="async" />
@@ -128,7 +128,7 @@
     {#if showSearch}
     <div class="header-search-wrap" bind:this={searchWrap}>
       <form class="header-search" method="GET" action="/downloads" role="search" onsubmit={submitSearch}>
-        <span class="search-glyph"><img decoding="async" class="px-icon" src="/assets/icons/pixel/search.png" width="16" height="16" alt="" aria-hidden="true" style="image-rendering:pixelated" /></span>
+        <span class="search-glyph"><img decoding="async" class="px-icon" src="/assets/icons/pixel/search.png" width="16" height="16" alt="" aria-hidden="true" /></span>
         <input type="search" name="q" maxlength="80" bind:value={qValue} onfocus={() => (searchFocused = true)} placeholder={locale === 'en' ? 'Search a game, mod or localization' : 'دنبال بازی، مود یا فارسی‌ساز بگرد'} aria-label={locale === 'en' ? 'Search Ritro' : 'جست‌وجو در ریتروهاب'} autocomplete="off" />
       </form>
       {#if searchFocused && qValue.trim().length >= 2}
@@ -162,7 +162,7 @@
           </div>
           {#each recentSearches as term (term)}
             <a class="recent-search-item" href={`/downloads?q=${encodeURIComponent(term)}`} role="option" aria-selected="false" onclick={() => (searchFocused = false)}>
-              <img decoding="async" class="px-icon" src="/assets/icons/pixel/search.png" width="12" height="12" alt="" aria-hidden="true" style="image-rendering:pixelated" />
+              <img decoding="async" class="px-icon" src="/assets/icons/pixel/search.png" width="12" height="12" alt="" aria-hidden="true" />
               <bdi dir="auto">{term}</bdi>
             </a>
           {/each}

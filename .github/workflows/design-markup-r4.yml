@@ -1,0 +1,33 @@
+name: design-markup-r4
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: design-markup-r4
+  cancel-in-progress: false
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply markup patch
+        run: |
+          python3 -m py_compile scripts/_patch_markup_r4.py
+          python3 scripts/_patch_markup_r4.py
+      - name: Commit back
+        run: |
+          if git diff --quiet; then echo "no change"; exit 0; fi
+          git config user.name "pally-sync"
+          git config user.email "pally-sync@users.noreply.github.com"
+          git add Ritrohub/ritrohub/RitroHUB.ir/frontend/src/lib/components/ListingPage.svelte Ritrohub/ritrohub/RitroHUB.ir/frontend/src/lib/components/DownloadForm.svelte
+          git commit -m "design(markup): ListingPage and DownloadForm - drop inline pixelated style, reduced-motion scroll (R4)"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push origin HEAD:main; then break; fi
+            sleep 3
+          done

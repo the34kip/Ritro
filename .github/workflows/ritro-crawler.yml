@@ -54,7 +54,7 @@ jobs:
             ssh-keyscan -T 10 -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && break || sleep 5
           done || true
           touch ~/.ssh/known_hosts; chmod 600 ~/.ssh/known_hosts
-      - name: Patch crawler (Persian text + publish switch)
+      - name: Patch crawler (Persian text + publish switch + progress)
         run: python3 ops/patch_weekly_games.py
       - name: Run crawler on server (detached + poll)
         env:
@@ -93,12 +93,8 @@ jobs:
             sleep 30
             OUT=$($SSH "docker exec ritro1-api-1 sh -c 'cat /tmp/weekly_out.log 2>/dev/null'" 2>/dev/null)
             if [ -n "$OUT" ]; then printf '%s' "$OUT" | tail -c 3000; echo; fi
-            if printf '%s' "$OUT" | grep -q 'WEEKLY_JSON:'; then
+            if printf '%s' "$OUT" | grep -q '^rc=' || printf '%s' "$OUT" | grep -q 'WEEKLY_JSON:'; then
               echo "crawler finished"
-              break
-            fi
-            if ! $SSH "docker exec ritro1-api-1 pgrep -f weekly_crawler.py >/dev/null" 2>/dev/null; then
-              echo "process gone"
               break
             fi
           done

@@ -34,7 +34,8 @@
     // In an RTL track scrollLeft starts at 0 and goes negative toward the next cards,
     // so advancing needs a negative left delta there; in LTR it needs a positive one.
     const rtl = typeof window !== 'undefined' && getComputedStyle(track).direction === 'rtl';
-    track.scrollBy({ left: (rtl ? -1 : 1) * direction * step, behavior: 'smooth' });
+    const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    track.scrollBy({ left: (rtl ? -1 : 1) * direction * step, behavior: reduce ? 'auto' : 'smooth' });
   }
 </script>
 
@@ -60,10 +61,10 @@
       </div>
       {#if shown.length > 1}
         <button class="srow-arrow prev" type="button" onclick={() => slide(-1)} aria-label={locale === 'en' ? 'Previous cards' : 'کارت‌های قبلی'}>
-          <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/chevron-right.png" width="14" height="14" alt="" aria-hidden="true" style="image-rendering:pixelated" />
+          <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/chevron-right.png" width="14" height="14" alt="" aria-hidden="true" />
         </button>
         <button class="srow-arrow next" type="button" onclick={() => slide(1)} aria-label={locale === 'en' ? 'Next cards' : 'کارت‌های بعدی'}>
-          <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/chevron-left.png" width="14" height="14" alt="" aria-hidden="true" style="image-rendering:pixelated" />
+          <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/chevron-left.png" width="14" height="14" alt="" aria-hidden="true" />
         </button>
       {/if}
     </div>

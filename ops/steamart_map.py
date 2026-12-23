@@ -115,7 +115,7 @@ def fetch_first(cands):
         seen.add(u)
         if not u.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
             continue
-        raw, ct, st = http(u)
+        raw, ct, st = http(u, timeout=8)
         if raw and (ct.startswith("image/") or (not ct.startswith("err") and len(raw) > 500)):
             return raw, u
     return b"", ""
@@ -212,8 +212,8 @@ def main():
         def old_bytes(rel):
             if rel not in existing:
                 return b""
-            for base in (RAW, JS):
-                raw, ct, st = http("%s/%s" % (base, rel), timeout=10, limit=8 * 1024 * 1024)
+            for base in (JS, RAW):
+                raw, ct, st = http("%s/%s" % (base, rel), timeout=7, limit=8 * 1024 * 1024)
                 if st == 200 and raw:
                     return raw
             return b""
@@ -390,8 +390,8 @@ def main():
 
         def ok(u):
             rel = u.replace(JS + "/", "").replace(RAW + "/", "")
-            for base in (RAW, JS):
-                raw, ct, st = http("%s/%s" % (base, rel), timeout=10, limit=64)
+            for base in (JS, RAW):
+                raw, ct, st = http("%s/%s" % (base, rel), timeout=7, limit=64)
                 if st == 200 and ct.startswith("image/"):
                     return True
             return False

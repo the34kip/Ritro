@@ -336,13 +336,54 @@ impl App {
         if !hits.is_empty() {
             return hits;
         }
-        self.search_live(q, limit)
+        let live = self.search_live(q, limit);
+        if live.is_empty() {
+            self.log_miss(q, "library+live");
+        }
+        live
+    }
+
+    /// پرس‌وجوی بی‌نتیجه ذخیره می‌شود تا بعداً به جدول نام‌های جایگزین اضافه شود.
+    fn log_miss(&self, query: &str, where_: &str) {
+        use std::io::Write;
+        let q = query.trim();
+        if q.is_empty() {
+            return;
+        }
+        let dir = self.cfg.data_dir();
+        if fs::create_dir_all(&dir).is_err() {
+            return;
+        }
+        let line = json!({
+            "ts": now_secs(),
+            "query": q,
+            "normalized": normalize(q),
+            "canonical": crate::text::canonical_text(&normalize(q)),
+            "where": where_,
+        })
+        .to_string();
+        if let Ok(mut f) = fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(dir.join("rit_bot_misses.jsonl"))
+        {
+            let _ = writeln!(f, "{}", line);
+        }
     }
     pub fn search_report(&self, q: &str) -> (usize, String) {
         let local = self.search_hits(q, 8);
         let used_live = local.is_empty();
         let hits = if used_live { self.search_live(q, 8) } else { local };
-        let mut lines = vec![format!("query: {}", q), format!("results: {}", hits.len()), format!("live_channel_search: {}", used_live)];
+        if hits.is_empty() {
+            self.log_miss(q, "search_report");
+        }
+        let canonical = crate::text::canonical_text(&normalize(q));
+        let mut lines = vec![
+            format!("query: {}", q),
+            format!("canonical: {}", canonical),
+            format!("results: {}", hits.len()),
+            format!("live_channel_search: {}", used_live),
+        ];
         for h in &hits {
             lines.push(format!("- {} | {} | source={} | score={:.3} | file={}", h.title, h.link, h.source, h.score, h.has_file));
         }
@@ -854,6 +895,27 @@ mod tests {
             insights_file: String::new(),
             insights_off: true,
         }
+    }
+
+    #[test]
+    fn aliases_normalise_gta_and_persian_spellings() {
+        use crate::text::{canonical_text, normalize, similarity};
+        assert_eq!(canonical_text("gta v"), canonical_text("gta 5"));
+        assert_eq!(canonical_text("GTA VI"), canonical_text("GTA 6"));
+        assert_eq!(canonical_text("gta iii"), canonical_text("gta 3"));
+        assert_eq!(canonical_text("gta i"), canonical_text("gta 1"));
+        assert!(canonical_text("گتا").contains("grand theft auto"));
+        assert!(canonical_text("جی تی ای").contains("grand theft auto"));
+        assert_eq!(canonical_text("gtav"), canonical_text("gta 5"));
+        assert_eq!(canonical_text("هالو نايت"), canonical_text("هالو نایت"));
+        assert_eq!(
+            canonical_text(&normalize("کانتر\u{200c}۲")),
+            canonical_text(&normalize("counter strike 2"))
+        );
+        assert!(similarity("هالو نایت", "Hollow Knight") > 0.8);
+        assert!(similarity("رددید", "Red Dead Redemption 2") >= 0.6);
+        assert!(similarity("کانتر", "Counter Strike") >= 0.6);
+        assert!(similarity("گتا ۵", "GTA V") >= 0.9);
     }
 
     #[test]

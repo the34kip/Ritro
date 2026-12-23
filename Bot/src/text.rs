@@ -154,47 +154,81 @@ pub fn fa_digits(value: &str) -> String {
 
 // --- aliases / canonical form -------------------------------------------------------------
 
-const ALIASES: [(&str, &str); 40] = [
+// One shared table for library search and live channel search. Keys are matched on
+// word boundaries against the normalized text, longest key first.
+const ALIASES: &[(&str, &str)] = &[
     ("رپو", "repo"),
     ("ریپو", "repo"),
     ("ری پو", "repo"),
-    ("جی تی آی", "gta"),
-    ("جی تی", "gta"),
+    // GTA: every spelling and abbreviation lands on one canonical name.
+    ("جی تی ای وی", "grand theft auto 5"),
+    ("جی تی آی وی", "grand theft auto 5"),
+    ("جی تی ای 6", "grand theft auto 6"),
+    ("جی تی ای 5", "grand theft auto 5"),
+    ("جی تی وی", "grand theft auto 5"),
+    ("جی تی آی", "grand theft auto"),
+    ("جی تی ای", "grand theft auto"),
+    ("جی تی", "grand theft auto"),
+    ("گتا", "grand theft auto"),
+    ("gtav", "grand theft auto 5"),
+    ("gta", "grand theft auto"),
+    ("گرند دفت اتو", "grand theft auto"),
+    // Persian spellings of game names.
+    ("هالو نایت سیلکسونگ", "hollow knight silksong"),
     ("هالونایت", "hollow knight"),
     ("هالو نایت", "hollow knight"),
+    ("سیلکسونگ", "silksong"),
     ("کانتر استرایک", "counter strike"),
     ("کانتراسترایک", "counter strike"),
+    ("کانتر", "counter strike"),
+    ("سایبرپانک 2077", "cyberpunk 2077"),
     ("سایبرپانک", "cyberpunk"),
+    ("سایبر پانک", "cyberpunk"),
     ("الدن رینگ", "elden ring"),
     ("الدرین رینگ", "elden ring"),
+    ("الدن", "elden ring"),
     ("دارک سولز", "dark souls"),
     ("دارکسولز", "dark souls"),
+    ("رد دد ریدمپشن 2", "red dead redemption 2"),
     ("رد دد ریدمپشن", "red dead redemption"),
-    ("رد دد", "red dead"),
     ("رد دد ریدمپش", "red dead redemption"),
+    ("رددید", "red dead"),
+    ("ردید", "red dead"),
+    ("رد دد", "red dead"),
     ("ماینکرفت", "minecraft"),
     ("ماین کرافت", "minecraft"),
     ("فورتنایت", "fortnite"),
+    ("ویچر 3", "witcher 3"),
     ("ویچر", "witcher"),
     ("اسکایریم", "skyrim"),
     ("فال اوت", "fallout"),
     ("گاد اف وار", "god of war"),
+    ("گاد آو وار", "god of war"),
     ("لست اف اس", "last of us"),
+    ("لست آو آس", "last of us"),
     ("سایلنت هیل", "silent hill"),
     ("رزیدنت اویل", "resident evil"),
     ("کال اف دیوتی", "call of duty"),
+    ("کال آو دیوتی", "call of duty"),
+    ("کالاف دیوتی", "call of duty"),
+    ("کالاف", "call of duty"),
     ("والورانت", "valorant"),
     ("پابجی", "pubg"),
     ("اسپایدرمن", "spider man"),
     ("بتمن", "batman"),
-    ("سایبر پانک", "cyberpunk"),
-    ("کال آو دیوتی", "call of duty"),
-    ("کالاف دیوتی", "call of duty"),
-    ("کالاف", "call of duty"),
-    ("رد دد ریدمپشن 2", "red dead redemption 2"),
-    ("گرند دفت اتو", "grand theft auto"),
-    ("جی تی ای", "grand theft auto"),
-    ("gta", "grand theft auto"),
+    ("فارکرای", "far cry"),
+    ("فار کرای", "far cry"),
+    ("فورزا", "forza"),
+    ("هیتمن", "hitman"),
+    ("اساسین کرید", "assassin creed"),
+    ("اساسینز کرید", "assassin creed"),
+    ("تومب ریدر", "tomb raider"),
+    ("پرینس آف پرشیا", "prince of persia"),
+    ("مورتال کامبت", "mortal kombat"),
+    ("ایپکس", "apex legends"),
+    ("دویل می کرای", "devil may cry"),
+    ("دوتا", "dota"),
+    ("لیگ آو لجندز", "league of legends"),
 ];
 
 // The list above has one duplicate entry to keep the table simple; build the real sorted
@@ -204,12 +238,12 @@ fn aliases_sorted() -> &'static Vec<(&'static str, &'static str)> {
     LIST.get_or_init(|| {
         let mut seen: Vec<&'static str> = Vec::new();
         let mut list: Vec<(&'static str, &'static str)> = Vec::new();
-        for (k, v) in ALIASES.iter() {
-            if seen.contains(k) {
+        for &(k, v) in ALIASES.iter() {
+            if seen.contains(&k) {
                 continue;
             }
             seen.push(k);
-            list.push((*k, *v));
+            list.push((k, v));
         }
         list.sort_by(|a, b| b.0.chars().count().cmp(&a.0.chars().count()));
         list
@@ -234,6 +268,7 @@ fn number_alias(token: &str) -> Option<&'static str> {
 
 fn roman_number(token: &str) -> Option<&'static str> {
     match token {
+        "i" => Some("1"),
         "ii" => Some("2"),
         "iii" => Some("3"),
         "iv" => Some("4"),

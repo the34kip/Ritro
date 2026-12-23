@@ -148,16 +148,15 @@ pub fn size_from_text(text: &str) -> String {
     if raw.is_empty() {
         return String::new();
     }
-    let mut out = raw.replace(',', ".");
-    let lower = out.to_lowercase();
+    let flat = raw.split_whitespace().collect::<Vec<_>>().join(" ").replace(',', ".");
+    let lower = flat.to_lowercase();
     for unit in ["gb", "mb"] {
         if lower.ends_with(unit) {
-            let cut = out.len() - unit.len();
-            out = format!("{}{}", out[..cut].trim_end(), unit.to_uppercase());
-            break;
+            let cut = flat.len() - unit.len();
+            return format!("{} {}", flat[..cut].trim_end(), unit.to_uppercase());
         }
     }
-    out
+    flat
 }
 
 /// نسخه بازی از متن پست، مثل «1.4.3».

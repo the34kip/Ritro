@@ -21,3 +21,11 @@ blob = (ROOT / "scripts" / "launcher_v122.b64").read_text(encoding="ascii")
 code = zlib.decompress(base64.b64decode("".join(blob.split()))).decode("utf-8")
 here = str(ROOT / "scripts" / "launcher_v122.py")
 exec(compile(code, here, "exec"), {"__file__": here, "__name__": "__main__"})
+
+# v1.0.23: after the theme patch, apply the visual fixes patch in a child process so a
+# failure stops the build with its own exit code.
+import subprocess
+
+_next = ROOT / "scripts" / "launcher_v123.py"
+if _next.is_file():
+    raise SystemExit(subprocess.call([sys.executable, str(_next)]))

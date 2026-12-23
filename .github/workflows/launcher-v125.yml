@@ -1,0 +1,35 @@
+name: launcher-v125
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: launcher-v125
+  cancel-in-progress: false
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply launcher v1.0.25 changes
+        run: python3 scripts/launcher_v125_apply.py
+      - name: Syntax check backend
+        run: python3 -m py_compile Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/api/launcher_social.py
+      - name: Commit launcher source changes
+        run: |
+          git config user.name "pally-launcher"
+          git config user.email "pally-launcher@users.noreply.github.com"
+          git add Launcher/src Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/api/launcher_social.py
+          if git diff --cached --quiet; then
+            echo "no change"
+          else
+            git commit -m "feat(launcher): v1.0.25 ZeroTier auto-connect, invite->network, peer IPs into Goldberg, LAN IP report, in-game overlay (Shift+F9); server: /api/launcher/lan + LAN info in friends/invites/party"
+            for attempt in 1 2 3 4 5; do
+              if git pull --rebase origin main && git push origin HEAD:main; then break; fi
+              echo "push attempt $attempt failed"; sleep 5
+            done
+          fi

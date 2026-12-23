@@ -3,7 +3,7 @@
 Phases (all idempotent, dry_run only reports):
   1 steam_sync  : Steam most-played / top-sellers / new releases -> steam_rank + AppIDs
   2 appid_fix   : fill missing steam_appid from /app/<id> links or verified Steam title match
-  3 art         : cover/hero/logo/screenshots -> the34kip/ritro-images (jsDelivr) + listing images
+  3 art         : Steam cover/gallery stored as direct Steam CDN URLs (no uploads)
   4 health      : every download link probed; approved listings with no live link -> unpublished
   5 sources     : crawlsrc crawl of active web source sites (فارسی‌ساز / mod), verified links only
   6 new games   : Steam popular games not on the site yet -> Iranian sites -> pending draft (live link only)
@@ -29,6 +29,8 @@ BUDGET = float(ARGS.get("budget") or 2100)
 DEADLINE = T0 + BUDGET
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 STEAM_TH = (time.time() - 1) - 3600 * 12
+STEAM_SHARED_CDN = "https://shared.steamstatic.com/store_item_assets/steam/apps/{appid}/{name}"
+STEAM_HOSTS = ("steamstatic.com", "steamstaticcdn.com", "steamcdn-a.akamaihd.net", "akamaihd.net", "steampowered.com")
 
 
 def left(need=30):
@@ -96,42 +98,53 @@ def appid_from_url(url):
     return int(m.group(1)) if m else 0
 
 
-def steam_art_urls(appid, lookup):
-    from app.services import steam_import
-    art = {}
+def is_steam_hosted_url(url):
     try:
-        art = steam_import.artwork_urls(int(appid), lookup or {}) or {}
+        host = (urllib.parse.urlsplit(str(url or "")).hostname or "").lower()
     except Exception:
-        art = {}
-    cover = f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{appid}/library_600x900_2x.jpg"
-    cands = [cover,
-             f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{appid}/library_600x900.jpg",
-             f"https://cdn.cloudflare.steamstatic.com/steam/apps/{appid}/library_600x900.jpg"]
-    try:
-        cands += [c for c in steam_import.cover_candidates(int(appid), lookup or {}) if isinstance(c, str)]
-    except Exception:
-        pass
-    hero = art.get("banner_url") or f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{appid}/library_hero.jpg"
-    logo = art.get("logo_url") or f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{appid}/logo.png"
-    shots = [str(s) for s in ((lookup or {}).get("screenshots") or []) if str(s).startswith("http")][:6]
-    return {"covers": list(dict.fromkeys(cands)), "hero": hero, "logo": logo, "shots": shots}
+        return False
+    if not host:
+        return False
+    return any(host == h or host.endswith("." + h) for h in STEAM_HOSTS)
 
 
-def to_webp_bytes(raw, max_w=0):
-    try:
-        from PIL import Image
-        im = Image.open(io.BytesIO(raw)); im.load()
-        if im.mode in ("RGBA", "LA", "P"):
-            im = im.convert("RGBA")
-            bg = Image.new("RGB", im.size, (0, 0, 0)); bg.paste(im, mask=im.split()[-1]); im = bg
-        else:
-            im = im.convert("RGB")
-        if max_w and im.width > max_w:
-            im = im.resize((max_w, max(1, round(im.height * max_w / im.width))), Image.LANCZOS)
-        out = io.BytesIO(); im.save(out, "WEBP", quality=86, method=4)
-        return out.getvalue()
-    except Exception:
-        return b""
+def steam_art_urls(appid, lookup=None):
+    """Direct Steam CDN art URLs for one app; nothing is downloaded or uploaded here."""
+    aid = int(appid)
+    base = STEAM_SHARED_CDN.format(appid=aid, name="").rstrip("/")
+    shots = []
+    for s in ((lookup or {}).get("screenshots") or (lookup or {}).get("gallery_images") or []):
+        text = str(s or "").strip()
+        if text.startswith("http") and is_steam_hosted_url(text) and text not in shots:
+            shots.append(text)
+        if len(shots) >= 6:
+            break
+    return {
+        "cover": f"{base}/library_600x900_2x.jpg",
+        "cover_fallback": f"{base}/library_600x900.jpg",
+        "covers": [f"{base}/library_600x900_2x.jpg", f"{base}/library_600x900.jpg"],
+        "capsule": f"{base}/capsule_616x353.jpg",
+        "header": f"{base}/header.jpg",
+        "hero": f"{base}/library_hero_2x.jpg",
+        "hero_small": f"{base}/library_hero.jpg",
+        "logo": f"{base}/logo.png",
+        "shots": shots,
+    }
+
+
+def steam_gallery_media(cover, shots):
+    out = []
+    if cover:
+        out.append({"url": cover, "type": "image", "orientation": "portrait",
+                    "width": 600, "height": 900, "name": "", "thumbnail": "", "video_kind": ""})
+    for s in shots or []:
+        if not s or s == cover:
+            continue
+        out.append({"url": s, "type": "image", "orientation": "landscape",
+                    "width": 1920, "height": 1080, "name": "", "thumbnail": "", "video_kind": ""})
+        if len(out) >= 12:
+            break
+    return out
 
 
 def run():
@@ -139,7 +152,7 @@ def run():
     from app import models as M
     from sqlalchemy import func
     from app.services import steam_sync, steam_import, steam_crawl, link_import, tags as tags_svc
-    from app.services import downloads as dl_svc, github_images, par30_steam_map
+    from app.services import downloads as dl_svc, par30_steam_map
     from app.services.sources import resolve_or_create_source
     from app.api import downloads as dl_api
     import app.services.link_check as link_check
@@ -211,88 +224,71 @@ def run():
                 fixed, missing = [], []
             out["phases"]["appid_fix"] = {"fixed": len(fixed), "missing": len(missing), "fixed_sample": fixed[:10], "missing_sample": missing[:10]}
 
-        # 3) Steam art -> ritro-images -------------------------------------------------
+        # 3) Steam art: direct CDN URLs only (no uploads) -------------------------------
         if "art" not in skip and left(60):
-            art_info = {"token": bool(github_images.token()), "checked": 0, "missing": [], "uploaded": [], "failed": []}
+            art_info = {"source": "steam-cdn", "checked": 0, "updated_count": 0, "updated": [], "unchanged": 0, "failed": []}
             try:
-                base = github_images.base_url()
-                seen_ids = set()
                 rows = [r for r in db.query(M.DownloadListing).filter(M.DownloadListing.status.in_(("approved", "pending"))).order_by(M.DownloadListing.status.desc(), M.DownloadListing.id).all() if r.steam_appid]
                 limit = int(ARGS.get("art_limit") or 12)
+                lookups = {}
+                seen_ids = set()
                 for r in rows:
                     appid = int(r.steam_appid)
-                    if appid in seen_ids:
-                        continue
-                    seen_ids.add(appid)
                     art_info["checked"] += 1
-                    rel_cover = f"covers/steam/{appid}.webp"
-                    if github_images.exists(rel_cover):
-                        # make sure listing points at jsDelivr cover
-                        want = f"{base}/{rel_cover}"
-                        imgs = list(r.images or [])
-                        if not imgs or github_images.is_steam_url(str(imgs[0])) or (str(imgs[0]).startswith("http") and "ritro-images" not in str(imgs[0]) and "raw.githubusercontent" not in str(imgs[0])):
-                            if not DRY and imgs != [want] + imgs[1:]:
-                                r.images = [want] + [x for x in imgs[1:] if x != want]
-                                db.commit()
-                        continue
-                    art_info["missing"].append(appid)
-                    if len(art_info["uploaded"]) + len(art_info["failed"]) >= limit or not left(45):
-                        continue
-                    if not art_info["token"]:
-                        continue
-                    try:
-                        lk = steam_import.lookup(appid) or {}
-                        urls = steam_art_urls(appid, lk)
-                        cover_raw = None
-                        for cu in urls["covers"]:
-                            data, ct, _ = http_get(cu, timeout=15)
-                            if data and (ct or "").lower().startswith("image/"):
-                                cover_raw = data
-                                break
-                        if not cover_raw:
-                            art_info["failed"].append({"appid": appid, "why": "no_cover_src"})
-                            continue
-                        webp = to_webp_bytes(cover_raw)
-                        if not webp:
-                            art_info["failed"].append({"appid": appid, "why": "webp_fail"})
-                            continue
-                        if not DRY:
-                            ok1 = github_images.upload_bytes(rel_cover, webp, message=f"weekly: steam cover {appid}")
-                            # hero + logo
-                            for rel, key in ((f"heroes/steam/{appid}.webp", "hero"), (f"logos/steam/{appid}.webp", "logo")):
-                                if github_images.exists(rel):
-                                    continue
-                                raw2, ct2, _ = http_get(urls[key], timeout=15)
-                                if raw2 and (ct2 or "").lower().startswith("image/"):
-                                    w2 = to_webp_bytes(raw2, max_w=1280 if key == "hero" else 0)
-                                    if w2:
-                                        github_images.upload_bytes(rel, w2, message=f"weekly: steam {key} {appid}")
-                            # screenshots (up to 4) if shots enabled
-                            if ARGS.get("screenshots", True):
-                                for idx, su in enumerate(urls["shots"][:4], 1):
-                                    rel_s = f"gallery/steam/{appid}-{idx}.webp"
-                                    if github_images.exists(rel_s):
-                                        continue
-                                    raw3, ct3, _ = http_get(su, timeout=15)
-                                    if raw3 and (ct3 or "").lower().startswith("image/"):
-                                        w3 = to_webp_bytes(raw3, max_w=1280)
-                                        if w3:
-                                            github_images.upload_bytes(rel_s, w3, message=f"weekly: steam shot {appid}-{idx}")
-                            if ok1:
-                                art_info["uploaded"].append(appid)
-                                want = f"{base}/{rel_cover}"
-                                if not list(r.images or []) or github_images.is_steam_url(str((r.images or [""])[0])):
-                                    r.images = [want] + [x for x in (r.images or [])[1:] if x != want][:5]
-                                    db.commit()
-                            else:
-                                art_info["failed"].append({"appid": appid, "why": "upload_fail"})
+                    if appid not in lookups:
+                        if len(seen_ids) < limit or appid in seen_ids:
+                            try:
+                                lookups[appid] = steam_import.lookup(appid) or {}
+                            except Exception:
+                                lookups[appid] = {}
+                                art_info["failed"].append({"appid": appid, "why": "lookup"})
+                            seen_ids.add(appid)
                         else:
-                            art_info["uploaded"].append(appid)
-                    except Exception as e:
-                        art_info["failed"].append({"appid": appid, "why": type(e).__name__})
-                art_info["missing"] = art_info["missing"][:40]
+                            lookups[appid] = {}
+                    lk = lookups.get(appid) or {}
+                    art = steam_art_urls(appid, lk)
+                    cover = art["cover"]
+                    shots = art["shots"][:5]
+                    want_images = [cover] + [s for s in shots if s != cover]
+                    for img in (r.images or []):
+                        if not isinstance(img, str) or not img or img in want_images:
+                            continue
+                        low = img.lower()
+                        if is_steam_hosted_url(img) or "ritro-images" in low or any(p in low for p in ("/covers/steam/", "/heroes/steam/", "/logos/steam/", "/gallery/steam/", "/capsules/steam/", "/headers/steam/")):
+                            continue
+                        want_images.append(img)
+                        if len(want_images) >= 6:
+                            break
+                    want_images = want_images[:6]
+                    want_gm = steam_gallery_media(cover, shots)
+                    for item in (r.gallery_media or []):
+                        u = str((item or {}).get("url") or "") if isinstance(item, dict) else ""
+                        if not u:
+                            continue
+                        low = u.lower()
+                        if is_steam_hosted_url(u) or "ritro-images" in low or any(p in low for p in ("/covers/steam/", "/heroes/steam/", "/logos/steam/", "/gallery/steam/", "/capsules/steam/", "/headers/steam/")):
+                            continue
+                        if any(str((x or {}).get("url") or "") == u for x in want_gm if isinstance(x, dict)):
+                            continue
+                        want_gm.append(item)
+                        if len(want_gm) >= 12:
+                            break
+                    if list(r.images or []) != want_images or list(r.gallery_media or []) != want_gm:
+                        art_info["updated_count"] += 1
+                        art_info["updated"].append({"id": r.id, "appid": appid, "title": (r.title or "")[:60]})
+                        if not DRY:
+                            r.images = want_images
+                            r.gallery_media = want_gm
+                    else:
+                        art_info["unchanged"] += 1
+                if art_info["updated_count"] and not DRY:
+                    db.commit()
+                art_info["updated"] = art_info["updated"][:30]
+                art_info["failed"] = art_info["failed"][:20]
             except Exception as e:
+                db.rollback()
                 out["errors"].append("art: " + type(e).__name__)
+                art_info["error"] = str(e)[:160]
             out["phases"]["art"] = art_info
 
         # 4) Download link health -------------------------------------------------------
@@ -422,15 +418,13 @@ def run():
                         summary = (desc[:240]).strip()
                         body = (page.get("body") or desc)[:19000]
                         cover = ""
+                        shots = []
                         try:
-                            if github_images.exists(f"covers/steam/{appid}.webp"):
-                                cover = f"{github_images.base_url()}/covers/steam/{appid}.webp"
-                            else:
-                                urls = steam_art_urls(appid, lk)
-                                cover = urls["covers"][0]
+                            urls = steam_art_urls(appid, lk)
+                            cover = urls["cover"]
+                            shots = urls["shots"][:5]
                         except Exception:
                             cover = ""
-                        shots = [str(s) for s in (lk.get("screenshots") or []) if str(s).startswith("http")][:5]
                         images = ([cover] if cover else []) + [s for s in shots if s != cover][:5]
                         tag_names = []
                         try:
@@ -470,7 +464,7 @@ def run():
                             "title": title[:120], "kind": "game", "summary": summary, "description": desc[:600],
                             "body": body, "source_site_name": str(match.get("site_name") or "منبع")[:120],
                             "source_site_url": post_url, "source_site_logo": "", "images": images,
-                            "gallery_media": [], "requirements_min": str(page.get("requirements_min") or lk.get("requirements_min") or "")[:2000],
+                            "gallery_media": steam_gallery_media(cover, shots), "requirements_min": str(page.get("requirements_min") or lk.get("requirements_min") or "")[:2000],
                             "requirements_recommended": str(page.get("requirements_recommended") or lk.get("requirements_recommended") or "")[:2000],
                             "companies": comp_payload, "download_parts": clean_parts,
                             "archive_password": str(page.get("archive_password") or "")[:120],

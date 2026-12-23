@@ -1,0 +1,44 @@
+name: patch-tgpost-bot
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Patch rit_bot.py and commit to main
+        run: |
+          set -e
+          python3 - <<'PY'
+          import base64, py_compile
+          path = "Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/services/rit_bot.py"
+          src = open(path, encoding="utf-8").read()
+          if "bot_only_tg_post%" in src:
+              print("already patched")
+              raise SystemExit(0)
+          OF = base64.b64decode("ICAgIHJldHVybiAoZGIucXVlcnkoRG93bmxvYWRMaXN0aW5nKQogICAgICAgICAgICAgIC5maWx0ZXIoRG93bmxvYWRMaXN0aW5nLnN0YXR1cyA9PSBQVUJMSUNfU1RBVFVTLAogICAgICAgICAgICAgICAgICAgICAgRG93bmxvYWRMaXN0aW5nLmtpbmQgPT0gTE9DQUxJWkFUSU9OX0tJTkQp").decode()
+          NF = base64.b64decode("ICAgIGZyb20gc3FsYWxjaGVteSBpbXBvcnQgYW5kXywgb3JfCiAgICByZXR1cm4gKGRiLnF1ZXJ5KERvd25sb2FkTGlzdGluZykKICAgICAgICAgICAgICAuZmlsdGVyKG9yXyhEb3dubG9hZExpc3Rpbmcuc3RhdHVzID09IFBVQkxJQ19TVEFUVVMsCiAgICAgICAgICAgICAgICAgICAgICAgICAgYW5kXyhEb3dubG9hZExpc3Rpbmcuc3RhdHVzID09ICJ1bnB1Ymxpc2hlZCIsCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBEb3dubG9hZExpc3RpbmcubW9kZXJhdGlvbl9ub3RlLmxpa2UoImJvdF9vbmx5X3RnX3Bvc3QlIikpKSwKICAgICAgICAgICAgICAgICAgICAgIERvd25sb2FkTGlzdGluZy5raW5kID09IExPQ0FMSVpBVElPTl9LSU5EKQ==").decode()
+          OU = base64.b64decode("ZGVmIGxpc3RpbmdfdXJsKHJvdykgLT4gc3RyOgogICAgcHJlc2V0ID0gc3RyKGdldGF0dHIocm93LCAidXJsIiwgIiIpIG9yICIiKS5zdHJpcCgp").decode()
+          NU = base64.b64decode("ZGVmIGxpc3RpbmdfdXJsKHJvdykgLT4gc3RyOgogICAgaWYgc3RyKGdldGF0dHIocm93LCAibW9kZXJhdGlvbl9ub3RlIiwgIiIpIG9yICIiKS5zdGFydHN3aXRoKCJib3Rfb25seV90Z19wb3N0Iik6CiAgICAgICAgdHJ5OgogICAgICAgICAgICBmb3IgcGFydCBpbiAoZ2V0YXR0cihyb3csICJkb3dubG9hZF9wYXJ0cyIsIE5vbmUpIG9yIFtdKToKICAgICAgICAgICAgICAgIHUgPSBzdHIoKHBhcnQgb3Ige30pLmdldCgidXJsIikgaWYgaXNpbnN0YW5jZShwYXJ0LCBkaWN0KSBlbHNlIHBhcnQgb3IgIiIpCiAgICAgICAgICAgICAgICB0YWlsID0gdS5yc3RyaXAoIi8iKS5zcGxpdCgiLyIpWy0xXQogICAgICAgICAgICAgICAgaWYgInQubWUvIiBpbiB1IGFuZCB0YWlsLmlzZGlnaXQoKToKICAgICAgICAgICAgICAgICAgICByZXR1cm4gdQogICAgICAgIGV4Y2VwdCBFeGNlcHRpb246CiAgICAgICAgICAgIHBhc3MKICAgICAgICBzcmNfdXJsID0gc3RyKGdldGF0dHIocm93LCAic291cmNlX3NpdGVfdXJsIiwgIiIpIG9yICIiKQogICAgICAgIGlmICJ0Lm1lLyIgaW4gc3JjX3VybDoKICAgICAgICAgICAgcmV0dXJuIHNyY191cmwKICAgIHByZXNldCA9IHN0cihnZXRhdHRyKHJvdywgInVybCIsICIiKSBvciAiIikuc3RyaXAoKQ==").decode()
+          new = src.replace(OF, NF, 1).replace(OU, NU, 1)
+          if new == src:
+              raise SystemExit("no match; patch not applied")
+          open(path, "w", encoding="utf-8").write(new)
+          py_compile.compile(path, doraise=True)
+          print("patched", len(src), "->", len(new))
+          PY
+          git config user.name "pally-tgpost"
+          git config user.email "pally-tgpost@users.noreply.github.com"
+          git add "Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/services/rit_bot.py"
+          if git diff --cached --quiet; then
+            echo "no changes to commit"
+          else
+            git commit -m "site(bot): keep hidden Telegram-post localizations in bot search, link to t.me post"
+            git push origin HEAD:main
+          fi

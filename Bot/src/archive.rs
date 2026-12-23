@@ -93,7 +93,7 @@ fn re_promo_title() -> &'static Regex {
 
 fn re_news_hard() -> &'static Regex {
     static R: OnceLock<Regex> = OnceLock::new();
-    R.get_or_init(|| Regex::new(r"(?i)تفاوت|تأثیر|تاثیر|بررسی|دلیل|اخبار|خبرگزاری|تریلر|تیزر|مقایسه|بهترین|بدترین|بنچمارک|benchmark|dlss|fsr|ray\s*tracing|ری\s*تریسینگ|گیم\s*پلی|گیم‌پلی|تغییرات").unwrap())
+    R.get_or_init(|| Regex::new(r"(?i)تفاوت|تأثیر|تاثیر|بررسی|دلیل|اخبار|خبرگزاری|تریلر|تیزر|مقایسه|بهترین|بدترین|بنچمارک|benchmark|dlss|fsr|ray[-\s]*trac\w*|raytraced|ری\s*تریسینگ|گیم\s*پلی|گیم‌پلی|تغییرات|دوبله|صداگذاری|ریویو|نقد").unwrap())
 }
 fn re_news_soft() -> &'static Regex {
     static R: OnceLock<Regex> = OnceLock::new();
@@ -582,6 +582,9 @@ mod tests {
         assert!(hits.is_empty(), "news post must not be a result");
         assert!(is_noise_post("تفاوت حجم نسخه‌ها", "تفاوت حجم نسخه‌ها", false));
         assert!(is_noise_post("بررسی فارسی ساز GTA V", "بررسی کامل", false));
+        assert!(is_noise_post("دوبله بازی GTA V", "دوبله بازی GTA V حجم 1 گیگابایت", false));
+        assert!(is_noise_post("نسخه GTA V تبدیل به بدترین نسخه", "ریویو های بازی میکس شده", false));
+        assert!(is_noise_post("تفاوت قابلیت Ray-Traced Global Illumination", "تفاوت Ray-Traced", false));
         assert!(!is_noise_post("فارسی ساز GTA V", "نسخه 1.2 فایل", false));
     }
 

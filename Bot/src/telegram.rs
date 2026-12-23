@@ -206,6 +206,49 @@ impl Api {
         outcome
     }
 
+    /// متن HTML با لینک‌های <a href> و بدون پیش‌نمایش لینک؛ اگر تلگرام HTML را نپذیرفت، متن ساده.
+    pub fn send_message_html(
+        &self,
+        chat_id: &str,
+        html: &str,
+        reply_to: Option<i64>,
+    ) -> ApiResult {
+        let mut params: Vec<(String, String)> = vec![
+            ("chat_id".to_string(), chat_id.to_string()),
+            ("text".to_string(), clip_text(html, MESSAGE_LIMIT)),
+            ("parse_mode".to_string(), "HTML".to_string()),
+            ("disable_web_page_preview".to_string(), "true".to_string()),
+        ];
+        if let Some(rid) = reply_to {
+            params.push(("reply_to_message_id".to_string(), rid.to_string()));
+        }
+        let outcome = self.call("sendMessage", &params, CALL_TIMEOUT);
+        if outcome.ok {
+            return outcome;
+        }
+        let lower = outcome.error.to_lowercase();
+        if lower.contains("parse") || lower.contains("entit") || lower.contains("tag") {
+            let plain = html
+                .replace("<a href=\"", "")
+                .replace("\">", " ")
+                .replace("</a>", "")
+                .replace("&amp;", "&")
+                .replace("&lt;", "<")
+                .replace("&gt;", ">")
+                .replace("&quot;", "\"");
+            let mut fallback: Vec<(String, String)> = vec![
+                ("chat_id".to_string(), chat_id.to_string()),
+                ("text".to_string(), clip_text(&plain, MESSAGE_LIMIT)),
+                ("disable_web_page_preview".to_string(), "true".to_string()),
+            ];
+            if let Some(rid) = reply_to {
+                fallback.push(("reply_to_message_id".to_string(), rid.to_string()));
+            }
+            return self.call("sendMessage", &fallback, CALL_TIMEOUT);
+        }
+        outcome
+    }
+
     /// متن خالی از فرمت و بدون پیش‌نمایش لینک: هیچ عکس یا کارتی نمی‌رود.
     pub fn send_message_plain(
         &self,

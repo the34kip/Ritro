@@ -1,0 +1,30 @@
+name: bot-alias-fix
+
+on:
+  push:
+    paths:
+      - ops/bot_alias_fix.py
+      - .github/workflows/bot-alias-fix.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Apply alias fixes
+        run: python3 ops/bot_alias_fix.py
+
+      - name: Commit
+        run: |
+          git config user.name "pally-bot"
+          git config user.email "pally@ritrohub.ir"
+          git add Bot/src/text.rs Bot/src/archive.rs
+          git diff --cached --quiet || git commit -m "fix(bot): lowercase canonical text, version labels, title numbers"
+          git pull --rebase origin main || true
+          git push origin HEAD:main

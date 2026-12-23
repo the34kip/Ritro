@@ -28,9 +28,10 @@ def main():
         print("v124: already applied")
         return 0
     sc = ROOT / "scripts"
+    names = ["c01a", "c01b", "c01c", "c01d", "c02", "c03", "c04", "c05", "c06", "c07"]
     parts = []
-    for i in range(1, 8):
-        p = sc / ("launcher_v124.c%02d.b64" % i)
+    for nm in names:
+        p = sc / ("launcher_v124.%s.b64" % nm)
         if not p.is_file():
             print("v124: missing chunk %s" % p.name)
             return 1

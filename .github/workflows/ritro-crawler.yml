@@ -1,0 +1,93 @@
+name: ritro-crawler
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "dry run (report only, no DB writes)"
+        required: false
+        default: "true"
+      max_new_games:
+        description: "max new Steam-popular games"
+        required: false
+        default: "6"
+      max_per_source:
+        description: "max posts per source site"
+        required: false
+        default: "3"
+      art_limit:
+        description: "max Steam art uploads"
+        required: false
+        default: "12"
+      budget:
+        description: "seconds budget (max 560 for the ssh window)"
+        required: false
+        default: "520"
+      publish_games:
+        description: "new game drafts as approved instead of pending"
+        required: false
+        default: "false"
+      skip:
+        description: "phases to skip (steam,appid,art,health,sources,games,tags)"
+        required: false
+        default: "steam,health,sources,tags"
+permissions:
+  contents: read
+concurrency:
+  group: ritro-crawler
+  cancel-in-progress: false
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup SSH
+        env:
+          KEY_RAW: ${{ secrets.SSH_PRIVATE_KEY }}
+          KEY_B64: ${{ secrets.SSH_PRIVATE_KEY_B64 }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          set -e
+          mkdir -p ~/.ssh
+          python3 .github/scripts/setup_ssh.py
+          for i in 1 2 3 4 5 6; do
+            ssh-keyscan -T 10 -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && break || sleep 5
+          done || true
+          touch ~/.ssh/known_hosts; chmod 600 ~/.ssh/known_hosts
+      - name: Patch crawler (Persian text + publish switch)
+        run: python3 ops/patch_weekly_games.py
+      - name: Run crawler on server
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          DRY: ${{ inputs.dry_run }}
+          MNG: ${{ inputs.max_new_games }}
+          MPS: ${{ inputs.max_per_source }}
+          ART: ${{ inputs.art_limit }}
+          BUD: ${{ inputs.budget }}
+          PUB: ${{ inputs.publish_games }}
+          SKIP: ${{ inputs.skip }}
+        run: |
+          set -uo pipefail
+          ARG_JSON=$(python3 -c 'import json,os; print(json.dumps({"dry_run": os.environ.get("DRY","true").lower() in ("1","true","yes"), "max_new_games": int(os.environ.get("MNG") or 6), "max_per_source": int(os.environ.get("MPS") or 3), "art_limit": int(os.environ.get("ART") or 12), "budget": float(os.environ.get("BUD") or 520), "publish_games": os.environ.get("PUB","false").lower() in ("1","true","yes"), "skip": [x.strip() for x in (os.environ.get("SKIP") or "").split(",") if x.strip()]}))')
+          ARG_B64=$(printf '%s' "$ARG_JSON" | base64 -w0)
+          echo "arg=$ARG_JSON"
+          python3 - <<'PY'
+          p = 'ops/weekly_crawler.py'
+          s = open(p).read()
+          if 'WEEKLY_START' not in s:
+              s = s.replace('def run():\n    from app.db.session import SessionLocal', 'def run():\n    print("WEEKLY_START", flush=True)\n    from app.db.session import SessionLocal')
+              s = s.replace('        # 6) New games', '        print("PHASE_GAMES", flush=True)\n        # 6) New games')
+              open(p, 'w').write(s)
+          PY
+          for f in ops/weekly_crawler.py ops/crawlsrc.py; do
+            for i in 1 2 3 4 5; do
+              timeout 45 ssh -o ConnectTimeout=25 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" "cat > /tmp/$(basename $f)" < "$f" && break || sleep 5
+            done
+          done
+          set +e
+          timeout 700 ssh -o ConnectTimeout=20 -o ServerAliveInterval=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" \
+            "docker cp /tmp/weekly_crawler.py ritro1-api-1:/tmp/weekly_crawler.py && docker cp /tmp/crawlsrc.py ritro1-api-1:/tmp/crawlsrc.py && docker exec -e PYTHONUNBUFFERED=1 -e PYTHONPATH=/app -e WEEKLY_ARG_B64='${ARG_B64}' -w /app ritro1-api-1 python -u /tmp/weekly_crawler.py; rc=\$?; docker exec ritro1-api-1 rm -f /tmp/weekly_crawler.py /tmp/crawlsrc.py; exit \$rc" 2>&1 | tail -c 60000
+          rc=${PIPESTATUS[0]}
+          echo "crawler_rc=$rc"
+          exit 0

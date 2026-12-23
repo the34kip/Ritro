@@ -29,10 +29,11 @@ if str(ROOT) not in sys.path:
 
 SITE_BASE = "https://ritrohub.ir"
 DEFAULT_KINDS = "localization"
-MAX_ITEMS = 1000
+MAX_ITEMS = 2000
 CDN_BASE = "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/"
 FALLBACK_COVER = CDN_BASE + "covers/fallback.webp"
 STEAM_COVER_URL = CDN_BASE + "covers/steam/%d.webp"
+BOT_ONLY_PREFIX = "bot_only_tg_post"
 
 # Old/typo channel handles that appeared in bot data -> the real channel username.
 CHANNEL_ALIASES = {
@@ -162,17 +163,22 @@ def cover_for(row, rows_by_id: dict) -> str:
     return FALLBACK_COVER
 
 
+def bot_visible(row, kinds) -> bool:
+    """Approved localizations plus bot-only hidden Telegram-post ones."""
+    if str(getattr(row, "kind", "") or "") not in kinds:
+        return False
+    status = str(getattr(row, "status", "") or "")
+    note = str(getattr(row, "moderation_note", "") or "")
+    return status == "approved" or (status == "unpublished" and note.startswith(BOT_ONLY_PREFIX))
+
+
 def build_payload(db, kinds: list[str]) -> dict:
     from app.models import DownloadListing, ListingSource, SourceSite
     from app.services import urls as site_urls
 
     all_rows = db.query(DownloadListing).all()
     rows_by_id = {int(r.id): r for r in all_rows}
-    rows = [
-        r
-        for r in all_rows
-        if r.status == "approved" and r.kind in kinds
-    ]
+    rows = [r for r in all_rows if bot_visible(r, kinds)]
     rows.sort(key=lambda r: (r.published_at.timestamp() if r.published_at else 0, int(r.id or 0)), reverse=True)
     rows = rows[:MAX_ITEMS]
 

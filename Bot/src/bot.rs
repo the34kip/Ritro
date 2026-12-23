@@ -1,4 +1,4 @@
-use crate::archive::preview_url_from_body;
+use crate::archive::{preview_url_from_body, live_search, LiveHit};
 use crate::config::Config;
 use crate::insights::{clean_text, now_secs, Event, Log};
 use crate::telegram::Api;
@@ -302,12 +302,21 @@ impl App {
         }
         out
     }
+    pub fn search_live(&self, q: &str, limit: usize) -> Vec<Hit> {
+        live_search(&self.cfg, q, limit.max(1)).into_iter().map(hit_from_live).collect()
+    }
     pub fn search_site(&self, q: &str, limit: usize) -> Vec<Hit> {
-        self.search_hits(q, limit)
+        let hits = self.search_hits(q, limit);
+        if !hits.is_empty() {
+            return hits;
+        }
+        self.search_live(q, limit)
     }
     pub fn search_report(&self, q: &str) -> (usize, String) {
-        let hits = self.search_hits(q, 8);
-        let mut lines = vec![format!("query: {}", q), format!("results: {}", hits.len())];
+        let local = self.search_hits(q, 8);
+        let used_live = local.is_empty();
+        let hits = if used_live { self.search_live(q, 8) } else { local };
+        let mut lines = vec![format!("query: {}", q), format!("results: {}", hits.len()), format!("live_channel_search: {}", used_live)];
         for h in &hits {
             lines.push(format!("- {} | {} | source={} | score={:.3} | file={}", h.title, h.link, h.source, h.score, h.has_file));
         }
@@ -478,6 +487,29 @@ fn item_cover(v: &Value) -> String {
         }
     }
     FALLBACK_COVER.to_string()
+}
+
+fn hit_from_live(h: LiveHit) -> Hit {
+    let channel = h.channel.trim().trim_start_matches('@').to_string();
+    let game = h.game.trim().to_string();
+    let title = if game.is_empty() {
+        format!("فارسی‌ساز {}", if channel.is_empty() { "کانال تلگرام" } else { &channel })
+    } else {
+        format!("فارسی‌ساز {}", game)
+    };
+    let source = if channel.is_empty() { "کانال تلگرام".to_string() } else { format!("@{}", channel) };
+    let cover = if h.photo.trim().is_empty() { FALLBACK_COVER.to_string() } else { h.photo.clone() };
+    Hit {
+        id: h.id,
+        title,
+        game,
+        link: h.url,
+        site_url: String::new(),
+        source,
+        cover,
+        score: 0.8,
+        has_file: false,
+    }
 }
 
 fn hit_link(h: &Hit) -> String {
@@ -670,7 +702,8 @@ pub fn handle_update(app: &Arc<App>, api: &Api, update: &Value) -> Record {
             return Record::ignored("not_a_request");
         }
         let (line_opt, retry_after) = deliver(app, api, &chat_id, &game, mid);
-        let hits = app.search_site(&game, 3);
+        let local_hits = app.search_hits(&game, 3);
+        let hits = if local_hits.is_empty() && line_opt.is_none() { app.search_live(&game, 3) } else { local_hits };
         let results = hits.len();
         if !hits.is_empty() {
             send_cards(api, &chat_id, &hits, mid);
@@ -697,7 +730,7 @@ pub fn handle_update(app: &Arc<App>, api: &Api, update: &Value) -> Record {
     }
     let (line_opt, retry_after) = deliver(app, api, &chat_id, &game, mid);
     if let Some(line) = line_opt {
-        let cover = app.search_site(&game, 1).first().map(|h| h.cover.clone()).unwrap_or_else(|| FALLBACK_COVER.to_string());
+        let cover = app.search_hits(&game, 1).first().map(|h| h.cover.clone()).unwrap_or_else(|| FALLBACK_COVER.to_string());
         if !api.send_photo(&chat_id, &cover, &line, mid).ok && cover != FALLBACK_COVER {
             let _ = api.send_photo(&chat_id, FALLBACK_COVER, &line, mid);
         }
@@ -894,6 +927,32 @@ mod tests {
     fn query_game_drops_sale_word() {
         assert_eq!(query_game("فروش Far Cry"), "far cry");
         assert_eq!(query_game("فروش فارسی‌ساز Far Cry 5"), "far cry 5");
+    }
+
+    #[test]
+    fn live_hit_has_direct_link_and_cover() {
+        let hit = hit_from_live(LiveHit {
+            id: 56,
+            url: "https://t.me/Archatech_farsisaz/56".into(),
+            game: "Hollow Knight".into(),
+            channel: "Archatech_farsisaz".into(),
+            photo: "https://cdn4.telegram-cdn.org/file/a.jpg".into(),
+        });
+        assert_eq!(hit.link, "https://t.me/Archatech_farsisaz/56");
+        assert_eq!(hit.source, "@Archatech_farsisaz");
+        assert_eq!(hit.cover, "https://cdn4.telegram-cdn.org/file/a.jpg");
+        let cap = hit_caption(&hit);
+        assert!(cap.contains("https://t.me/Archatech_farsisaz/56"));
+        assert!(cap.contains("از @Archatech_farsisaz"));
+        let no_photo = hit_from_live(LiveHit {
+            id: 7,
+            url: "https://t.me/NexusGamesIR/7".into(),
+            game: "".into(),
+            channel: "".into(),
+            photo: "".into(),
+        });
+        assert_eq!(no_photo.cover, FALLBACK_COVER);
+        assert!(hit_caption(&no_photo).contains("https://t.me/NexusGamesIR/7"));
     }
 
     #[test]

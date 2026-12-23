@@ -257,7 +257,7 @@
   // Gallery order: Steam screenshots (gallery/steam/<appid>-N.webp) first, sorted -1..-N so
   // the full-quality 1920x1080 first shot leads; artwork (hero, logo, cover crops) never
   // shows up as a gallery shot; other uploads follow in their stored order.
-  let gallery = $derived.by<string[]>(() => {
+  let gallery: string[] = $derived.by(() => {
     const rest = listing.cover
       ? allImages.filter((src) => src !== listing.cover)
       : allImages.slice(1);

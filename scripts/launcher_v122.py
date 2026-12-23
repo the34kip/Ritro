@@ -22,16 +22,16 @@ code = zlib.decompress(base64.b64decode("".join(blob.split()))).decode("utf-8")
 here = str(ROOT / "scripts" / "launcher_v122.py")
 exec(compile(code, here, "exec"), {"__file__": here, "__name__": "__main__"})
 
-# v1.0.23: after the theme patch, apply the visual fixes patch in a child process so a
-# failure stops the build with its own exit code.
+# v1.0.23: after the theme patch, apply the visual fixes patch in a child process.
 import subprocess
 
+_rc = 0
 _next = ROOT / "scripts" / "launcher_v123.py"
 if _next.is_file():
-    raise SystemExit(subprocess.call([sys.executable, str(_next)]))
+    _rc = subprocess.call([sys.executable, str(_next)])
 
 # v1.0.23 fix: FavItem needs the steam_appid field (the v1.0.23 patch skipped it
-# when another struct already carried the marker).
+# when another struct already carried the marker). Runs before exit so it applies.
 _st = ROOT / "Launcher" / "src" / "store.rs"
 if _st.is_file():
     _t = _st.read_text(encoding="utf-8")
@@ -46,3 +46,5 @@ if _st.is_file():
                 print("patched: FavItem.steam_appid")
             else:
                 print("ok (already): FavItem.steam_appid")
+
+raise SystemExit(_rc)

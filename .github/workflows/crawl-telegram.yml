@@ -67,10 +67,11 @@ jobs:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true && '1' || '0' }}
         run: |
           set -euo pipefail
-          scp_retry() {
+          send_file_retry() {
+            local src="$1" dest="$2"
             for attempt in 1 2 3; do
-              if timeout 180 scp -q -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "$@"; then return 0; fi
-              echo "scp attempt $attempt failed; retrying in 5s"; sleep 5
+              if base64 -w0 "$src" | timeout 300 ssh -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "$SSH_USER@$SSH_HOST" "base64 -d > '$dest'"; then return 0; fi
+              echo "send-file $dest attempt $attempt failed; retrying in 5s"; sleep 5
             done
             return 1
           }
@@ -83,9 +84,9 @@ jobs:
             return 1
           }
           BASE=Ritrohub/ritrohub/Ritro_backend/R.i.s.h/scripts
-          scp_retry "$BASE/telegram_releases_sync.py" "${SSH_USER}@${SSH_HOST}:/tmp/telegram_releases_sync.py"
-          scp_retry "$BASE/telegram_known_posts.json" "${SSH_USER}@${SSH_HOST}:/tmp/telegram_known_posts.json"
-          scp_retry /tmp/tg_pages.json "${SSH_USER}@${SSH_HOST}:/tmp/tg_pages.json"
+          send_file_retry "$BASE/telegram_releases_sync.py" /tmp/telegram_releases_sync.py
+          send_file_retry "$BASE/telegram_known_posts.json" /tmp/telegram_known_posts.json
+          send_file_retry /tmp/tg_pages.json /tmp/tg_pages.json
           cat > /tmp/remote_sync.sh <<'REMOTE'
           set -euo pipefail
           API=ritro1-api-1
@@ -108,10 +109,11 @@ jobs:
           SSH_HOST: ${{ secrets.SSH_HOST }}
         run: |
           set -euo pipefail
-          scp_retry() {
+          send_file_retry() {
+            local src="$1" dest="$2"
             for attempt in 1 2 3; do
-              if timeout 180 scp -q -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "$@"; then return 0; fi
-              echo "scp attempt $attempt failed; retrying in 5s"; sleep 5
+              if base64 -w0 "$src" | timeout 300 ssh -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "$SSH_USER@$SSH_HOST" "base64 -d > '$dest'"; then return 0; fi
+              echo "send-file $dest attempt $attempt failed; retrying in 5s"; sleep 5
             done
             return 1
           }
@@ -123,7 +125,7 @@ jobs:
             done
             return 1
           }
-          scp_retry Bot/scripts/export_site_library.py "${SSH_USER}@${SSH_HOST}:/tmp/export_site_library.py"
+          send_file_retry Bot/scripts/export_site_library.py /tmp/export_site_library.py
           cat > /tmp/remote_export.sh <<'REMOTE'
           set -euo pipefail
           API=ritro1-api-1

@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - '.github/workflows/fix-bg-tile.yml'
+      - '.github/tileparts/**'
 permissions:
   contents: write
 concurrency:

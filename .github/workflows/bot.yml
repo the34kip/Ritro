@@ -95,14 +95,15 @@ jobs:
           KEY_RAW: ${{ secrets.SSH_PRIVATE_KEY }}
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
-          SYNC_CHANNELS: ${{ (github.event_name == 'schedule' || inputs.mode == 'run' || inputs.mode == '' || inputs.mode == null) && '1' || '0' }}
+          SYNC_CHANNELS: ${{ (github.event_name == 'schedule' || inputs.mode == 'run' || inputs.mode == '') && '1' || '0' }}
         run: |
           set -euo pipefail
           trap 'rm -f Bot/data/refresh_tmp.json' EXIT
-          scp_retry() {
+          send_file_retry() {
+            local src="$1" dest="$2"
             for attempt in 1 2 3; do
-              if timeout 180 scp -q -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "$@"; then return 0; fi
-              echo "scp attempt $attempt failed; retrying in 5s"; sleep 5
+              if base64 -w0 "$src" | timeout 300 ssh -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "$SSH_USER@$SSH_HOST" "base64 -d > '$dest'"; then return 0; fi
+              echo "send-file $dest attempt $attempt failed; retrying in 5s"; sleep 5
             done
             return 1
           }
@@ -123,9 +124,9 @@ jobs:
           chmod 600 ~/.ssh/known_hosts
           if [ "$SYNC_CHANNELS" = "1" ]; then
             BASE=Ritrohub/ritrohub/Ritro_backend/R.i.s.h/scripts
-            scp_retry "$BASE/telegram_releases_sync.py" "${SSH_USER}@${SSH_HOST}:/tmp/telegram_releases_sync.py"
-            scp_retry "$BASE/telegram_known_posts.json" "${SSH_USER}@${SSH_HOST}:/tmp/telegram_known_posts.json"
-            scp_retry /tmp/tg_pages.json "${SSH_USER}@${SSH_HOST}:/tmp/tg_pages.json"
+            send_file_retry "$BASE/telegram_releases_sync.py" /tmp/telegram_releases_sync.py
+            send_file_retry "$BASE/telegram_known_posts.json" /tmp/telegram_known_posts.json
+            send_file_retry /tmp/tg_pages.json /tmp/tg_pages.json
             cat > /tmp/remote_sync.sh <<'REMOTE'
           set -euo pipefail
           API=ritro1-api-1
@@ -134,7 +135,7 @@ jobs:
           docker cp /tmp/tg_pages.json "$API:/tmp/tg_pages.json" >/dev/null
           docker exec -w /app "$API" python /tmp/telegram_releases_sync.py --input /tmp/tg_pages.json --publish-pending > /tmp/tg_summary.json
           docker exec "$API" cat /tmp/tg_summary.json
-REMOTE
+          REMOTE
             set +e
             ssh_script_retry /tmp/remote_sync.sh 'bash -s' > /tmp/tg_summary.json
             sync_rc=$?
@@ -143,13 +144,13 @@ REMOTE
             cat /tmp/tg_summary.json || true
             if [ "$sync_rc" -ne 0 ]; then echo "::warning::channel sync failed (rc=$sync_rc); continuing with the current site DB"; fi
           fi
-          scp_retry Bot/scripts/export_site_library.py "${SSH_USER}@${SSH_HOST}:/tmp/export_site_library.py"
+          send_file_retry Bot/scripts/export_site_library.py /tmp/export_site_library.py
           cat > /tmp/remote_export.sh <<'REMOTE2'
           set -euo pipefail
           API=ritro1-api-1
           docker cp /tmp/export_site_library.py "$API:/tmp/export_site_library.py" >/dev/null
           docker exec -w /app "$API" python /tmp/export_site_library.py --kinds localization --out /tmp/bot_listings.json
-REMOTE2
+          REMOTE2
           ssh_script_retry /tmp/remote_export.sh 'bash -s'
           for attempt in 1 2 3; do
             if timeout 120 ssh -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" "docker exec ritro1-api-1 cat /tmp/bot_listings.json" > Bot/data/refresh_tmp.json; then break; fi

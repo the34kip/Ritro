@@ -56,6 +56,9 @@
   // A page with no image of its own names the site card (/share/site.png, 1200×630).
   let hasOwnImage = $derived(Boolean(String(image ?? '').trim()));
   let ogImage = $derived(abs(hasOwnImage ? image : DEFAULT_OG_IMAGE));
+  // The share cards are PNG; a listing may pass a .webp cover instead. The og:image:type
+  // tag follows the real file, never a fixed mime.
+  let ogImageType = $derived(/\.webp(?:\?|$)/i.test(ogImage) ? 'image/webp' : 'image/png');
   let knownSize = $derived(imageSize ?? (hasOwnImage ? null : DEFAULT_OG_IMAGE_SIZE));
   let structured = $derived(jsonLd(jsonld));
   // Release 102: the same URL serves Persian and English (?lang=en switches the shell), so
@@ -87,7 +90,7 @@
   <meta property="og:description" content={safeDescription} />
   <meta property="og:url" content={canonical} />
   <meta property="og:image" content={ogImage} />
-  <meta property="og:image:type" content="image/webp" />
+  <meta property="og:image:type" content={ogImageType} />
   <meta property="og:image:alt" content={safeTitle} />
   {#if knownSize}
     <meta property="og:image:width" content={String(knownSize.width)} />

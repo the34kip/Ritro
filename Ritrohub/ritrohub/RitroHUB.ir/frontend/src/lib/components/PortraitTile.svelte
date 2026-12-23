@@ -71,6 +71,7 @@
         const res = await fetch(`/api/steam-movie/${wanted}`);
         if (!res.ok) return;
         const payload = await res.json();
+        const url = String(payload?.url ?? '');
         if (url && /^https:\/\//i.test(url) && appid === wanted) { trailerUrl = url; trailerOn = true; }
       } catch { /* no trailer: the cover stays */ }
     }, 3000);

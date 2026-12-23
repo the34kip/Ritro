@@ -4147,67 +4147,70 @@ fn card_clicked(
     icons: &Icons,
     salt: &str,
 ) -> bool {
-    let cid = egui::Id::new(("card", salt, card.id));
-    let resp = ui.interact(rect, cid, Sense::click());
-    let ht = ui.ctx().animate_bool_with_time(cid.with("hov"), resp.hovered(), 0.19);
-    let scale = 1.0 + 0.045 * ht;
-    let angle = 1.2_f32.to_radians() * ht;
-    let center = rect.center();
+    let resp = ui.interact(rect, egui::Id::new(("card", salt, card.id)), Sense::click());
+    let hovered = resp.hovered();
     let cp = p.with_clip_rect(rect.intersect(clip));
-    let cpx = p.with_clip_rect(clip.expand(10.0));
+    // v1.0.22 site card: no block and no frame; a 2:3 cover on the page background,
+    // title and meta lines under the poster, square corners.
     let cover_h = (rect.width() * 1.5).min(rect.height() - 44.0).max(40.0);
     let cover_rect = Rect::from_min_size(rect.min, vec2(rect.width(), cover_h));
-    hover_quad(&cpx, cover_rect, center, scale, angle, pal.surface);
+    cp.rect_filled(cover_rect, 0.0, pal.surface);
+    let cover_clip = cp.with_clip_rect(cover_rect);
     if card.is_adult {
-        icons.draw(&cp, "shield", Rect::from_center_size(cover_rect.center(), vec2(34.0, 34.0)), pal.faint);
-        ellipsis_line(&cp, Rect::from_min_size(pos2(cover_rect.left() + 6.0, cover_rect.bottom() - 22.0), vec2(68.0, 18.0)), "محتوای +۱۸", 10.5, pal.accent, Align2::LEFT_TOP);
+        icons.draw(&cover_clip, "shield", Rect::from_center_size(cover_rect.center(), vec2(34.0, 34.0)), pal.faint);
+        ellipsis_line(&cover_clip, Rect::from_min_size(pos2(cover_rect.left() + 6.0, cover_rect.bottom() - 22.0), vec2(68.0, 18.0)), "محتوای +۱۸", 10.5, pal.accent, Align2::LEFT_TOP);
     } else if cover_url.is_empty() || cover_tex.is_none() {
+        // Site placeholder: the title's first letter in the accent colour on the dark tile.
         let letter = card.title.chars().find(|c| !c.is_whitespace()).map(|c| c.to_string()).unwrap_or_else(|| "?".to_string());
         let sz = (rect.width() * 0.30).clamp(26.0, 48.0);
-        let g = cp.layout_no_wrap(letter, font_bold(sz), pal.accent);
-        let pos = pos2(cover_rect.center().x - g.size().x / 2.0, cover_rect.center().y - g.size().y / 2.0);
-        cp.galley(pos, g, pal.accent);
+        let g = cover_clip.layout_no_wrap(letter, font_bold(sz), pal.accent);
+        let pos = pos2(
+            cover_rect.center().x - g.size().x / 2.0,
+            cover_rect.center().y - g.size().y / 2.0,
+        );
+        cover_clip.galley(pos, g, pal.accent);
     } else if let Some(t) = cover_tex {
-        let tint = mix(Color32::WHITE, Color32::from_rgb(236, 236, 236), ht);
-        let mut mesh = egui::Mesh::with_texture(t.id());
-        mesh.add_rect_with_uv(cover_rect, cover_uv, tint);
-        for v in &mut mesh.vertices {
-            v.pos = rot_scale_pt(v.pos, center, scale, angle);
-        }
-        cpx.add(mesh);
+        let tint = if hovered { Color32::from_rgb(236, 236, 236) } else { Color32::WHITE };
+        cover_clip.image(t.id(), cover_rect, cover_uv, tint);
     }
-    if ht > 0.01 {
+    if hovered {
+        // Hover veil over the lower 58% plus the «مشاهده» tag, like the site hover.
         let bands = 10;
         let zone = cover_rect.height() * 0.58;
         let bh = zone / bands as f32;
         for i in 0..bands {
             let fr = i as f32 / bands as f32;
-            let alpha = (150.0 * (1.0 - fr) * ht).round().clamp(0.0, 255.0) as u8;
+            let alpha = (150.0 * (1.0 - fr)).round().clamp(0.0, 255.0) as u8;
             let top_y = cover_rect.bottom() - (i as f32 + 1.0) * bh;
-            hover_quad(&cpx, Rect::from_min_size(pos2(cover_rect.left(), top_y), vec2(cover_rect.width(), bh + 0.5)), center, scale, angle, Color32::from_black_alpha(alpha));
+            cover_clip.rect_filled(
+                Rect::from_min_size(pos2(cover_rect.left(), top_y), vec2(cover_rect.width(), bh + 0.5)),
+                0.0,
+                Color32::from_black_alpha(alpha),
+            );
         }
-        let a8 = (255.0 * ht).round().clamp(0.0, 255.0) as u8;
-        hover_quad(&cpx, Rect::from_min_size(pos2(cover_rect.left(), cover_rect.bottom() - 3.0), vec2(cover_rect.width(), 3.0)), center, scale, angle, Color32::from_rgba_unmultiplied(pal.accent.r(), pal.accent.g(), pal.accent.b(), a8));
-        if ht > 0.45 {
-            let tl = rot_scale_pt(cover_rect.left_top(), center, scale, angle);
-            let view = cpx.layout_no_wrap(fa("مشاهده"), font_bold(10.5), pal.accent);
-            let vw = view.size().x + 12.0;
-            let vr = Rect::from_min_size(tl, vec2(vw, 20.0));
-            cpx.rect_filled(vr, 0.0, Color32::from_black_alpha((210.0 * ht).round().clamp(0.0, 255.0) as u8));
-            cpx.galley(pos2(vr.left() + 6.0, vr.center().y - view.size().y / 2.0), view, pal.accent);
-        }
+        let view = cover_clip.layout_no_wrap(fa("مشاهده"), font_bold(10.5), pal.accent);
+        let vw = view.size().x + 12.0;
+        let vr = Rect::from_min_size(pos2(cover_rect.left(), cover_rect.top()), vec2(vw, 20.0));
+        cover_clip.rect_filled(vr, 0.0, Color32::from_black_alpha(210));
+        cover_clip.galley(pos2(vr.left() + 6.0, vr.center().y - view.size().y / 2.0), view, pal.accent);
+        cp.rect_filled(Rect::from_min_size(pos2(cover_rect.left(), cover_rect.bottom() - 3.0), vec2(cover_rect.width(), 3.0)), 0.0, pal.accent);
     }
+
     let inner_left = rect.left() + 8.0;
     let inner_right = rect.right() - 8.0;
     let inner_w = (inner_right - inner_left).max(20.0);
+    // Title under the cover: bold, accent-coloured on hover.
     ellipsis_line_bold(
         &cp,
         Rect::from_min_size(pos2(inner_left, cover_rect.bottom() + 9.0), vec2(inner_w, 19.0)),
         &card.title,
         13.0,
-        mix(pal.title, pal.accent, ht),
+        if hovered { pal.accent } else { pal.title },
         Align2::RIGHT_TOP,
     );
+
+    // Meta line under the poster: star + rating on the right, kind label, then
+    // version/size on the left. Never on the art.
     let meta_top = cover_rect.bottom() + 31.0;
     let mut cursor = inner_right;
     let star_sz = 12.0;
@@ -4255,6 +4258,7 @@ fn card_clicked(
             Align2::LEFT_TOP,
         );
     }
+
     resp.clicked()
 }
 

@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - ops/bot_live_fix.py
+      - .github/workflows/bot-live-fix.yml
   workflow_dispatch:
 
 permissions:

@@ -8,8 +8,8 @@ from .. import APP_VERSION, i18n, paths
 from . import theme
 from .widgets import avatar_pixmap, button, icon_button, label
 
-STEAM_TOP_MENU_H = 40
-STEAM_NAV_TAB_H = 56
+STEAM_TOP_MENU_H = 32
+STEAM_NAV_TAB_H = 64
 STEAM_LIBRARY_SIDEBAR_W = 320
 STEAM_LIBRARY_GAP = 12
 STEAM_LIBRARY_MIN = 168
@@ -20,19 +20,24 @@ STEAM_CHAT_W = 324
 
 def extra_qss(p: dict) -> str:
     return f"""
-    QFrame#steamTopMenu {{ background: {p['surface']}; }}
+    QFrame#steamTopMenu {{ background: {p['surface']}; border-bottom: 1px solid {p['line']}; }}
     QFrame#steamNavBar {{ background: {p['surface']}; border-bottom: 1px solid {p['line']}; }}
-    QPushButton#steamMenuBtn {{ background: transparent; color: {p['muted']}; border: none; padding: 4px 10px; font-size: 13px; font-weight: 600; }}
+    QPushButton#steamMenuBtn {{ background: transparent; color: {p['muted']}; border: none; padding: 2px 9px; font-size: 12px; font-weight: 500; }}
     QPushButton#steamMenuBtn:hover {{ background: {p['hover']}; color: {p['title']}; }}
-    QPushButton#navTab {{ background: transparent; color: {p['muted']}; font-size: 18px; font-weight: 700; padding: 0 14px; border: none; border-bottom: 3px solid transparent; }}
+    QPushButton#navTab {{ background: transparent; color: {p['muted']}; font-size: 20px; font-weight: 700; padding: 0 16px; border: none; border-bottom: 3px solid transparent; }}
     QPushButton#navTab:hover {{ color: {p['title']}; background: {p['surface2']}; }}
     QPushButton#navTab[active="true"] {{ color: {p['title']}; border-bottom: 3px solid {p['accent']}; }}
+    QPushButton#account {{ background: {p['surface2']}; color: {p['title']}; border: 1px solid {p['line2']}; border-radius: 0; padding: 3px 10px; font-size: 12px; font-weight: 600; }}
+    QPushButton#account:hover {{ background: {p['hover']}; border-color: {p['line2']}; }}
     QFrame#steamBottomBar {{ background: {p['surface']}; border-top: 1px solid {p['line']}; }}
-    QPushButton#steamBottomBtn {{ background: transparent; color: {p['muted']}; border: none; padding: 4px 12px; font-size: 12px; font-weight: 500; text-align: left; }}
+    QPushButton#steamBottomBtn {{ background: transparent; color: {p['muted']}; border: none; padding: 4px 12px; font-size: 12px; font-weight: 500; }}
     QPushButton#steamBottomBtn:hover {{ background: {p['hover']}; color: {p['title']}; }}
     QPushButton#steamBottomBtn[active="true"] {{ color: {p['title']}; }}
+    QPushButton#steamBottomPlus {{ background: transparent; color: {p['muted']}; border: none; padding: 2px 10px; font-size: 18px; font-weight: 700; }}
+    QPushButton#steamBottomPlus:hover {{ background: {p['hover']}; color: {p['title']}; }}
     QFrame#librarySidebar {{ background: {p['surface']}; border: none; border-right: 1px solid {p['line']}; }}
-    QLineEdit#librarySearch {{ background: {p['surface2']}; padding: 4px 10px; border: 1px solid {p['line2']}; }}
+    QFrame#storeRail {{ background: {p['surface']}; border: none; }}
+    QLineEdit#librarySearch {{ background: {p['surface2']}; padding: 6px 10px; border: 1px solid {p['line2']}; }}
     QLineEdit#librarySearch:focus {{ border: 1px solid {p['accent']}; }}
     QPushButton#libraryCollection {{ background: transparent; color: {p['text']}; border: none; text-align: left; padding: 8px 10px; font-size: 13px; }}
     QPushButton#libraryCollection:hover {{ background: {p['hover']}; color: {p['title']}; }}
@@ -79,23 +84,31 @@ class TopBar(QFrame):
         self.brand_btn.setCursor(Qt.PointingHandCursor)
         self.brand_btn.clicked.connect(self._open_main_menu)
         m.addWidget(self.brand_btn)
-        self.view_btn = QPushButton("نما")
+        self.view_btn = QPushButton(i18n.t("top.view"))
         self.view_btn.setObjectName("steamMenuBtn")
         self.view_btn.setCursor(Qt.PointingHandCursor)
-        more_icon = paths.asset("menus", "more.png")
-        if not more_icon.is_file():
-            more_icon = paths.asset("icons", "more.png")
-        if more_icon.is_file():
-            self.view_btn.setText("")
-            self.view_btn.setIcon(QIcon(str(more_icon)))
-            self.view_btn.setIconSize(QSize(16, 16))
-            self.view_btn.setFixedWidth(30)
         self.view_btn.clicked.connect(self._open_view_menu)
         m.addWidget(self.view_btn)
+        # Steam's small top menu row: View / Friends / Games(Library) / Settings
+        self.menu_friends = QPushButton(i18n.t("nav.friends"))
+        self.menu_friends.setObjectName("steamMenuBtn")
+        self.menu_friends.setCursor(Qt.PointingHandCursor)
+        self.menu_friends.clicked.connect(lambda: self.navigate.emit("friends"))
+        m.addWidget(self.menu_friends)
+        self.menu_library = QPushButton(i18n.t("nav.library"))
+        self.menu_library.setObjectName("steamMenuBtn")
+        self.menu_library.setCursor(Qt.PointingHandCursor)
+        self.menu_library.clicked.connect(lambda: self.navigate.emit("library"))
+        m.addWidget(self.menu_library)
+        self.menu_settings = QPushButton(i18n.t("nav.settings"))
+        self.menu_settings.setObjectName("steamMenuBtn")
+        self.menu_settings.setCursor(Qt.PointingHandCursor)
+        self.menu_settings.clicked.connect(lambda: self.navigate.emit("settings"))
+        m.addWidget(self.menu_settings)
         m.addStretch(1)
         self.search = QLineEdit()
         self.search.setObjectName("search")
-        self.search.setFixedHeight(32)
+        self.search.setFixedHeight(26)
         self.search.setPlaceholderText(i18n.t("top.search"))
         self.search.setMinimumWidth(260)
         self.search.setMaximumWidth(420)
@@ -110,7 +123,7 @@ class TopBar(QFrame):
         self.account_btn.setCursor(Qt.PointingHandCursor)
         self.account_btn.setMinimumWidth(110)
         self.account_btn.setMaximumWidth(210)
-        self.account_btn.setFixedHeight(30)
+        self.account_btn.setFixedHeight(26)
         self.account_btn.clicked.connect(self.account_clicked.emit)
         m.addWidget(self.account_btn)
         self._update_account(self.account_btn.text())
@@ -182,6 +195,9 @@ class TopBar(QFrame):
         vt = i18n.t("top.view")
         if self.view_btn.text():
             self.view_btn.setText(vt if vt != "top.view" else "نما")
+        self.menu_friends.setText(i18n.t("nav.friends"))
+        self.menu_library.setText(i18n.t("nav.library"))
+        self.menu_settings.setText(i18n.t("nav.settings"))
 
     def set_user(self, name: str):
         text = (name or "").strip() or self._login_text
@@ -212,6 +228,7 @@ class TopBar(QFrame):
 
 
 class Dock(QFrame):
+    """Steam bottom bar: + Add a game (leading), downloads (centre), Friends & Chat (trailing)."""
     navigate = Signal(str)
     ITEMS = [("store", "nav.store", "home"), ("library", "nav.library", "library"), ("friends", "nav.friends", "user"), ("shop", "nav.shop", "heart"), ("minecraft", "minecraft.title", "gamepad"), ("account", "nav.account", "shield"), ("settings", "nav.settings", "settings")]
 
@@ -223,14 +240,21 @@ class Dock(QFrame):
         lay = QHBoxLayout(self)
         lay.setContentsMargins(8, 0, 8, 0)
         lay.setSpacing(4)
+        self.add_btn = QPushButton("+")
+        self.add_btn.setObjectName("steamBottomPlus")
+        self.add_btn.setCursor(Qt.PointingHandCursor)
+        self.add_btn.setToolTip(i18n.t("library.scan"))
+        self.add_btn.clicked.connect(lambda: self.navigate.emit("library"))
+        lay.addWidget(self.add_btn)
+        lay.addStretch(1)
         self.dl_btn = QPushButton(i18n.t("library.tab_downloading"))
         self.dl_btn.setObjectName("steamBottomBtn")
         self.dl_btn.setCursor(Qt.PointingHandCursor)
         self.dl_btn.clicked.connect(lambda: self.navigate.emit("library"))
         lay.addWidget(self.dl_btn)
+        lay.addStretch(1)
         self.version_label = label(i18n.t("sidebar.version", v=APP_VERSION), "muted", wrap=False)
         lay.addWidget(self.version_label)
-        lay.addStretch(1)
         self.friends_btn = QPushButton(i18n.t("nav.friends") + " · " + i18n.t("friends.chat"))
         self.friends_btn.setObjectName("steamBottomBtn")
         self.friends_btn.setCursor(Qt.PointingHandCursor)
@@ -256,3 +280,4 @@ class Dock(QFrame):
         self.dl_btn.setText(i18n.t("library.tab_downloading"))
         self.friends_btn.setText(i18n.t("nav.friends") + " · " + i18n.t("friends.chat"))
         self.version_label.setText(i18n.t("sidebar.version", v=APP_VERSION))
+        self.add_btn.setToolTip(i18n.t("library.scan"))

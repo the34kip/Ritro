@@ -1,0 +1,7 @@
+captured 2026-12-24T18:25:22.343034+00:00 (1440x900)
+ok	01-store-home.png	Welcome to Steam	https://store.steampowered.com/
+ok	02-store-game-deadlock.png	Deadlock on Steam	https://store.steampowered.com/app/1422450/Deadlock/
+ok	03-store-search.png	Steam Search	https://store.steampowered.com/search/?filter=popularnew
+ok	04-community-home.png	Steam Community	https://steamcommunity.com/
+ok	05-community-profile.png	Steam Community :: Rabscuttle	https://steamcommunity.com/id/GabeLoganNewell/
+ok	06-community-deadlock.png	Steam Community :: Deadlock	https://steamcommunity.com/app/1422450/

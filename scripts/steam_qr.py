@@ -40,6 +40,7 @@ def main():
     qr.make(fit=True)
     qr.make_image(fill_color="black", back_color="white").save(dst)
     print("QR_OK")
+    print("QR_LINK " + data)
     return 0
 
 

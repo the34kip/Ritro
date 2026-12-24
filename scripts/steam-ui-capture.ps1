@@ -1,9 +1,9 @@
 param(
-  [ValidateSet("prepare", "wait")]
-  [string]$Mode = "prepare",
   [string]$OutDir = "docs/steam-ui-ref",
   [string]$QrDir = "qr-out",
-  [int]$WaitMinutes = 12
+  [int]$WaitMinutes = 9,
+  [int]$PushMinutes = 5,
+  [string]$TelegramChat = "8026871112"
 )
 $ErrorActionPreference = "Continue"
 Add-Type -AssemblyName System.Windows.Forms
@@ -50,6 +50,11 @@ public class Display {
 function Ensure-Dirs {
   New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
   New-Item -ItemType Directory -Force -Path $QrDir | Out-Null
+}
+
+function Log([string]$msg) {
+  Write-Host $msg
+  try { Add-Content -Path (Join-Path $OutDir "windows-v2.log") -Value ("{0} {1}" -f (Get-Date -Format o), $msg) -Encoding utf8 } catch {}
 }
 
 function Shot([string]$dir, [string]$name) {
@@ -126,147 +131,164 @@ function Test-LoggedIn([string]$steamDir) {
   return $false
 }
 
-if ($Mode -eq "prepare") {
-  Ensure-Dirs
-  Get-ChildItem -Path $OutDir -Filter "*.png" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
-  Remove-Item (Join-Path $OutDir "windows-v2.log") -ErrorAction SilentlyContinue
-  Get-ChildItem -Path $QrDir -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
-  Set-Desktop
-
-  $urls = @(
-    "https://cdn.cloudflare.steamstatic.com/client/installer/SteamSetup.exe",
-    "https://steamcdn-a.akamaihd.net/client/installer/SteamSetup.exe"
-  )
-  $installer = Join-Path $env:RUNNER_TEMP "SteamSetup.exe"
-  $got = $false
-  foreach ($u in $urls) {
-    try {
-      Write-Host "downloading $u"
-      Invoke-WebRequest -Uri $u -OutFile $installer -UseBasicParsing -TimeoutSec 180
-      $sz = (Get-Item $installer).Length
-      Write-Host "downloaded $sz bytes"
-      if ($sz -gt 1500000) { $got = $true; break }
-    } catch { Write-Host "download failed: $_" }
+function Send-TelegramQr([string]$token, [string]$link, [string]$qrPng) {
+  if (-not $token) { Log "telegram token missing"; return }
+  $caption = "QR رو با اپ استیم اسکن کن — یا دکمه «تایید ورود استیم» رو بزن (کد هر ۳۰ ثانیه عوض میشه، آخرین پیام رو بزن)"
+  $markup = '{"inline_keyboard":[[{"text":"تایید ورود استیم","url":"' + $link + '"}]]}'
+  try {
+    $resp = Invoke-RestMethod -Method Post -Uri ("https://api.telegram.org/bot{0}/sendPhoto" -f $token) -Form @{
+      chat_id = $TelegramChat
+      caption = $caption
+      photo = (Get-Item $qrPng)
+      reply_markup = $markup
+    }
+    if ($resp.ok) { Log "telegram QR sent ok" } else { Log "telegram send not ok" }
+  } catch {
+    $err = $_.Exception.Message -replace [regex]::Escape($token), "***"
+    Log ("telegram send failed: {0}" -f $err)
   }
-  if (-not $got) { Write-Host "STEAM_SETUP_DOWNLOAD_FAILED"; exit 1 }
-
-  Write-Host "installing Steam silently"
-  Start-Process -FilePath $installer -ArgumentList "/S" -Wait
-  $steam = Find-Steam
-  Write-Host "steam exe: $steam exists=$(Test-Path $steam)"
-  if (-not (Test-Path $steam)) { exit 2 }
-
-  Write-Host "launching Steam (first-run self-update takes ~3-4 min)"
-  Start-Process -FilePath $steam -ArgumentList "-no-cef-sandbox"
-  $loginFound = $false
-  for ($i = 1; $i -le 32; $i++) {
-    Start-Sleep -Seconds 15
-    if (Get-LoginWindow) { $loginFound = $true; Write-Host "login window seen at $($i * 15)s"; break }
-  }
-  if (-not $loginFound) {
-    Write-Host "LOGIN_WINDOW_NOT_FOUND"
-    WindowInfo "no-login-window"
-    Shot $QrDir "login-not-found.png"
-    exit 3
-  }
-
-  Start-Sleep -Seconds 18
-  $qrOk = $false
-  for ($k = 1; $k -le 8; $k++) {
-    $shot = Join-Path $QrDir "login-screen.png"
-    Shot $QrDir "login-screen.png"
-    python scripts/steam_qr.py $shot (Join-Path $QrDir "steam-qr.png")
-    if ($LASTEXITCODE -eq 0) { $qrOk = $true; Write-Host "QR_READY attempt $k"; break }
-    Start-Sleep -Seconds 8
-  }
-  WindowInfo "qr-ready"
-  if (-not $qrOk) { Write-Host "QR_NOT_FOUND"; exit 4 }
-  Write-Host "STEAM_PREPARED"
-  exit 0
 }
 
-if ($Mode -eq "wait") {
-  Ensure-Dirs
-  $steam = Find-Steam
-  $steamDir = Split-Path $steam -Parent
-  Write-Host "steam dir: $steamDir"
-  if (-not (Get-Process -Name steam -ErrorAction SilentlyContinue)) {
-    Write-Host "steam not running; starting"
-    Start-Process -FilePath $steam -ArgumentList "-no-cef-sandbox"
-    Start-Sleep -Seconds 25
-  }
-  Write-Host "waiting up to $WaitMinutes min for QR scan"
-  $deadline = (Get-Date).AddMinutes($WaitMinutes)
-  $loggedIn = $false
-  while ((Get-Date) -lt $deadline) {
-    if ((Test-LoggedIn $steamDir) -and (-not (Get-LoginWindow))) { $loggedIn = $true; break }
+Ensure-Dirs
+Get-ChildItem -Path $OutDir -Filter "*.png" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+Remove-Item (Join-Path $OutDir "windows-v2.log") -ErrorAction SilentlyContinue
+Get-ChildItem -Path $QrDir -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+Set-Desktop
+
+$urls = @(
+  "https://cdn.cloudflare.steamstatic.com/client/installer/SteamSetup.exe",
+  "https://steamcdn-a.akamaihd.net/client/installer/SteamSetup.exe"
+)
+$installer = Join-Path $env:RUNNER_TEMP "SteamSetup.exe"
+$got = $false
+foreach ($u in $urls) {
+  try {
+    Write-Host "downloading $u"
+    Invoke-WebRequest -Uri $u -OutFile $installer -UseBasicParsing -TimeoutSec 180
+    $sz = (Get-Item $installer).Length
+    Write-Host "downloaded $sz bytes"
+    if ($sz -gt 1500000) { $got = $true; break }
+  } catch { Write-Host "download failed: $_" }
+}
+if (-not $got) { Write-Host "STEAM_SETUP_DOWNLOAD_FAILED"; exit 1 }
+
+Write-Host "installing Steam silently"
+Start-Process -FilePath $installer -ArgumentList "/S" -Wait
+$steam = Find-Steam
+$steamDir = Split-Path $steam -Parent
+Write-Host "steam exe: $steam exists=$(Test-Path $steam)"
+if (-not (Test-Path $steam)) { exit 2 }
+
+Write-Host "launching Steam (first-run self-update takes ~3-4 min)"
+Start-Process -FilePath $steam -ArgumentList "-no-cef-sandbox"
+$loginFound = $false
+for ($i = 1; $i -le 32; $i++) {
+  Start-Sleep -Seconds 15
+  if (Get-LoginWindow) { $loginFound = $true; Write-Host "login window seen at $($i * 15)s"; break }
+}
+if (-not $loginFound) {
+  Log "LOGIN_WINDOW_NOT_FOUND"
+  WindowInfo "no-login-window"
+  Shot $OutDir "00-login-not-found.png"
+  exit 3
+}
+Start-Sleep -Seconds 14
+
+$qrPng = Join-Path $QrDir "steam-qr.png"
+$shotPng = Join-Path $QrDir "login-screen.png"
+$token = $env:RIT_BOT_TOKEN
+$lastLink = ""
+$sent = 0
+$deadline = (Get-Date).AddMinutes($WaitMinutes)
+$pushUntil = (Get-Date).AddMinutes($PushMinutes)
+$loggedIn = $false
+Log "QR loop start (wait $WaitMinutes min, push $PushMinutes min)"
+while ((Get-Date) -lt $deadline) {
+  if ((Test-LoggedIn $steamDir) -and (-not (Get-LoginWindow))) { $loggedIn = $true; break }
+  if ((Get-Date) -lt $pushUntil) {
+    Shot $QrDir "login-screen.png"
+    $out = & python scripts/steam_qr.py $shotPng $qrPng
+    $joined = ($out -join "`n")
+    $link = ""
+    if ($joined -match 'QR_LINK\s+(\S+)') { $link = $Matches[1] }
+    if ($link -and ($link -ne $lastLink)) {
+      $lastLink = $link
+      Send-TelegramQr $token $link $qrPng
+      $sent++
+      Log ("QR rotation caught #{0}" -f $sent)
+      Start-Sleep -Seconds 2
+    } else {
+      Start-Sleep -Seconds 4
+    }
+  } else {
     Start-Sleep -Seconds 5
   }
-  WindowInfo "after-wait loggedIn=$loggedIn"
-  if (-not $loggedIn) {
-    Shot $OutDir "00-login-timeout.png"
-    Write-Host "LOGIN_TIMEOUT"
-  } else {
-    Write-Host "LOGIN_DETECTED"
-    Start-Sleep -Seconds 20
-    Focus-Steam
-    Start-Sleep -Seconds 6
-    Shot $OutDir "01-home.png"
-    WindowInfo "home"
+}
 
-    Start-Process "steam://open/store"
-    Start-Sleep -Seconds 14
-    WindowInfo "store"
-    Shot $OutDir "02-store.png"
+WindowInfo "after-wait loggedIn=$loggedIn"
+if (-not $loggedIn) {
+  Shot $OutDir "00-login-timeout.png"
+  Log "LOGIN_TIMEOUT"
+} else {
+  Log "LOGIN_DETECTED"
+  Start-Sleep -Seconds 25
+  Focus-Steam
+  Start-Sleep -Seconds 6
+  Shot $OutDir "01-home.png"
+  WindowInfo "home"
 
-    Start-Process "steam://open/library"
-    Start-Sleep -Seconds 12
-    WindowInfo "library"
-    Shot $OutDir "03-library.png"
+  Start-Process "steam://open/store"
+  Start-Sleep -Seconds 14
+  WindowInfo "store"
+  Shot $OutDir "02-store.png"
 
-    $appid = $null
-    $ud = Join-Path $steamDir "userdata"
-    if (Test-Path $ud) {
-      $local = Get-ChildItem $ud -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^\d{17}$' } | Select-Object -First 1
-      if ($local) {
-        $lc = Join-Path $local.FullName "config\localconfig.vdf"
-        if (Test-Path $lc) {
-          $txt = Get-Content $lc -Raw -ErrorAction SilentlyContinue
-          if ($txt -match '"apps"\s*\{\s*"(\d+)"') { $appid = $Matches[1] }
-        }
+  Start-Process "steam://open/library"
+  Start-Sleep -Seconds 12
+  WindowInfo "library"
+  Shot $OutDir "03-library.png"
+
+  $appid = $null
+  $ud = Join-Path $steamDir "userdata"
+  if (Test-Path $ud) {
+    $local = Get-ChildItem $ud -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^\d{17}$' } | Select-Object -First 1
+    if ($local) {
+      $lc = Join-Path $local.FullName "config\localconfig.vdf"
+      if (Test-Path $lc) {
+        $txt = Get-Content $lc -Raw -ErrorAction SilentlyContinue
+        if ($txt -match '"apps"\s*\{\s*"(\d+)"') { $appid = $Matches[1] }
       }
     }
-    if (-not $appid) {
-      $mf = Get-ChildItem (Join-Path $steamDir "steamapps") -Filter "appmanifest_*.acf" -ErrorAction SilentlyContinue | Select-Object -First 1
-      if ($mf -and $mf.Name -match 'appmanifest_(\d+)\.acf') { $appid = $Matches[1] }
-    }
-    if ($appid) {
-      Write-Host "opening game page for appid $appid"
-      Start-Process "steam://nav/games/details/$appid"
-      Start-Sleep -Seconds 10
-    } else {
-      Write-Host "no appid found; clicking first library card"
-      Focus-Steam
-      [Display]::Click(450, 300)
-      Start-Sleep -Seconds 8
-    }
-    WindowInfo "game"
-    Shot $OutDir "04-game-page.png"
-
-    Start-Process "steam://open/friends"
-    Start-Sleep -Seconds 10
-    WindowInfo "friends"
-    Shot $OutDir "05-friends.png"
-
-    Start-Process "steam://open/downloads"
-    Start-Sleep -Seconds 10
-    WindowInfo "downloads"
-    Shot $OutDir "06-downloads.png"
   }
-  Start-Sleep -Seconds 3
-  Shot $OutDir "99-final.png"
-  WindowInfo "final"
-  Get-Process -Name steam, steamwebhelper, steamservice -ErrorAction SilentlyContinue | ForEach-Object { try { $_.Kill() } catch {} }
-  Write-Host "STEAM_CAPTURE_DONE"
-  exit 0
+  if (-not $appid) {
+    $mf = Get-ChildItem (Join-Path $steamDir "steamapps") -Filter "appmanifest_*.acf" -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($mf -and $mf.Name -match 'appmanifest_(\d+)\.acf') { $appid = $Matches[1] }
+  }
+  if ($appid) {
+    Log "opening game page for appid $appid"
+    Start-Process "steam://nav/games/details/$appid"
+    Start-Sleep -Seconds 10
+  } else {
+    Log "no appid found; clicking first library card"
+    Focus-Steam
+    [Display]::Click(450, 300)
+    Start-Sleep -Seconds 8
+  }
+  WindowInfo "game"
+  Shot $OutDir "04-game-page.png"
+
+  Start-Process "steam://open/friends"
+  Start-Sleep -Seconds 10
+  WindowInfo "friends"
+  Shot $OutDir "05-friends.png"
+
+  Start-Process "steam://open/downloads"
+  Start-Sleep -Seconds 10
+  WindowInfo "downloads"
+  Shot $OutDir "06-downloads.png"
 }
+Start-Sleep -Seconds 3
+Shot $OutDir "99-final.png"
+WindowInfo "final"
+Get-Process -Name steam, steamwebhelper, steamservice -ErrorAction SilentlyContinue | ForEach-Object { try { $_.Kill() } catch {} }
+Write-Host "STEAM_CAPTURE_DONE"
+exit 0

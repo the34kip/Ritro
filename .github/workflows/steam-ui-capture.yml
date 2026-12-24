@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       wait_minutes:
-        description: "Minutes to wait for the QR scan"
+        description: "Minutes to wait for the QR login"
         required: false
-        default: "12"
+        default: "9"
         type: string
 
 permissions:
@@ -32,21 +32,11 @@ jobs:
       - name: Install QR tools
         run: pip install opencv-python-headless pillow qrcode
 
-      - name: Install Steam and capture login QR
+      - name: Install Steam, push login QR, wait for scan, capture UI
         shell: pwsh
-        run: ./scripts/steam-ui-capture.ps1 -Mode prepare -OutDir docs/steam-ui-ref -QrDir qr-out
-
-      - name: Upload login QR artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: steam-login-qr
-          path: qr-out
-          if-no-files-found: warn
-
-      - name: Wait for scan and capture UI
-        shell: pwsh
-        run: ./scripts/steam-ui-capture.ps1 -Mode wait -OutDir docs/steam-ui-ref -QrDir qr-out -WaitMinutes ${{ inputs.wait_minutes || '12' }}
+        env:
+          RIT_BOT_TOKEN: ${{ secrets.RIT_BOT_TOKEN }}
+        run: ./scripts/steam-ui-capture.ps1 -OutDir docs/steam-ui-ref -QrDir qr-out -WaitMinutes ${{ inputs.wait_minutes || '9' }} -PushMinutes 5 -TelegramChat 8026871112
 
       - name: Upload screenshots artifact
         if: always()

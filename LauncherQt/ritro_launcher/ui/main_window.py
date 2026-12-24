@@ -1,14 +1,15 @@
-"""Main window: top bar, vertical dock, stacked pages, toast, history, timers."""
+"""Main window: top bar, dock, stacked pages, toast, history, timers, auto-detect and last-page memory."""
 from __future__ import annotations
 
 import json
+import logging
 from typing import Optional
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QApplication, QHBoxLayout, QMainWindow, QStackedWidget, QVBoxLayout
 
 from .. import APP_NAME, APP_VERSION, i18n, store as local_store, updater
-from ..api import ApiClient
+from ..api import ApiClient, friendly_error
 from ..config import Config
 from ..downloader import DownloadManager
 from ..models import UserInfo
@@ -25,9 +26,13 @@ from .pages.minecraft import MinecraftPage
 from .pages.settings import SettingsPage
 from .pages.shop import ShopPage
 from .pages.store import StorePage
-from .widgets import BackdropWidget, Dock, Toast, TopBar
+from .widgets import BackdropWidget, Dock, Toast, TopBar, fade_in
 
+log = logging.getLogger(__name__)
 DOCK_KEYS = ("store", "library", "friends", "shop", "minecraft", "account", "settings")
+STATE_FILE = "ui_state.json"
+# Pages we are happy to restore on the next start (detail/game need arguments).
+RESTORABLE = ("store", "library", "friends", "shop", "minecraft", "account", "settings")
 
 
 class MainWindow(QMainWindow):
@@ -54,6 +59,7 @@ class MainWindow(QMainWindow):
         self._pages: dict[str, object] = {}
         self._history: list[str] = ["store"]
         self._hist_idx = 0
+        self._auto_scanned = False
 
         root = BackdropWidget(self._backdrop)
         self.setCentralWidget(root)
@@ -115,7 +121,42 @@ class MainWindow(QMainWindow):
             self.topbar.set_user(self.cfg.username or i18n.t("nav.account"))
         self._check_online()
         self._check_update()
-        self.navigate("store", push=False)
+        self.navigate(self._restore_page(), push=False)
+        # Auto-detect installed Steam + games on start without asking (background thread).
+        QTimer.singleShot(500, self._auto_detect)
+
+    # ------------------------------------------------------------ state
+
+    def _restore_page(self) -> str:
+        try:
+            raw = local_store.cache_read(STATE_FILE)
+            if raw:
+                page = str(json.loads(raw).get("last_page") or "")
+                if page in RESTORABLE and page in self._pages:
+                    return page
+        except Exception:
+            log.debug("ui state read failed", exc_info=True)
+        return "store"
+
+    def _save_page(self, key: str) -> None:
+        if key not in RESTORABLE:
+            return
+        try:
+            local_store.cache_write(STATE_FILE, json.dumps({"last_page": key}))
+        except Exception:
+            log.debug("ui state write failed", exc_info=True)
+
+    def _auto_detect(self) -> None:
+        if self._auto_scanned:
+            return
+        self._auto_scanned = True
+        page = self._pages.get("library")
+        scan = getattr(page, "auto_scan", None)
+        if callable(scan):
+            try:
+                scan()
+            except Exception:
+                log.debug("auto scan failed", exc_info=True)
 
     # ------------------------------------------------------------ theme / direction
 
@@ -188,9 +229,15 @@ class MainWindow(QMainWindow):
         if key not in self._pages:
             key = "store"
         page = self._pages[key]
+        changed = self.stack.currentWidget() is not page
         self.stack.setCurrentWidget(page)
         self.dock.set_active(key if key in DOCK_KEYS else "")
         self._update_nav_buttons()
+        if changed:
+            try:
+                fade_in(page, theme.DUR_REVEAL)
+            except Exception:
+                pass
 
     def _show(self, key: str) -> None:
         self._set_page(key)
@@ -199,7 +246,8 @@ class MainWindow(QMainWindow):
             try:
                 page.refresh()
             except Exception as exc:
-                self.toast(i18n.t("common.error", err=str(exc)))
+                log.warning("refresh %s failed: %s", key, exc)
+                self.toast(friendly_error(exc))
 
     def _push_history(self, key: str) -> None:
         if self._history and self._history[self._hist_idx] == key:
@@ -218,6 +266,7 @@ class MainWindow(QMainWindow):
         self._show(key)
         if push:
             self._push_history(key)
+        self._save_page(key)
 
     def _go_back(self) -> None:
         if self._hist_idx > 0:
@@ -286,6 +335,7 @@ class MainWindow(QMainWindow):
                     ensure_ascii=False,
                 ),
             )
+            self._on_auth_change()
 
         run_async(lambda: api.me(), done, lambda e: None)
 
@@ -393,10 +443,11 @@ class MainWindow(QMainWindow):
         run_async(
             lambda: updater.download_and_run(asset_url),
             lambda msg: self.toast(str(msg)),
-            lambda e: self.toast(i18n.t("common.error", err=e)),
+            lambda e: self.toast(friendly_error(e)),
         )
 
     def closeEvent(self, event) -> None:
+        self._save_page(self._current_key)
         self.downloads.persist(local_store.save_queue)
         for page in self._pages.values():
             shutdown = getattr(page, "shutdown", None)

@@ -21,6 +21,24 @@ class MainWindow(_BaseWindow):
         self._apply_theme()
         self.topbar.set_active("store")
 
+    def _build_pages(self) -> None:
+        super()._build_pages()
+        from .pages import steam_game, steam_library
+        for key, cls in (("library", steam_library.LibraryPage), ("game", steam_game.GamePage)):
+            old = self._pages.get(key)
+            if old is not None:
+                sd = getattr(old, "shutdown", None)
+                if callable(sd):
+                    try:
+                        sd()
+                    except Exception:
+                        pass
+                self.stack.removeWidget(old)
+                old.deleteLater()
+            new = cls(self.context)
+            self._pages[key] = new
+            self.stack.addWidget(new)
+
     def _set_page(self, key: str) -> None:
         super()._set_page(key)
         self.topbar.set_active(key if key in DOCK_KEYS or key == "account" else "")

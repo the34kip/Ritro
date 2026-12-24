@@ -95,22 +95,57 @@ fn re_news_hard() -> &'static Regex {
     static R: OnceLock<Regex> = OnceLock::new();
     R.get_or_init(|| Regex::new(r"(?i)تفاوت|تأثیر|تاثیر|بررسی|دلیل|اخبار|خبرگزاری|تریلر|تیزر|مقایسه|بهترین|بدترین|بنچمارک|benchmark|dlss|fsr|ray[-\s]*trac\w*|raytraced|ری\s*تریسینگ|گیم\s*پلی|گیم‌پلی|تغییرات|دوبله|صداگذاری|ریویو|نقد").unwrap())
 }
+/// عنوان خبری (رایگان شد، کرک شد، بزودی، پیش‌فروش…) وقتی فایل همراهش نیست.
+fn re_news_title() -> &'static Regex {
+    static R: OnceLock<Regex> = OnceLock::new();
+    R.get_or_init(|| Regex::new(r"(?i)رایگان\s*شد|کرک\s*شد|کرک\s+شده|توسط\s+[A-Za-z0-9_]+\s+کرک|لو\s*رفت|لیک\s*شد|خبر\s*فوری|#خبر|تاریخ\s*انتشار|بزودی|به\s*زودی|پیش[\s\u{200c}]*فروش|تخفیف|حراج|فروشگاه\s*epic|epic\s*games|در\s*کانال\s*قرار\s*دارد").unwrap())
+}
+/// ادیت، کلیپ، میم و ویدیوی ساده؛ فارسی‌ساز قابل دانلود نیست.
+fn re_edit_hard() -> &'static Regex {
+    static R: OnceLock<Regex> = OnceLock::new();
+    R.get_or_init(|| Regex::new(r"(?i)ادیت|فان[\s\u{200c}]*ادیت|کلیپ|\bمیم\b|\bطنز\b|خنده[\s\u{200c}]*دار|(?:^|[^a-z])(?:edits?|clips?|montage|memes?|funny|reels?|tiktok|short\s+video)(?:[^a-z]|$)|ویدیو|ویدئو").unwrap())
+}
+/// ویدیوی محض عملکرد/فریم روی گوشی و کنسول، نه پست دانلود.
+fn re_perf_hard() -> &'static Regex {
+    static R: OnceLock<Regex> = OnceLock::new();
+    R.get_or_init(|| Regex::new(r"(?i)فریم|frame\s*rate|fps|بنچمارک|benchmark|نرخ\s*فریم|فریم[\s\u{200c}]*ریت|آیفون|iphone|روی\s*(?:موبایل|گوشی|لپ[\s\u{200c}]*تاپ|کنسول|ps[45]|xbox|اندروید)|با\s*\d+\s*فریم|اجرا\s*(?:شد|میشه|می‌شه|در\s*حال)|تست\s*(?:گرافیک|عملکرد|بازی)|گرافیک\s*روی|(?:ultra|low|high)\s*\d+\s*fps").unwrap())
+}
+/// آموزش و راهنمای نصب/استفاده؛ خود فایل فارسی‌ساز نیست.
+fn re_tutorial_hard() -> &'static Regex {
+    static R: OnceLock<Regex> = OnceLock::new();
+    R.get_or_init(|| Regex::new(r"(?i)آموزش|اموزش|tutorial|how\s*to|راهنمای\s*(?:نصب|دانلود|استفاده|کامل)|چطور|طریقه\s*(?:نصب|دانلود|استفاده)|نصب\s*و\s*راه[\s\u{200c}]*اندازی").unwrap())
+}
 fn re_news_soft() -> &'static Regex {
     static R: OnceLock<Regex> = OnceLock::new();
-    R.get_or_init(|| Regex::new(r"(?i)حجم|تبدیل|نظرسنجی").unwrap())
+    R.get_or_init(|| Regex::new(r"(?i)حجم|تبدیل|نظرسنجی|لو\s*رفت|\bلیک\b|leak|crack|تاریخ\s*انتشار|پیش[\s\u{200c}]*فروش|pre[\s-]*order|تخفیف|حراج|discount|بزودی|به\s*زودی|رایگان|epic\s*games|فروشگاه").unwrap())
 }
 fn re_download() -> &'static Regex {
     static R: OnceLock<Regex> = OnceLock::new();
     R.get_or_init(|| Regex::new(r"(?i)دانلود|فایل|لینک|نسخه|\.(?:rar|zip|7z|part\d)|پیوست|دریافت").unwrap())
 }
 
-/// پست خبری یا تحلیلی (تفاوت، بررسی، DLSS…) فارسی‌ساز قابل دانلود نیست.
+/// پست خبری، ادیت/کلیپ، ویدیوی فریم‌گیری، آموزشی یا میم، فارسی‌ساز قابل دانلود نیست.
 pub fn is_noise_post(title: &str, full: &str, has_file: bool) -> bool {
-    if re_news_hard().is_match(title) || re_news_hard().is_match(full) {
+    if re_news_hard().is_match(title)
+        || re_edit_hard().is_match(title)
+        || re_perf_hard().is_match(title)
+        || re_tutorial_hard().is_match(title)
+    {
+        return true;
+    }
+    if re_news_title().is_match(title) && !has_file {
         return true;
     }
     if has_file || re_download().is_match(full) {
         return false;
+    }
+    // بدون هیچ نشانه دانلود در متن، متن خبری/ادیتی/آموزشی هم پذیرفته نیست.
+    if re_news_hard().is_match(full)
+        || re_edit_hard().is_match(full)
+        || re_perf_hard().is_match(full)
+        || re_tutorial_hard().is_match(full)
+    {
+        return true;
     }
     re_news_soft().is_match(full) || re_news_soft().is_match(title)
 }
@@ -407,7 +442,8 @@ fn score_posts(query: &str, channel: &str, posts: &[LivePost], limit: usize) -> 
         }
         let has_rel = has_localization_marker(&post.text);
         let download = post.has_file || re_download().is_match(&post.text);
-        if !has_rel && !download && score < 0.85 {
+        // فقط پست دانلود/معرفی فارسی‌ساز؛ ادیت، کلیپ و ویدیوی «اجرا روی گوشی» جواب نیست.
+        if !has_rel && !download {
             continue;
         }
         if download {
@@ -703,4 +739,39 @@ mod tests {
         assert!(u.contains("Hollow"));
         assert!(!u.contains(' '));
     }
+
+    #[test]
+    fn edits_performance_tutorials_and_news_are_noise() {
+        assert!(is_noise_post("ادیت از Red Dead Redemption", "ادیت از Red Dead Redemption", false));
+        assert!(is_noise_post("Red Dead Redemption 2 روی iphone 18 با 30 فریم اجرا", "Red Dead Redemption 2", false));
+        assert!(is_noise_post("فارسی‌ساز GTA V روی iPhone 18 با 50 فریم", "دانلود", true));
+        assert!(is_noise_post("آموزش نصب فارسی ساز Hollow Knight", "راهنمای نصب", false));
+        assert!(is_noise_post("فارسی‌ساز Out of Sight در فروشگاه Epic Games رایگان شد!", "لینک دریافت بازی", false));
+        assert!(is_noise_post("فارسی ساز FarCry 5 بزودی منتشر میشود", "خبر", false));
+        assert!(!is_noise_post("فارسی ساز GTA V", "نسخه 1.2 فایل", false));
+        assert!(!is_noise_post("فارسی ساز Hollow Knight", "برای PC", true));
+        assert!(!is_noise_post("فارسی‌ساز فارسی‌ساز کامل Modern Warfare 4 منتشر شد!", "فارسی‌ساز کامل", true));
+        assert!(!is_noise_post("فارسی‌ساز ULTRAKILL", "کانال فارسی ساز رایگان لینک دانلود", false));
+    }
+
+    #[test]
+    fn live_search_skips_edits_and_keeps_download_post() {
+        let page = r#"
+<div class="tgme_widget_message_wrap"><div class="tgme_widget_message" data-post="NoiseChan/1">
+<div class="tgme_widget_message_text js-message_text">ادیت از Red Dead Redemption 2</div>
+</div></div>
+<div class="tgme_widget_message_wrap"><div class="tgme_widget_message" data-post="NoiseChan/2">
+<div class="tgme_widget_message_text js-message_text">Red Dead Redemption 2 روی iphone 18 با 30 فریم اجرا</div>
+</div></div>
+<div class="tgme_widget_message_wrap"><div class="tgme_widget_message" data-post="NoiseChan/3">
+<div class="tgme_widget_message_text js-message_text">فارسی ساز Red Dead Redemption 2<br>دانلود: https://t.me/NoiseChan/3</div>
+</div></div>
+"#;
+        let posts = parse_posts(page, "NoiseChan");
+        assert_eq!(posts.len(), 3);
+        let hits = score_posts("Red Dead Redemption 2", "NoiseChan", &posts, 5);
+        assert_eq!(hits.len(), 1);
+        assert_eq!(hits[0].url, "https://t.me/NoiseChan/3");
+    }
+
 }

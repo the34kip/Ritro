@@ -1,4 +1,4 @@
-use crate::archive::{preview_url_from_body, live_search, LiveHit};
+use crate::archive::{is_noise_post, preview_url_from_body, live_search, LiveHit};
 use crate::config::Config;
 use crate::insights::{clean_text, now_secs, Event, Log};
 use crate::telegram::Api;
@@ -248,9 +248,10 @@ impl App {
     }
     fn is_promo_title(title: &str) -> bool {
         let n = normalize(title);
-        const BAD: [&str; 13] = [
+        const BAD: [&str; 21] = [
             "فهرست", "لیست", "ارشیو", "تریلر", "تیزر", "معرفی", "اطلاعیه", "اخبار",
-            "تبلیغ", "اموزش", "قرعه", "نظرسنجی", "پیش نمایش",
+            "تبلیغ", "اموزش", "قرعه", "نظرسنجی", "پیش نمایش", "ادیت", "کلیپ", "فریم",
+            "آیفون", "iphone", "میم", "ویدیو", "ویدئو",
         ];
         BAD.iter().any(|w| n.contains(w))
     }
@@ -263,6 +264,12 @@ impl App {
             if v.get("is_release").is_some() && !jb(v.get("is_release")) { continue; }
             let title = js(v.get("title")).trim().to_string();
             if title.is_empty() || Self::is_promo_title(&title) { continue; }
+            let has_file = jb(v.get("has_file"));
+            let has_link_flag = jb(v.get("has_link"));
+            let post_url_raw = js(v.get("post_url")).trim().to_string();
+            let has_post = has_file || has_link_flag || !post_url_raw.is_empty() || !js(v.get("url")).trim().is_empty();
+            if !has_post { continue; }
+            if is_noise_post(&title, &title, has_file) { continue; }
             let mut game = js(v.get("game")).trim().to_string();
             if game.is_empty() {
                 let g = extract_game(&title);
@@ -278,8 +285,7 @@ impl App {
             let hay = normalize(&format!("{} {}", game, title));
             let token_ok = tokens.is_empty() || tokens.iter().any(|w| hay.contains(w));
             if !token_ok && score < 0.8 { continue; }
-            let has_file = jb(v.get("has_file"));
-            let has_link = jb(v.get("has_link")) || !js(v.get("post_url")).trim().is_empty();
+            let has_link = has_link_flag || !post_url_raw.is_empty();
             let has_cracked = jb(v.get("has_cracked"));
             let mut final_score = score;
             if has_file { final_score += 0.06; } else if has_link { final_score += 0.03; }
@@ -1225,6 +1231,35 @@ mod tests {
         }
         let sized = hits.iter().find(|h| h.size == "1.2 GB").expect("listing size is kept");
         assert!(hit_line(sized).contains("1.2 GB"));
+        let _ = std::fs::remove_file(&path);
+    }
+
+
+    #[test]
+    fn search_filter_drops_edits_performance_and_news_posts() {
+        let path = std::env::temp_dir().join(format!("ritro_bot_noise_{}.json", std::process::id()));
+        let data = json!({"items": [
+            {"id": 101, "title": "ادیت از Red Dead Redemption 2", "game": "Red Dead Redemption 2", "post_url": "https://t.me/x/1", "source": "x", "is_release": true},
+            {"id": 102, "title": "Red Dead Redemption 2 روی iphone 18 با 30 فریم اجرا", "game": "Red Dead Redemption 2", "post_url": "https://t.me/x/2", "source": "x", "is_release": true},
+            {"id": 103, "title": "فارسی‌ساز Red Dead Redemption 2 در فروشگاه Epic Games رایگان شد!", "game": "Red Dead Redemption 2", "post_url": "https://t.me/x/3", "source": "x", "is_release": true},
+            {"id": 104, "title": "فارسی ساز Red Dead Redemption 2", "game": "Red Dead Redemption 2", "post_url": "https://t.me/x/4", "source": "x", "has_link": true, "has_file": true, "is_release": true},
+            {"id": 201, "title": "ادیت از GTA 5", "game": "GTA 5", "post_url": "https://t.me/y/1", "source": "y", "is_release": true},
+            {"id": 202, "title": "فارسی ساز GTA V", "game": "GTA V", "post_url": "https://t.me/y/2", "source": "y", "has_file": true, "is_release": true},
+            {"id": 301, "title": "فارسی ساز Hollow Knight روی iphone با 60 فریم", "game": "Hollow Knight", "post_url": "https://t.me/z/1", "source": "z", "is_release": true},
+            {"id": 302, "title": "آموزش نصب فارسی ساز Hollow Knight", "game": "Hollow Knight", "post_url": "https://t.me/z/2", "source": "z", "is_release": true},
+            {"id": 303, "title": "فارسی ساز Hollow Knight", "game": "Hollow Knight", "post_url": "https://t.me/z/3", "source": "z", "has_file": true, "is_release": true}
+        ]});
+        std::fs::write(&path, data.to_string()).unwrap();
+        let app = App::new(test_config(&path));
+        let rdr = app.search_hits("Red Dead Redemption 2", 8);
+        assert_eq!(rdr.len(), 1);
+        assert_eq!(rdr[0].id, 104);
+        let gta = app.search_hits("Gta 5", 8);
+        assert_eq!(gta.len(), 1);
+        assert_eq!(gta[0].id, 202);
+        let hk = app.search_hits("Hollow Knight", 8);
+        assert_eq!(hk.len(), 1);
+        assert_eq!(hk[0].id, 303);
         let _ = std::fs::remove_file(&path);
     }
 

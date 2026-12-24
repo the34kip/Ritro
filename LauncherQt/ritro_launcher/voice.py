@@ -3,6 +3,10 @@
 Skeleton: connects to the Ritro relay, reports joined/left, relays binary frames
 to a callback. Microphone capture + ADPCM codec are the next milestone; this
 module already owns the connection lifecycle so the UI can show room state.
+
+Auth: credentials travel in the first JSON message (``{"type": "auth", "token": ...}``
+or ``"cookie"``), never in the WebSocket URL. ``api.voice_ws_url`` returns a string
+subclass carrying ``auth_token`` / ``auth_cookie``.
 """
 from __future__ import annotations
 
@@ -60,6 +64,15 @@ class VoiceSession:
         except Exception:
             return False
 
+    def _auth_message(self) -> Optional[dict]:
+        token = getattr(self.ws_url, "auth_token", "") or ""
+        cookie = getattr(self.ws_url, "auth_cookie", "") or ""
+        if token:
+            return {"type": "auth", "token": token}
+        if cookie:
+            return {"type": "auth", "cookie": cookie}
+        return None
+
     def _run(self) -> None:
         try:
             from websockets.sync.client import connect
@@ -69,6 +82,9 @@ class VoiceSession:
         try:
             with connect(self.ws_url, open_timeout=8, close_timeout=2) as ws:
                 self._ws = ws
+                auth = self._auth_message()
+                if auth is not None:
+                    ws.send(json.dumps(auth))
                 self.connected = True
                 self._emit("به اتاق صوتی وصل شدی.")
                 while not self._stop.is_set():

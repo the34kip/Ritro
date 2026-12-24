@@ -47,6 +47,17 @@ def _error_from(status: int, val: Any, body: str) -> str:
     return f"سرور پاسخ نداد ({status})"
 
 
+class _VoiceUrl(str):
+    """WebSocket address carrying the auth pair for the first auth message.
+
+    The URL itself stays clean (no token/cookie query string); VoiceSession reads these
+    attributes and sends ``{"type": "auth", ...}`` as its first WebSocket message.
+    """
+
+    auth_token: str
+    auth_cookie: str
+
+
 class _Http:
     """Thin requests wrapper with timeouts and auth headers."""
 
@@ -265,6 +276,12 @@ class ApiClient:
             {"code": code, "title": title, "appid": int(appid), "listing_id": int(listing_id)},
         )
 
+    def party_create(self, title: str = "", appid: int = 0, listing_id: int = 0) -> dict[str, Any]:
+        return self.post(
+            "/api/launcher/party/create",
+            {"title": title, "appid": int(appid), "listing_id": int(listing_id)},
+        )
+
     def party_leave(self, code: str) -> dict[str, Any]:
         return self.post("/api/launcher/party/leave", {"code": code})
 
@@ -279,12 +296,10 @@ class ApiClient:
             ws_base = "ws://" + base[len("http://"):]
         else:
             ws_base = "wss://" + base
-        query: list[str] = []
-        if self._http.token:
-            query.append("token=" + quote(self._http.token, safe=""))
-        elif self._http.cookie:
-            query.append("cookie=" + quote(self._http.cookie, safe=""))
-        return f"{ws_base}/api/launcher/voice/{quote(room.strip().upper(), safe='')}?{'&'.join(query)}"
+        url = _VoiceUrl(f"{ws_base}/api/launcher/voice/{quote(room.strip().upper(), safe='')}")
+        url.auth_token = self._http.token
+        url.auth_cookie = self._http.cookie
+        return url
 
     def shop_items(self, game_appid: int = 0) -> list[ShopItem]:
         params = {"game_appid": game_appid} if game_appid else None

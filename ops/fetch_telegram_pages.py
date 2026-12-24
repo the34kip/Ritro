@@ -19,6 +19,10 @@ FALLBACK_CHANNELS = [
 # Far Cry titles (3/4/5/6/Primal/New Dawn) are spread across older channel posts that
 # the plain فارسی‌ساز search misses, so search them explicitly.
 SEARCH_QUERIES = ["فارسی ساز", "Far Cry", "FarCry", "Farcry"]
+# How many older pages of the channel's main feed to walk back (t.me/s/<channel>?before=).
+# Busy channels post dozens of times a day, so the first page alone misses recent releases.
+MAX_OLDER_PAGES = 4
+BEFORE_RE = re.compile(r'data-before="(\d+)"|/s/[A-Za-z0-9_]+(?:\?[^"\']*?)?before=(\d+)')
 UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
       "Chrome/124.0 Safari/537.36 RitroTelegramCrawler/1.0")
 CHANNEL_RE = re.compile(r"^https?://t\.me/([A-Za-z][A-Za-z0-9_]{2,64})/?$")
@@ -61,6 +65,13 @@ def source_channels() -> list[str]:
     return out
 
 
+def older_before(html: str) -> str:
+    match = BEFORE_RE.search(html)
+    if not match:
+        return ""
+    return (match.group(1) or match.group(2) or "").strip()
+
+
 def fetch_channel(channel: str) -> list[str]:
     pages: list[str] = []
     urls = [(f"https://t.me/s/{channel}", "main")]
@@ -76,7 +87,24 @@ def fetch_channel(channel: str) -> list[str]:
                 print(f"{channel}: {label} empty/preview unavailable", flush=True)
         except Exception as exc:
             print(f"{channel}: {label} failed: {exc}", flush=True)
-        time.sleep(1.0)
+        time.sleep(0.6)
+    # Walk back through the main feed so recent releases on busy channels are not missed.
+    try:
+        html = http_get(f"https://t.me/s/{channel}")
+        seen_before: set[str] = set()
+        for step in range(MAX_OLDER_PAGES):
+            before = older_before(html)
+            if not before or before in seen_before:
+                break
+            seen_before.add(before)
+            html = http_get(f"https://t.me/s/{channel}?before={before}")
+            if not html or "tgme_widget_message" not in html:
+                break
+            pages.append(html)
+            print(f"{channel}: main older {step + 1} ok ({len(html)} bytes)", flush=True)
+            time.sleep(0.6)
+    except Exception as exc:
+        print(f"{channel}: main older failed: {exc}", flush=True)
     return pages
 
 

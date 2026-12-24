@@ -5,7 +5,7 @@ import json
 from typing import Optional
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QHBoxLayout, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QPushButton, QVBoxLayout, QWidget
 
 from ... import i18n
 from ... import store as local_store
@@ -27,7 +27,8 @@ from ..widgets import (
 )
 
 
-class StorePage(ScrollPage):
+class StorePage(QWidget):
+    """Steam-style store: left category rail + scrolling home hero and rows / results grid."""
     KINDS = [
         ("", "store.all"),
         ("game", "store.game"),
@@ -36,9 +37,10 @@ class StorePage(ScrollPage):
         ("tool", "store.tool"),
     ]
     SORTS = [("newest", "store.sort_newest"), ("popular", "store.sort_popular"), ("rating", "store.sort_rating")]
+    RAIL_W = 210
 
     def __init__(self, ctx: AppContext, parent: Optional[QWidget] = None):
-        super().__init__(parent, margins=(24, 14, 24, 28), spacing=20)
+        super().__init__(parent)
         self.ctx = ctx
         self.kind = ""
         self.sort = "newest"
@@ -49,30 +51,66 @@ class StorePage(ScrollPage):
         self.limit = 24
         self.loading = False
         self._feed_loaded = False
+        self._listing = False
+        self._active_sort_label = "store.sort_newest"
 
-        # Fixed filter bar above the scroll area
-        bar_wrap = QWidget()
-        bar = QHBoxLayout(bar_wrap)
-        bar.setContentsMargins(24, 12, 24, 4)
-        bar.setSpacing(6)
-        self.chips: dict[str, QPushButton] = {}
-        for key, label_key in self.KINDS:
-            b = QPushButton(i18n.t(label_key))
-            b.setObjectName("chip")
-            b.setProperty("active", key == self.kind)
+        root = QHBoxLayout(self)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(0)
+
+        # Steam store left rail: Home / New & Trending / Top Sellers / Top Rated + categories
+        rail = QFrame()
+        rail.setObjectName("storeRail")
+        rail.setAttribute(Qt.WA_StyledBackground, True)
+        rail.setFixedWidth(self.RAIL_W)
+        rl = QVBoxLayout(rail)
+        rl.setContentsMargins(12, 16, 12, 12)
+        rl.setSpacing(2)
+        self.rail_btns: dict[str, QPushButton] = {}
+
+        def add_rail(key: str, text: str) -> QPushButton:
+            b = QPushButton(text)
+            b.setObjectName("libraryCollection")
+            b.setProperty("active", "false")
             b.setCursor(Qt.PointingHandCursor)
+            rl.addWidget(b)
+            self.rail_btns[key] = b
+            return b
+
+        b = add_rail("home", i18n.t("store.home"))
+        b.clicked.connect(lambda _=False: self.go_home())
+        rl.addSpacing(10)
+        for key, label_key in (("newest", "store.sort_newest"), ("popular", "store.sort_popular"), ("rating", "store.sort_rating")):
+            b = add_rail("sort_" + key, i18n.t(label_key))
+            b.clicked.connect(lambda _=False, k=key: self.set_sort(k))
+        rl.addSpacing(10)
+        for key, label_key in self.KINDS:
+            if not key:
+                continue
+            b = add_rail("kind_" + key, i18n.t(label_key))
             b.clicked.connect(lambda _=False, k=key: self.set_kind(k))
-            bar.addWidget(b)
-            self.chips[key] = b
-        bar.addStretch(1)
-        self.home_btn = button(i18n.t("store.home"), ghost=True)
-        self.home_btn.clicked.connect(self.go_home)
-        self.home_btn.hide()
-        bar.addWidget(self.home_btn)
-        self.sort_box = SelectButton([(k, i18n.t(v)) for k, v in self.SORTS], self.sort)
-        self.sort_box.changed.connect(self._sort_changed)
-        bar.addWidget(self.sort_box)
-        self.layout().insertWidget(0, bar_wrap)
+        rl.addStretch(1)
+        root.addWidget(rail)
+
+        self.sp = ScrollPage(margins=(20, 4, 24, 28), spacing=20)
+        self.scroll = self.sp.scroll
+        self.container = self.sp.container
+        self.body = self.sp.body
+        root.addWidget(self.sp, 1)
+        self._sync_rail()
+
+    def _sync_rail(self) -> None:
+        for key, b in self.rail_btns.items():
+            active = False
+            if key == "home":
+                active = not self._listing and not self.query and not self.kind
+            elif key.startswith("sort_"):
+                active = self._listing and self.sort == key[5:] and not self.query and not self.kind
+            elif key.startswith("kind_"):
+                active = self.kind == key[5:]
+            b.setProperty("active", "true" if active else "false")
+            b.style().unpolish(b)
+            b.style().polish(b)
 
     # ------------------------------------------------------------ navigation
 
@@ -88,28 +126,25 @@ class StorePage(ScrollPage):
 
     def set_kind(self, kind: str) -> None:
         self.kind = kind
-        for k, b in self.chips.items():
-            b.setProperty("active", k == kind)
-            b.style().unpolish(b)
-            b.style().polish(b)
+        self._sync_rail()
         if not self.query and not kind:
             self.go_home()
             return
         self.search(self.query, reset=True)
 
+    def set_sort(self, key: str) -> None:
+        self.sort = key or "newest"
+        self._sync_rail()
+        self.search(self.query, reset=True)
+
     def _sort_changed(self, value: str) -> None:
-        self.sort = value or "newest"
-        if self.query or self.kind:
-            self.search(self.query, reset=True)
+        self.set_sort(value)
 
     def go_home(self) -> None:
         self.query = ""
         self.kind = ""
-        self.home_btn.hide()
-        for k, b in self.chips.items():
-            b.setProperty("active", k == "")
-            b.style().unpolish(b)
-            b.style().polish(b)
+        self._listing = False
+        self._sync_rail()
         self.load_feed()
 
     def submit_search(self, query: str) -> None:
@@ -264,7 +299,8 @@ class StorePage(ScrollPage):
         if self.loading:
             return
         self.query = query
-        self.home_btn.show()
+        self._listing = True
+        self._sync_rail()
         self.loading = True
         if reset:
             self.offset = 0
@@ -298,15 +334,22 @@ class StorePage(ScrollPage):
 
         run_async(lambda: api.downloads(q=q, kind=kind, sort=sort, limit=self.limit, offset=start), done, fail)
 
+    def _listing_title(self) -> str:
+        if self.kind:
+            return i18n.t(dict(self.KINDS).get(self.kind, "store.all"))
+        return i18n.t(dict(self.SORTS).get(self.sort, self._active_sort_label))
+
     def _render_results(self, items: list[Card], first_page: bool) -> None:
         if first_page:
+            if not self.query:
+                self.body.addWidget(label(self._listing_title(), "h1", wrap=False))
             self.body.addWidget(label(i18n.t("store.results", n=self.total), "muted", wrap=False))
         if not items and self.offset == 0:
             self.body.addWidget(label(i18n.t("store.empty"), "muted"))
             return
         grid = CardGrid(self.ctx.covers, self.ctx.api.base)
         grid.card_clicked.connect(lambda card: self.ctx.open_detail(card.id))
-        grid.set_cards(items, max(2, (max(400, self.width() - 110)) // 174))
+        grid.set_cards(items, max(2, (max(400, self.width() - self.RAIL_W - 90)) // 174))
         self.body.addWidget(grid)
         if self.offset < self.total:
             more = button(i18n.t("store.more"))

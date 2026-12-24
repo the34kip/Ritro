@@ -13,29 +13,22 @@ class _Signals(QObject):
     error = Signal(str)
 
 
-def _call(cb: Callable[[Any], None], arg: Any) -> None:
-    try:
-        cb(arg)
-    except RuntimeError as exc:
-        # The page that started the work was closed or rebuilt while the
-        # request was still in flight; its Qt objects are already gone.
-        if "already deleted" in str(exc):
-            return
-        traceback.print_exc()
-    except Exception:
-        traceback.print_exc()
-
-
 def run_async(fn: Callable[[], Any], on_done: Callable[[Any], None] | None = None, on_error: Callable[[str], None] | None = None) -> None:
     signals = _Signals()
 
     def _ok(value: Any) -> None:
         if on_done:
-            _call(on_done, value)
+            try:
+                on_done(value)
+            except Exception:
+                traceback.print_exc()
 
     def _err(message: str) -> None:
         if on_error:
-            _call(on_error, message)
+            try:
+                on_error(message)
+            except Exception:
+                traceback.print_exc()
 
     signals.done.connect(_ok)
     signals.error.connect(_err)

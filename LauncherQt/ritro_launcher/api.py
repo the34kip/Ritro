@@ -1,6 +1,7 @@
 """RitroHub REST client (public reads + cookie/Bearer account routes)."""
 from __future__ import annotations
 
+import logging
 from typing import Any, Optional
 from urllib.parse import quote
 
@@ -19,14 +20,30 @@ from .models import (
     parse_total,
 )
 
+log = logging.getLogger(__name__)
+
+OFFLINE_MSG = "به سرور وصل نشدیم؛ اتصال یا آدرس سایت را چک کن."
+GENERIC_MSG = "یه مشکلی پیش اومد؛ دوباره امتحان کن."
+
 
 class ApiError(Exception):
-    """Server answered with an error; str(e) is user-readable."""
+    """Server answered with an error; str(e) is a short user-readable message."""
 
     def __init__(self, message: str, status: int = 0):
         super().__init__(message)
         self.message = message
         self.status = status
+
+
+def friendly_error(exc: BaseException) -> str:
+    """Never show raw tracebacks / HTTPConnectionPool internals to the user."""
+    if isinstance(exc, ApiError):
+        msg = (exc.message or "").strip()
+        low = msg.lower()
+        if msg and "\n" not in msg and "connectionpool" not in low and "winerror" not in low and "traceback" not in low and len(msg) <= 160:
+            return msg
+        return OFFLINE_MSG if exc.status == 0 else GENERIC_MSG
+    return GENERIC_MSG
 
 
 def _error_from(status: int, val: Any, body: str) -> str:
@@ -42,7 +59,7 @@ def _error_from(status: int, val: Any, body: str) -> str:
         if isinstance(m, str) and m.strip():
             return m.strip()
     b = (body or "").strip()
-    if b and len(b) < 180 and not b.startswith("<"):
+    if b and len(b) < 180 and not b.startswith("<") and "\n" not in b:
         return b
     return f"سرور پاسخ نداد ({status})"
 
@@ -100,7 +117,8 @@ class _Http:
                 timeout=timeout,
             )
         except requests.RequestException as exc:
-            raise ApiError(f"اتصال به سرور برقرار نشد: {exc}", 0) from exc
+            log.warning("request failed %s %s: %s", method, path, exc)
+            raise ApiError(OFFLINE_MSG, 0) from exc
         text = resp.text or ""
         try:
             val = resp.json()
@@ -140,7 +158,8 @@ class ApiClient:
         try:
             resp = self.session_post(url, {"email": identifier, "password": password})
         except requests.RequestException as exc:
-            raise ApiError(f"اتصال به سرور برقرار نشد: {exc}", 0) from exc
+            log.warning("login request failed: %s", exc)
+            raise ApiError(OFFLINE_MSG, 0) from exc
         try:
             val = resp.json()
         except ValueError:

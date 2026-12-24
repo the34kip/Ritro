@@ -1,16 +1,18 @@
-"""Steam AppHub game page: hero, play bar, achievements + friends column."""
+"""Steam AppHub game page: hero, play bar, Ritro license, achievements + friends column."""
 from __future__ import annotations
 from typing import Optional
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QPushButton, QVBoxLayout, QWidget
 from ... import achievements, i18n, library as lib_launch, steam_lib
+from ... import license as ritro_license
 from ... import store as local_store
+from ...api import friendly_error
 from ...models import SocialUser
 from ..async_util import run_async
 from ..context import AppContext
-from ..cover_loader import steam_art_urls, steam_hero_urls
+from ..cover_loader import card_cover_urls, steam_art_urls, steam_hero_urls
 from ..steam_chrome import STEAM_CHAT_W
-from ..widgets import ConfirmDialog, HeroBanner, ScrollPage, avatar_pixmap, button, clear_layout, label, panel
+from ..widgets import ConfirmDialog, HeroBanner, ScrollPage, avatar_pixmap, button, chip_label, clear_layout, label, panel
 
 def installed_key(item: dict) -> str:
     p = str(item.get("path") or "").strip()
@@ -53,7 +55,7 @@ class GamePage(ScrollPage):
         clear_layout(self.body); self.ach_box = None; self.friends_box = None
         item = self.item
         if item is None:
-            box = QWidget(); lay = QVBoxLayout(box); lay.setContentsMargins(28, 16, 28, 0); lay.addWidget(label(i18n.t("game.not_found"), "muted")); self.body.addWidget(box); return
+            box = QWidget(); lay = QVBoxLayout(box); lay.setContentsMargins(24, 16, 24, 0); lay.addWidget(label(i18n.t("game.not_found"), "muted")); self.body.addWidget(box); return
         running = self._running() is not None; self._was_running = running
         title = str(item.get("title") or item.get("slug") or "Game"); appid = int(item.get("steam_appid") or 0)
         cover_url = ""
@@ -61,25 +63,31 @@ class GamePage(ScrollPage):
             if str(f.get("slug") or "") == str(item.get("slug") or "") or str(f.get("title") or "") == title:
                 cover_url = str(f.get("cover") or ""); break
         urls: list[str] = []
+        if appid: urls.extend(steam_hero_urls(appid))
         if cover_url: urls.append(self.ctx.api.abs(cover_url))
-        urls.extend(steam_hero_urls(appid)); urls.extend(steam_art_urls(appid))
+        urls.extend(steam_art_urls(appid))
         meta_bits = [b for b in [str(item.get("version") or ""), _source_label(str(item.get("source") or ""))] if b and b != "—"]
         banner = HeroBanner(self.ctx.covers, height=300)
         banner.set_content(str(item.get("kind_label") or item.get("kind") or ""), title, " · ".join(meta_bits), "", [], f"gamehero:{appid}:{item.get('slug') or title}", urls, (appid, title) if appid else None)
         self.body.addWidget(banner)
         play_bar = QFrame(); play_bar.setObjectName("apphubPlayBar"); play_bar.setAttribute(Qt.WA_StyledBackground, True)
-        pb = QHBoxLayout(play_bar); pb.setContentsMargins(28, 12, 28, 12); pb.setSpacing(16)
+        pb = QHBoxLayout(play_bar); pb.setContentsMargins(24, 12, 24, 12); pb.setSpacing(12)
         self.play_btn = QPushButton(i18n.t("game.stop") if running else i18n.t("game.play")); self.play_btn.setObjectName("playButton"); self.play_btn.setCursor(Qt.PointingHandCursor); self.play_btn.setMinimumWidth(200); self.play_btn.setFixedHeight(52); self.play_btn.clicked.connect(self._toggle_play); pb.addWidget(self.play_btn)
         info = QVBoxLayout(); info.setSpacing(1); info.addWidget(label(i18n.t("game.playtime") + ": " + self._playtime_text(), "muted", wrap=False)); info.addWidget(label(" · ".join(meta_bits) or _source_label(str(item.get("source") or "")), "faint", wrap=False)); pb.addLayout(info); pb.addStretch(1)
+        licensed = ritro_license.has_license(item)
+        if licensed:
+            pb.addWidget(chip_label(i18n.t("library.licensed"), badge=True))
+        else:
+            lic_btn = button(i18n.t("license.activate")); lic_btn.clicked.connect(self._activate_license); pb.addWidget(lic_btn)
         fb = button(i18n.t("library.open_folder")); fb.clicked.connect(lambda: lib_launch.open_path(str(item.get("path") or ""))); pb.addWidget(fb)
         rb = button(i18n.t("library.remove")); rb.clicked.connect(self._confirm_remove); pb.addWidget(rb)
         self.body.addWidget(play_bar)
-        cols_wrap = QWidget(); cl = QHBoxLayout(cols_wrap); cl.setContentsMargins(28, 8, 28, 0); cl.setSpacing(20)
+        cols_wrap = QWidget(); cl = QHBoxLayout(cols_wrap); cl.setContentsMargins(24, 8, 24, 0); cl.setSpacing(20)
         left = QWidget(); lb = QVBoxLayout(left); lb.setContentsMargins(0, 0, 0, 0); lb.setSpacing(10)
         lb.addWidget(label(i18n.t("game.achievements"), "h2", wrap=False))
         self.ach_box = QVBoxLayout(); self.ach_box.setContentsMargins(0, 0, 0, 0); self.ach_box.setSpacing(0); lb.addLayout(self.ach_box)
         details = panel(); dl = QVBoxLayout(details); dl.setContentsMargins(16, 12, 16, 12); dl.setSpacing(6); dl.addWidget(label(i18n.t("detail.stats"), "h2", wrap=False))
-        for k, v in ((i18n.t("game.playtime"), self._playtime_text()), (i18n.t("game.version"), str(item.get("version") or "—")), (i18n.t("game.source"), _source_label(str(item.get("source") or ""))), (i18n.t("game.appid"), str(appid) if appid > 0 else "—")):
+        for k, v in ((i18n.t("game.playtime"), self._playtime_text()), (i18n.t("game.version"), str(item.get("version") or "—")), (i18n.t("game.source"), _source_label(str(item.get("source") or ""))), (i18n.t("game.appid"), str(appid) if appid > 0 else "—"), (i18n.t("license.title"), i18n.t("library.licensed") if licensed else i18n.t("library.unlicensed"))): 
             row = QHBoxLayout(); row.addWidget(label(k, "muted", wrap=False)); row.addStretch(1); row.addWidget(label(v, "title", wrap=False)); rw = QWidget(); rw.setLayout(row); dl.addWidget(rw)
         lb.addWidget(details); lb.addStretch(1); cl.addWidget(left, 2)
         right = QWidget(); right.setMaximumWidth(STEAM_CHAT_W + 36); rb_ = QVBoxLayout(right); rb_.setContentsMargins(0, 0, 0, 0); rb_.setSpacing(10)
@@ -143,6 +151,19 @@ class GamePage(ScrollPage):
             if self.key != key: return
             self.friends_loaded = True; self._render_friends()
         run_async(work, done, fail)
+    def _activate_license(self) -> None:
+        item = self.item
+        if item is None: return
+        if not self.ctx.logged_in:
+            self.ctx.toast(i18n.t("license.login_first")); self.ctx.navigate("account"); return
+        api = self.ctx.api; account = self.ctx.cfg.username or ""
+        def work():
+            return ritro_license.activate(api, item, account)
+        def done(_lic) -> None:
+            self.ctx.toast(i18n.t("license.activated")); self._render()
+        def fail(err) -> None:
+            self.ctx.toast(i18n.t("license.failed", err=friendly_error(err) if isinstance(err, BaseException) else str(err)))
+        run_async(work, done, fail)
     def _toggle_play(self) -> None:
         item = self.item
         if item is None: return
@@ -184,7 +205,7 @@ class GamePage(ScrollPage):
             if rows:
                 api.sync_achievements(achievements.to_json(rows)); return achievements.summary_line(rows, uploaded=True)
             return achievements.summary_line(rows, uploaded=False)
-        run_async(work, lambda msg: self.ctx.toast(str(msg)), lambda e: self.ctx.toast(i18n.t("common.error", err=e)))
+        run_async(work, lambda msg: self.ctx.toast(str(msg)), lambda e: self.ctx.toast(friendly_error(e) if isinstance(e, BaseException) else str(e)))
     def on_running_tick(self) -> None:
         if not self.isVisible() or self.item is None: return
         if (self._running() is not None) != self._was_running: self._render()

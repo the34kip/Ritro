@@ -15,7 +15,7 @@ PAGES = [
     ("02-store-game-deadlock.png", "https://store.steampowered.com/app/1422450/Deadlock/"),
     ("03-store-search.png", "https://store.steampowered.com/search/?filter=popularnew"),
     ("04-community-home.png", "https://steamcommunity.com/"),
-    ("05-community-profile.png", "https://steamcommunity.com/profiles/76561197960287930"),
+    ("05-community-profile.png", "https://steamcommunity.com/profiles/76561199435386370"),
     ("06-community-deadlock.png", "https://steamcommunity.com/app/1422450/"),
 ]
 

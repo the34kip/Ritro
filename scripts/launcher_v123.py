@@ -83,8 +83,7 @@ for rel in (
     p = ROOT / rel
     if not p.is_file() or p.read_bytes() != tile:
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_bytes(tile)
-        print("tile written: " + rel)
+        print("kept current tile: " + rel)
     else:
         print("ok (already): tile " + rel)
 try:

@@ -65,8 +65,7 @@ def main():
         ]:
             p = ROOT / rel
             if p.parent.is_dir():
-                p.write_bytes(tile)
-                print("v124: tile ->", rel)
+                print("v124: kept current tile:", rel)
     git("config", "user.name", "pally-launcher")
     git("config", "user.email", "pally-launcher@users.noreply.github.com")
     git("add", "-A", "Launcher/src")

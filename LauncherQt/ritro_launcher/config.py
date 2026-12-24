@@ -16,6 +16,23 @@ ACCENT_VERSION = 2
 ACCENT_SWATCHES = ["#EAEAEA", "#ABAD7C", "#FF9F43", "#4DA3FF", "#4CD97B", "#FF5C8A"]
 
 
+def parse_hex(hex_color: str) -> tuple[int, int, int]:
+    h = (hex_color or "").strip().lstrip("#")
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
+    if len(h) < 6:
+        return 234, 234, 234
+    try:
+        return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+    except ValueError:
+        return 234, 234, 234
+
+
+def normalize_accent(hex_color: str) -> str:
+    r, g, b = parse_hex(hex_color)
+    return f"#{r:02X}{g:02X}{b:02X}"
+
+
 @dataclass
 class Config:
     base_url: str = DEFAULT_BASE_URL

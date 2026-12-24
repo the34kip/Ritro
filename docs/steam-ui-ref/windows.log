@@ -1,0 +1,48 @@
+=== before-launch 2026-12-24T17:29:32.4497670+00:00 ===
+WindowsTerminal | pid=9384 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: none
+proc steamwebhelper: none
+proc steamservice: none
+proc steamerrorreporter: none
+=== 01-t8s 2026-12-24T17:29:40.5076006+00:00 ===
+Steam | pid=5696 | title=Steam
+WindowsTerminal | pid=9384 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: 5696
+proc steamwebhelper: none
+proc steamservice: none
+proc steamerrorreporter: none
+=== 02-t18s 2026-12-24T17:29:50.6347664+00:00 ===
+Steam | pid=5696 | title=Steam
+WindowsTerminal | pid=9384 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: 5696
+proc steamwebhelper: none
+proc steamservice: none
+proc steamerrorreporter: none
+=== 03-t30s 2026-12-24T17:30:02.7441066+00:00 ===
+Steam | pid=5696 | title=Steam
+WindowsTerminal | pid=9384 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: 5696
+proc steamwebhelper: none
+proc steamservice: none
+proc steamerrorreporter: none
+=== 04-t45s 2026-12-24T17:30:17.8498030+00:00 ===
+Steam | pid=5696 | title=Steam
+WindowsTerminal | pid=9384 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: 5696
+proc steamwebhelper: none
+proc steamservice: none
+proc steamerrorreporter: none
+=== 05-t60s 2026-12-24T17:30:32.9426599+00:00 ===
+Steam | pid=5696 | title=Steam
+WindowsTerminal | pid=9384 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: 5696
+proc steamwebhelper: none
+proc steamservice: none
+proc steamerrorreporter: none
+=== final 2026-12-24T17:30:38.1295221+00:00 ===
+steam | pid=1388 | title=Steam
+WindowsTerminal | pid=9384 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: 1388
+proc steamwebhelper: none
+proc steamservice: none
+proc steamerrorreporter: none

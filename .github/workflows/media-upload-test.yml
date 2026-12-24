@@ -1,0 +1,35 @@
+name: media-upload-test
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "ops/media_upload.py"
+      - "ops/patch_media_art.py"
+      - ".github/workflows/media-upload-test.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  media-upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the crawler patches apply to the real crawler file
+        run: |
+          set -euo pipefail
+          python3 ops/patch_weekly_games.py
+          python3 ops/patch_media_art.py
+          python3 -m py_compile ops/weekly_crawler.py ops/media_upload.py ops/patch_media_art.py
+          grep -q "PATCH-MEDIA-ART" ops/weekly_crawler.py
+          sha256sum ops/media_upload.py ops/patch_media_art.py ops/weekly_crawler.py .github/workflows/media-upload-test.yml
+      - name: Upload test image and verify returned URL
+        env:
+          MEDIA_TOKEN: ${{ secrets.MEDIA_TOKEN }}
+          MEDIA_BASE_URL: ${{ secrets.MEDIA_BASE_URL }}
+        run: |
+          set -euo pipefail
+          export MEDIA_BASE_URL="${MEDIA_BASE_URL:-https://media.cypressgames.ir}"
+          python3 ops/media_upload.py --test

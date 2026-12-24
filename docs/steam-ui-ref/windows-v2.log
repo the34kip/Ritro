@@ -1,0 +1,18 @@
+2026-12-24T18:02:46.4430506+00:00 QR loop start (wait 8 min, push 5 min)
+2026-12-24T18:02:47.9258365+00:00 telegram QR sent ok
+2026-12-24T18:02:47.9273869+00:00 QR rotation caught #1
+2026-12-24T18:03:04.1067422+00:00 telegram QR sent ok
+2026-12-24T18:03:04.1080835+00:00 QR rotation caught #2
+=== after-wait loggedIn=False 2026-12-24T18:10:47.9291227+00:00 ===
+steamwebhelper | pid=9036 | title=Sign in to Steam
+WindowsTerminal | pid=1300 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: 5524
+proc steamwebhelper: 6836,7368,8464,9036,10000
+proc steamservice: 8672
+2026-12-24T18:10:48.0422622+00:00 LOGIN_TIMEOUT
+=== final 2026-12-24T18:10:51.1309242+00:00 ===
+steamwebhelper | pid=9036 | title=Sign in to Steam
+WindowsTerminal | pid=1300 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: 5524
+proc steamwebhelper: 6836,7368,8464,9036,10000
+proc steamservice: 8672

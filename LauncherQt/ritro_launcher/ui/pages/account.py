@@ -1,15 +1,16 @@
-"""Account page: sign in (password / API token), profile, achievements, GitHub saves."""
+"""Account page: sign in, profile, achievements sync, GitHub saves, cosmetics."""
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Optional
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QFileDialog,
+    QGridLayout,
     QHBoxLayout,
     QLineEdit,
-    QScrollArea,
     QVBoxLayout,
     QWidget,
 )
@@ -19,28 +20,24 @@ from ... import store as local_store
 from ...models import UserInfo
 from ..async_util import run_async
 from ..context import AppContext
-from ..widgets import button, hline, label
+from .. import theme
+from ..widgets import (
+    ScrollPage,
+    avatar_pixmap,
+    button,
+    chip_label,
+    clear_layout,
+    label,
+    panel,
+)
 
 
-class AccountPage(QWidget):
+class AccountPage(ScrollPage):
     def __init__(self, ctx: AppContext, parent: Optional[QWidget] = None):
-        super().__init__(parent)
+        super().__init__(parent, margins=(28, 20, 28, 28), spacing=16)
         self.ctx = ctx
         self.cosmetics: list[dict] = []
-        root = QVBoxLayout(self)
-        root.setContentsMargins(16, 8, 16, 16)
-        root.setSpacing(10)
-        self.scroll = QScrollArea()
-        self.scroll.setWidgetResizable(True)
-        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.container = QWidget()
-        self.body = QVBoxLayout(self.container)
-        self.body.setContentsMargins(0, 0, 0, 0)
-        self.body.setSpacing(10)
-        self.body.setAlignment(Qt.AlignTop)
-        self.scroll.setWidget(self.container)
-        root.addWidget(self.scroll, 1)
-        self._render()
+        self._cosmetics_loaded = False
 
     def refresh(self) -> None:
         if self.ctx.logged_in and self.ctx.user is None:
@@ -48,17 +45,11 @@ class AccountPage(QWidget):
         else:
             self._render()
 
-    def _clear(self) -> None:
-        while self.body.count():
-            item = self.body.takeAt(0)
-            w = item.widget()
-            if w is not None:
-                w.setParent(None)
-                w.deleteLater()
+    # ------------------------------------------------------------ render
 
     def _render(self) -> None:
-        self._clear()
-        self.body.addWidget(label(i18n.t("account.title"), "h1"))
+        self.clear_body()
+        self.body.addWidget(label(i18n.t("account.title"), "h1", wrap=False))
         if self.ctx.logged_in and self.ctx.user is not None:
             self._render_profile(self.ctx.user)
         elif self.ctx.logged_in:
@@ -67,112 +58,188 @@ class AccountPage(QWidget):
         else:
             self._render_login()
 
-    def _render_login(self) -> None:
-        self.body.addWidget(label(i18n.t("account.login_password"), "h2"))
+    def _center(self, card: QWidget, max_w: int = 460) -> None:
+        card.setMaximumWidth(max_w)
         row = QHBoxLayout()
-        self.id_input = QLineEdit()
-        self.id_input.setPlaceholderText(i18n.t("account.identifier"))
-        row.addWidget(self.id_input, 2)
-        self.pw_input = QLineEdit()
-        self.pw_input.setPlaceholderText(i18n.t("account.password"))
-        self.pw_input.setEchoMode(QLineEdit.Password)
-        row.addWidget(self.pw_input, 2)
-        login_btn = button(i18n.t("account.login"), primary=True)
-        login_btn.clicked.connect(self._login_password)
-        row.addWidget(login_btn)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.addStretch(1)
+        row.addWidget(card, 1)
+        row.addStretch(1)
         wrap = QWidget()
         wrap.setLayout(row)
         self.body.addWidget(wrap)
-        self.body.addWidget(hline())
-        self.body.addWidget(label(i18n.t("account.login_token"), "h2"))
-        row2 = QHBoxLayout()
+
+    def _render_login(self) -> None:
+        card = panel()
+        lay = QVBoxLayout(card)
+        lay.setContentsMargins(26, 24, 26, 24)
+        lay.setSpacing(10)
+        lay.addWidget(label(i18n.t("account.login_password"), "h2", wrap=False))
+        lay.addWidget(label(i18n.t("account.login_hint"), "muted"))
+
+        lay.addWidget(label(i18n.t("account.identifier"), "muted", wrap=False))
+        self.id_input = QLineEdit()
+        self.id_input.setPlaceholderText(i18n.t("account.identifier"))
+        lay.addWidget(self.id_input)
+        lay.addWidget(label(i18n.t("account.password"), "muted", wrap=False))
+        self.pw_input = QLineEdit()
+        self.pw_input.setPlaceholderText(i18n.t("account.password"))
+        self.pw_input.setEchoMode(QLineEdit.Password)
+        self.pw_input.returnPressed.connect(self._login_password)
+        lay.addWidget(self.pw_input)
+        login_btn = button(i18n.t("account.login"), primary=True)
+        login_btn.clicked.connect(self._login_password)
+        lay.addWidget(login_btn)
+
+        lay.addSpacing(8)
+        lay.addWidget(label(i18n.t("account.or_token"), "muted", wrap=False))
         self.token_input = QLineEdit()
         self.token_input.setPlaceholderText(i18n.t("account.token"))
-        row2.addWidget(self.token_input, 1)
-        tbtn = button(i18n.t("account.login"))
+        self.token_input.returnPressed.connect(self._login_token)
+        lay.addWidget(self.token_input)
+        tbtn = button(i18n.t("account.login_token"))
         tbtn.clicked.connect(self._login_token)
-        row2.addWidget(tbtn)
-        wrap2 = QWidget()
-        wrap2.setLayout(row2)
-        self.body.addWidget(wrap2)
+        lay.addWidget(tbtn)
+        self._center(card)
 
     def _render_profile(self, u: UserInfo) -> None:
-        bits = [u.name]
+        pal = theme.palette(self.ctx.cfg.accent)
+        # Header panel
+        head = panel()
+        hlay = QHBoxLayout(head)
+        hlay.setContentsMargins(20, 18, 20, 18)
+        hlay.setSpacing(16)
+        av = label("", wrap=False)
+        av.setPixmap(avatar_pixmap(u.name, 64, pal["accent"], pal["accent_ink"]))
+        av.setFixedSize(64, 64)
+        hlay.addWidget(av)
+
+        col = QVBoxLayout()
+        col.setSpacing(4)
+        col.addWidget(label(u.name, "h2", wrap=False))
+        bits = []
         if u.username:
             bits.append("@" + u.username)
         if u.email:
             bits.append(u.email)
-        self.body.addWidget(label(" · ".join(bits), "h2"))
-        meta = [i18n.t("account.level", n=u.level)]
+        if bits:
+            col.addWidget(label(" · ".join(bits), "muted", wrap=False))
+        chips = QHBoxLayout()
+        chips.setSpacing(6)
+        chips.addWidget(chip_label(i18n.t("account.level", n=u.level)))
         if u.is_pro:
-            meta.append("PRO")
+            chips.addWidget(chip_label("PRO", badge=True))
         if u.role:
-            meta.append(u.role)
+            chips.addWidget(chip_label(u.role))
         if u.public_id:
-            meta.append(i18n.t("account.friend_code", code=u.public_id))
-        self.body.addWidget(label(" · ".join(meta), "muted"))
-        row = QHBoxLayout()
+            code = chip_label(i18n.t("account.friend_code", code=u.public_id))
+            code.setTextInteractionFlags(Qt.TextSelectableByMouse)
+            chips.addWidget(code)
+        chips.addStretch(1)
+        col.addLayout(chips)
+        hlay.addLayout(col, 1)
+
+        btns = QVBoxLayout()
+        btns.setSpacing(8)
+        ach = button(i18n.t("account.sync_achievements"), icon="check")
+        ach.clicked.connect(self._sync_achievements)
+        btns.addWidget(ach)
         out = button(i18n.t("account.logout"), danger=True)
         out.clicked.connect(self._logout)
-        row.addWidget(out)
-        ach = button(i18n.t("account.sync_achievements"))
-        ach.clicked.connect(self._sync_achievements)
-        row.addWidget(ach)
-        row.addStretch(1)
-        w = QWidget()
-        w.setLayout(row)
-        self.body.addWidget(w)
-        self.body.addWidget(hline())
+        btns.addWidget(out)
+        hlay.addLayout(btns)
+        self.body.addWidget(head)
 
-        self.body.addWidget(label(i18n.t("account.sync_saves") + " / " + i18n.t("account.restore_saves"), "h2"))
-        grid = QHBoxLayout()
-        col1 = QVBoxLayout()
+        # Saves
+        saves = panel()
+        slay = QVBoxLayout(saves)
+        slay.setContentsMargins(20, 16, 20, 18)
+        slay.setSpacing(12)
+        slay.addWidget(label(i18n.t("account.saves_title"), "h2", wrap=False))
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(12)
+        grid.setVerticalSpacing(8)
         self.saves_repo = QLineEdit(self.ctx.cfg.saves_repo_default or "")
         self.saves_repo.setPlaceholderText(i18n.t("account.saves_repo"))
-        col1.addWidget(self.saves_repo)
         self.saves_path = QLineEdit("saves")
         self.saves_path.setPlaceholderText(i18n.t("account.saves_path"))
-        col1.addWidget(self.saves_path)
         self.saves_dir = QLineEdit()
         self.saves_dir.setPlaceholderText(i18n.t("account.saves_dir"))
-        col1.addWidget(self.saves_dir)
-        pick = button(i18n.t("settings.browse"))
-        pick.clicked.connect(self._pick_saves_dir)
-        col1.addWidget(pick)
-        grid.addLayout(col1, 1)
-        col2 = QVBoxLayout()
         self.saves_token = QLineEdit(self.ctx.cfg.github_saves_token or "")
         self.saves_token.setPlaceholderText(i18n.t("account.saves_token"))
         self.saves_token.setEchoMode(QLineEdit.Password)
-        col2.addWidget(self.saves_token)
+
+        fields = [
+            (i18n.t("account.saves_repo"), self.saves_repo),
+            (i18n.t("account.saves_path"), self.saves_path),
+            (i18n.t("account.saves_dir"), self.saves_dir),
+            (i18n.t("account.saves_token"), self.saves_token),
+        ]
+        for r, (lbl, widget) in enumerate(fields):
+            grid.addWidget(label(lbl, "muted", wrap=False), r, 0)
+            grid.addWidget(widget, r, 1)
+        pick = button(i18n.t("settings.browse"))
+        pick.clicked.connect(self._pick_saves_dir)
+        grid.addWidget(pick, 2, 2)
+        grid.setColumnStretch(1, 1)
+        grid_wrap = QWidget()
+        grid_wrap.setLayout(grid)
+        slay.addWidget(grid_wrap)
+
+        row = QHBoxLayout()
+        row.setSpacing(8)
         b1 = button(i18n.t("account.sync_saves"), primary=True)
         b1.clicked.connect(self._saves_upload)
-        col2.addWidget(b1)
+        row.addWidget(b1)
         b2 = button(i18n.t("account.restore_saves"))
         b2.clicked.connect(self._saves_restore)
-        col2.addWidget(b2)
-        grid.addLayout(col2, 1)
-        gw = QWidget()
-        gw.setLayout(grid)
-        self.body.addWidget(gw)
-        self.body.addWidget(hline())
+        row.addWidget(b2)
+        row.addStretch(1)
+        rw = QWidget()
+        rw.setLayout(row)
+        slay.addWidget(rw)
+        self.body.addWidget(saves)
 
-        self.body.addWidget(label(i18n.t("account.profile_cosmetics"), "h2"))
+        # Cosmetics
+        cos = panel()
+        clay = QVBoxLayout(cos)
+        clay.setContentsMargins(20, 16, 20, 18)
+        clay.setSpacing(10)
+        clay.addWidget(label(i18n.t("account.profile_cosmetics"), "h2", wrap=False))
         if self.cosmetics:
             for it in self.cosmetics:
-                self.body.addWidget(label(f"• {it.get('item_name') or it.get('item_key')} ({it.get('rarity') or ''})"))
+                name = it.get("item_name") or it.get("item_key") or ""
+                rarity = it.get("rarity") or ""
+                line = QHBoxLayout()
+                line.setSpacing(8)
+                line.addWidget(label(str(name), "title", wrap=False))
+                if rarity:
+                    line.addWidget(chip_label(str(rarity)))
+                line.addStretch(1)
+                lw = QWidget()
+                lw.setLayout(line)
+                clay.addWidget(lw)
         else:
-            self.body.addWidget(label(i18n.t("account.no_cosmetics"), "muted"))
-            self._fetch_cosmetics()
+            clay.addWidget(label(i18n.t("account.no_cosmetics"), "muted"))
+            if not self._cosmetics_loaded:
+                self._fetch_cosmetics()
+        self.body.addWidget(cos)
+
+    # ------------------------------------------------------------ data
 
     def _fetch_cosmetics(self) -> None:
         api = self.ctx.api
 
         def done(items) -> None:
             self.cosmetics = items
-            self._render()
+            self._cosmetics_loaded = True
+            if self.isVisible():
+                self._render()
 
-        run_async(lambda: api.shop_inventory(), done, lambda e: None)
+        def fail(_err: str) -> None:
+            self._cosmetics_loaded = True
+
+        run_async(lambda: api.shop_inventory(), done, fail)
 
     def _fetch_me(self) -> None:
         api = self.ctx.api
@@ -185,10 +252,20 @@ class AccountPage(QWidget):
                 self.ctx.user = None
             else:
                 self.ctx.user = user
-                local_store.cache_write("user.json", __import__("json").dumps({"id": user.id, "username": user.username, "display_name": user.display_name, "email": user.email, "level": user.level, "is_pro": user.is_pro, "public_id": user.public_id}))
+                local_store.cache_write(
+                    "user.json",
+                    json.dumps(
+                        {
+                            "id": user.id, "username": user.username, "display_name": user.display_name,
+                            "email": user.email, "level": user.level, "is_pro": user.is_pro, "public_id": user.public_id,
+                        }
+                    ),
+                )
             self._render()
 
         run_async(lambda: api.me(), done, lambda e: self._render())
+
+    # ------------------------------------------------------------ auth
 
     def _login_password(self) -> None:
         ident = self.id_input.text().strip()
@@ -211,6 +288,7 @@ class AccountPage(QWidget):
             self.ctx.save()
             self.ctx.user = user
             self.ctx.toast(i18n.t("account.logged_in", name=user.name))
+            self.ctx.notify_auth_change()
             self._render()
 
         def fail(err: str) -> None:
@@ -228,12 +306,13 @@ class AccountPage(QWidget):
 
         def done(user: Optional[UserInfo]) -> None:
             if user is None:
-                self.ctx.toast(i18n.t("account.login_failed", err="توکن معتبر نیست"))
+                self.ctx.toast(i18n.t("account.login_failed", err="—"))
                 self.ctx.cfg.token = ""
                 self.ctx.save()
                 return
             self.ctx.user = user
             self.ctx.toast(i18n.t("account.logged_in", name=user.name))
+            self.ctx.notify_auth_change()
             self._render()
 
         run_async(lambda: self.ctx.api.me(), done, lambda e: self.ctx.toast(i18n.t("account.login_failed", err=e)))
@@ -245,7 +324,11 @@ class AccountPage(QWidget):
         self.ctx.save()
         self.ctx.user = None
         self.cosmetics = []
+        self._cosmetics_loaded = False
+        self.ctx.notify_auth_change()
         self._render()
+
+    # ------------------------------------------------------------ achievements / saves
 
     def _sync_achievements(self) -> None:
         installed = [str(x.get("path") or "") for x in local_store.load_installed()]

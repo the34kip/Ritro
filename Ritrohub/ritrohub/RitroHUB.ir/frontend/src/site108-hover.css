@@ -1,0 +1,137 @@
+/* Release 108 hover audit fixes (see ritro-design-system-r1.css contract). */
+/* -------------------------------------------------------------------------
+   Hover audit fixes (release 108, owner 20:48)
+   - one transform per hovered card: the card itself; inner art never scales,
+     chips or changes filter (double-hover / image-zoom removed)
+   - RTL rows tilt the other way so the card leans with the reading direction
+   - touch devices never keep a stuck hover transform or overlay
+   - tracks keep room for the 1.045 growth so scaling never toggles a scrollbar
+     (the RTL flicker)
+   ------------------------------------------------------------------------- */
+@media (hover: hover) and (pointer: fine) {
+  .site-shell .store-kind-tile[class]:hover .store-kind-art > img,
+  .site-shell .swt[class]:hover .swt-media > img,
+  .site-shell .sfeat-card[class]:hover .sfeat-media > img,
+  .site-shell .scat-tile[class]:hover .scat-media > img,
+  .site-shell .collection-card[class]:hover .collection-card-art img,
+  .site-shell .ptile[class]:hover .ptile-media img,
+  .site-shell .lrow[class]:hover .lrow-cover img,
+  .site-shell .scard[class]:hover .scard-media img,
+  .site-shell .scard[class]:hover img,
+  .site-shell .gd-cover-card[class]:hover img {
+    transform: none !important;
+    scale: none !important;
+    transition: none !important;
+  }
+  /* keep each cover's resting filter: no hover brighten/dim on art */
+  .site-shell .swt[class]:hover .swt-media > img,
+  .site-shell .sfeat-card[class]:hover .sfeat-media > img { filter: none !important; }
+  .site-shell .scat-tile[class]:hover .scat-media > img { filter: brightness(.55) saturate(.9) !important; }
+  .site-shell .store-kind-tile[class]:hover .store-kind-art > img { filter: saturate(.88) brightness(.76) !important; }
+  .site-shell .store-kind-tile[class]:hover { border-color: transparent !important; }
+  .site-shell .sfeat-card[class]:hover .sfeat-cta { background: var(--accent); }
+
+  /* collage planes keep their resting layout exactly: no zoom, no brighten */
+  .site-shell .scat-tile[class]:hover .collage-plane,
+  .site-shell .store-kind-tile[class]:hover .collage-plane,
+  .site-shell .collection-card[class]:hover .collage-plane {
+    transform: translate(-50%, -50%) rotate(-24deg) !important;
+    filter: none !important;
+  }
+
+  /* RTL: tilt the other way so the card leans into the row */
+  [dir="rtl"] .site-shell article.scard[class]:hover,
+  [dir="rtl"] .site-shell article.ptile[class]:hover,
+  [dir="rtl"] .site-shell article.lrow[class]:hover,
+  [dir="rtl"] .site-shell .gd-cover-card[class]:hover,
+  [dir="rtl"] .site-shell .swt[class]:hover,
+  [dir="rtl"] .site-shell .store-kind-tile[class]:hover,
+  [dir="rtl"] .site-shell .sfeat-card[class]:hover,
+  [dir="rtl"] .site-shell .scat-tile[class]:hover,
+  [dir="rtl"] .site-shell .collection-card[class]:hover {
+    transform: translate3d(0, 0, 0) scale(1.045) rotate(-1.2deg);
+  }
+
+  /* room for the grown card: the track never gains/loses a scrollbar on hover */
+  .site-shell .srow-track,
+  .site-shell .tile-track,
+  .site-shell .related-track,
+  .site-shell .scat-track {
+    padding-block: 10px;
+    margin-block: -10px;
+    padding-inline: 6px;
+    margin-inline: -6px;
+    overflow-anchor: none;
+    scrollbar-gutter: stable;
+  }
+  .site-shell .swgrid-grid,
+  .site-shell .sbigrow-grid {
+    padding: 6px;
+    margin: -6px;
+  }
+}
+
+/* touch: never leave a card scaled/tilted or an overlay open after a tap */
+@media (hover: none), (pointer: coarse) {
+  .site-shell article.scard[class],
+  .site-shell article.ptile[class],
+  .site-shell article.lrow[class],
+  .site-shell .gd-cover-card[class],
+  .site-shell .swt[class],
+  .site-shell .store-kind-tile[class],
+  .site-shell .sfeat-card[class],
+  .site-shell .scat-tile[class],
+  .site-shell .collection-card[class],
+  .site-shell article.scard[class]:hover,
+  .site-shell article.ptile[class]:hover,
+  .site-shell article.lrow[class]:hover,
+  .site-shell .gd-cover-card[class]:hover,
+  .site-shell .swt[class]:hover,
+  .site-shell .store-kind-tile[class]:hover,
+  .site-shell .sfeat-card[class]:hover,
+  .site-shell .scat-tile[class]:hover,
+  .site-shell .collection-card[class]:hover {
+    transform: none !important;
+    will-change: auto;
+  }
+  .site-shell .sfeat-card[class]:hover .sfeat-panel { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+  .site-shell .sfeat-card[class]:hover .sfeat-base { opacity: 1 !important; }
+  .site-shell .sfeat-card[class]:hover .sfeat-media > img,
+  .site-shell .swt[class]:hover .swt-media > img,
+  .site-shell .scat-tile[class]:hover .scat-media > img,
+  .site-shell .store-kind-tile[class]:hover .store-kind-art > img { transform: none !important; }
+  .site-shell .swt[class]:hover .swt-media > img,
+  .site-shell .sfeat-card[class]:hover .sfeat-media > img { filter: none !important; }
+  .site-shell .scat-tile[class]:hover .scat-media > img { filter: brightness(.55) saturate(.9) !important; }
+  .site-shell .store-kind-tile[class]:hover .store-kind-art > img { filter: saturate(.88) brightness(.76) !important; }
+  .site-shell .store-kind-tile[class]:hover { border-color: transparent !important; }
+  .site-shell .sfeat-card[class]:hover .sfeat-cta { background: var(--accent); }
+  .site-shell .lrow[class]:hover { background: var(--surface-2); }
+  .site-shell .btn:hover { opacity: 1; }
+  .site-shell .btn.secondary:hover { background: var(--surface-2); color: var(--accent); opacity: 1; }
+  .site-shell .chip:hover,
+  .site-shell .tab:hover,
+  .site-shell .gallery-tab:hover { color: inherit; background: var(--surface-2); }
+  .site-shell .dock-tile:hover { background: var(--surface-2); color: var(--text); }
+  .site-shell .dock-tile.is-active:hover { background: var(--accent); color: var(--accent-ink); }
+  .site-shell .header-account:hover,
+  .site-shell .to-top:hover,
+  .site-shell .ft-install:hover,
+  .site-shell .dock-more-row:hover { background: var(--surface-2); color: var(--text); }
+  .site-shell .ptile:hover .ptile-title,
+  .site-shell .lrow-title:hover,
+  .site-shell .section-head .more:hover,
+  .site-shell .ft-group a:hover,
+  .site-shell .ft-social a:hover,
+  .site-shell .sources-list a:hover,
+  .site-shell .powered-by:hover,
+  .site-shell .footer-support:hover,
+  .site-shell .link-btn:hover,
+  .site-shell .text-action:hover,
+  .site-shell .detail-link:hover,
+  .site-shell .section-links a:hover,
+  .site-shell .side-link:hover { color: inherit; }
+  .site-shell .lrow-act:hover { color: var(--w-72); background: var(--surface-3); }
+  .site-shell .table-wrap tbody tr:hover,
+  .site-shell .table-wrap table:not(.cap-table) tr:hover { background: transparent; }
+}

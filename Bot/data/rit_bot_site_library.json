@@ -1,9 +1,2936 @@
 {
  "version": 3,
- "updated_at": 1798131193,
+ "updated_at": 1798138340,
  "generator": "Bot/scripts/export_site_library.py",
- "count": 207,
+ "count": 309,
  "items": [
+  {
+   "id": 490,
+   "slug": "فارسی-ساز-aplaguetale-requiem",
+   "title": "فارسی‌ساز APLAGUETALE REQUIEM",
+   "kind": "localization",
+   "game": "APLAGUETALE REQUIEM",
+   "summary": "فارسی ساز 🇮🇷✔️ APLAGUETALE REQUIEM PC سازنده:فارسی ساز دانلود ورژن قبلی برای سایت پارسی گیم بود. DAWANLOD password:@bazi_pars ✔️ کانال فارسی ساز رایگان 🔗https://t.me/bazi_pars 💙 گروه فارسی ساز رایگان ➡️https://t.me/bazi_parsgoro 💙",
+   "tags": [
+    "فارسی ساز",
+    "APLAGUETALE REQUIEM"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-APLAGUETALE-REQUIEM/Localization/490",
+   "link": "https://t.me/bazi_pars/377",
+   "post_url": "https://t.me/bazi_pars/377",
+   "tme_links": [
+    "https://t.me/bazi_pars/377"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138312
+  },
+  {
+   "id": 489,
+   "slug": "فارسی-ساز-aliens-fireteam-elite",
+   "title": "فارسی‌ساز Aliens Fireteam Elite",
+   "kind": "localization",
+   "game": "Aliens Fireteam Elite",
+   "summary": "فارسی ساز بازی Aliens Fireteam Elite 🇮🇷 PC سازنده:پارسی گیم password:@bazi_pars ✔️",
+   "tags": [
+    "فارسی ساز",
+    "Aliens Fireteam Elite"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Aliens-Fireteam-Elite/Localization/489",
+   "link": "https://t.me/bazi_pars/381",
+   "post_url": "https://t.me/bazi_pars/381",
+   "tme_links": [
+    "https://t.me/bazi_pars/381"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138312
+  },
+  {
+   "id": 488,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part01-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part01.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part01-rar/Localization/488",
+   "link": "https://t.me/bazi_pars/395",
+   "post_url": "https://t.me/bazi_pars/395",
+   "tme_links": [
+    "https://t.me/bazi_pars/395"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138312
+  },
+  {
+   "id": 487,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part02-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part02.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part02-rar/Localization/487",
+   "link": "https://t.me/bazi_pars/396",
+   "post_url": "https://t.me/bazi_pars/396",
+   "tme_links": [
+    "https://t.me/bazi_pars/396"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138312
+  },
+  {
+   "id": 486,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part03-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part03.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part03-rar/Localization/486",
+   "link": "https://t.me/bazi_pars/397",
+   "post_url": "https://t.me/bazi_pars/397",
+   "tme_links": [
+    "https://t.me/bazi_pars/397"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138312
+  },
+  {
+   "id": 485,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part04-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part04.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part04-rar/Localization/485",
+   "link": "https://t.me/bazi_pars/398",
+   "post_url": "https://t.me/bazi_pars/398",
+   "tme_links": [
+    "https://t.me/bazi_pars/398"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138312
+  },
+  {
+   "id": 484,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part05-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part05.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part05-rar/Localization/484",
+   "link": "https://t.me/bazi_pars/399",
+   "post_url": "https://t.me/bazi_pars/399",
+   "tme_links": [
+    "https://t.me/bazi_pars/399"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138312
+  },
+  {
+   "id": 483,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part06-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part06.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part06-rar/Localization/483",
+   "link": "https://t.me/bazi_pars/400",
+   "post_url": "https://t.me/bazi_pars/400",
+   "tme_links": [
+    "https://t.me/bazi_pars/400"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138312
+  },
+  {
+   "id": 482,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part07-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part07.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part07-rar/Localization/482",
+   "link": "https://t.me/bazi_pars/401",
+   "post_url": "https://t.me/bazi_pars/401",
+   "tme_links": [
+    "https://t.me/bazi_pars/401"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138312
+  },
+  {
+   "id": 481,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part08-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part08.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part08-rar/Localization/481",
+   "link": "https://t.me/bazi_pars/402",
+   "post_url": "https://t.me/bazi_pars/402",
+   "tme_links": [
+    "https://t.me/bazi_pars/402"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138312
+  },
+  {
+   "id": 480,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part09-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part09.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part09-rar/Localization/480",
+   "link": "https://t.me/bazi_pars/403",
+   "post_url": "https://t.me/bazi_pars/403",
+   "tme_links": [
+    "https://t.me/bazi_pars/403"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138312
+  },
+  {
+   "id": 479,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part10-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part10.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part10-rar/Localization/479",
+   "link": "https://t.me/bazi_pars/404",
+   "post_url": "https://t.me/bazi_pars/404",
+   "tme_links": [
+    "https://t.me/bazi_pars/404"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138312
+  },
+  {
+   "id": 478,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part20-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part20.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part20-rar/Localization/478",
+   "link": "https://t.me/bazi_pars/405",
+   "post_url": "https://t.me/bazi_pars/405",
+   "tme_links": [
+    "https://t.me/bazi_pars/405"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138312
+  },
+  {
+   "id": 477,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part19-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part19.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part19-rar/Localization/477",
+   "link": "https://t.me/bazi_pars/406",
+   "post_url": "https://t.me/bazi_pars/406",
+   "tme_links": [
+    "https://t.me/bazi_pars/406"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138312
+  },
+  {
+   "id": 476,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part18-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part18.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part18-rar/Localization/476",
+   "link": "https://t.me/bazi_pars/407",
+   "post_url": "https://t.me/bazi_pars/407",
+   "tme_links": [
+    "https://t.me/bazi_pars/407"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138312
+  },
+  {
+   "id": 475,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part17-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part17.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part17-rar/Localization/475",
+   "link": "https://t.me/bazi_pars/408",
+   "post_url": "https://t.me/bazi_pars/408",
+   "tme_links": [
+    "https://t.me/bazi_pars/408"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138312
+  },
+  {
+   "id": 474,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part16-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part16.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part16-rar/Localization/474",
+   "link": "https://t.me/bazi_pars/409",
+   "post_url": "https://t.me/bazi_pars/409",
+   "tme_links": [
+    "https://t.me/bazi_pars/409"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138312
+  },
+  {
+   "id": 473,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part15-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part15.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part15-rar/Localization/473",
+   "link": "https://t.me/bazi_pars/410",
+   "post_url": "https://t.me/bazi_pars/410",
+   "tme_links": [
+    "https://t.me/bazi_pars/410"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138312
+  },
+  {
+   "id": 472,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part14-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part14.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part14-rar/Localization/472",
+   "link": "https://t.me/bazi_pars/411",
+   "post_url": "https://t.me/bazi_pars/411",
+   "tme_links": [
+    "https://t.me/bazi_pars/411"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138312
+  },
+  {
+   "id": 471,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part13-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part13.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part13-rar/Localization/471",
+   "link": "https://t.me/bazi_pars/412",
+   "post_url": "https://t.me/bazi_pars/412",
+   "tme_links": [
+    "https://t.me/bazi_pars/412"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138312
+  },
+  {
+   "id": 470,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part12-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part12.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part12-rar/Localization/470",
+   "link": "https://t.me/bazi_pars/413",
+   "post_url": "https://t.me/bazi_pars/413",
+   "tme_links": [
+    "https://t.me/bazi_pars/413"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138312
+  },
+  {
+   "id": 469,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part11-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part11.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part11-rar/Localization/469",
+   "link": "https://t.me/bazi_pars/414",
+   "post_url": "https://t.me/bazi_pars/414",
+   "tme_links": [
+    "https://t.me/bazi_pars/414"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138312
+  },
+  {
+   "id": 468,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part21-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part21.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part21-rar/Localization/468",
+   "link": "https://t.me/bazi_pars/415",
+   "post_url": "https://t.me/bazi_pars/415",
+   "tme_links": [
+    "https://t.me/bazi_pars/415"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138312
+  },
+  {
+   "id": 467,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part22-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part22.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part22-rar/Localization/467",
+   "link": "https://t.me/bazi_pars/416",
+   "post_url": "https://t.me/bazi_pars/416",
+   "tme_links": [
+    "https://t.me/bazi_pars/416"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138312
+  },
+  {
+   "id": 466,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part23-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part23.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part23-rar/Localization/466",
+   "link": "https://t.me/bazi_pars/417",
+   "post_url": "https://t.me/bazi_pars/417",
+   "tme_links": [
+    "https://t.me/bazi_pars/417"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138312
+  },
+  {
+   "id": 465,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part24-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part24.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part24-rar/Localization/465",
+   "link": "https://t.me/bazi_pars/418",
+   "post_url": "https://t.me/bazi_pars/418",
+   "tme_links": [
+    "https://t.me/bazi_pars/418"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138312
+  },
+  {
+   "id": 464,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part25-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part25.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part25-rar/Localization/464",
+   "link": "https://t.me/bazi_pars/419",
+   "post_url": "https://t.me/bazi_pars/419",
+   "tme_links": [
+    "https://t.me/bazi_pars/419"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138312
+  },
+  {
+   "id": 463,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part26-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part26.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part26-rar/Localization/463",
+   "link": "https://t.me/bazi_pars/420",
+   "post_url": "https://t.me/bazi_pars/420",
+   "tme_links": [
+    "https://t.me/bazi_pars/420"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138311
+  },
+  {
+   "id": 462,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part27-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part27.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part27-rar/Localization/462",
+   "link": "https://t.me/bazi_pars/421",
+   "post_url": "https://t.me/bazi_pars/421",
+   "tme_links": [
+    "https://t.me/bazi_pars/421"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138311
+  },
+  {
+   "id": 461,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part28-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part28.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part28-rar/Localization/461",
+   "link": "https://t.me/bazi_pars/422",
+   "post_url": "https://t.me/bazi_pars/422",
+   "tme_links": [
+    "https://t.me/bazi_pars/422"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138311
+  },
+  {
+   "id": 460,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part29-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part29.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part29-rar/Localization/460",
+   "link": "https://t.me/bazi_pars/423",
+   "post_url": "https://t.me/bazi_pars/423",
+   "tme_links": [
+    "https://t.me/bazi_pars/423"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138311
+  },
+  {
+   "id": 459,
+   "slug": "فارسی-ساز-farsisaz-ep0001-cusa15778-farcry6-v106-subgamepc-part30-rar",
+   "title": "فارسی‌ساز .EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "kind": "localization",
+   "game": ".EP0001.CUSA15778.FARCRY6.V106 @subgamepc",
+   "summary": "FarsiSaz.EP0001.CUSA15778.FARCRY6.V106 @subgamepc.part30.rar",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FarsiSaz-EP0001-CUSA15778-FARCRY6-V106-subgamepc-part30-rar/Localization/459",
+   "link": "https://t.me/bazi_pars/424",
+   "post_url": "https://t.me/bazi_pars/424",
+   "tme_links": [
+    "https://t.me/bazi_pars/424"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138311
+  },
+  {
+   "id": 458,
+   "slug": "فارسی-ساز-این-فارسی-ساز-تنها-نوارهای-بازی-را-فارسی-میکند-و-بخاطر-تغییر-فونت-بازی-از-انگلیسی-به-فارسی",
+   "title": "فارسی‌ساز این فارسی ساز تنها نوارهای بازی را فارسی میکند و بخاطر تغییر فونت بازی از انگلیسی به فارسی",
+   "kind": "localization",
+   "game": "این فارسی ساز تنها نوارهای بازی را فارسی میکند و بخاطر تغییر فونت بازی از انگلیس",
+   "summary": "این فارسی ساز تنها نوارهای بازی را فارسی میکند و بخاطر تغییر فونت بازی از انگلیسی به فارسی، موجب بهم ریختگی و ناخوانا شدن زیرنویس سایر بخش های بازی میشود. در صورتی که قصد دارید پس از نصب فارسی ساز مراحل بازی را ادامه دهید، یا باید گزینه زیر",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%A7%DB%8C%D9%86-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%AA%D9%86%D9%87%D8%A7-%D9%86%D9%88%D8%A7%D8%B1%D9%87%D8%A7%DB%8C-%D8%A8%D8%A7%D8%B2%DB%8C-%D8%B1%D8%A7-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D9%85%DB%8C%DA%A9%D9%86%D8%AF-%D9%88-%D8%A8%D8%AE%D8%A7%D8%B7%D8%B1/Localization/458",
+   "link": "https://t.me/bazi_pars/438",
+   "post_url": "https://t.me/bazi_pars/438",
+   "tme_links": [
+    "https://t.me/bazi_pars/438"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138311
+  },
+  {
+   "id": 457,
+   "slug": "زیرنویس-فارسی-آپدیت-v2-24-قابل-نصب-بر-روی-فیرمور-هک-شده-کپیخور-5-05-به-بالا-ترجمه-و-پورت-از-تیم-ir",
+   "title": "زیرنویس فارسی + آپدیت v2.24 | قابل نصب بر روی فیرمور هک شده کپیخور 5.05 به بالا | ترجمه و پورت از تیم Ir",
+   "kind": "localization",
+   "game": "+ آپدیت v2.24 | قابل نصب بر روی فیرمور هک شده کپیخور 5.05 به بالا | ترجمه و پورت",
+   "summary": "دانلود زیرنویس فارسی بازی سوشیما Ghost of Tsushima برای نسخه هک شده PS4 – فارسی ساز + آپدیت v2.24 | قابل نصب بر روی فیرمور هک شده کپیخور 5.05 به بالا | ترجمه و پورت از تیم IraniSub – توجه: جهت نصب باید ابتدا Base اصلی بازی را نصب کرده باشید",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D8%B2%DB%8C%D8%B1%D9%86%D9%88%DB%8C%D8%B3-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%A2%D9%BE%D8%AF%DB%8C%D8%AA-v2-24-%D9%82%D8%A7%D8%A8%D9%84-%D9%86%D8%B5%D8%A8-%D8%A8%D8%B1-%D8%B1%D9%88%DB%8C-%D9%81%DB%8C%D8%B1%D9%85%D9%88%D8%B1-%D9%87%DA%A9-%D8%B4%D8%AF%D9%87-%DA%A9%D9%BE%DB%8C%D8%AE%D9%88%D8%B1-5-05/Localization/457",
+   "link": "https://t.me/bazi_pars/473",
+   "post_url": "https://t.me/bazi_pars/473",
+   "tme_links": [
+    "https://t.me/bazi_pars/473"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138311
+  },
+  {
+   "id": 456,
+   "slug": "فارسی-ساز-رایگان-pc-pinned-لیست-فارسی-ساز-های-کانال-pc-کانال-فارسی-ساز-رایگان-https-t-me-bazi-pa",
+   "title": "فارسی‌ساز رایگان pc pinned « لیست فارسی ساز های کانال PC کانال فارسی ساز رایگان https://t.me/bazi_pa",
+   "kind": "localization",
+   "game": "رایگان pc pinned « لیست فارسی ساز های کانال PC کانال فارسی ساز رایگان https://t.",
+   "summary": "فارسی ساز رایگان pc pinned «🌐لیست فارسی ساز های کانال PC🌐 کانال فارسی ساز رایگان 🔗https://t.me/bazi_pars 💙 ---------------------------------- ➡️Resident Evil 4 remake ✔️ ➡️The Last of Us part1 ✔️ ➡️Resident Evil Village ✔️ ➡️The Callisto po",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%B1%D8%A7%DB%8C%DA%AF%D8%A7%D9%86-pc-pinned-%D9%84%DB%8C%D8%B3%D8%AA-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%87%D8%A7%DB%8C-%DA%A9%D8%A7%D9%86%D8%A7%D9%84-PC-%DA%A9%D8%A7%D9%86%D8%A7%D9%84-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C/Localization/456",
+   "link": "https://t.me/bazi_pars/497",
+   "post_url": "https://t.me/bazi_pars/497",
+   "tme_links": [
+    "https://t.me/bazi_pars/497",
+    "https://t.me/bazi_pars/273"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138311
+  },
+  {
+   "id": 455,
+   "slug": "فارسی-ساز-دوبله-فارسی",
+   "title": "فارسی‌ساز دوبله فارسی",
+   "kind": "localization",
+   "game": "دوبله فارسی",
+   "summary": "دوبله فارسی OUTLAST PC رمزعبور: کانال فارسی ساز رایگان گروه فارسی ساز رایگان",
+   "tags": [
+    "فارسی ساز",
+    "دوبله فارسی"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%AF%D9%88%D8%A8%D9%84%D9%87-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C/Localization/455",
+   "link": "https://t.me/bazi_pars/503",
+   "post_url": "https://t.me/bazi_pars/503",
+   "tme_links": [
+    "https://t.me/bazi_pars/503",
+    "https://t.me/bazi_pars/466",
+    "https://t.me/bazi_pars/427",
+    "https://t.me/bazi_pars/317"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138311
+  },
+  {
+   "id": 454,
+   "slug": "زیرنویس-فارسی-dark-souls-iii",
+   "title": "زیرنویس فارسی Dark Souls III",
+   "kind": "localization",
+   "game": "Dark Souls III",
+   "summary": "زیرنویس فارسی بازی Dark Souls III برای کامپیوتر و پلی استیشن ۴ 🇮🇷✔️ نسخه هماهنگ PS4: نسخه بیس PRELUDE زیرنویس همراه با Update.v1.03 می باشد نسخه هماهنگ PC: نسخه 1.15 فایل دانلود شده را با برنامه WINRAR از حالت فشرده خارج نمایید.محتویات را د",
+   "tags": [
+    "فارسی ساز",
+    "Dark Souls III"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D8%B2%DB%8C%D8%B1%D9%86%D9%88%DB%8C%D8%B3-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-Dark-Souls-III/Localization/454",
+   "link": "https://t.me/bazi_pars/507",
+   "post_url": "https://t.me/bazi_pars/507",
+   "tme_links": [
+    "https://t.me/bazi_pars/507"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138311
+  },
+  {
+   "id": 453,
+   "slug": "فارسی-ساز-split-fiction",
+   "title": "فارسی‌ساز SPLIT FICTION",
+   "kind": "localization",
+   "game": "SPLIT FICTION",
+   "summary": "فارسی ساز SPLIT FICTION PC هوش مصنوعی ساب گیم کانال فارسی ساز رایگان 🔗 https://t.me/bazi_pars ☑️ گروه فارسی ساز رایگان 🔗 https://t.me/bazi_parsgoro ☑️",
+   "tags": [
+    "فارسی ساز",
+    "SPLIT FICTION"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-SPLIT-FICTION/Localization/453",
+   "link": "https://t.me/bazi_pars/546",
+   "post_url": "https://t.me/bazi_pars/546",
+   "tme_links": [
+    "https://t.me/bazi_pars/546"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138311
+  },
+  {
+   "id": 452,
+   "slug": "فارسی-ساز-crasis-remastered",
+   "title": "فارسی‌ساز Crasis Remastered",
+   "kind": "localization",
+   "game": "Crasis Remastered",
+   "summary": "فارسی ساز Crasis Remastered Pc فایل دانلود شده را در مسیر مسیر Remastered\\Game\\Localize Crysis کپی کنید کانال فارسی ساز رایگان گروه فارسی ساز رایگان",
+   "tags": [
+    "فارسی ساز",
+    "Crasis Remastered"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Crasis-Remastered/Localization/452",
+   "link": "https://t.me/bazi_pars/555",
+   "post_url": "https://t.me/bazi_pars/555",
+   "tme_links": [
+    "https://t.me/bazi_pars/555"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138311
+  },
+  {
+   "id": 451,
+   "slug": "فارسی-ساز-watch-dogs",
+   "title": "فارسی‌ساز WATCH DOGS",
+   "kind": "localization",
+   "game": "WATCH DOGS",
+   "summary": "فارسی ساز WATCH DOGS PC کانال فارسی ساز رایگان گروه فارسی ساز رایگان",
+   "tags": [
+    "فارسی ساز",
+    "WATCH DOGS"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-WATCH-DOGS/Localization/451",
+   "link": "https://t.me/bazi_pars/558",
+   "post_url": "https://t.me/bazi_pars/558",
+   "tme_links": [
+    "https://t.me/bazi_pars/558"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138311
+  },
+  {
+   "id": 450,
+   "slug": "فارسی-ساز-iies-if-p",
+   "title": "فارسی‌ساز Iies if p",
+   "kind": "localization",
+   "game": "Iies if p",
+   "summary": "فارسی ساز Iies if p Pc نسخه جدید ایرانی ساب ترجمه کامل دی ال سی هماهنگ با نسخه الامیگوس کانال فارسی ساز رایگان گروه فارسی ساز رایگان",
+   "tags": [
+    "فارسی ساز",
+    "Iies if p"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Iies-if-p/Localization/450",
+   "link": "https://t.me/bazi_pars/564",
+   "post_url": "https://t.me/bazi_pars/564",
+   "tme_links": [
+    "https://t.me/bazi_pars/564"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138311
+  },
+  {
+   "id": 449,
+   "slug": "فارسی-ساز-ninga-gaiden2",
+   "title": "فارسی‌ساز Ninga gaiden2",
+   "kind": "localization",
+   "game": "Ninga gaiden2",
+   "summary": "فارسی ساز Ninga gaiden2 Pc کانال فارسی ساز رایگان گروه فارسی ساز رایگان",
+   "tags": [
+    "فارسی ساز",
+    "Ninga gaiden2"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Ninga-gaiden2/Localization/449",
+   "link": "https://t.me/bazi_pars/570",
+   "post_url": "https://t.me/bazi_pars/570",
+   "tme_links": [
+    "https://t.me/bazi_pars/570"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138311
+  },
+  {
+   "id": 448,
+   "slug": "فارسی-ساز-نهایی",
+   "title": "فارسی‌ساز نهایی",
+   "kind": "localization",
+   "game": "نهایی",
+   "summary": "فارسی ساز نهایی Wuchang: Fallen Feathers Pc هماهنگ با نسخه های فیتگریل و الامیگوس کانال فارسی ساز رایگان گروه فارسی ساز رایگان سازنده: فارسی پلی",
+   "tags": [
+    "فارسی ساز",
+    "نهایی"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%86%D9%87%D8%A7%DB%8C%DB%8C/Localization/448",
+   "link": "https://t.me/bazi_pars/574",
+   "post_url": "https://t.me/bazi_pars/574",
+   "tme_links": [
+    "https://t.me/bazi_pars/574"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138311
+  },
+  {
+   "id": 447,
+   "slug": "فارسی-ساز-شامل-فارسی-سازی-زیرنویس-داستان-اصلی،-آیتم-ها،-منوها،-راهنما-و-است",
+   "title": "فارسی‌ساز شامل فارسی سازی زیرنویس داستان اصلی، آیتم ها، منوها، راهنما و.... است",
+   "kind": "localization",
+   "game": "شامل فارسی سازی زیرنویس داستان اصلی، آیتم ها، منوها، راهنما و.... است",
+   "summary": "☕️ آپدیت v1.1 و نسخه Ps4 فارسی ساز بازی Dark Souls 2 منتشر شد! فارسی ساز شامل فارسی سازی زیرنویس داستان اصلی، آیتم ها، منوها، راهنما و.... است. خرید و دانلود فارسی ساز Dark Souls II Pc /Ps4 تشکر ویژه از تیم Ps4 Hunter بابت پورت فارسی ساز بر",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%B4%D8%A7%D9%85%D9%84-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2%DB%8C-%D8%B2%DB%8C%D8%B1%D9%86%D9%88%DB%8C%D8%B3-%D8%AF%D8%A7%D8%B3%D8%AA%D8%A7%D9%86-%D8%A7%D8%B5%D9%84%DB%8C-%D8%A2%DB%8C%D8%AA%D9%85-%D9%87%D8%A7-%D9%85%D9%86%D9%88%D9%87%D8%A7-%D8%B1%D8%A7%D9%87%D9%86%D9%85%D8%A7-%D9%88/Localization/447",
+   "link": "https://t.me/bazi_pars/607",
+   "post_url": "https://t.me/bazi_pars/607",
+   "tme_links": [
+    "https://t.me/bazi_pars/607"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138311
+  },
+  {
+   "id": 446,
+   "slug": "فارسی-ساز-alien-isolation",
+   "title": "فارسی‌ساز Alien Isolation",
+   "kind": "localization",
+   "game": "Alien Isolation",
+   "summary": "☕️ فارسی ساز کامل بازی Alien Isolation برای Ps4 به صورت رایگان منتشر شد! فارسی ساز شامل فارسی سازی زیرنویس داستان اصلی، آیتم ها، منوها، راهنما و.... است. دانلود فارسی ساز Alien Isolation برای Ps4 و Pc به دلیل اینکه از نسخه های Ps4 فارسی ساز",
+   "tags": [
+    "فارسی ساز",
+    "Alien Isolation"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Alien-Isolation/Localization/446",
+   "link": "https://t.me/bazi_pars/609",
+   "post_url": "https://t.me/bazi_pars/609",
+   "tme_links": [
+    "https://t.me/bazi_pars/609"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138311
+  },
+  {
+   "id": 445,
+   "slug": "فارسی-ساز-نسخه-pc",
+   "title": "فارسی‌ساز نسخه PC",
+   "kind": "localization",
+   "game": "نسخه PC",
+   "summary": "فارسی ساز بازی Resident Evil 4 Dlc Adawong بصورت رایگان برای PC و PS4 و PS5 🎮 نسخه PC : 🗣 فارسی ساز نسخه v1.5.0.0 🗣 نسخه تست شده v1.5.0.0 Build 03.02.2026 ریپک DODI 🗣 ترجمه کامل منو و دیالوگ ها و DLC ها 🗣 ترجمه تمامی آیتم ها ❌ توجه : برای ف",
+   "tags": [
+    "فارسی ساز",
+    "نسخه PC",
+    "کرک"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%86%D8%B3%D8%AE%D9%87-PC/Localization/445",
+   "link": "https://t.me/bazi_pars/629",
+   "post_url": "https://t.me/bazi_pars/629",
+   "tme_links": [
+    "https://t.me/bazi_pars/629"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": true,
+   "is_release": true,
+   "published_at": 1798138311
+  },
+  {
+   "id": 444,
+   "slug": "فارسی-ساز-فارسی-ساز-بازی-resident-evil-4-dlc-adawong-بصورت-رایگان",
+   "title": "فارسی‌ساز فارسی ساز بازی Resident Evil 4 Dlc Adawong بصورت رایگان",
+   "kind": "localization",
+   "game": "فارسی ساز بازی Resident Evil 4 Dlc Adawong بصورت رایگان",
+   "summary": "فارسی ساز بازی Resident Evil 4 Dlc Adawong بصورت رایگان برای PC و PS4 و PS5 🎮 نسخه PC : 🗣 فارسی ساز نسخه v1.5.0.0 🗣 نسخه تست شده v1.5.0.0 Build 03.02.2026 ریپک DODI 🗣 ترجمه کامل منو و دیالوگ ها و DLC ها 🗣 ترجمه تمامی آیتم ها ❌ توجه : برای ف",
+   "tags": [
+    "فارسی ساز",
+    "کرک"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%A8%D8%A7%D8%B2%DB%8C-Resident-Evil-4-Dlc-Adawong-%D8%A8%D8%B5%D9%88%D8%B1%D8%AA-%D8%B1%D8%A7%DB%8C%DA%AF%D8%A7%D9%86/Localization/444",
+   "link": "https://t.me/bazi_pars/630",
+   "post_url": "https://t.me/bazi_pars/630",
+   "tme_links": [
+    "https://t.me/bazi_pars/630"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": true,
+   "is_release": true,
+   "published_at": 1798138311
+  },
+  {
+   "id": 443,
+   "slug": "فارسی-ساز-ردد-۱",
+   "title": "فارسی‌ساز ردد ۱",
+   "kind": "localization",
+   "game": "ردد ۱",
+   "summary": "فارسی ساز کامل بازی ردد ۱ برای Pc رایگان 🔥 اموزش نصب: Next ,next رمز : Bazi_Pars@ Telegram : @bazi_pars Group: @bazi_parsgoro",
+   "tags": [
+    "فارسی ساز",
+    "ردد ۱"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%B1%D8%AF%D8%AF-%DB%B1/Localization/443",
+   "link": "https://t.me/bazi_pars/665",
+   "post_url": "https://t.me/bazi_pars/665",
+   "tme_links": [
+    "https://t.me/bazi_pars/665"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138311
+  },
+  {
+   "id": 442,
+   "slug": "فارسی-ساز-pragmata",
+   "title": "فارسی‌ساز PRAGMATA",
+   "kind": "localization",
+   "game": "PRAGMATA",
+   "summary": "فارسی ساز PRAGMATA PC سازنده: گیم هاست و نکسوس گیم پسورد ستاپ PASSWORD🗝 : توضیحات: بعد از نصب زبان بازی روی عربی بزارید",
+   "tags": [
+    "فارسی ساز",
+    "PRAGMATA"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-PRAGMATA/Localization/442",
+   "link": "https://t.me/bazi_pars/690",
+   "post_url": "https://t.me/bazi_pars/690",
+   "tme_links": [
+    "https://t.me/bazi_pars/690"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138311
+  },
+  {
+   "id": 441,
+   "slug": "فارسی-ساز-فایل-نصبی-فارسی-ساز",
+   "title": "فارسی‌ساز فایل نصبی فارسی ساز",
+   "kind": "localization",
+   "game": "فایل نصبی فارسی ساز",
+   "summary": "فارسی‌ساز بازی فایل نصبی فارسی ساز از بازی پارس. این نسخه در پست کانال تلگرام بازی پارس منتشر شده؛ پست منبع را برای دانلود باز کنید.",
+   "tags": [
+    "فارسی ساز",
+    "فایل نصبی فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%81%D8%A7%DB%8C%D9%84-%D9%86%D8%B5%D8%A8%DB%8C-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2/Localization/441",
+   "link": "https://t.me/bazi_pars/691",
+   "post_url": "https://t.me/bazi_pars/691",
+   "tme_links": [
+    "https://t.me/bazi_pars/691",
+    "https://t.me/bazi_pars/354"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138311
+  },
+  {
+   "id": 440,
+   "slug": "فارسی-ساز-darksiders-1",
+   "title": "فارسی‌ساز Darksiders 1",
+   "kind": "localization",
+   "game": "Darksiders 1",
+   "summary": "فارسی ساز Darksiders 1 برای pc رایگان آموزش : Next , next رمز : Bazi_Pars@ Telegram : @bazi_pars Group: @bazi_parsgoro",
+   "tags": [
+    "فارسی ساز",
+    "Darksiders 1",
+    "کرک"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Darksiders-1/Localization/440",
+   "link": "https://t.me/bazi_pars/704",
+   "post_url": "https://t.me/bazi_pars/704",
+   "tme_links": [
+    "https://t.me/bazi_pars/704",
+    "https://t.me/bazi_pars/703"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": true,
+   "is_release": true,
+   "published_at": 1798138311
+  },
+  {
+   "id": 439,
+   "slug": "فارسی-ساز-state-of-decay-2-اختصاصی-رایگان-آموزش-تو-پوشه-بازی-استخراج-کنید-رمز-bazi-pars-telegra",
+   "title": "فارسی‌ساز State of decay 2 اختصاصی رایگان آموزش : تو پوشه بازی استخراج کنید رمز : bazi_pars@ Telegra",
+   "kind": "localization",
+   "game": "State of decay 2 اختصاصی رایگان آموزش : تو پوشه بازی استخراج کنید رمز : bazi_par",
+   "summary": "فارسی ساز State of decay 2 اختصاصی رایگان آموزش : تو پوشه بازی استخراج کنید رمز : bazi_pars@ Telegram : @bazi_pars Group: @bazi_parsgoro",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-State-of-decay-2-%D8%A7%D8%AE%D8%AA%D8%B5%D8%A7%D8%B5%DB%8C-%D8%B1%D8%A7%DB%8C%DA%AF%D8%A7%D9%86-%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D8%AA%D9%88-%D9%BE%D9%88%D8%B4%D9%87-%D8%A8%D8%A7%D8%B2%DB%8C-%D8%A7%D8%B3%D8%AA%D8%AE%D8%B1%D8%A7%D8%AC/Localization/439",
+   "link": "https://t.me/bazi_pars/706",
+   "post_url": "https://t.me/bazi_pars/706",
+   "tme_links": [
+    "https://t.me/bazi_pars/706"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138311
+  },
+  {
+   "id": 438,
+   "slug": "فارسی-ساز-رایگان-shadow-of-mordor",
+   "title": "فارسی‌ساز رایگان Shadow of mordor",
+   "kind": "localization",
+   "game": "رایگان Shadow of mordor",
+   "summary": "فارسی ساز رایگان Shadow of mordor برای Pc اختصاصی آموزش : Next , next رمز : Bazi_Pars@ Telegram : @bazi_pars Group: @bazi_parsgoro",
+   "tags": [
+    "فارسی ساز",
+    "رایگان Shadow of mordor"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%B1%D8%A7%DB%8C%DA%AF%D8%A7%D9%86-Shadow-of-mordor/Localization/438",
+   "link": "https://t.me/bazi_pars/709",
+   "post_url": "https://t.me/bazi_pars/709",
+   "tme_links": [
+    "https://t.me/bazi_pars/709",
+    "https://t.me/bazi_pars/699",
+    "https://t.me/bazi_pars/698"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138311
+  },
+  {
+   "id": 437,
+   "slug": "فارسی-ساز-ای-که-دوست-دارین-تستش-کنین-رو-خودتون-انتخاب-می-کنین",
+   "title": "فارسی‌ساز ای که دوست دارین تستش کنین رو خودتون انتخاب می کنین",
+   "kind": "localization",
+   "game": "ای که دوست دارین تستش کنین رو خودتون انتخاب می کنین",
+   "summary": "🔍 برای مرحله تست فارسی ساز ها به همکاری شما نیاز داریم. 🎮 بازی ای که دوست دارین تستش کنین رو خودتون انتخاب می کنین. 🛠 تو ساخت فارسی سازها نقش دارین و کیفیت کار به چشم و دقت شما بستگی داره. 🕛 برای قبول کردن تستا باید تایم آزاد داشته باشین که",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%A7%DB%8C-%DA%A9%D9%87-%D8%AF%D9%88%D8%B3%D8%AA-%D8%AF%D8%A7%D8%B1%DB%8C%D9%86-%D8%AA%D8%B3%D8%AA%D8%B4-%DA%A9%D9%86%DB%8C%D9%86-%D8%B1%D9%88-%D8%AE%D9%88%D8%AF%D8%AA%D9%88%D9%86-%D8%A7%D9%86%D8%AA%D8%AE%D8%A7%D8%A8-%D9%85%DB%8C-%DA%A9%D9%86%DB%8C%D9%86/Localization/437",
+   "link": "https://t.me/NexusGamesIR/9127",
+   "post_url": "https://t.me/NexusGamesIR/9127",
+   "tme_links": [
+    "https://t.me/NexusGamesIR/9127"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "نکسوس گیم",
+   "source_url": "https://t.me/NexusGamesIR",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138311
+  },
+  {
+   "id": 436,
+   "slug": "فارسی-ساز-پروژه-فارسی-سازی-the-wolf-among-us-remasterd-به-صورت-مشترک",
+   "title": "فارسی‌ساز پروژه فارسی سازی The Wolf Among Us Remasterd به صورت مشترک",
+   "kind": "localization",
+   "game": "پروژه فارسی سازی The Wolf Among Us Remasterd به صورت مشترک",
+   "summary": "پروژه فارسی سازی The Wolf Among Us Remasterd به صورت مشترک توسط تیم نکسوس گیم و گیم هاست کلید خورد🤍. 🔵 از اونجایی که این بازی یکی از پردرخواست ترین عناوین شما بود و حجم متن بالایی داره، در حال حاضر مترجم هامون با یک زمان بندی فشرده دارن روی",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%BE%D8%B1%D9%88%DA%98%D9%87-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2%DB%8C-The-Wolf-Among-Us-Remasterd-%D8%A8%D9%87-%D8%B5%D9%88%D8%B1%D8%AA-%D9%85%D8%B4%D8%AA%D8%B1%DA%A9/Localization/436",
+   "link": "https://t.me/NexusGamesIR/9148",
+   "post_url": "https://t.me/NexusGamesIR/9148",
+   "tme_links": [
+    "https://t.me/NexusGamesIR/9148"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "نکسوس گیم",
+   "source_url": "https://t.me/NexusGamesIR",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138311
+  },
+  {
+   "id": 435,
+   "slug": "فارسی-ساز-فارسی-ساز-alan-wake-2-از-امروز-برای-همیشه-رایگان-شد",
+   "title": "فارسی‌ساز فارسی ساز Alan Wake 2 از امروز برای همیشه رایگان شد!",
+   "kind": "localization",
+   "game": "فارسی ساز Alan Wake 2 از امروز برای همیشه رایگان شد!",
+   "summary": "🍉 هدیه یلدایی تیم فارسی ساب به مناسبت ۲ سالگی✨️ دو سال همراهی شما برای ما ارزشمند بوده و حالا به مناسبت تولد دوسالگی و شب یلدا، وقتشه این هدیه رو تقدیمتون کنیم. 🎮 فارسی ساز Alan Wake 2 از امروز برای همیشه رایگان شد! ممنون که توی این دو سال",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Alan-Wake-2-%D8%A7%D8%B2-%D8%A7%D9%85%D8%B1%D9%88%D8%B2-%D8%A8%D8%B1%D8%A7%DB%8C-%D9%87%D9%85%DB%8C%D8%B4%D9%87-%D8%B1%D8%A7%DB%8C%DA%AF%D8%A7%D9%86-%D8%B4%D8%AF/Localization/435",
+   "link": "https://t.me/Farsibaz/15942",
+   "post_url": "https://t.me/Farsibaz/15942",
+   "tme_links": [
+    "https://t.me/Farsibaz/15942"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138311
+  },
+  {
+   "id": 434,
+   "slug": "فارسی-ساز-موبایل-gta-advance",
+   "title": "فارسی‌ساز موبایل GTA Advance",
+   "kind": "localization",
+   "game": "GTA Advance",
+   "summary": "فارسی ساز بازی GTA Advance با همکاری تیم های پرشین ساب و بازی های قدیمی برای اندروید منتشر شد. این فارسی ساز شامل ترجمه زیرنویس ها، دیالوگ ها، منوها، رابط کاربری و سایر بخش های بازی است. 📸 مشاهده تصاویر فارسی سازی در ربات سازنده 📥 دانلود را",
+   "tags": [
+    "فارسی ساز",
+    "GTA Advance",
+    "موبایل"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%85%D9%88%D8%A8%D8%A7%DB%8C%D9%84-GTA-Advance/Localization/434",
+   "link": "https://t.me/Farsibaz/15943",
+   "post_url": "https://t.me/Farsibaz/15943",
+   "tme_links": [
+    "https://t.me/Farsibaz/15943"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138310
+  },
+  {
+   "id": 433,
+   "slug": "زیرنویس-فارسی-شبح-سوشیما",
+   "title": "زیرنویس فارسی شبح سوشیما",
+   "kind": "localization",
+   "game": "شبح سوشیما",
+   "summary": "Ghost of Tsushima🔥🔥🔥🔥 زیرنویس فارسی شبح سوشیما برای PS4 و PS5 منتشر شد. این زیرنویس توسط راش تیم با همکاری آراد استور ساخته شده برای دانلود رایگان فارسی ساز روی متن کلیک کنید ✔️ ترجمه بر روی زبان انگیسی ✔️ فونت اختصاصی دانا ✔️ کامل راست چین",
+   "tags": [
+    "فارسی ساز",
+    "شبح سوشیما"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D8%B2%DB%8C%D8%B1%D9%86%D9%88%DB%8C%D8%B3-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B4%D8%A8%D8%AD-%D8%B3%D9%88%D8%B4%DB%8C%D9%85%D8%A7/Localization/433",
+   "link": "https://t.me/Farsibaz/15950",
+   "post_url": "https://t.me/Farsibaz/15950",
+   "tme_links": [
+    "https://t.me/Farsibaz/15950"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138310
+  },
+  {
+   "id": 432,
+   "slug": "فارسی-ساز-به-مناسبت-شب-یلدا،-فارسی-ساز-بازی-محبوب-my-friend-pedro",
+   "title": "فارسی‌ساز به مناسبت شب یلدا، فارسی ساز بازی محبوب My Friend Pedro",
+   "kind": "localization",
+   "game": "به مناسبت شب یلدا، فارسی ساز بازی محبوب My Friend Pedro",
+   "summary": "🎉 به مناسبت شب یلدا، فارسی ساز بازی محبوب My Friend Pedro توسط تیم پرشین پلی به صورت کاملا رایگان برای PC منتشر شد! 🍉 امشب شب یلداست؛ طولانی ترین شب سال، بهونه ای برای کنار هم بودن و ساختن خاطرات شیرین! ❤️ 🔫 آماده اید با پدرو همراه بشید و ی",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%A8%D9%87-%D9%85%D9%86%D8%A7%D8%B3%D8%A8%D8%AA-%D8%B4%D8%A8-%DB%8C%D9%84%D8%AF%D8%A7-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%A8%D8%A7%D8%B2%DB%8C-%D9%85%D8%AD%D8%A8%D9%88%D8%A8-My-Friend-Pedro/Localization/432",
+   "link": "https://t.me/Farsibaz/15960",
+   "post_url": "https://t.me/Farsibaz/15960",
+   "tme_links": [
+    "https://t.me/Farsibaz/15960"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138310
+  },
+  {
+   "id": 431,
+   "slug": "فارسی-ساز-جشنواره-تخفیف-35٪-شب-یلدا-در-فارسی-گیم-باز",
+   "title": "فارسی‌ساز جشنواره تخفیف 35٪ شب یلدا در فارسی گیم باز!",
+   "kind": "localization",
+   "game": "جشنواره تخفیف 35٪ شب یلدا در فارسی گیم باز!",
+   "summary": "🍉 جشنواره تخفیف 35٪ شب یلدا در فارسی گیم باز! فقط روز دوشنبه تمامی فارسی سازهای بازی در فروشگاه ما با ۲۰ درصد تخفیف ویژه در دسترس شما هستند تا بازی های محبوبتان را با ترجمه روان و اختصاصی تجربه کنید. 🎟 کد تخفیف: یلدا-مبارک (فقط یک بار قابل",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%AC%D8%B4%D9%86%D9%88%D8%A7%D8%B1%D9%87-%D8%AA%D8%AE%D9%81%DB%8C%D9%81-35-%D8%B4%D8%A8-%DB%8C%D9%84%D8%AF%D8%A7-%D8%AF%D8%B1-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%DA%AF%DB%8C%D9%85-%D8%A8%D8%A7%D8%B2/Localization/431",
+   "link": "https://t.me/Farsibaz/15980",
+   "post_url": "https://t.me/Farsibaz/15980",
+   "tme_links": [
+    "https://t.me/Farsibaz/15980"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138310
+  },
+  {
+   "id": 430,
+   "slug": "فارسی-ساز-angel-engine-96daa5",
+   "title": "فارسی‌ساز Angel Engine",
+   "kind": "localization",
+   "game": "Angel Engine",
+   "summary": "فارسی ساز Angel Engine توسط تیم گیم هاست و نکسوس گیم آماده و به صورت کاملاً رایگان در منتشر شد خداوند برای نجات بشریت فرشته ای به زمین فرستاد؛ انسان ها به زنجیر کشیدنش و ازش یک موتور ساختن. ⚙️🩸 در آینده ای که جز خاکستر چیزی از تمدن انسان با",
+   "tags": [
+    "فارسی ساز",
+    "Angel Engine"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Angel-Engine/Localization/430",
+   "link": "https://t.me/Farsibaz/15992",
+   "post_url": "https://t.me/Farsibaz/15992",
+   "tme_links": [
+    "https://t.me/Farsibaz/15992"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138310
+  },
+  {
+   "id": 429,
+   "slug": "فارسی-ساز-بر-روی-زبان-انگیسی",
+   "title": "فارسی‌ساز بر روی زبان انگیسی",
+   "kind": "localization",
+   "game": "بر روی زبان انگیسی",
+   "summary": "فارسی ساز بازی Call of Duty: Modern Warfare 4 ندای وظیفه جنگاوران نوین 4 توسط راش تیم با همکاری نات گیم برای ps5 منتشر شد. ✔️ ترجمه بر روی زبان انگیسی ✔️ فونت اختصاصی دانا ✔️ کامل راست چین شده ✔️ فارسی به صورت آپدیت (FPKG) در صورت هر گونه م",
+   "tags": [
+    "فارسی ساز",
+    "بر روی زبان انگیسی"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%A8%D8%B1-%D8%B1%D9%88%DB%8C-%D8%B2%D8%A8%D8%A7%D9%86-%D8%A7%D9%86%DA%AF%DB%8C%D8%B3%DB%8C/Localization/429",
+   "link": "https://t.me/Farsibaz/15993",
+   "post_url": "https://t.me/Farsibaz/15993",
+   "tme_links": [
+    "https://t.me/Farsibaz/15993"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138310
+  },
+  {
+   "id": 428,
+   "slug": "فارسی-ساز-asterigos-curse-of-the-stars-یک-بازی-اکشن-نقش-آفرینی-با-مبارزات-الهام-گرفته-از-سبک-سولزلا",
+   "title": "فارسی‌ساز Asterigos: Curse of the Stars یک بازی اکشن نقش آفرینی با مبارزات الهام گرفته از سبک سولزلا",
+   "kind": "localization",
+   "game": "Asterigos: Curse of the Stars یک بازی اکشن نقش آفرینی با مبارزات الهام گرفته از ",
+   "summary": "فارسی ساز بازی Asterigos: Curse of the Stars | استریگوس: نفرین ستارگان به صورت رایگان برای pc توسط پنگار منتشر شد. بازی Asterigos: Curse of the Stars یک بازی اکشن نقش آفرینی با مبارزات الهام گرفته از سبک سولزلایک و اساطیر یونان و روم باستان",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Asterigos-Curse-of-the-Stars-%DB%8C%DA%A9-%D8%A8%D8%A7%D8%B2%DB%8C-%D8%A7%DA%A9%D8%B4%D9%86-%D9%86%D9%82%D8%B4-%D8%A2%D9%81%D8%B1%DB%8C%D9%86%DB%8C-%D8%A8%D8%A7/Localization/428",
+   "link": "https://t.me/Farsibaz/16004",
+   "post_url": "https://t.me/Farsibaz/16004",
+   "tme_links": [
+    "https://t.me/Farsibaz/16004"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138310
+  },
+  {
+   "id": 427,
+   "slug": "فارسی-ساز-asterigos-curse-of-the-stars-استریگوس-نفرین-ستارگان-به-صورت-رایگان",
+   "title": "فارسی‌ساز Asterigos: Curse of the Stars | استریگوس: نفرین ستارگان به صورت رایگان",
+   "kind": "localization",
+   "game": "Asterigos: Curse of the Stars | استریگوس: نفرین ستارگان به صورت رایگان",
+   "summary": "فارسی ساز بازی Asterigos: Curse of the Stars | استریگوس: نفرین ستارگان به صورت رایگان برای pc توسط پنگار منتشر شد. بازی Asterigos: Curse of the Stars یک بازی اکشن نقش آفرینی با مبارزات الهام گرفته از سبک سولزلایک و اساطیر یونان و روم باستان",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Asterigos-Curse-of-the-Stars-%D8%A7%D8%B3%D8%AA%D8%B1%DB%8C%DA%AF%D9%88%D8%B3-%D9%86%D9%81%D8%B1%DB%8C%D9%86-%D8%B3%D8%AA%D8%A7%D8%B1%DA%AF%D8%A7%D9%86-%D8%A8%D9%87-%D8%B5%D9%88%D8%B1%D8%AA/Localization/427",
+   "link": "https://t.me/Farsibaz/16015",
+   "post_url": "https://t.me/Farsibaz/16015",
+   "tme_links": [
+    "https://t.me/Farsibaz/16015"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138310
+  },
+  {
+   "id": 426,
+   "slug": "فارسی-ساز-موبایل-کاملاً-محاوره-ای،-روان-و-سینماییِ-هر-۵-اپیزود",
+   "title": "فارسی‌ساز موبایل کاملاً محاوره ای، روان و سینماییِ هر ۵ اپیزود",
+   "kind": "localization",
+   "game": "کاملاً محاوره ای، روان و سینماییِ هر ۵ اپیزود",
+   "summary": "فارسی ساز بازی Tales from the Borderlands توسط فارس ممد MAMADAI برای اندروید و Pc منتشر شد 🎭 ترجمه کاملاً محاوره ای، روان و سینماییِ هر ۵ اپیزود 🎨 فارسی سازی منوها، گرافیک ها و کارت های معرفی کاراکترها 📝 زیرنویس راست به چپِ استاندارد و کامل",
+   "tags": [
+    "فارسی ساز",
+    "موبایل"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%85%D9%88%D8%A8%D8%A7%DB%8C%D9%84-%DA%A9%D8%A7%D9%85%D9%84%D8%A7-%D9%85%D8%AD%D8%A7%D9%88%D8%B1%D9%87-%D8%A7%DB%8C-%D8%B1%D9%88%D8%A7%D9%86-%D9%88-%D8%B3%DB%8C%D9%86%D9%85%D8%A7%DB%8C%DB%8C-%D9%87%D8%B1-%DB%B5-%D8%A7%D9%BE%DB%8C%D8%B2%D9%88%D8%AF/Localization/426",
+   "link": "https://t.me/Farsibaz/16016",
+   "post_url": "https://t.me/Farsibaz/16016",
+   "tme_links": [
+    "https://t.me/Farsibaz/16016"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138310
+  },
+  {
+   "id": 425,
+   "slug": "فارسی-ساز-بچه-ها-به-مناسبت-شب-یلدا-براتون-تخفیف-گذاشتیم",
+   "title": "فارسی‌ساز بچه ها به مناسبت شب یلدا براتون تخفیف گذاشتیم ️",
+   "kind": "localization",
+   "game": "بچه ها به مناسبت شب یلدا براتون تخفیف گذاشتیم ️",
+   "summary": "بچه ها به مناسبت شب یلدا براتون تخفیف گذاشتیم ❤️ با کد تخفیف NOTGAMEYALDA میتونید تمام فارسی ساز های سایت رو با 30 درصد تخفیف بگیرید ❤️ تا جمعه شب هم قابل استفاده هست",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%A8%DA%86%D9%87-%D9%87%D8%A7-%D8%A8%D9%87-%D9%85%D9%86%D8%A7%D8%B3%D8%A8%D8%AA-%D8%B4%D8%A8-%DB%8C%D9%84%D8%AF%D8%A7-%D8%A8%D8%B1%D8%A7%D8%AA%D9%88%D9%86-%D8%AA%D8%AE%D9%81%DB%8C%D9%81-%DA%AF%D8%B0%D8%A7%D8%B4%D8%AA%DB%8C%D9%85/Localization/425",
+   "link": "https://t.me/Farsibaz/16025",
+   "post_url": "https://t.me/Farsibaz/16025",
+   "tme_links": [
+    "https://t.me/Farsibaz/16025"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138310
+  },
+  {
+   "id": 424,
+   "slug": "فارسی-ساز-scarface-the-world-is-yours",
+   "title": "فارسی‌ساز Scarface The World Is Yours",
+   "kind": "localization",
+   "game": "Scarface The World Is Yours",
+   "summary": "فارسی ساز بازی Scarface The World Is Yours توسط فارسی گیم باز برای PC منتشر شد 📝 فارس ساز شامل تمامی زیرنویس ها، منوها، مأموریت ها و آموزش های بازی و تمامی بخش ها کارکترها و نامه ها و... می باشد خرید با قیمت 50.000 تومان #farsigamebaz #Pc @",
+   "tags": [
+    "فارسی ساز",
+    "Scarface The World Is Yours"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Scarface-The-World-Is-Yours/Localization/424",
+   "link": "https://t.me/Farsibaz/16034",
+   "post_url": "https://t.me/Farsibaz/16034",
+   "tme_links": [
+    "https://t.me/Farsibaz/16034"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138310
+  },
+  {
+   "id": 423,
+   "slug": "فارسی-ساز-پیش-فروش-فارسی-ساز-بازی-tom-clancy-s-splinter-cell-blacklist",
+   "title": "فارسی‌ساز پیش فروش فارسی ساز بازی Tom Clancy’s Splinter Cell : blacklist",
+   "kind": "localization",
+   "game": "پیش فروش فارسی ساز بازی Tom Clancy’s Splinter Cell : blacklist",
+   "summary": "پیش فروش فارسی ساز بازی Tom Clancy’s Splinter Cell : blacklist توسط فارسی گیم باز برای PC آغاز شد تمامی بخش های زیرنویس و غیرزیرنویس و تمامی نامه ها و تمامی اموزشی ها بازی ترجمه شده! قیمت اصلی 70.000 تومان پیش خرید با قیمت 60.000 تومان",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%BE%DB%8C%D8%B4-%D9%81%D8%B1%D9%88%D8%B4-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%A8%D8%A7%D8%B2%DB%8C-Tom-Clancy-s-Splinter-Cell-blacklist/Localization/423",
+   "link": "https://t.me/Farsibaz/16042",
+   "post_url": "https://t.me/Farsibaz/16042",
+   "tme_links": [
+    "https://t.me/Farsibaz/16042"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138310
+  },
+  {
+   "id": 422,
+   "slug": "فارسی-ساز-پیش-فروش-فارسی-ساز-بازی-spider-man-shattered-dimensions",
+   "title": "فارسی‌ساز پیش فروش فارسی ساز بازی spider-man: shattered dimensions",
+   "kind": "localization",
+   "game": "پیش فروش فارسی ساز بازی spider-man: shattered dimensions",
+   "summary": "پیش فروش فارسی ساز بازی spider-man: shattered dimensions توسط فارسی گیم باز برای PC آغاز شد تمامی بخش های زیرنویس و غیرزیرنویس و تمامی نامه ها و تمامی اموزشی ها بازی ترجمه شده! قیمت اصلی 80.000 و پیش خرید با قیمت 70.000 تومان",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%BE%DB%8C%D8%B4-%D9%81%D8%B1%D9%88%D8%B4-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%A8%D8%A7%D8%B2%DB%8C-spider-man-shattered-dimensions/Localization/422",
+   "link": "https://t.me/Farsibaz/16049",
+   "post_url": "https://t.me/Farsibaz/16049",
+   "tme_links": [
+    "https://t.me/Farsibaz/16049"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138310
+  },
+  {
+   "id": 421,
+   "slug": "فارسی-ساز-call-of-duty-black-ops-۲",
+   "title": "فارسی‌ساز Call of Duty black ops ۲",
+   "kind": "localization",
+   "game": "Call of Duty black ops ۲",
+   "summary": "فارسی ساز بازی Call of Duty black ops ۲ توسط فارسی گیم باز برای PC منتشر شد تمامی بخش های زیرنویس و غیرزیرنویس و تمامی نامه ها و تمامی اموزشی ها بازی ترجمه شده! خرید با قیمت 80.000 تومان #farsigamebaz #Pc @Farsibaz",
+   "tags": [
+    "فارسی ساز",
+    "Call of Duty black ops ۲"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Call-of-Duty-black-ops-%DB%B2/Localization/421",
+   "link": "https://t.me/Farsibaz/16062",
+   "post_url": "https://t.me/Farsibaz/16062",
+   "tme_links": [
+    "https://t.me/Farsibaz/16062"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138310
+  },
+  {
+   "id": 420,
+   "slug": "فارسی-ساز-پیش-فروش-فارسی-ساز-بازی-fallout-new-vegas",
+   "title": "فارسی‌ساز پیش فروش فارسی ساز بازی Fallout New Vegas",
+   "kind": "localization",
+   "game": "پیش فروش فارسی ساز بازی Fallout New Vegas",
+   "summary": "پیش فروش فارسی ساز بازی Fallout New Vegas توسط فارسی گیم باز برای PC آغاز شد. 📝 فارس ساز شامل تمامی زیرنویس ها، منوها، مأموریت ها و آموزش های بازی و تمامی بخش ها کارکترها و نامه ها و... می باشد پیش خرید با قیمت 90.000 تومان #farsigamebaz #P",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%BE%DB%8C%D8%B4-%D9%81%D8%B1%D9%88%D8%B4-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%A8%D8%A7%D8%B2%DB%8C-Fallout-New-Vegas/Localization/420",
+   "link": "https://t.me/Farsibaz/16068",
+   "post_url": "https://t.me/Farsibaz/16068",
+   "tme_links": [
+    "https://t.me/Farsibaz/16068"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138310
+  },
+  {
+   "id": 419,
+   "slug": "فارسی-ساز-crysis-۱",
+   "title": "فارسی‌ساز Crysis ۱",
+   "kind": "localization",
+   "game": "Crysis ۱",
+   "summary": "فارسی ساز بازی Crysis ۱ توسط فارسی گیم باز برای PC منتشر شد تمامی بخش های زیرنویس و غیرزیرنویس و تمامی نامه ها و تمامی اموزشی ها بازی ترجمه شده! خرید با قیمت 40.000 تومان #farsigamebaz #Pc @Farsibaz",
+   "tags": [
+    "فارسی ساز",
+    "Crysis ۱"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Crysis-%DB%B1/Localization/419",
+   "link": "https://t.me/Farsibaz/16083",
+   "post_url": "https://t.me/Farsibaz/16083",
+   "tme_links": [
+    "https://t.me/Farsibaz/16083"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138310
+  },
+  {
+   "id": 418,
+   "slug": "فارسی-ساز-ها-pinned-a-gif",
+   "title": "فارسی‌ساز ها pinned a GIF",
+   "kind": "localization",
+   "game": "ها pinned a GIF",
+   "summary": "فارسی ساز بازی ها pinned a GIF",
+   "tags": [
+    "فارسی ساز",
+    "ها pinned a GIF"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%87%D8%A7-pinned-a-GIF/Localization/418",
+   "link": "https://t.me/Farsibaz/16101",
+   "post_url": "https://t.me/Farsibaz/16101",
+   "tme_links": [
+    "https://t.me/Farsibaz/16101"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138310
+  },
+  {
+   "id": 417,
+   "slug": "فارسی-ساز-freddy-s-reanimated-فردی-دوباره-زنده-شد",
+   "title": "فارسی‌ساز FREDDY'S: REANIMATED (فردی دوباره زنده شد",
+   "kind": "localization",
+   "game": "FREDDY'S: REANIMATED (فردی دوباره زنده شد",
+   "summary": "فارسی ساز بازی FREDDY'S: REANIMATED (فردی دوباره زنده شد) توسط تیم نومی ساب برای Pc و بصورت رایگان منتشر شد. دانلود از ربات نومی ساب در یک رستوران متروکه گرفتار شده اید؛ جایی که انیماترونیک های ترسناک در تاریکی پرسه می زنند. با استفاده از د",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FREDDY-S-REANIMATED-%D9%81%D8%B1%D8%AF%DB%8C-%D8%AF%D9%88%D8%A8%D8%A7%D8%B1%D9%87-%D8%B2%D9%86%D8%AF%D9%87-%D8%B4%D8%AF/Localization/417",
+   "link": "https://t.me/Farsibaz/16117",
+   "post_url": "https://t.me/Farsibaz/16117",
+   "tme_links": [
+    "https://t.me/Farsibaz/16117"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138310
+  },
+  {
+   "id": 416,
+   "slug": "فارسی-ساز-sprawl-zero",
+   "title": "فارسی‌ساز Sprawl Zero",
+   "kind": "localization",
+   "game": "Sprawl Zero",
+   "summary": "فارسی ساز بازی Sprawl Zero برای PC توسط YAMATO برای PC و رایگان منتشر شد . 🌐 ترجمه با هوش مصنوعی (AI) ⚠️ تست های اولیه انجام شده و ممکنه مشکلاتی وجود داشته باشه. در صورت برخورد با مشکل یا ایراد در ترجمه، داخل گروه پشتیبانی اطلاع بدید تا برر",
+   "tags": [
+    "فارسی ساز",
+    "Sprawl Zero"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Sprawl-Zero/Localization/416",
+   "link": "https://t.me/Farsibaz/16153",
+   "post_url": "https://t.me/Farsibaz/16153",
+   "tme_links": [
+    "https://t.me/Farsibaz/16153"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138310
+  },
+  {
+   "id": 415,
+   "slug": "فارسی-ساز-روی-نسخه-کرکی-تست-شده؛-احتمال-سازگاری-با-نسخه-اصلی-هم-وجود-داره،-چون-فارسی-ساز-به-صورت-m",
+   "title": "فارسی‌ساز ️ روی نسخه کرکی تست شده؛ احتمال سازگاری با نسخه اصلی هم وجود داره، چون فارسی ساز به صورت M",
+   "kind": "localization",
+   "game": "️ روی نسخه کرکی تست شده؛ احتمال سازگاری با نسخه اصلی هم وجود داره، چون فارسی ساز",
+   "summary": "⚙️ روی نسخه کرکی تست شده؛ احتمال سازگاری با نسخه اصلی هم وجود داره، چون فارسی ساز به صورت Mod عمل می کنه و فایل های اصلی بازی رو تغییر نمی ده.",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%B1%D9%88%DB%8C-%D9%86%D8%B3%D8%AE%D9%87-%DA%A9%D8%B1%DA%A9%DB%8C-%D8%AA%D8%B3%D8%AA-%D8%B4%D8%AF%D9%87-%D8%A7%D8%AD%D8%AA%D9%85%D8%A7%D9%84-%D8%B3%D8%A7%D8%B2%DA%AF%D8%A7%D8%B1%DB%8C-%D8%A8%D8%A7-%D9%86%D8%B3%D8%AE%D9%87-%D8%A7%D8%B5%D9%84%DB%8C-%D9%87%D9%85-%D9%88%D8%AC%D9%88%D8%AF/Localization/415",
+   "link": "https://t.me/Farsibaz/16154",
+   "post_url": "https://t.me/Farsibaz/16154",
+   "tme_links": [
+    "https://t.me/Farsibaz/16154"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": true,
+   "is_release": true,
+   "published_at": 1798138310
+  },
+  {
+   "id": 414,
+   "slug": "فارسی-ساز-summertime-saga",
+   "title": "فارسی‌ساز Summertime Saga",
+   "kind": "localization",
+   "game": "Summertime Saga",
+   "summary": "فارسی ساز بازی Summertime Saga برای PC توسط پرشین ساب منتشر شد فارسی ساز بازی تعطیلات تابستون ساگا با هدف ارائه تجربه ای فارسی و لذت بخش تر منتشر شد. این فارسی ساز شامل ترجمه زیرنویس ها، دیالوگ ها، منوها، رابط کاربری و سایر بخش های بازی است",
+   "tags": [
+    "فارسی ساز",
+    "Summertime Saga"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Summertime-Saga/Localization/414",
+   "link": "https://t.me/Farsibaz/16163",
+   "post_url": "https://t.me/Farsibaz/16163",
+   "tme_links": [
+    "https://t.me/Farsibaz/16163"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138310
+  },
+  {
+   "id": 413,
+   "slug": "فارسی-ساز-no-more-heroes",
+   "title": "فارسی‌ساز NO MORE HEROES",
+   "kind": "localization",
+   "game": "NO MORE HEROES",
+   "summary": "فارسی ساز بازی NO MORE HEROES توسط اتحادتیم برای PC بصورت رایگان منتشر شد. به مناسبت شب چله! 📝 فارس ساز شامل تمامی زیرنویس ها، منوها، مأموریت ها و آموزش های بازی و تمامی بخش ها کارکترها و... می باشد خلاصه داستان: تراویس تاچ داون، جوانی بی ه",
+   "tags": [
+    "فارسی ساز",
+    "NO MORE HEROES"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-NO-MORE-HEROES/Localization/413",
+   "link": "https://t.me/Farsibaz/16173",
+   "post_url": "https://t.me/Farsibaz/16173",
+   "tme_links": [
+    "https://t.me/Farsibaz/16173"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138310
+  },
+  {
+   "id": 412,
+   "slug": "فارسی-ساز-fallout-3-فال-اوت-۳-همراه-تمام-dlc-ها",
+   "title": "فارسی‌ساز Fallout 3 (فال اوت ۳) همراه تمام DLC ها |",
+   "kind": "localization",
+   "game": "Fallout 3 (فال اوت ۳) همراه تمام DLC ها |",
+   "summary": "فارسی ساز بازی Fallout 3 (فال اوت ۳) همراه تمام DLC ها | توسط ورتکس ماینر Vortex Miner برای PC و بصورت رایگان منتشر شد . باز جذاب فال اوت 3 رو همراه تمام دی ال سی ها به زبان فارسی تجربه کنید دانلود از سایت سازنده و اطلاعات بیشتر #Vortex_Min",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Fallout-3-%D9%81%D8%A7%D9%84-%D8%A7%D9%88%D8%AA-%DB%B3-%D9%87%D9%85%D8%B1%D8%A7%D9%87-%D8%AA%D9%85%D8%A7%D9%85-DLC-%D9%87%D8%A7/Localization/412",
+   "link": "https://t.me/Farsibaz/16292",
+   "post_url": "https://t.me/Farsibaz/16292",
+   "tme_links": [
+    "https://t.me/Farsibaz/16292",
+    "https://t.me/Farsibaz/16291"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138310
+  },
+  {
+   "id": 411,
+   "slug": "فارسی-ساز-9kings",
+   "title": "فارسی‌ساز 9kings",
+   "kind": "localization",
+   "game": "9kings",
+   "summary": "فارسی ساز بازی 9kings توسط شخص Reza برای Pc و بصورت رایگان منتشر شد. #Rezasub #Pc @Farsibaz",
+   "tags": [
+    "فارسی ساز",
+    "9kings"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-9kings/Localization/411",
+   "link": "https://t.me/Farsibaz/16293",
+   "post_url": "https://t.me/Farsibaz/16293",
+   "tme_links": [
+    "https://t.me/Farsibaz/16293"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798138310
+  },
+  {
+   "id": 410,
+   "slug": "فارسی-ساز-موبایل-mixology",
+   "title": "فارسی‌ساز موبایل MIXOLOGY",
+   "kind": "localization",
+   "game": "MIXOLOGY",
+   "summary": "🍸فارسی ساز MIXOLOGY نسخه ترجمه: ۱.۰ این اولین روز کاری شما در بارتندر است و تصمیم گرفته اید منوی خودتان را با کوکتل های سفارشی خودتان درست کنید. به نظر کار سختی می آید، اما خوشبختانه، همکار مورد علاقه تان آنجاست تا هر یک از نوشیدنی های شما",
+   "tags": [
+    "فارسی ساز",
+    "MIXOLOGY",
+    "موبایل"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%85%D9%88%D8%A8%D8%A7%DB%8C%D9%84-MIXOLOGY/Localization/410",
+   "link": "https://t.me/ParsiZero/3",
+   "post_url": "https://t.me/ParsiZero/3",
+   "tme_links": [
+    "https://t.me/ParsiZero/3"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "پارسی زیرو",
+   "source_url": "https://t.me/ParsiZero",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131569
+  },
+  {
+   "id": 409,
+   "slug": "فارسی-ساز-where-the-forest-ends",
+   "title": "فارسی‌ساز Where the forest ends",
+   "kind": "localization",
+   "game": "Where the forest ends",
+   "summary": "🧟فارسی ساز Where the forest ends نسخه ترجمه: 1.0.0 کرک های تست شده: fitgirl ـ TENOKE اگر کرک بازی را پیدا نکردید به این لینک برید نسخه تست شده: v1.0.0 ⚠️مشکل متن ماموریت های فرعی و چند متن از منو پیدا نشدن بعدن درستش میکنیم Download",
+   "tags": [
+    "فارسی ساز",
+    "Where the forest ends",
+    "کرک"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Where-the-forest-ends/Localization/409",
+   "link": "https://t.me/ParsiZero/6",
+   "post_url": "https://t.me/ParsiZero/6",
+   "tme_links": [
+    "https://t.me/ParsiZero/6"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "پارسی زیرو",
+   "source_url": "https://t.me/ParsiZero",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": true,
+   "is_release": true,
+   "published_at": 1798131569
+  },
+  {
+   "id": 408,
+   "slug": "فارسی-ساز-retail-hell",
+   "title": "فارسی‌ساز RETAIL HELL",
+   "kind": "localization",
+   "game": "RETAIL HELL",
+   "summary": "فارسی ساز RETAIL HELL کرک های تست شده: TENOKE مترجم: TEERNOVA دانلود زیرنویس",
+   "tags": [
+    "فارسی ساز",
+    "RETAIL HELL",
+    "کرک"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-RETAIL-HELL/Localization/408",
+   "link": "https://t.me/ParsiZero/7",
+   "post_url": "https://t.me/ParsiZero/7",
+   "tme_links": [
+    "https://t.me/ParsiZero/7"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "پارسی زیرو",
+   "source_url": "https://t.me/ParsiZero",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": true,
+   "is_release": true,
+   "published_at": 1798131569
+  },
+  {
+   "id": 407,
+   "slug": "فارسی-ساز-deer-and-boy",
+   "title": "فارسی‌ساز Deer and Boy",
+   "kind": "localization",
+   "game": "Deer and Boy",
+   "summary": "فارسی ساز Deer and Boy نسخه ترجمه: 1.0 دانلود زیرنویس",
+   "tags": [
+    "فارسی ساز",
+    "Deer and Boy"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Deer-and-Boy/Localization/407",
+   "link": "https://t.me/ParsiZero/9",
+   "post_url": "https://t.me/ParsiZero/9",
+   "tme_links": [
+    "https://t.me/ParsiZero/9"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "پارسی زیرو",
+   "source_url": "https://t.me/ParsiZero",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131569
+  },
+  {
+   "id": 406,
+   "slug": "فارسی-ساز-en-garde",
+   "title": "فارسی‌ساز En garde",
+   "kind": "localization",
+   "game": "En garde",
+   "summary": "فارسی ساز: En garde نسخه تست شده: v1.0.6 خلاصه داستان: شما در نقش آدالیا دِ وولادور بازی می کنید؛ یک شمشیرزن بی باک، شوخ طبع و قهرمان مردمِ ستم دیده. هدف اصلی آدالیا، مبارزه با حاکم ظالم، حریص و خودشیفته شهر یعنی کنت-دوک و سربازان فاسد او ا",
+   "tags": [
+    "فارسی ساز",
+    "En garde"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-En-garde/Localization/406",
+   "link": "https://t.me/ParsiZero/11",
+   "post_url": "https://t.me/ParsiZero/11",
+   "tme_links": [
+    "https://t.me/ParsiZero/11"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "پارسی زیرو",
+   "source_url": "https://t.me/ParsiZero",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131569
+  },
+  {
+   "id": 405,
+   "slug": "فارسی-ساز-while-we-wait-here",
+   "title": "فارسی‌ساز While We Wait Here",
+   "kind": "localization",
+   "game": "While We Wait Here",
+   "summary": "فارسی ساز: While We Wait Here خلاصه داستان: شما در نقش \"کلیف\" مشغول سرخ کردن برگر و سرو قهوه برای مشتری ها هستید که ناگهان یک پیام اضطراری پخش می شود: یک فاجعه جهانی و نابودکننده در حال وقوع است. دانلود زیرنویس تصویر زیرنویس",
+   "tags": [
+    "فارسی ساز",
+    "While We Wait Here"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-While-We-Wait-Here/Localization/405",
+   "link": "https://t.me/ParsiZero/21",
+   "post_url": "https://t.me/ParsiZero/21",
+   "tme_links": [
+    "https://t.me/ParsiZero/21"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "پارسی زیرو",
+   "source_url": "https://t.me/ParsiZero",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131569
+  },
+  {
+   "id": 404,
+   "slug": "فارسی-ساز-routine",
+   "title": "فارسی‌ساز ROUTINE",
+   "kind": "localization",
+   "game": "ROUTINE",
+   "summary": "🎮 ROUTINE 📦 فارسی ساز: v1.0 🛠 سازنده: PCGamingHub 💾 حجم: 2.6 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. !!️ این فارسی ساز با همه ورژن ها",
+   "tags": [
+    "فارسی ساز",
+    "ROUTINE"
+   ],
+   "size": "2.6 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-ROUTINE/Localization/404",
+   "link": "https://t.me/Archatech_farsisaz/49",
+   "post_url": "https://t.me/Archatech_farsisaz/49",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/49"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131569
+  },
+  {
+   "id": 403,
+   "slug": "فارسی-ساز-the-outer-world-2",
+   "title": "فارسی‌ساز The Outer World 2",
+   "kind": "localization",
+   "game": "The Outer World 2",
+   "summary": "🎮 The Outer World 2 📦 فارسی ساز: V1.0 🛠 سازنده: Gamehost 💾 حجم: 4.3 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. ( درصورت نبود فایل ستاپ ،",
+   "tags": [
+    "فارسی ساز",
+    "The Outer World 2"
+   ],
+   "size": "4.3 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-The-Outer-World-2/Localization/403",
+   "link": "https://t.me/Archatech_farsisaz/50",
+   "post_url": "https://t.me/Archatech_farsisaz/50",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/50"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131569
+  },
+  {
+   "id": 402,
+   "slug": "فارسی-ساز-hearts-of-iron-iv",
+   "title": "فارسی‌ساز Hearts of Iron IV",
+   "kind": "localization",
+   "game": "Hearts of Iron IV",
+   "summary": "🎮 Hearts of Iron IV 📦 فارسی ساز: v1.16 🛠 سازنده: پارادوکس 💾 حجم: 4.7 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. !!️ این فارسی ساز با همه",
+   "tags": [
+    "فارسی ساز",
+    "Hearts of Iron IV"
+   ],
+   "size": "4.7 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Hearts-of-Iron-IV/Localization/402",
+   "link": "https://t.me/Archatech_farsisaz/51",
+   "post_url": "https://t.me/Archatech_farsisaz/51",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/51"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131569
+  },
+  {
+   "id": 401,
+   "slug": "فارسی-ساز-mixtape",
+   "title": "فارسی‌ساز Mixtape",
+   "kind": "localization",
+   "game": "Mixtape",
+   "summary": "🎮 Mixtape 📦 فارسی ساز: V1 🛠 سازنده: Gamesub 💾 حجم: 4.6 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. ( درصورت نبود فایل ستاپ ، فایل هارا در",
+   "tags": [
+    "فارسی ساز",
+    "Mixtape",
+    "کرک"
+   ],
+   "size": "4.6 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Mixtape/Localization/401",
+   "link": "https://t.me/Archatech_farsisaz/52",
+   "post_url": "https://t.me/Archatech_farsisaz/52",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/52"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": true,
+   "is_release": true,
+   "published_at": 1798131569
+  },
+  {
+   "id": 400,
+   "slug": "فارسی-ساز-it-takes-two",
+   "title": "فارسی‌ساز It Takes Two",
+   "kind": "localization",
+   "game": "It Takes Two",
+   "summary": "🎮 It Takes Two 📦 فارسی ساز: v1.2 🛠 سازنده: آپولو 💾 حجم: 0.6 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. !!️ این فارسی ساز با همه ورژن ها و",
+   "tags": [
+    "فارسی ساز",
+    "It Takes Two"
+   ],
+   "size": "0.6 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-It-Takes-Two/Localization/400",
+   "link": "https://t.me/Archatech_farsisaz/53",
+   "post_url": "https://t.me/Archatech_farsisaz/53",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/53"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131569
+  },
+  {
+   "id": 399,
+   "slug": "فارسی-ساز-atomic-heart",
+   "title": "فارسی‌ساز Atomic heart",
+   "kind": "localization",
+   "game": "Atomic heart",
+   "summary": "🎮 Atomic heart 📦 فارسی ساز: v1.0 🛠 سازنده: -- 💾 حجم: 20.0 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. وارد بازی شده و از تنظیمات زیرنویس را",
+   "tags": [
+    "فارسی ساز",
+    "Atomic heart"
+   ],
+   "size": "20.0 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Atomic-heart/Localization/399",
+   "link": "https://t.me/Archatech_farsisaz/54",
+   "post_url": "https://t.me/Archatech_farsisaz/54",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/54"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": true,
+   "is_release": true,
+   "published_at": 1798131569
+  },
+  {
+   "id": 398,
+   "slug": "فارسی-ساز-hollow-knight",
+   "title": "فارسی‌ساز Hollow Knight",
+   "kind": "localization",
+   "game": "Hollow Knight",
+   "summary": "🎮 Hollow Knight 📦 فارسی ساز: V1.0 🛠 سازنده: -- 💾 حجم: 24.7 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل با فرمت Rar را استخراج کنید پوشه و فایلای بدست آمده را در محل (Hollow Knigh_Data)نصب بازی کپی کنید و تمام. !!️ توجه : این فارس",
+   "tags": [
+    "فارسی ساز",
+    "hollow knight",
+    "کرک"
+   ],
+   "size": "24.7 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Hollow-Knight/Localization/398",
+   "link": "https://t.me/Archatech_farsisaz/56",
+   "post_url": "https://t.me/Archatech_farsisaz/56",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/56"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": true,
+   "is_release": true,
+   "published_at": 1798131569
+  },
+  {
+   "id": 397,
+   "slug": "فارسی-ساز-devil-may-cry-5",
+   "title": "فارسی‌ساز Devil May Cry 5",
+   "kind": "localization",
+   "game": "Devil May Cry 5",
+   "summary": "🎮 Devil May Cry 5 📦 فارسی ساز: v1.25 🛠 سازنده: گیم ساب 💾 حجم: 8.5 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. وارد بازی شده و از تنظیمات زی",
+   "tags": [
+    "فارسی ساز",
+    "Devil May Cry 5"
+   ],
+   "size": "8.5 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Devil-May-Cry-5/Localization/397",
+   "link": "https://t.me/Archatech_farsisaz/57",
+   "post_url": "https://t.me/Archatech_farsisaz/57",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/57"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131569
+  },
+  {
+   "id": 396,
+   "slug": "فارسی-ساز-spiderman-miles-morales",
+   "title": "فارسی‌ساز Spiderman Miles Morales",
+   "kind": "localization",
+   "game": "Spiderman Miles Morales",
+   "summary": "🎮 Spiderman Miles Morales 📦 فارسی ساز: v1.0 🛠 سازنده: game host 💾 حجم: 0.7 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. !!️ این فارسی ساز ب",
+   "tags": [
+    "فارسی ساز",
+    "Spiderman Miles Morales"
+   ],
+   "size": "0.7 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Spiderman-Miles-Morales/Localization/396",
+   "link": "https://t.me/Archatech_farsisaz/58",
+   "post_url": "https://t.me/Archatech_farsisaz/58",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/58"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131569
+  },
+  {
+   "id": 395,
+   "slug": "فارسی-ساز-fallout-4",
+   "title": "فارسی‌ساز FallOut 4",
+   "kind": "localization",
+   "game": "FallOut 4",
+   "summary": "🎮 FallOut 4 📦 فارسی ساز: V1.0 🛠 سازنده: -- 💾 حجم: 11.6 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. !!️ این فارسی ساز با همه ورژن ها و نسخه",
+   "tags": [
+    "فارسی ساز",
+    "FallOut 4"
+   ],
+   "size": "11.6 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FallOut-4/Localization/395",
+   "link": "https://t.me/Archatech_farsisaz/59",
+   "post_url": "https://t.me/Archatech_farsisaz/59",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/59"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131569
+  },
+  {
+   "id": 394,
+   "slug": "فارسی-ساز-death-stranding",
+   "title": "فارسی‌ساز DEATH STRANDING",
+   "kind": "localization",
+   "game": "DEATH STRANDING",
+   "summary": "🎮 DEATH STRANDING 📦 فارسی ساز: V3.0 🛠 سازنده: فارسی ساز 💾 حجم: 9.7 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. وارد بازی شده و از تنظیمات ز",
+   "tags": [
+    "فارسی ساز",
+    "DEATH STRANDING",
+    "کرک"
+   ],
+   "size": "9.7 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-DEATH-STRANDING/Localization/394",
+   "link": "https://t.me/Archatech_farsisaz/60",
+   "post_url": "https://t.me/Archatech_farsisaz/60",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/60"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": true,
+   "is_release": true,
+   "published_at": 1798131569
+  },
+  {
+   "id": 393,
+   "slug": "فارسی-ساز-visage",
+   "title": "فارسی‌ساز Visage",
+   "kind": "localization",
+   "game": "Visage",
+   "summary": "🎮 Visage 📦 فارسی ساز: V1 🛠 سازنده: Mosion 💾 حجم: 1.2 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. ( درصورت نبود فایل ستاپ ، فایل هارا در مح",
+   "tags": [
+    "فارسی ساز",
+    "Visage"
+   ],
+   "size": "1.2 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Visage/Localization/393",
+   "link": "https://t.me/Archatech_farsisaz/61",
+   "post_url": "https://t.me/Archatech_farsisaz/61",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/61"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131569
+  },
+  {
+   "id": 392,
+   "slug": "فارسی-ساز-فایل-۱",
+   "title": "فارسی‌ساز فایل ۱",
+   "kind": "localization",
+   "game": "فایل ۱",
+   "summary": "🎮 فایل ۱ 📦 فارسی ساز: — 🛠 سازنده: ArchaZernevis 💾 حجم: 1.7 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: طبق توضیحات داخل آرشیو عمل کنید. تلگرام 🔗 سایت 🔗 یوتیوب 🔗 آپارات 🔗 بله",
+   "tags": [
+    "فارسی ساز",
+    "فایل ۱"
+   ],
+   "size": "1.7 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%81%D8%A7%DB%8C%D9%84-%DB%B1/Localization/392",
+   "link": "https://t.me/Archatech_farsisaz/62",
+   "post_url": "https://t.me/Archatech_farsisaz/62",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/62"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131568
+  },
+  {
+   "id": 391,
+   "slug": "فارسی-ساز-storage-hunter",
+   "title": "فارسی‌ساز Storage Hunter",
+   "kind": "localization",
+   "game": "Storage Hunter",
+   "summary": "🎮 Storage Hunter 📦 فارسی ساز: V1 🛠 سازنده: Mosion 💾 حجم: 1.5 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. ( درصورت نبود فایل ستاپ ، فایل ها",
+   "tags": [
+    "فارسی ساز",
+    "Storage Hunter"
+   ],
+   "size": "1.5 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Storage-Hunter/Localization/391",
+   "link": "https://t.me/Archatech_farsisaz/63",
+   "post_url": "https://t.me/Archatech_farsisaz/63",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/63"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131568
+  },
+  {
+   "id": 390,
+   "slug": "فارسی-ساز-mouse-pi",
+   "title": "فارسی‌ساز Mouse pi",
+   "kind": "localization",
+   "game": "Mouse pi",
+   "summary": "🎮 Mouse pi 📦 فارسی ساز: V1.0 🛠 سازنده: gamehost 💾 حجم: 2.2 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. ( درصورت نبود فایل ستاپ ، فایل هارا",
+   "tags": [
+    "فارسی ساز",
+    "Mouse pi"
+   ],
+   "size": "2.2 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Mouse-pi/Localization/390",
+   "link": "https://t.me/Archatech_farsisaz/64",
+   "post_url": "https://t.me/Archatech_farsisaz/64",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/64"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131568
+  },
+  {
+   "id": 389,
+   "slug": "فارسی-ساز-a-plague-tale-innocence",
+   "title": "فارسی‌ساز A Plague Tale Innocence",
+   "kind": "localization",
+   "game": "A Plague Tale Innocence",
+   "summary": "🎮 A Plague Tale Innocence 📦 فارسی ساز: v1.0 🛠 سازنده: -- 💾 حجم: 13.1 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. وارد بازی شده و از تنظیمات",
+   "tags": [
+    "فارسی ساز",
+    "A Plague Tale Innocence"
+   ],
+   "size": "13.1 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-A-Plague-Tale-Innocence/Localization/389",
+   "link": "https://t.me/Archatech_farsisaz/65",
+   "post_url": "https://t.me/Archatech_farsisaz/65",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/65"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131568
+  },
   {
    "id": 388,
    "slug": "فارسی-ساز-last-of-us-1",
@@ -4026,7 +6953,11 @@
    "link": "https://t.me/bazi_pars/321",
    "post_url": "https://t.me/bazi_pars/321",
    "tme_links": [
-    "https://t.me/bazi_pars/321"
+    "https://t.me/bazi_pars/321",
+    "https://t.me/bazi_pars/382",
+    "https://t.me/bazi_pars/378",
+    "https://t.me/bazi_pars/352",
+    "https://t.me/bazi_pars/350"
    ],
    "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
    "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",

@@ -11,9 +11,11 @@ from . import paths
 
 DEFAULT_BASE_URL = "https://ritrohub.ir"
 DEFAULT_ACCENT = "#EAEAEA"
-ACCENT_VERSION = 2
+ACCENT_VERSION = 3
 
-ACCENT_SWATCHES = ["#EAEAEA", "#ABAD7C", "#FF9F43", "#4DA3FF", "#4CD97B", "#FF5C8A"]
+# Same accent choices the site accepts (site resolveAccent maps #abad7c/#ffffff/#d64545 to #EAEAEA).
+ACCENT_SWATCHES = ["#EAEAEA", "#FF9F43", "#4DA3FF", "#4CD97B", "#FF5C8A"]
+SITE_REJECTED_ACCENTS = ("#abad7c", "#ffffff", "#d64545")
 
 
 def parse_hex(hex_color: str) -> tuple[int, int, int]:
@@ -74,9 +76,11 @@ class Config:
         clean = {k: v for k, v in (data or {}).items() if k in known}
         cfg = cls(**clean)
         if cfg.accent_version < ACCENT_VERSION:
-            if cfg.accent.strip().lower() in ("#ffffff", "#3ddc97"):
+            if (cfg.accent or "").strip().lower() in SITE_REJECTED_ACCENTS:
                 cfg.accent = DEFAULT_ACCENT
             cfg.accent_version = ACCENT_VERSION
+        if (cfg.accent or "").strip().lower() in SITE_REJECTED_ACCENTS:
+            cfg.accent = DEFAULT_ACCENT
         if cfg.language not in ("fa", "en", "ru"):
             cfg.language = "fa"
         cfg.parallel_downloads = max(1, min(int(cfg.parallel_downloads or 3), 8))

@@ -1,4 +1,4 @@
-"""Main window: top bar, vertical dock, stacked pages, toast, timers."""
+"""Main window: top bar, vertical dock, stacked pages, toast, history, timers."""
 from __future__ import annotations
 
 import json
@@ -19,12 +19,15 @@ from .cover_loader import CoverLoader
 from .pages.account import AccountPage
 from .pages.detail import DetailPage
 from .pages.friends import FriendsPage
+from .pages.game import GamePage
 from .pages.library import LibraryPage
 from .pages.minecraft import MinecraftPage
 from .pages.settings import SettingsPage
 from .pages.shop import ShopPage
 from .pages.store import StorePage
-from .widgets import BackdropWidget, Dock, Toast, TopBar, button
+from .widgets import BackdropWidget, Dock, Toast, TopBar
+
+DOCK_KEYS = ("store", "library", "friends", "shop", "minecraft", "account", "settings")
 
 
 class MainWindow(QMainWindow):
@@ -33,9 +36,10 @@ class MainWindow(QMainWindow):
         self.cfg = cfg
         i18n.set_language(cfg.language)
         self.setWindowTitle(f"{i18n.t('app.title')} {APP_VERSION}")
-        self.resize(1280, 840)
-        self.setMinimumSize(1000, 660)
+        self.resize(1360, 880)
+        self.setMinimumSize(1100, 720)
         self._family = theme.load_fonts()
+        theme.set_family(self._family)
         self._pal = theme.palette(cfg.accent)
         self._backdrop = theme.Backdrop()
         self._apply_direction()
@@ -44,6 +48,9 @@ class MainWindow(QMainWindow):
         self.downloads = DownloadManager()
         self.api = ApiClient(cfg.base, cfg.cookie, cfg.token)
         self.lan_status = None
+        self._pages: dict[str, object] = {}
+        self._history: list[str] = ["store"]
+        self._hist_idx = 0
 
         root = BackdropWidget(self._backdrop)
         self.setCentralWidget(root)
@@ -54,17 +61,18 @@ class MainWindow(QMainWindow):
         self.topbar = TopBar()
         self.topbar.search_submitted.connect(self._search)
         self.topbar.account_clicked.connect(lambda: self.navigate("account"))
+        self.topbar.back_clicked.connect(self._go_back)
+        self.topbar.forward_clicked.connect(self._go_forward)
         outer.addWidget(self.topbar)
-        outer.addWidget(self._hline())
 
         body = QHBoxLayout()
         body.setContentsMargins(0, 0, 0, 0)
         body.setSpacing(0)
-        self.stack = QStackedWidget()
-        body.addWidget(self.stack, 1)
         self.dock = Dock()
-        self.dock.navigate.connect(self.navigate)
+        self.dock.navigate.connect(lambda key: self.navigate(key))
+        self.stack = QStackedWidget()
         body.addWidget(self.dock)
+        body.addWidget(self.stack, 1)
         outer.addLayout(body, 1)
 
         self.context = AppContext(
@@ -75,10 +83,12 @@ class MainWindow(QMainWindow):
             self.toast,
             self.navigate,
             self.open_detail,
+            self.open_game,
         )
-        self._pages: dict[str, object] = {}
-        self._build_pages()
+        self.context.on_auth_change = self._on_auth_change
+
         self.toast_label = Toast(root)
+        self._build_pages()
         self._apply_theme()
 
         self.downloads._on_change = lambda: None
@@ -89,14 +99,22 @@ class MainWindow(QMainWindow):
         self._offline_timer.timeout.connect(self._check_online)
         self._offline_timer.start()
 
+        self._running_timer = QTimer(self)
+        self._running_timer.setInterval(1500)
+        self._running_timer.timeout.connect(self._tick_running)
+        self._running_timer.start()
+
         self._load_cached_user()
         if login_url:
             self._handle_login_url(login_url)
         if self.context.logged_in:
             self._fetch_me()
+            self.topbar.set_user(self.cfg.username or i18n.t("nav.account"))
         self._check_online()
         self._check_update()
-        self.navigate("library" if not self.context.logged_in else "store")
+        self.navigate("store", push=False)
+
+    # ------------------------------------------------------------ theme / direction
 
     def _apply_direction(self) -> None:
         app = QApplication.instance()
@@ -105,21 +123,27 @@ class MainWindow(QMainWindow):
 
     def _apply_theme(self) -> None:
         self._pal = theme.palette(self.cfg.accent)
+        theme.set_accent(self.cfg.accent)
         app = QApplication.instance()
         if app is not None:
             app.setStyleSheet(theme.build_qss(self._pal, self._family))
             app.setFont(theme.app_font(self._family, 10))
+        self.topbar.set_accent(self._pal["accent"], self._pal["accent_ink"])
         self.update()
 
     def palette(self) -> dict:
         return self._pal
 
-    def _hline(self):
-        from .widgets import hline
-
-        return hline()
+    # ------------------------------------------------------------ pages / navigation
 
     def _build_pages(self) -> None:
+        for page in self._pages.values():
+            shutdown = getattr(page, "shutdown", None)
+            if callable(shutdown):
+                try:
+                    shutdown()
+                except Exception:
+                    pass
         while self.stack.count():
             w = self.stack.widget(0)
             self.stack.removeWidget(w)
@@ -128,21 +152,25 @@ class MainWindow(QMainWindow):
             "store": StorePage(self.context),
             "detail": DetailPage(self.context),
             "library": LibraryPage(self.context),
+            "game": GamePage(self.context),
             "friends": FriendsPage(self.context),
             "shop": ShopPage(self.context),
             "minecraft": MinecraftPage(self.context),
             "account": AccountPage(self.context),
             "settings": SettingsPage(self.context),
         }
-        for key, page in self._pages.items():
+        for page in self._pages.values():
             self.stack.addWidget(page)
 
     def reload_language(self) -> None:
         i18n.set_language(self.cfg.language)
         self._apply_direction()
+        self._apply_theme()
         self.topbar.set_placeholder()
+        self.dock.retranslate()
+        current = self._current_key
         self._build_pages()
-        self.navigate(self._current_key)
+        self._show(current)
         self.toast(i18n.t("settings.saved"))
 
     @property
@@ -153,40 +181,87 @@ class MainWindow(QMainWindow):
                 return k
         return "store"
 
-    def navigate(self, key: str) -> None:
+    def _set_page(self, key: str) -> None:
         if key not in self._pages:
             key = "store"
         page = self._pages[key]
         self.stack.setCurrentWidget(page)
-        self.dock.set_active(key)
-        if hasattr(page, "refresh"):
+        self.dock.set_active(key if key in DOCK_KEYS else "")
+        self._update_nav_buttons()
+
+    def _show(self, key: str) -> None:
+        self._set_page(key)
+        page = self._pages.get(key)
+        if page is not None and hasattr(page, "refresh"):
             try:
                 page.refresh()
             except Exception as exc:
                 self.toast(i18n.t("common.error", err=str(exc)))
+
+    def _push_history(self, key: str) -> None:
+        if self._history and self._history[self._hist_idx] == key:
+            return
+        self._history = self._history[: self._hist_idx + 1]
+        self._history.append(key)
+        self._hist_idx = len(self._history) - 1
+        if len(self._history) > 50:
+            self._history = self._history[-50:]
+            self._hist_idx = len(self._history) - 1
+        self._update_nav_buttons()
+
+    def navigate(self, key: str, push: bool = True) -> None:
+        if key not in self._pages:
+            key = "store"
+        self._show(key)
+        if push:
+            self._push_history(key)
+
+    def _go_back(self) -> None:
+        if self._hist_idx > 0:
+            self._hist_idx -= 1
+            self._show(self._history[self._hist_idx])
+
+    def _go_forward(self) -> None:
+        if self._hist_idx < len(self._history) - 1:
+            self._hist_idx += 1
+            self._show(self._history[self._hist_idx])
+
+    def _update_nav_buttons(self) -> None:
+        self.topbar.set_nav_state(self._hist_idx > 0, self._hist_idx < len(self._history) - 1)
 
     def open_detail(self, listing_id: int) -> None:
         page = self._pages["detail"]
         self.stack.setCurrentWidget(page)
         self.dock.set_active("")
         page.open(int(listing_id))
+        self._push_history("detail")
+        self._update_nav_buttons()
+
+    def open_game(self, key: str) -> None:
+        page = self._pages["game"]
+        self.stack.setCurrentWidget(page)
+        self.dock.set_active("library")
+        page.open(key)
+        self._push_history("game")
+        self._update_nav_buttons()
 
     def _search(self, query: str) -> None:
-        page = self._pages["store"]
-        self.stack.setCurrentWidget(page)
-        self.dock.set_active("store")
-        page.search(query, reset=True)
+        self._set_page("store")
+        self._push_history("store")
+        self._pages["store"].submit_search(query)
+
+    # ------------------------------------------------------------ toast / user
 
     def toast(self, text: str) -> None:
-        if not text:
-            return
-        self.toast_label.show_message(text)
+        if text and hasattr(self, "toast_label"):
+            self.toast_label.show_message(text)
 
     def _load_cached_user(self) -> None:
         cached = local_store.cache_read("user.json")
         if cached:
             try:
                 self.context.user = UserInfo.from_json(json.loads(cached))
+                self.topbar.set_user(self.context.user.name)
             except ValueError:
                 pass
 
@@ -197,22 +272,88 @@ class MainWindow(QMainWindow):
             if user is None:
                 return
             self.context.user = user
-            self.topbar.account_btn.setText(user.name)
-            local_store.cache_write("user.json", json.dumps({"id": user.id, "username": user.username, "display_name": user.display_name, "email": user.email, "level": user.level, "is_pro": user.is_pro, "public_id": user.public_id}, ensure_ascii=False))
+            self.topbar.set_user(user.name)
+            local_store.cache_write(
+                "user.json",
+                json.dumps(
+                    {
+                        "id": user.id, "username": user.username, "display_name": user.display_name,
+                        "email": user.email, "level": user.level, "is_pro": user.is_pro, "public_id": user.public_id,
+                    },
+                    ensure_ascii=False,
+                ),
+            )
 
         run_async(lambda: api.me(), done, lambda e: None)
+
+    def _on_auth_change(self) -> None:
+        if self.context.logged_in:
+            if self.context.user is not None:
+                self.topbar.set_user(self.context.user.name)
+            elif self.cfg.username:
+                self.topbar.set_user(self.cfg.username)
+            if self.context.user is None:
+                self._fetch_me()
+        else:
+            self.topbar.set_user("")
+
+    # ------------------------------------------------------------ timers
 
     def _check_online(self) -> None:
         api = self.context.api
 
         def done(ok: bool) -> None:
+            was_offline = self.context.offline
             self.context.offline = not ok
             if ok:
                 self.topbar.search.setEnabled(True)
             else:
-                self.toast(i18n.t("top.offline"))
+                if not was_offline:
+                    self.toast(i18n.t("top.offline"))
+                self.topbar.search.setEnabled(False)
 
         run_async(api.ping, done, lambda e: None)
+
+    def _tick_running(self) -> None:
+        changed = False
+        still: list[dict] = []
+        for r in list(self.context.running):
+            game = r.get("game")
+            if game is not None and game.running():
+                still.append(r)
+                continue
+            changed = True
+            try:
+                records = local_store.load_playtime()
+                local_store.add_playtime(records, game.exe, game.title, game.elapsed())
+                local_store.save_playtime(records)
+            except Exception:
+                pass
+            if self.context.logged_in:
+                try:
+                    self.context.api.set_presence("online")
+                except Exception:
+                    pass
+        if changed:
+            self.context.running = still
+            for key in ("game", "library"):
+                page = self._pages.get(key)
+                tick = getattr(page, "on_running_tick", None)
+                if callable(tick):
+                    try:
+                        tick()
+                    except Exception:
+                        pass
+        # Dock download pill
+        active = [t for t in self.downloads.tasks if getattr(t.status, "state", "") in ("queued", "running", "extracting")]
+        pct = 0
+        if active:
+            t0 = active[0]
+            st = t0.status
+            pct = int(100 * st.done / st.total) if getattr(st, "total", 0) else 0
+        self.dock.set_download_status(len(active), max(0, min(100, pct)))
+
+    # ------------------------------------------------------------ deep link / updates
 
     def _handle_login_url(self, url: str) -> None:
         rest = url.strip().removeprefix("ritro://")
@@ -238,24 +379,27 @@ class MainWindow(QMainWindow):
             if not rel:
                 return
             self.toast(i18n.t("common.update_available", v=rel.get("version") or rel.get("tag")))
-            btn = button(i18n.t("common.update_install"), primary=True)
-            btn.clicked.connect(lambda: self._install_update(rel.get("asset_url") or ""))
-            self.topbar.layout().insertWidget(2, btn)
-            self._update_btn = btn
+            self.topbar.add_update_button(
+                i18n.t("common.update_install"),
+                lambda: self._install_update(rel.get("asset_url") or ""),
+            )
 
         run_async(lambda: updater.check_latest(APP_VERSION), done, lambda e: None)
 
     def _install_update(self, asset_url: str) -> None:
-        run_async(lambda: updater.download_and_run(asset_url), lambda msg: self.toast(str(msg)), lambda e: self.toast(i18n.t("common.error", err=e)))
+        run_async(
+            lambda: updater.download_and_run(asset_url),
+            lambda msg: self.toast(str(msg)),
+            lambda e: self.toast(i18n.t("common.error", err=e)),
+        )
 
     def closeEvent(self, event) -> None:
         self.downloads.persist(local_store.save_queue)
-        try:
-            page = self._pages.get("friends")
-            if page is not None:
-                page.lan.stop()
-                if page.voice is not None:
-                    page.voice.stop()
-        except Exception:
-            pass
+        for page in self._pages.values():
+            shutdown = getattr(page, "shutdown", None)
+            if callable(shutdown):
+                try:
+                    shutdown()
+                except Exception:
+                    pass
         super().closeEvent(event)

@@ -1,9 +1,13 @@
-"""Shared widgets: backdrop, cards, rows, hero, top bar, dock, toast, dialogs."""
+"""Shared widgets: backdrop, cards, rows, hero, top bar, dock, toast, dialogs.
+
+RTL note: Qt widget alignment flags are logical — in a RightToLeft direction AlignLeft is the
+leading (right) edge and AlignRight is the left edge (docs/feedback/pals-ritropeak-round2.md L1).
+"""
 from __future__ import annotations
 
 from typing import Any, Callable, Iterable, Optional
 
-from PySide6.QtCore import QEasingCurve, QPoint, QRect, QSize, Qt, QTimer, QVariantAnimation, Signal
+from PySide6.QtCore import QEasingCurve, QPoint, QPropertyAnimation, QRect, QSize, Qt, QTimer, QVariantAnimation, Signal
 from PySide6.QtGui import (
     QColor,
     QFont,
@@ -17,6 +21,7 @@ from PySide6.QtGui import (
 from PySide6.QtWidgets import (
     QDialog,
     QFrame,
+    QGraphicsOpacityEffect,
     QGridLayout,
     QHBoxLayout,
     QLabel,
@@ -44,9 +49,8 @@ def is_rtl(widget: Optional[QWidget] = None) -> bool:
 
 
 def lead_align(rtl: Optional[bool] = None):
-    if rtl is None:
-        rtl = i18n.is_rtl()
-    return (Qt.AlignRight if rtl else Qt.AlignLeft) | Qt.AlignVCenter
+    """Logical leading alignment. Qt mirrors AlignLeft to the right edge in RTL."""
+    return Qt.AlignLeft | Qt.AlignVCenter
 
 
 def ui_font(size: float = 10, bold: bool = False) -> QFont:
@@ -54,6 +58,24 @@ def ui_font(size: float = 10, bold: bool = False) -> QFont:
     f.setPointSizeF(float(size))
     f.setBold(bold)
     return f
+
+
+def ease_curve() -> QEasingCurve:
+    """CSS `ease`-like curve for the 190ms hover/transition language."""
+    return QEasingCurve(QEasingCurve.InOutQuad)
+
+
+def fade_in(widget: QWidget, duration: int = theme.DUR_REVEAL) -> QPropertyAnimation:
+    eff = QGraphicsOpacityEffect(widget)
+    widget.setGraphicsEffect(eff)
+    anim = QPropertyAnimation(eff, b"opacity", widget)
+    anim.setDuration(int(duration))
+    anim.setStartValue(0.0)
+    anim.setEndValue(1.0)
+    anim.setEasingCurve(ease_curve())
+    anim.finished.connect(lambda: widget.setGraphicsEffect(None) if widget.graphicsEffect() is eff else None)
+    anim.start(QPropertyAnimation.DeleteWhenStopped)
+    return anim
 
 
 def clear_layout(layout) -> None:
@@ -104,6 +126,17 @@ def avatar_pixmap(text: str, size: int = 24, accent: str = "#EAEAEA", ink: str =
     p.drawText(pm.rect(), Qt.AlignCenter, initial_letter(text))
     p.end()
     return pm
+
+
+def tinted_pixmap(pm: QPixmap, color: str) -> QPixmap:
+    out = QPixmap(pm.size())
+    out.fill(Qt.transparent)
+    p = QPainter(out)
+    p.drawPixmap(0, 0, pm)
+    p.setCompositionMode(QPainter.CompositionMode_SourceIn)
+    p.fillRect(out.rect(), QColor(color))
+    p.end()
+    return out
 
 
 def _chevron_down_icon() -> QIcon:
@@ -258,7 +291,7 @@ class ScrollPage(QWidget):
     def __init__(
         self,
         parent: Optional[QWidget] = None,
-        margins: tuple[int, int, int, int] = (28, 20, 28, 28),
+        margins: tuple[int, int, int, int] = (24, 20, 24, 24),
         spacing: int = 16,
     ):
         super().__init__(parent)
@@ -317,6 +350,59 @@ class SectionHeader(QWidget):
             lay.addWidget(b)
 
 
+class OnboardingChecklist(QFrame):
+    """Guided next-steps card: done steps are marked, the next pending step has its action."""
+
+    def __init__(self, title: str, subtitle: str = "", parent: Optional[QWidget] = None):
+        super().__init__(parent)
+        self.setObjectName("panel")
+        self._lay = QVBoxLayout(self)
+        self._lay.setContentsMargins(18, 16, 18, 16)
+        self._lay.setSpacing(10)
+        self._title = label(title, "h3", wrap=False)
+        self._lay.addWidget(self._title)
+        self._sub = label(subtitle, "muted")
+        if subtitle:
+            self._lay.addWidget(self._sub)
+        self._rows = QVBoxLayout()
+        self._rows.setSpacing(8)
+        self._lay.addLayout(self._rows)
+        self._dismiss_btn = button(i18n.t("common.hide"), ghost=True)
+        self._dismiss_btn.clicked.connect(self.hide)
+        self._lay.addWidget(self._dismiss_btn, 0, Qt.AlignLeft)
+
+    def set_steps(self, steps: list[dict[str, Any]]) -> None:
+        """steps: [{text, done, action, cb}] — first pending step gets the primary action button."""
+        clear_layout(self._rows)
+        all_done = all(bool(s.get("done")) for s in steps) if steps else False
+        for i, step in enumerate(steps):
+            row = QWidget()
+            rl = QHBoxLayout(row)
+            rl.setContentsMargins(0, 0, 0, 0)
+            rl.setSpacing(10)
+            done = bool(step.get("done"))
+            num = QLabel(str(i + 1))
+            num.setFixedSize(22, 22)
+            num.setAlignment(Qt.AlignCenter)
+            num.setStyleSheet(
+                f"background: {theme.ACCENT_FALLBACK if done else theme.SURFACE2}; color: "
+                f"{'#000000' if done else theme.MUTED}; font-weight: 700;"
+            )
+            rl.addWidget(num)
+            text = label(str(step.get("text") or ""), "title" if done else "", wrap=True)
+            if done:
+                text.setStyleSheet(f"color: {theme.MUTED};")
+            rl.addWidget(text, 1)
+            if done:
+                rl.addWidget(chip_label(i18n.t("onboarding.done")))
+            elif step.get("action") and step.get("cb"):
+                b = button(str(step.get("action")), primary=(not step.get("_secondary")))
+                b.clicked.connect(lambda _=False, f=step.get("cb"): f())
+                rl.addWidget(b)
+            self._rows.addWidget(row)
+        self._dismiss_btn.setVisible(all_done)
+
+
 # ---------------------------------------------------------------- cover view
 
 class CoverView(QWidget):
@@ -360,13 +446,13 @@ class CoverView(QWidget):
 # ---------------------------------------------------------------- cards
 
 class GameCard(QWidget):
-    """2:3 cover card: poster, name and rating below, hover tilt (1.045, 1.2°)."""
+    """2:3 cover card: poster, name and rating below, hover tilt (1.045, 1.2°, 190ms ease)."""
 
     clicked = Signal(object)
 
     CARD_W = 160
     COVER_H = 240
-    BODY_H = 60
+    BODY_H = 62
     TOTAL_H = COVER_H + BODY_H
 
     def __init__(
@@ -391,8 +477,8 @@ class GameCard(QWidget):
         self.setCursor(Qt.PointingHandCursor)
         self.setAttribute(Qt.WA_Hover, True)
         self._anim = QVariantAnimation(self)
-        self._anim.setDuration(160)
-        self._anim.setEasingCurve(QEasingCurve.OutCubic)
+        self._anim.setDuration(theme.DUR_HOVER)
+        self._anim.setEasingCurve(ease_curve())
         self._anim.valueChanged.connect(self._on_anim)
         cover_loader.loaded.connect(self._on_cover)
         self._request_cover()
@@ -456,42 +542,43 @@ class GameCard(QWidget):
             p.fillRect(cover_rect, QColor(theme.SURFACE2))
             p.setPen(QColor(theme.FAINT))
             p.setFont(ui_font(10, True))
-            p.drawText(cover_rect, Qt.AlignCenter, self.card.kind_label or "RITRO")
+            p.drawText(cover_rect, Qt.AlignCenter, "RITRO")
 
         align = (Qt.AlignRight if rtl else Qt.AlignLeft) | Qt.AlignVCenter
 
-        # Optional badge (e.g. installed) at the trailing top corner
+        # Optional badge (e.g. installed) at the trailing top corner — accent, ink text
         if self.badge:
             f = ui_font(8, True)
             fm = QFontMetrics(f)
             bw = fm.horizontalAdvance(self.badge) + 12
             bx = (self.CARD_W - bw - 6) if not rtl else 6
-            p.fillRect(QRect(bx, 6, bw, 18), QColor(theme.SURFACE))
+            p.fillRect(QRect(bx, 6, bw, 20), QColor(theme.ACCENT_FALLBACK))
             p.setFont(f)
-            p.setPen(QColor(theme.TITLE))
-            p.drawText(QRect(bx, 6, bw, 18), Qt.AlignCenter, self.badge)
+            p.setPen(QColor("#000000"))
+            p.drawText(QRect(bx, 6, bw, 20), Qt.AlignCenter, self.badge)
 
         # Title
-        f_title = ui_font(9.5, True)
+        f_title = ui_font(10.5, True)
         fm_title = QFontMetrics(f_title)
-        title = fm_title.elidedText(self.card.title or "—", Qt.ElideRight, self.CARD_W - 2)
+        title = fm_title.elidedText(self.card.title or "—", Qt.ElideRight, self.CARD_W)
         p.setFont(f_title)
         p.setPen(QColor(theme.TITLE))
-        p.drawText(QRect(0, self.COVER_H + 6, self.CARD_W, 18), align, title)
+        p.drawText(QRect(0, self.COVER_H + 8, self.CARD_W, 20), align, title)
 
-        # Meta line: rating badge (if any) then size/version
+        # Meta line below the poster: rating plate (accent, ink text) then size/version
+        y_meta = self.COVER_H + 34
+        meta_h = 22
         meta_x = 0
-        y_meta = self.COVER_H + 26
         if self.card.rating_avg > 0:
-            f_badge = ui_font(8, True)
+            f_badge = ui_font(9.5, True)
             fm_b = QFontMetrics(f_badge)
             txt = f"★ {self.card.rating_avg:.1f}"
-            bw = fm_b.horizontalAdvance(txt) + 10
+            bw = max(34, fm_b.horizontalAdvance(txt) + 16)
             bx = (self.CARD_W - bw) if rtl else 0
-            p.fillRect(QRect(bx, y_meta, bw, 16), QColor(theme.ACCENT_FALLBACK))
+            p.fillRect(QRect(bx, y_meta, bw, meta_h), QColor(theme.ACCENT_FALLBACK))
             p.setFont(f_badge)
             p.setPen(QColor("#000000"))
-            p.drawText(QRect(bx, y_meta, bw, 16), Qt.AlignCenter, txt)
+            p.drawText(QRect(bx, y_meta, bw, meta_h), Qt.AlignCenter, txt)
             meta_x = bw + 8
 
         meta_bits = []
@@ -501,23 +588,17 @@ class GameCard(QWidget):
             meta_bits.append(self.card.version)
         if self.card.download_count > 0 and not meta_bits:
             meta_bits.append(f"{self.card.download_count}")
-        f_meta = ui_font(8.5)
+        if not meta_bits and not self.card.rating_avg:
+            meta_bits.append(self.card.kind_label or self.card.kind or "")
+        f_meta = ui_font(9)
         fm_meta = QFontMetrics(f_meta)
         meta_text = fm_meta.elidedText(" · ".join(meta_bits), Qt.ElideRight, max(10, self.CARD_W - meta_x))
         p.setFont(f_meta)
         p.setPen(QColor(theme.MUTED))
         if rtl:
-            p.drawText(QRect(0, y_meta, self.CARD_W - meta_x, 16), align, meta_text)
+            p.drawText(QRect(0, y_meta, self.CARD_W - meta_x, meta_h), align, meta_text)
         else:
-            p.drawText(QRect(meta_x, y_meta, self.CARD_W - meta_x, 16), align, meta_text)
-
-        # Kind label
-        f_kind = ui_font(8)
-        fm_kind = QFontMetrics(f_kind)
-        p.setFont(f_kind)
-        p.setPen(QColor(theme.FAINT))
-        kind = fm_kind.elidedText(self.card.kind_label or self.card.kind or "", Qt.ElideRight, self.CARD_W - 2)
-        p.drawText(QRect(0, self.COVER_H + 44, self.CARD_W, 14), align, kind)
+            p.drawText(QRect(meta_x, y_meta, self.CARD_W - meta_x, meta_h), align, meta_text)
 
         if self.selected or self._hover > 0.02:
             p.fillRect(QRect(0, self.TOTAL_H - 2, self.CARD_W, 2), QColor(theme.ACCENT_FALLBACK))
@@ -525,7 +606,7 @@ class GameCard(QWidget):
 
 
 class CardGrid(QWidget):
-    """Responsive grid of GameCards (2:3 portrait)."""
+    """Responsive grid of GameCards (2:3 portrait), leading-aligned through layout direction."""
 
     card_clicked = Signal(object)
 
@@ -539,12 +620,13 @@ class CardGrid(QWidget):
         self._cols = 0
         self._grid = QGridLayout(self)
         self._grid.setContentsMargins(0, 0, 0, 0)
-        self._grid.setHorizontalSpacing(14)
-        self._grid.setVerticalSpacing(18)
+        self._grid.setHorizontalSpacing(16)
+        self._grid.setVerticalSpacing(16)
         self._grid.setAlignment(self._align())
 
     def _align(self):
-        return Qt.AlignTop | (Qt.AlignRight if is_rtl(self) else Qt.AlignLeft)
+        # Logical leading edge: Qt mirrors AlignLeft to the right side in RTL.
+        return Qt.AlignTop | Qt.AlignLeft
 
     def clear(self) -> None:
         clear_layout(self._grid)
@@ -557,13 +639,13 @@ class CardGrid(QWidget):
         self._rebuild(int(cols))
 
     def _fit_cols(self) -> int:
-        return max(2, (max(320, self.width()) + 14) // (self.card_w + 14))
+        return max(2, (max(320, self.width()) + 16) // (self.card_w + 16))
 
     def _rebuild(self, cols: int) -> None:
         self.clear()
         self._cols = max(2, cols)
-        self._grid.setAlignment(self._align())
         align = self._align()
+        self._grid.setAlignment(align)
         for i, card in enumerate(self._cards):
             w = GameCard(card, self.cover_loader, self.base_url)
             w.clicked.connect(self.card_clicked.emit)
@@ -580,7 +662,7 @@ class CardGrid(QWidget):
 
 
 class HScrollRow(QScrollArea):
-    """Horizontal strip of cards that scrolls with the mouse wheel."""
+    """Horizontal strip of cards that scrolls smoothly with the mouse wheel."""
 
     card_clicked = Signal(object)
 
@@ -601,18 +683,28 @@ class HScrollRow(QScrollArea):
             lay.addWidget(w, 0, Qt.AlignTop)
         lay.addStretch(1)
         self.setWidget(inner)
+        self._scroll_anim: Optional[QPropertyAnimation] = None
 
     def wheelEvent(self, event) -> None:
         delta = event.angleDelta().y() or event.angleDelta().x()
         sb = self.horizontalScrollBar()
-        sb.setValue(sb.value() - delta)
+        target = max(sb.minimum(), min(sb.maximum(), sb.value() - delta))
+        if self._scroll_anim is not None:
+            self._scroll_anim.stop()
+        anim = QPropertyAnimation(sb, b"value", self)
+        anim.setDuration(theme.DUR_MOVE)
+        anim.setStartValue(sb.value())
+        anim.setEndValue(target)
+        anim.setEasingCurve(ease_curve())
+        anim.start(QPropertyAnimation.DeleteWhenStopped)
+        self._scroll_anim = anim
         event.accept()
 
 
 # ---------------------------------------------------------------- hero
 
 class HeroBanner(QFrame):
-    """Wide image banner with gradient overlay, title, meta and action buttons."""
+    """Wide image banner with gradient overlay, title, meta and action buttons (crossfade art)."""
 
     def __init__(self, covers: CoverLoader, height: int = 320, parent: Optional[QWidget] = None):
         super().__init__(parent)
@@ -622,6 +714,12 @@ class HeroBanner(QFrame):
         self._covers = covers
         self._key = ""
         self._pix: Optional[QPixmap] = None
+        self._prev: Optional[QPixmap] = None
+        self._fade = 1.0
+        self._fade_anim = QVariantAnimation(self)
+        self._fade_anim.setDuration(theme.DUR_REVEAL)
+        self._fade_anim.setEasingCurve(ease_curve())
+        self._fade_anim.valueChanged.connect(self._on_fade)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(34, 30, 34, 28)
         lay.setSpacing(8)
@@ -633,7 +731,7 @@ class HeroBanner(QFrame):
         self.summary = label("", "", wrap=True)
         self.summary.setMaximumWidth(660)
         self.btn_row = QHBoxLayout()
-        self.btn_row.setSpacing(8)
+        self.btn_row.setSpacing(10)
         lay.addWidget(self.eyebrow)
         lay.addWidget(self.title)
         lay.addWidget(self.meta)
@@ -643,9 +741,20 @@ class HeroBanner(QFrame):
         lay.addStretch(1)
         covers.loaded.connect(self._on_loaded)
 
+    def _on_fade(self, value) -> None:
+        self._fade = float(value or 0.0)
+        self.update()
+
     def _on_loaded(self, key: str, pixmap: QPixmap) -> None:
         if key and key == self._key:
+            self._prev = self._pix
             self._pix = pixmap
+            if self._prev is not None and not self._prev.isNull():
+                self._fade_anim.stop()
+                self._fade = 0.0
+                self._fade_anim.setStartValue(0.0)
+                self._fade_anim.setEndValue(1.0)
+                self._fade_anim.start()
             self.update()
 
     def set_content(
@@ -677,6 +786,8 @@ class HeroBanner(QFrame):
         self.btn_row.addStretch(1)
         self._key = key
         self._pix = self._covers.request(key, [u for u in urls if u], sgdb) if key else None
+        self._prev = None
+        self._fade = 1.0
         self.update()
 
     def paintEvent(self, event) -> None:
@@ -685,21 +796,29 @@ class HeroBanner(QFrame):
         r = self.rect()
         accent = _accent_color()
         p.fillRect(r, QColor(theme.SURFACE2))
+        if self._prev is not None and not self._prev.isNull():
+            src = cover_source_rect(self._prev, r.width() / max(1, r.height()))
+            p.drawPixmap(r, self._prev, src)
         if self._pix is not None and not self._pix.isNull():
             src = cover_source_rect(self._pix, r.width() / max(1, r.height()))
-            p.drawPixmap(r, self._pix, src)
+            if self._prev is not None and self._fade < 1.0:
+                p.setOpacity(max(0.0, min(1.0, self._fade)))
+                p.drawPixmap(r, self._pix, src)
+                p.setOpacity(1.0)
+            else:
+                p.drawPixmap(r, self._pix, src)
         rtl = is_rtl(self)
         if rtl:
             g = QLinearGradient(r.right(), 0, r.left(), 0)
         else:
             g = QLinearGradient(r.left(), 0, r.right(), 0)
-        g.setColorAt(0.0, QColor(11, 11, 11, 246))
-        g.setColorAt(0.45, QColor(11, 11, 11, 205))
-        g.setColorAt(1.0, QColor(11, 11, 11, 60))
+        g.setColorAt(0.0, QColor(0, 0, 0, 246))
+        g.setColorAt(0.45, QColor(0, 0, 0, 205))
+        g.setColorAt(1.0, QColor(0, 0, 0, 60))
         p.fillRect(r, g)
         gb = QLinearGradient(0, r.height() * 0.55, 0, r.height())
-        gb.setColorAt(0.0, QColor(11, 11, 11, 0))
-        gb.setColorAt(1.0, QColor(11, 11, 11, 190))
+        gb.setColorAt(0.0, QColor(0, 0, 0, 0))
+        gb.setColorAt(1.0, QColor(0, 0, 0, 190))
         p.fillRect(r, gb)
         p.setPen(QColor(accent.red(), accent.green(), accent.blue(), 90))
         p.drawLine(0, r.height() - 1, r.width(), r.height() - 1)
@@ -710,7 +829,7 @@ def _accent_color() -> QColor:
     return QColor(theme.ACCENT_FALLBACK)
 
 
-# ---------------------------------------------------------------- top bar
+# ---------------------------------------------------------------- top bar (base)
 
 class TopBar(QFrame):
     search_submitted = Signal(str)
@@ -762,8 +881,9 @@ class TopBar(QFrame):
         self.search = QLineEdit()
         self.search.setObjectName("search")
         self.search.setPlaceholderText(i18n.t("top.search"))
-        self.search.setMinimumWidth(220)
-        self.search.setMaximumWidth(380)
+        self.search.setFixedHeight(32)
+        self.search.setMinimumWidth(260)
+        self.search.setMaximumWidth(420)
         self.search.setClearButtonEnabled(True)
         sp = paths.asset("icons", "search.png")
         if sp.is_file():
@@ -774,6 +894,7 @@ class TopBar(QFrame):
         self.account_btn = QPushButton(i18n.t("top.login"))
         self.account_btn.setObjectName("account")
         self.account_btn.setCursor(Qt.PointingHandCursor)
+        self.account_btn.setFixedHeight(32)
         self.account_btn.setMinimumWidth(120)
         self.account_btn.setMaximumWidth(220)
         self.account_btn.clicked.connect(self.account_clicked.emit)
@@ -808,13 +929,14 @@ class TopBar(QFrame):
 
     def add_update_button(self, text: str, cb: Callable[[], None]) -> None:
         b = button(text, primary=True)
+        b.setFixedHeight(32)
         b.clicked.connect(lambda _=False: cb())
         layout = self.layout()
         layout.insertWidget(layout.count() - 1, b)
         self._update_btn = b
 
 
-# ---------------------------------------------------------------- dock
+# ---------------------------------------------------------------- dock (base)
 
 class DockItem(QWidget):
     clicked = Signal()
@@ -825,7 +947,7 @@ class DockItem(QWidget):
         self.setCursor(Qt.PointingHandCursor)
         self.setAttribute(Qt.WA_Hover, True)
         p = paths.asset("icons", f"{icon_name}.png")
-        self._icon = QIcon(str(p)) if p.is_file() else QIcon()
+        self._icon = QPixmap(str(p)) if p.is_file() else QPixmap()
         self._text = text
         self._active = False
         self._hover = False
@@ -859,29 +981,28 @@ class DockItem(QWidget):
         r = self.rect()
         rtl = is_rtl(self)
         accent = _accent_color()
+        ink = theme.accent_ink(theme.ACCENT_FALLBACK)
         if self._active:
-            p.fillRect(r, QColor(theme.HOVER))
-            bar = QRect(r.width() - 3, 0, 3, r.height()) if rtl else QRect(0, 0, 3, r.height())
-            p.fillRect(bar, accent)
+            p.fillRect(r, accent)
         elif self._hover:
-            p.fillRect(r, QColor(theme.SURFACE2))
+            p.fillRect(r, QColor(theme.HOVER))
 
         pad = 18
         icon_size = 18
         ix = (r.width() - pad - icon_size) if rtl else pad
         irect = QRect(ix, (r.height() - icon_size) // 2, icon_size, icon_size)
         if not self._icon.isNull():
-            pm = self._icon.pixmap(icon_size, icon_size)
+            pm = self._icon.scaled(icon_size, icon_size, Qt.KeepAspectRatio, Qt.SmoothTransformation)
             if self._active:
-                p.drawPixmap(irect, pm)
+                p.drawPixmap(irect.topLeft(), tinted_pixmap(pm, ink))
             else:
-                p.setOpacity(0.6)
+                p.setOpacity(0.7)
                 p.drawPixmap(irect, pm)
                 p.setOpacity(1.0)
 
         f = ui_font(10, self._active)
         p.setFont(f)
-        p.setPen(QColor(theme.TITLE if self._active else theme.TEXT))
+        p.setPen(QColor(ink if self._active else (theme.TITLE if self._hover else theme.TEXT)))
         fm = QFontMetrics(f)
         tw = max(20, r.width() - pad * 2 - icon_size - 10)
         tx = pad if rtl else (pad + icon_size + 10)
@@ -970,8 +1091,9 @@ class Toast(QLabel):
         self.setVisible(False)
         self._timer = QTimer(self)
         self._timer.setSingleShot(True)
-        self._timer.setInterval(4500)
-        self._timer.timeout.connect(self.hide)
+        self._timer.setInterval(5000)
+        self._timer.timeout.connect(self._dismiss)
+        self._slide: Optional[QPropertyAnimation] = None
 
     def show_message(self, text: str) -> None:
         if not text:
@@ -981,11 +1103,23 @@ class Toast(QLabel):
         parent = self.parentWidget()
         if parent:
             x = (parent.width() - self.width()) // 2
-            y = parent.height() - self.height() - 28
+            y = parent.height() - self.height() - 16
             self.move(max(0, x), max(0, y))
+            if self._slide is not None:
+                self._slide.stop()
+            anim = QPropertyAnimation(self, b"pos", self)
+            anim.setDuration(theme.DUR_REVEAL)
+            anim.setStartValue(QPoint(max(0, x), max(0, y) + 18))
+            anim.setEndValue(QPoint(max(0, x), max(0, y)))
+            anim.setEasingCurve(ease_curve())
+            anim.start(QPropertyAnimation.DeleteWhenStopped)
+            self._slide = anim
         self.raise_()
         self.show()
         self._timer.start()
+
+    def _dismiss(self) -> None:
+        self.hide()
 
 
 # ---------------------------------------------------------------- select / dialogs

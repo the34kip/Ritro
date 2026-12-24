@@ -1,0 +1,75 @@
+name: auth-r119-apply
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: auth-r119-apply
+  cancel-in-progress: false
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply patch pieces
+        run: |
+          set -euo pipefail
+          for p in tmp-auth-r119-p1.patch tmp-auth-r119-p2.patch tmp-auth-r119-p3.patch tmp-auth-r119-p4.patch tmp-auth-r119-p5.patch; do
+            echo "== applying $p"
+            patch -p1 --batch --forward < "$p"
+          done
+      - name: Build vendored qrlib from python-qrcode 7.4.2
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, io, os, urllib.request, zipfile
+          qdir = "Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/qrlib"
+          os.makedirs(qdir, exist_ok=True)
+          url = "https://files.pythonhosted.org/packages/24/79/aaf0c1c7214f2632badb2771d770b1500d3d7cbdf2590ae62e721ec50584/qrcode-7.4.2-py3-none-any.whl"
+          req = urllib.request.Request(url, headers={"User-Agent": "ritro-build"})
+          data = urllib.request.urlopen(req, timeout=60).read()
+          assert hashlib.sha256(data).hexdigest() == "581dca7a029bcb2deef5d01068e39093e80ef00b4a61098a2182eac59d01643a", "whl sha mismatch"
+          z = zipfile.ZipFile(io.BytesIO(data))
+          want = {
+              "util.py": "fe6a0c5a0692cf5795ff74a606ba4c1f16b0795cff3fd31325f684b30fbcb9c7",
+              "base.py": "1f2a382909ecea50eea461738ce9158150cde636976324f1e593802a631d8e8a",
+              "constants.py": "d02b1af1861d790f0d685ad19ade3799a560d763bcf5dfa82a088a01520edace",
+              "exceptions.py": "2f67d9b9838ab1cbdd9fbdab6bec05f06c2caf6641f5e4595aba757f4203c781",
+              "LUT.py": "83e697d83913d78df5ed3d044cef91902a0ecfbbb89bf86b8fd43772b68ce000",
+          }
+          for name in ["util.py", "base.py", "constants.py", "exceptions.py", "LUT.py"]:
+              t = z.read("qrcode/" + name).decode("utf-8")
+              t = t.replace("from qrcode import", "from app.qrlib import").replace("from qrcode.", "from app.qrlib.")
+              b = t.encode("utf-8")
+              assert hashlib.sha256(b).hexdigest() == want[name], name + " hash mismatch"
+              open(os.path.join(qdir, name), "wb").write(b)
+          s = z.read("qrcode/main.py").decode("utf-8")
+          s = s.replace("from typing_extensions import Literal", "from typing import Literal")
+          s = s.replace("from qrcode import constants, exceptions, util\nfrom qrcode.image.base import BaseImage\nfrom qrcode.image.pure import PyPNGImage", "from app.qrlib import constants, exceptions, util")
+          s = s.replace('TypeVar("GenericImage", bound=BaseImage)', 'TypeVar("GenericImage")')
+          s = s.replace('TypeVar("GenericImageLocal", bound=BaseImage)', 'TypeVar("GenericImageLocal")')
+          s = s.replace("        self.image_factory = image_factory\n        if image_factory is not None:\n            assert issubclass(image_factory, BaseImage)\n        self.clear()", "        self.image_factory = image_factory\n        self.clear()")
+          a = s.index("    @overload\n    def make_image(")
+          b2 = s.index("    def is_constrained(")
+          s = s[:a] + "\n" + s[b2:]
+          mb = s.encode("utf-8")
+          assert hashlib.sha256(mb).hexdigest() == "ed8f4dd11587d3f8d219573257d5f3eb5d32191259567498efeb4314d364393c", "main.py hash mismatch"
+          open(os.path.join(qdir, "main.py"), "wb").write(mb)
+          print("qrlib verified")
+          PY
+      - name: Verify python files compile
+        run: |
+          set -euo pipefail
+          python3 -m compileall -q Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app Ritrohub/ritrohub/Ritro_backend/R.i.s.h/alembic/versions/0084_qr_and_telegram_auth.py
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          rm -f .github/workflows/auth-r119-apply.yml tmp-auth-r119-p1.patch tmp-auth-r119-p2.patch tmp-auth-r119-p3.patch tmp-auth-r119-p4.patch tmp-auth-r119-p5.patch
+          git config user.name "pally-bot"
+          git config user.email "pally@ritrohub.ir"
+          git add -A
+          git commit -m "auth(R119): apply backend/frontend/bot patch + vendored qrlib"
+          git push origin HEAD:main

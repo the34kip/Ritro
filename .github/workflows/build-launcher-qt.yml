@@ -58,7 +58,7 @@ jobs:
 
       - name: Build standalone exe (PyInstaller)
         run: >
-          pyinstaller --noconfirm --clean --windowed
+          pyinstaller --noconfirm --clean --onefile --windowed
           --name RitroLauncher-Qt
           --icon assets/icon.ico
           --add-data "assets;assets"
@@ -69,6 +69,9 @@ jobs:
         shell: pwsh
         run: |
           $exe = Get-Item "dist\RitroLauncher-Qt.exe"
+          if ($exe.Length -lt 1MB) { throw "exe too small: $($exe.Length) bytes" }
+          $magic = [System.IO.File]::ReadAllBytes($exe.FullName)[0..1]
+          if ($magic[0] -ne 0x4D -or $magic[1] -ne 0x5A) { throw "exe is not a PE file" }
           Write-Host ("exe: {0} bytes sha256={1}" -f $exe.Length, (Get-FileHash $exe.FullName -Algorithm SHA256).Hash)
 
       - name: Install Inno Setup

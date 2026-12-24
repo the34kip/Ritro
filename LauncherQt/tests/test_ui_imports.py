@@ -97,7 +97,7 @@ def test_steam_window_navigation_smoke(tmp_path, monkeypatch):
         win.topbar.set_user("tester")
         win.topbar.add_update_button("update", lambda: None)
         win.dock.set_download_status(1, 50)
-        assert tuple(int(p) for p in APP_VERSION.split(".")) >= (0, 3, 1)
+        assert tuple(int(p) for p in APP_VERSION.split(".")) >= (0, 3, 2)
     finally:
         win.close()
 

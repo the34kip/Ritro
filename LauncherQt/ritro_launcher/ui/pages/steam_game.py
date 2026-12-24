@@ -67,7 +67,7 @@ class GamePage(ScrollPage):
         if cover_url: urls.append(self.ctx.api.abs(cover_url))
         urls.extend(steam_art_urls(appid))
         meta_bits = [b for b in [str(item.get("version") or ""), _source_label(str(item.get("source") or ""))] if b and b != "—"]
-        banner = HeroBanner(self.ctx.covers, height=300)
+        banner = HeroBanner(self.ctx.covers, height=360)
         banner.set_content(str(item.get("kind_label") or item.get("kind") or ""), title, " · ".join(meta_bits), "", [], f"gamehero:{appid}:{item.get('slug') or title}", urls, (appid, title) if appid else None)
         self.body.addWidget(banner)
         play_bar = QFrame(); play_bar.setObjectName("apphubPlayBar"); play_bar.setAttribute(Qt.WA_StyledBackground, True)

@@ -1,9 +1,382 @@
 {
  "version": 3,
- "updated_at": 1798108138,
+ "updated_at": 1798130335,
  "generator": "Bot/scripts/export_site_library.py",
- "count": 114,
+ "count": 127,
  "items": [
+  {
+   "id": 308,
+   "slug": "فارسی-ساز-ترجمه-کامل-آموزش-های-داخل-بازی-و-راهنمای-کلیدهای-سه-بعدی-کیبورد،-ماوس-و-کنترلر",
+   "title": "فارسی‌ساز ترجمه کامل آموزش های داخل بازی و راهنمای کلیدهای سه بعدی (کیبورد، ماوس و کنترلر",
+   "kind": "localization",
+   "game": "ترجمه کامل آموزش های داخل بازی و راهنمای کلیدهای سه بعدی (کیبورد، ماوس و کنترلر",
+   "summary": "🌧 فارسی ساز کامل بازی شاهکار Heavy Rain (نسخه PC) منتشر شد! 🎭 اثری از تیم SUBQUEST ✨ ویژگی های این فارسی ساز: 💬 ترجمه کامل و خط به خط بیش از ۴٬۲۸۰ خط دیالوگ، انتخاب ها و افکار شخصیت ها 🖥 فارسی سازی کامل منوی اصلی، تنظیمات، صفحات ذخیره و بخش",
+   "tags": [
+    "فارسی ساز",
+    "کرک"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%AA%D8%B1%D8%AC%D9%85%D9%87-%DA%A9%D8%A7%D9%85%D9%84-%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D9%87%D8%A7%DB%8C-%D8%AF%D8%A7%D8%AE%D9%84-%D8%A8%D8%A7%D8%B2%DB%8C-%D9%88-%D8%B1%D8%A7%D9%87%D9%86%D9%85%D8%A7%DB%8C-%DA%A9%D9%84%DB%8C%D8%AF%D9%87%D8%A7%DB%8C-%D8%B3%D9%87-%D8%A8%D8%B9%D8%AF%DB%8C/Localization/308",
+   "link": "https://t.me/SubQuestFarsi/67",
+   "post_url": "https://t.me/SubQuestFarsi/67",
+   "tme_links": [
+    "https://t.me/SubQuestFarsi/67"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "SubQuest",
+   "source_url": "https://t.me/SubQuestFarsi",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": true,
+   "is_release": true,
+   "published_at": 1798130329
+  },
+  {
+   "id": 307,
+   "slug": "فارسی-ساز-gta-iv",
+   "title": "فارسی‌ساز GTA IV",
+   "kind": "localization",
+   "game": "GTA IV",
+   "summary": "🎮 GTA IV 📦 فارسی ساز: v1.0 🛠 سازنده: -- 💾 حجم: 15.4 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: بعد از استخراج همه فایل های موجود توی پوشه بازی ریخته شود ، و بازی را از طریق Runfarsi.bot اجرا کنید تلگرام 🔗 سایت 🔗 یوتیوب 🔗 آپارات 🔗 بله",
+   "tags": [
+    "فارسی ساز",
+    "GTA IV"
+   ],
+   "size": "15.4 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-GTA-IV/Localization/307",
+   "link": "https://t.me/Archatech_farsisaz/132",
+   "post_url": "https://t.me/Archatech_farsisaz/132",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/132"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798130329
+  },
+  {
+   "id": 306,
+   "slug": "فارسی-ساز-آموزش-نصب-فارسی-ساز-conscript-director-s-cut-ساده-و-سریع",
+   "title": "فارسی‌ساز آموزش نصب فارسی ساز CONSCRIPT: Director's Cut (ساده و سریع",
+   "kind": "localization",
+   "game": "آموزش نصب فارسی ساز CONSCRIPT: Director's Cut (ساده و سریع",
+   "summary": "📥 آموزش نصب فارسی ساز CONSCRIPT: Director's Cut (ساده و سریع): 1️⃣ فایل CONSCRIPT_Persian_Patch_SUBQUEST.exe را دانلود کنید. 2️⃣ قبل از نصب، مطمئن شوید بازی بسته است. 3️⃣ روی نصب کننده راست کلیک کرده و Run as administrator را بزنید. 4️⃣ پوش",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D9%86%D8%B5%D8%A8-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-CONSCRIPT-Director-s-Cut-%D8%B3%D8%A7%D8%AF%D9%87-%D9%88-%D8%B3%D8%B1%DB%8C%D8%B9/Localization/306",
+   "link": "https://t.me/SubQuestFarsi/155",
+   "post_url": "https://t.me/SubQuestFarsi/155",
+   "tme_links": [
+    "https://t.me/SubQuestFarsi/155"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "SubQuest",
+   "source_url": "https://t.me/SubQuestFarsi",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798130328
+  },
+  {
+   "id": 305,
+   "slug": "فارسی-ساز-راهنمای-نصب-فارسی-ساز-1000xresist-خیلی-ساده",
+   "title": "فارسی‌ساز راهنمای نصب فارسی ساز 1000xRESIST (خیلی ساده",
+   "kind": "localization",
+   "game": "راهنمای نصب فارسی ساز 1000xRESIST (خیلی ساده",
+   "summary": "📥 راهنمای نصب فارسی ساز 1000xRESIST (خیلی ساده): 1️⃣ فایل SUBQUEST_1000xRESIST_Setup.exe را اجرا کنید. 2️⃣ مسیر نصب بازی (پوشه حاوی 1000xRESIST.exe) را انتخاب یا تأیید کنید. 3️⃣ روی دکمه «نصب فارسی ساز» کلیک کنید. 4️⃣ بازی را اجرا کرده و از",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%B1%D8%A7%D9%87%D9%86%D9%85%D8%A7%DB%8C-%D9%86%D8%B5%D8%A8-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-1000xRESIST-%D8%AE%DB%8C%D9%84%DB%8C-%D8%B3%D8%A7%D8%AF%D9%87/Localization/305",
+   "link": "https://t.me/SubQuestFarsi/165",
+   "post_url": "https://t.me/SubQuestFarsi/165",
+   "tme_links": [
+    "https://t.me/SubQuestFarsi/165"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "SubQuest",
+   "source_url": "https://t.me/SubQuestFarsi",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798130328
+  },
+  {
+   "id": 304,
+   "slug": "فارسی-ساز-far-cry-3-در-کانال-قرار-گرفت",
+   "title": "فارسی‌ساز far cry 3 در کانال قرار گرفت",
+   "kind": "localization",
+   "game": "far cry 3 در کانال قرار گرفت",
+   "summary": "👌فارسی ساز بازی far cry 3 در کانال قرار گرفت #farsisaz ● Nexus Game | نکسوس گیم",
+   "tags": [
+    "فارسی ساز",
+    "far cry 3 در کانال قرار گرفت"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-far-cry-3-%D8%AF%D8%B1-%DA%A9%D8%A7%D9%86%D8%A7%D9%84-%D9%82%D8%B1%D8%A7%D8%B1-%DA%AF%D8%B1%D9%81%D8%AA/Localization/304",
+   "link": "https://t.me/NexusGamesIR/425",
+   "post_url": "https://t.me/NexusGamesIR/425",
+   "tme_links": [
+    "https://t.me/NexusGamesIR/425"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "نکسوس گیم",
+   "source_url": "https://t.me/NexusGamesIR",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798130328
+  },
+  {
+   "id": 303,
+   "slug": "فارسی-ساز-far-cry-6-در-کانال-قرار-گرفت",
+   "title": "فارسی‌ساز far cry 6 در کانال قرار گرفت",
+   "kind": "localization",
+   "game": "far cry 6 در کانال قرار گرفت",
+   "summary": "👌فارسی ساز بازی far cry 6 در کانال قرار گرفت #farsisaz ● Nexus Game | نکسوس گیم",
+   "tags": [
+    "فارسی ساز",
+    "far cry 6 در کانال قرار گرفت"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-far-cry-6-%D8%AF%D8%B1-%DA%A9%D8%A7%D9%86%D8%A7%D9%84-%D9%82%D8%B1%D8%A7%D8%B1-%DA%AF%D8%B1%D9%81%D8%AA/Localization/303",
+   "link": "https://t.me/NexusGamesIR/427",
+   "post_url": "https://t.me/NexusGamesIR/427",
+   "tme_links": [
+    "https://t.me/NexusGamesIR/427"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "نکسوس گیم",
+   "source_url": "https://t.me/NexusGamesIR",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798130328
+  },
+  {
+   "id": 302,
+   "slug": "فارسی-ساز-farcry-1",
+   "title": "فارسی‌ساز FARCRY 1",
+   "kind": "localization",
+   "game": "FARCRY 1",
+   "summary": "فارسی ساز بازی FARCRY 1 توسط شخص ( محسن پیرانی ) برای Pc بصورت رایگان منتشر شد . هماهنگ شده با ورژن جدید راهنما: محتویات رو بریزید داخل پوشه language و جایگزین نکنید (گزینه replace رو نزنید) چون اگه جایگزین کنید ممکنه بعضی تکسچرها عوض بشه و",
+   "tags": [
+    "فارسی ساز",
+    "FARCRY 1"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FARCRY-1/Localization/302",
+   "link": "https://t.me/Farsibaz/3020",
+   "post_url": "https://t.me/Farsibaz/3020",
+   "tme_links": [
+    "https://t.me/Farsibaz/3020"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798130328
+  },
+  {
+   "id": 301,
+   "slug": "فارسی-ساز-تیم-گیم-هاست-و-نکسوس-گیم-برای-فارسی-سازی-نسخه-رسمی-موبایل-dispatch-بازمی-گردند؛-این-بار",
+   "title": "فارسی‌ساز ++ تیم گیم هاست و نکسوس گیم برای فارسی سازی نسخه رسمی موبایل Dispatch بازمی گردند؛ این بار",
+   "kind": "localization",
+   "game": "++ تیم گیم هاست و نکسوس گیم برای فارسی سازی نسخه رسمی موبایل Dispatch بازمی گردن",
+   "summary": "++ تیم گیم هاست و نکسوس گیم برای فارسی سازی نسخه رسمی موبایل Dispatch بازمی گردند؛ این بار در کنار هم!✨❤️‍🔥 ⏳ بعد گذشت مدت زیادی، از اینکه هر دو تیم به صورت جداگونه تجربه ی فارسی سازی بازی Dispatch رو داشتن، این بار تصمیم گرفتیم برای ترجمه",
+   "tags": [
+    "فارسی ساز",
+    "موبایل"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%AA%DB%8C%D9%85-%DA%AF%DB%8C%D9%85-%D9%87%D8%A7%D8%B3%D8%AA-%D9%88-%D9%86%DA%A9%D8%B3%D9%88%D8%B3-%DA%AF%DB%8C%D9%85-%D8%A8%D8%B1%D8%A7%DB%8C-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2%DB%8C-%D9%86%D8%B3%D8%AE%D9%87-%D8%B1%D8%B3%D9%85%DB%8C-%D9%85%D9%88%D8%A8%D8%A7%DB%8C%D9%84/Localization/301",
+   "link": "https://t.me/NexusGamesIR/9413",
+   "post_url": "https://t.me/NexusGamesIR/9413",
+   "tme_links": [
+    "https://t.me/NexusGamesIR/9413"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "نکسوس گیم",
+   "source_url": "https://t.me/NexusGamesIR",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798130328
+  },
+  {
+   "id": 300,
+   "slug": "فارسی-ساز-موبایل-dispatch",
+   "title": "فارسی‌ساز موبایل DISPATCH",
+   "kind": "localization",
+   "game": "DISPATCH",
+   "summary": "++ فارسی ساز کامل موبایل ⊰ DISPATCH ⊱ 📱 ✨حاصل همکاری دو تیم گیم هاست و نکسوس گیم، آماده و حالا به صورت کاملاً رایگان در اختیار شماست. 🤍 🗒 هر ۸ اپیزود بازی، به صورت کاملاً دستی و با در نظر گرفتن شخصیت پردازی کاراکترها، شوخی ها و لحن خاص دیال",
+   "tags": [
+    "فارسی ساز",
+    "DISPATCH",
+    "موبایل"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%85%D9%88%D8%A8%D8%A7%DB%8C%D9%84-DISPATCH/Localization/300",
+   "link": "https://t.me/NexusGamesIR/9418",
+   "post_url": "https://t.me/NexusGamesIR/9418",
+   "tme_links": [
+    "https://t.me/NexusGamesIR/9418"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "نکسوس گیم",
+   "source_url": "https://t.me/NexusGamesIR",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798130328
+  },
+  {
+   "id": 299,
+   "slug": "فارسی-ساز-نحوه-اجرای-فارسی-ساز-کمی-با-روش-معمول-تفاوت-داره-برای-آشنایی-بیشتر،-می-تونید-نمونه-اجرا-ر",
+   "title": "فارسی‌ساز نحوه اجرای فارسی ساز کمی با روش معمول تفاوت داره. برای آشنایی بیشتر، می تونید نمونه اجرا ر",
+   "kind": "localization",
+   "game": "نحوه اجرای فارسی ساز کمی با روش معمول تفاوت داره. برای آشنایی بیشتر، می تونید نم",
+   "summary": "🟡 فروش فارسی ساز Far Cry Primal به صورت آزمایشی برای ps4 آغاز شد! 🔥 حتماً براتون سؤال شده که چرا فروش به صورت آزمایشی؟ دلیلش اینه که تیم ما در حال آزمایش و بررسی لانچر اختصاصی راش تیم هست و این نسخه، بخشی از مراحل تست اون محسوب می شه. 🛠 ⚠️",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%86%D8%AD%D9%88%D9%87-%D8%A7%D8%AC%D8%B1%D8%A7%DB%8C-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%DA%A9%D9%85%DB%8C-%D8%A8%D8%A7-%D8%B1%D9%88%D8%B4-%D9%85%D8%B9%D9%85%D9%88%D9%84-%D8%AA%D9%81%D8%A7%D9%88%D8%AA-%D8%AF%D8%A7%D8%B1%D9%87-%D8%A8%D8%B1%D8%A7%DB%8C/Localization/299",
+   "link": "https://t.me/Farsibaz/15383",
+   "post_url": "https://t.me/Farsibaz/15383",
+   "tme_links": [
+    "https://t.me/Farsibaz/15383"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798130328
+  },
+  {
+   "id": 298,
+   "slug": "فارسی-ساز-6-بازی-زیر",
+   "title": "فارسی‌ساز 6 بازی زیر",
+   "kind": "localization",
+   "game": "6 بازی زیر",
+   "summary": "فارسی ساز 6 بازی زیر توسط فارسی ساز برای PS5 منتشر شد: 🗡️Wuchang: Fallen Feathers 49.000 ✨Halo: Campaign Evolved 99.000 💀Silent Hill f 49.000 🧧Sifu 29.000 Phantom Blade Zero 99.000 #farsisaz #ps5 @Farsibaz",
+   "tags": [
+    "فارسی ساز",
+    "6 بازی زیر"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-6-%D8%A8%D8%A7%D8%B2%DB%8C-%D8%B2%DB%8C%D8%B1/Localization/298",
+   "link": "https://t.me/Farsibaz/16142",
+   "post_url": "https://t.me/Farsibaz/16142",
+   "tme_links": [
+    "https://t.me/Farsibaz/16142"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798130328
+  },
+  {
+   "id": 297,
+   "slug": "فارسی-ساز-star-wars-galactic-racer-یک-بازی-مسابقه-ای-هیجان-انگیز-در-دنیای-جنگ-ستارگان-است-که-در-آن",
+   "title": "فارسی‌ساز Star Wars: Galactic Racer یک بازی مسابقه ای هیجان انگیز در دنیای جنگ ستارگان است که در آن",
+   "kind": "localization",
+   "game": "Star Wars: Galactic Racer یک بازی مسابقه ای هیجان انگیز در دنیای جنگ ستارگان است",
+   "summary": "فارسی ساز Star Wars: Galactic Racer | جنگ ستارگان: رانندۀ کهکشانی به صورت رایگان برای #pc توسط پنگار منتشر شد! بازی Star Wars: Galactic Racer یک بازی مسابقه ای هیجان انگیز در دنیای جنگ ستارگان است که در آن با وسایل نقلیه ای مثل پادریسرها، ا",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Star-Wars-Galactic-Racer-%DB%8C%DA%A9-%D8%A8%D8%A7%D8%B2%DB%8C-%D9%85%D8%B3%D8%A7%D8%A8%D9%82%D9%87-%D8%A7%DB%8C-%D9%87%DB%8C%D8%AC%D8%A7%D9%86-%D8%A7%D9%86%DA%AF%DB%8C%D8%B2-%D8%AF%D8%B1/Localization/297",
+   "link": "https://t.me/Farsibaz/16279",
+   "post_url": "https://t.me/Farsibaz/16279",
+   "tme_links": [
+    "https://t.me/Farsibaz/16279"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798130328
+  },
+  {
+   "id": 296,
+   "slug": "فارسی-ساز-star-wars-galactic-racer-جنگ-ستارگان-رانندۀ-کهکشانی-به-صورت-رایگان-برای-pc",
+   "title": "فارسی‌ساز Star Wars: Galactic Racer | جنگ ستارگان: رانندۀ کهکشانی به صورت رایگان برای #pc",
+   "kind": "localization",
+   "game": "Star Wars: Galactic Racer | جنگ ستارگان: رانندۀ کهکشانی به صورت رایگان برای #pc",
+   "summary": "فارسی ساز Star Wars: Galactic Racer | جنگ ستارگان: رانندۀ کهکشانی به صورت رایگان برای #pc توسط پنگار منتشر شد! بازی Star Wars: Galactic Racer یک بازی مسابقه ای هیجان انگیز در دنیای جنگ ستارگان است که در آن با وسایل نقلیه ای مثل پادریسرها، ا",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Star-Wars-Galactic-Racer-%D8%AC%D9%86%DA%AF-%D8%B3%D8%AA%D8%A7%D8%B1%DA%AF%D8%A7%D9%86-%D8%B1%D8%A7%D9%86%D9%86%D8%AF%DB%80-%DA%A9%D9%87%DA%A9%D8%B4%D8%A7%D9%86%DB%8C-%D8%A8%D9%87-%D8%B5%D9%88%D8%B1%D8%AA/Localization/296",
+   "link": "https://t.me/Farsibaz/16290",
+   "post_url": "https://t.me/Farsibaz/16290",
+   "tme_links": [
+    "https://t.me/Farsibaz/16290"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798130328
+  },
   {
    "id": 295,
    "slug": "فارسی-ساز-بازی-is-this-femboy-taken-این-فم-بوی-سینگله؟-توسط-تیم-رها-گیم",
@@ -1078,7 +1451,8 @@
    "link": "https://t.me/bazi_pars/865",
    "post_url": "https://t.me/bazi_pars/865",
    "tme_links": [
-    "https://t.me/bazi_pars/865"
+    "https://t.me/bazi_pars/865",
+    "https://t.me/bazi_pars/864"
    ],
    "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
    "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",

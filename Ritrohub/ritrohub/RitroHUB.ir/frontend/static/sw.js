@@ -14,15 +14,14 @@
  *
  * Bump VERSION to drop every old cache on the next visit.
  */
-const VERSION = 'ritro-v5';
+const VERSION = 'ritro-v7';
 const STATIC_CACHE = `ritro-static-${VERSION}`;
 const PAGE_CACHE = `ritro-pages-${VERSION}`;
 const PAGE_CACHE_LIMIT = 20;
 
 const SHELL = [
   '/offline.html',
-  '/assets/404-art.webp',
-  '/assets/404-art.png',
+  '/assets/404-art.png?v=3',
   '/assets/offline-art.webp',
   '/assets/offline-art.png',
   '/manifest.webmanifest',

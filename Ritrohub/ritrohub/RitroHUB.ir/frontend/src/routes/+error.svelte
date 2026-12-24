@@ -16,19 +16,16 @@
   <span class="eyebrow">RITRO / ERROR</span>
   {#if missing}
     <h1 class="visually-hidden">این صفحه پیدا نشد</h1>
-    <picture>
-      <!-- the owner's artwork: white ink on the page's own black, so it sits on it, not in it; ?v=2 busts the old cached drawing -->
-      <source srcset="/assets/404-art.webp?v=2" type="image/webp" />
-      <img class="art" src="/assets/404-art.png?v=2" alt="صفحه پیدا نشد" width="300" height="300" loading="eager" decoding="async" />
-    </picture>
-    <p class="muted">این صفحه نیست، شاید آدرس عوض شده. می‌تونی برگردی به خونه یا فهرست دانلود‌ها رو ببینی</p>
+    <!-- the owner's artwork: white ink on the page's own black, so it sits on it, not in it; cropped to the drawing, ?v=3 busts the old cached copy -->
+    <img class="art" src="/assets/404-art.png?v=3" alt="صفحه پیدا نشد" width="689" height="740" loading="eager" decoding="async" />
+    <p class="muted">این صفحه نیست، شاید آدرس عوض شده. میتونی برگردی به خونه یا فهرست دانلودها رو ببینی</p>
   {:else}
     <h1>{status ?? 'خطا'}</h1>
     <p class="muted">موقع باز کردن این صفحه یه مشکلی پیش اومد؛ یه بار دیگه بزن. اگه بازم همین شد، از <a href="/support">پشتیبانی</a> بگو</p>
   {/if}
   <div class="actions">
     <a class="btn" href="/">برگرد به خونه</a>
-    <a class="btn secondary" href="/downloads">دیدن دانلود‌ها</a>
+    <a class="btn secondary" href="/downloads">دیدن دانلودها</a>
     <a class="about-link" href="/about">ریتروهاب چیه؟</a>
   </div>
 </section>
@@ -36,6 +33,7 @@
 <style>
 /* The 404 / error screen: the drawing, one sentence that says what to do, two ways out.
    Nothing else, and no shadow or glow around the artwork. */
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .error-page{max-width:var(--measure);margin:0 auto;padding-top:var(--s7);display:grid;justify-items:center;text-align:center;gap:var(--s2)}
 .art{display:block;width:100%;max-width:300px;height:auto;margin:var(--s3) auto 0;border-radius:0}
 .error-page h1{font-family:var(--face-display);font-size:var(--fs-display);margin:var(--s1) 0;font-variant-numeric:tabular-nums}

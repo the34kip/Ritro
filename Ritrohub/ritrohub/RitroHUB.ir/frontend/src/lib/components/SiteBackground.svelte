@@ -105,7 +105,7 @@
 
 <div class="site-bg" class:is-fixed={fixed} data-preset={cleanPreset} aria-hidden="true">
   {#if imageSrc && imageSrc === DEFAULT_BACKGROUND_IMAGE}
-    <div class="site-bg-layer site-bg-tile" style={`opacity:${Math.max(alpha, 0.5)}`}></div>
+    <div class="site-bg-layer site-bg-tile" style={`opacity:${alpha}`}></div>
   {:else if imageSrc}
     <img loading="lazy"
       class="site-bg-layer site-bg-img"

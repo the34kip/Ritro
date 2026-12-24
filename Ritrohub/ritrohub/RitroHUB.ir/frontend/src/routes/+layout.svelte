@@ -3,6 +3,7 @@
   import '@fontsource/pixelify-sans/500.css';
   import '@fontsource/pixelify-sans/600.css';
   import '../ritro-design-system-r1.css';
+  import '../site108-hover.css';
   import SiteHeader from '$lib/components/SiteHeader.svelte';
   import Dock from '$lib/components/Dock.svelte';
   import SiteFooter from '$lib/components/SiteFooter.svelte';

@@ -1,0 +1,73 @@
+name: bg-tile-v6
+on:
+  push:
+    paths:
+      - '.github/workflows/bg-tile-v6.yml'
+permissions:
+  contents: write
+concurrency:
+  group: bg-tile-v6
+  cancel-in-progress: false
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply the owner's bg tile (v6) and cache bump
+        run: |
+          set -e
+          curl -fsSL -o /tmp/bg-tile.jpg https://raw.githubusercontent.com/the34kip/Ritro/a026409479b4d18710e5f76922753926e600fb82/Ritrohub/ritrohub/RitroHUB.ir/frontend/static/assets/brand/bg-tile.jpg
+          cat > /tmp/apply_bgv6.py <<'PY'
+          from pathlib import Path
+          import hashlib
+          tile = Path('/tmp/bg-tile.jpg').read_bytes()
+          h = hashlib.sha256(tile).hexdigest()
+          assert h == '99558928f8fb2e2dbfca8d29d1baa8751e99d3dbcbb72ac8a59e2c86a281dede', h
+          fe = Path('Ritrohub/ritrohub/RitroHUB.ir/frontend')
+          for p in [fe / 'static/assets/brand/bg-tile.jpg', Path('Launcher/assets/brand/bg-tile.jpg')]:
+              p.write_bytes(tile)
+              print('wrote', p, len(tile), hashlib.sha256(p.read_bytes()).hexdigest()[:16])
+          css = fe / 'src/app.css'
+          s = css.read_text(encoding='utf-8')
+          old = "url('/assets/brand/bg-tile.jpg?v=5') repeat;background-size:300px 300px"
+          assert old in s, 'app.css pattern missing'
+          s = s.replace(old, "url('/assets/brand/bg-tile.jpg?v=6') repeat;background-size:512px 512px")
+          s = s.replace('bg-tile.jpg?v=5', 'bg-tile.jpg?v=6')
+          css.write_text(s, encoding='utf-8')
+          sb = fe / 'src/lib/components/SiteBackground.svelte'
+          s = sb.read_text(encoding='utf-8')
+          old2 = "url('/assets/brand/bg-tile.jpg?v=5');background-repeat:repeat;background-position:0 0;background-size:300px 300px"
+          assert old2 in s, 'svelte pattern missing'
+          s = s.replace(old2, "url('/assets/brand/bg-tile.jpg?v=6');background-repeat:repeat;background-position:0 0;background-size:512px 512px")
+          s = s.replace('bg-tile.jpg?v=5', 'bg-tile.jpg?v=6')
+          sb.write_text(s, encoding='utf-8')
+          api = fe / 'src/lib/api.ts'
+          s = api.read_text(encoding='utf-8')
+          assert 'bg-tile.jpg?v=5' in s, 'api.ts pattern missing'
+          s = s.replace('bg-tile.jpg?v=5', 'bg-tile.jpg?v=6')
+          api.write_text(s, encoding='utf-8')
+          sw = fe / 'static/sw.js'
+          s = sw.read_text(encoding='utf-8')
+          if "const VERSION = 'ritro-v6';" in s:
+              s = s.replace("const VERSION = 'ritro-v6';", "const VERSION = 'ritro-v7';")
+              sw.write_text(s, encoding='utf-8')
+              print('sw ritro-v7')
+          bl = Path('.github/workflows/build-launcher.yml')
+          s = bl.read_text(encoding='utf-8')
+          marker = '      - name: Point update check at this repo\n'
+          guard = '      - name: Keep the current bg tile (do not revert to the old tile)\n        shell: bash\n        working-directory: .\n        run: git checkout -- Launcher/assets/brand/bg-tile.jpg Ritrohub/ritrohub/RitroHUB.ir/frontend/static/assets/brand/bg-tile.jpg\n\n'
+          if 'Keep the current bg tile' not in s:
+              assert marker in s, 'build-launcher marker missing'
+              s = s.replace(marker, guard + marker)
+              bl.write_text(s, encoding='utf-8')
+              print('guard added to build-launcher.yml')
+          PY
+          python3 /tmp/apply_bgv6.py
+      - name: Commit and push
+        run: |
+          git config user.name "pally"
+          git config user.email "pally@users.noreply.github.com"
+          git rm -q .github/workflows/bg-tile-v6.yml
+          git add -A
+          git commit -m "bg-tile: owner's dark cat tile back on site (v6, 512px crisp), launcher build keeps it"
+          git push origin HEAD:main || (git pull --rebase origin main && git push origin HEAD:main)

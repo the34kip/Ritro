@@ -1,0 +1,46 @@
+name: steam-ui-capture
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: steam-ui-capture
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Steam and capture its UI
+        shell: pwsh
+        run: ./scripts/steam-ui-capture.ps1 -OutDir docs/steam-ui-ref
+
+      - name: Upload screenshots artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: steam-ui-ref
+          path: docs/steam-ui-ref
+          if-no-files-found: warn
+
+      - name: Commit screenshots to docs/steam-ui-ref
+        if: always()
+        shell: bash
+        run: |
+          git config user.name "pally-bot"
+          git config user.email "pally@ritrohub.ir"
+          git add docs/steam-ui-ref || true
+          if git diff --cached --quiet; then
+            echo "no screenshots to commit"
+          else
+            git commit -m "docs(launcher): real Steam UI reference screenshots (Windows runner)"
+            git pull --rebase origin main || true
+            git push || true
+          fi

@@ -1,11 +1,13 @@
-"""Account page: sign in, profile, achievements sync, GitHub saves, cosmetics."""
+"""Account page: one-click sign-in via site, profile, achievements sync, GitHub saves, cosmetics."""
 from __future__ import annotations
 
 import json
 from pathlib import Path
 from typing import Optional
+from urllib.parse import quote
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QUrl
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QFileDialog,
     QGridLayout,
@@ -17,6 +19,7 @@ from PySide6.QtWidgets import (
 
 from ... import achievements, gamecfg, i18n
 from ... import store as local_store
+from ...api import friendly_error
 from ...models import UserInfo
 from ..async_util import run_async
 from ..context import AppContext
@@ -34,7 +37,7 @@ from ..widgets import (
 
 class AccountPage(ScrollPage):
     def __init__(self, ctx: AppContext, parent: Optional[QWidget] = None):
-        super().__init__(parent, margins=(28, 20, 28, 28), spacing=16)
+        super().__init__(parent, margins=(24, 20, 24, 24), spacing=16)
         self.ctx = ctx
         self.cosmetics: list[dict] = []
         self._cosmetics_loaded = False
@@ -69,7 +72,22 @@ class AccountPage(ScrollPage):
         wrap.setLayout(row)
         self.body.addWidget(wrap)
 
+    def _quick_login_url(self) -> str:
+        return f"{self.ctx.api.base}/login?next={quote('ritro://login', safe=':/')}"
+
     def _render_login(self) -> None:
+        # One-click: open the site sign-in; the launcher is signed in when ritro:// comes back.
+        quick = panel()
+        ql = QVBoxLayout(quick)
+        ql.setContentsMargins(26, 22, 26, 22)
+        ql.setSpacing(10)
+        ql.addWidget(label(i18n.t("account.quick_login"), "h2", wrap=False))
+        ql.addWidget(label(i18n.t("account.quick_login_hint"), "muted"))
+        qbtn = button(i18n.t("account.quick_login"), primary=True)
+        qbtn.clicked.connect(self._quick_login)
+        ql.addWidget(qbtn)
+        self._center(quick)
+
         card = panel()
         lay = QVBoxLayout(card)
         lay.setContentsMargins(26, 24, 26, 24)
@@ -102,9 +120,12 @@ class AccountPage(ScrollPage):
         lay.addWidget(tbtn)
         self._center(card)
 
+    def _quick_login(self) -> None:
+        QDesktopServices.openUrl(QUrl(self._quick_login_url()))
+        self.ctx.toast(i18n.t("account.quick_login_hint"))
+
     def _render_profile(self, u: UserInfo) -> None:
         pal = theme.palette(self.ctx.cfg.accent)
-        # Header panel
         head = panel()
         hlay = QHBoxLayout(head)
         hlay.setContentsMargins(20, 18, 20, 18)
@@ -150,7 +171,6 @@ class AccountPage(ScrollPage):
         hlay.addLayout(btns)
         self.body.addWidget(head)
 
-        # Saves
         saves = panel()
         slay = QVBoxLayout(saves)
         slay.setContentsMargins(20, 16, 20, 18)
@@ -200,7 +220,6 @@ class AccountPage(ScrollPage):
         slay.addWidget(rw)
         self.body.addWidget(saves)
 
-        # Cosmetics
         cos = panel()
         clay = QVBoxLayout(cos)
         clay.setContentsMargins(20, 16, 20, 18)
@@ -292,7 +311,7 @@ class AccountPage(ScrollPage):
             self._render()
 
         def fail(err: str) -> None:
-            self.ctx.toast(i18n.t("account.login_failed", err=err))
+            self.ctx.toast(i18n.t("account.login_failed", err=friendly_error(Exception(str(err))) if not isinstance(err, BaseException) else friendly_error(err)))
 
         run_async(work, done, fail)
 
@@ -315,7 +334,7 @@ class AccountPage(ScrollPage):
             self.ctx.notify_auth_change()
             self._render()
 
-        run_async(lambda: self.ctx.api.me(), done, lambda e: self.ctx.toast(i18n.t("account.login_failed", err=e)))
+        run_async(lambda: self.ctx.api.me(), done, lambda e: self.ctx.toast(i18n.t("account.login_failed", err=friendly_error(e) if isinstance(e, BaseException) else str(e))))
 
     def _logout(self) -> None:
         self.ctx.cfg.cookie = ""
@@ -341,7 +360,7 @@ class AccountPage(ScrollPage):
                 return achievements.summary_line(rows, uploaded=True)
             return achievements.summary_line(rows, uploaded=False)
 
-        run_async(work, lambda msg: self.ctx.toast(str(msg)), lambda e: self.ctx.toast(i18n.t("common.error", err=e)))
+        run_async(work, lambda msg: self.ctx.toast(str(msg)), lambda e: self.ctx.toast(friendly_error(e) if isinstance(e, BaseException) else str(e)))
 
     def _pick_saves_dir(self) -> None:
         folder = QFileDialog.getExistingDirectory(self, i18n.t("account.saves_dir"))
@@ -365,7 +384,7 @@ class AccountPage(ScrollPage):
         run_async(
             lambda: gamecfg.github_upload_saves(Path(folder), repo, token, path),
             lambda msg: self.ctx.toast(str(msg)),
-            lambda e: self.ctx.toast(i18n.t("common.error", err=e)),
+            lambda e: self.ctx.toast(i18n.t("common.error", err=friendly_error(e) if isinstance(e, BaseException) else str(e))),
         )
 
     def _saves_restore(self) -> None:
@@ -376,5 +395,5 @@ class AccountPage(ScrollPage):
         run_async(
             lambda: gamecfg.github_restore_saves(Path(folder), repo, token, path),
             lambda msg: self.ctx.toast(str(msg)),
-            lambda e: self.ctx.toast(i18n.t("common.error", err=e)),
+            lambda e: self.ctx.toast(i18n.t("common.error", err=friendly_error(e) if isinstance(e, BaseException) else str(e))),
         )

@@ -1,4 +1,4 @@
-"""Store page: Steam-style home with hero, rows, kind filter, sort and search."""
+"""Store page: Steam-style home with onboarding checklist, hero, rows, kind filter, sort and search."""
 from __future__ import annotations
 
 import json
@@ -12,11 +12,12 @@ from ... import store as local_store
 from ...models import Card, FeedData
 from ..async_util import run_async
 from ..context import AppContext
-from ..cover_loader import steam_hero_urls
+from ..cover_loader import card_hero_urls, steam_art_urls, steam_hero_urls
 from ..widgets import (
     CardGrid,
     HScrollRow,
     HeroBanner,
+    OnboardingChecklist,
     ScrollPage,
     SectionHeader,
     SelectButton,
@@ -37,7 +38,7 @@ class StorePage(ScrollPage):
     SORTS = [("newest", "store.sort_newest"), ("popular", "store.sort_popular"), ("rating", "store.sort_rating")]
 
     def __init__(self, ctx: AppContext, parent: Optional[QWidget] = None):
-        super().__init__(parent, margins=(28, 14, 28, 32), spacing=22)
+        super().__init__(parent, margins=(24, 14, 24, 28), spacing=20)
         self.ctx = ctx
         self.kind = ""
         self.sort = "newest"
@@ -52,7 +53,7 @@ class StorePage(ScrollPage):
         # Fixed filter bar above the scroll area
         bar_wrap = QWidget()
         bar = QHBoxLayout(bar_wrap)
-        bar.setContentsMargins(28, 14, 28, 4)
+        bar.setContentsMargins(24, 12, 24, 4)
         bar.setSpacing(6)
         self.chips: dict[str, QPushButton] = {}
         for key, label_key in self.KINDS:
@@ -79,6 +80,10 @@ class StorePage(ScrollPage):
         if self.query:
             self.search(self.query, reset=True)
         elif not self._feed_loaded:
+            self.load_feed()
+        else:
+            # Re-render so the onboarding checklist follows the latest state.
+            self._feed_loaded = False
             self.load_feed()
 
     def set_kind(self, kind: str) -> None:
@@ -114,10 +119,38 @@ class StorePage(ScrollPage):
         else:
             self.search(query, reset=True)
 
+    # ------------------------------------------------------------ onboarding
+
+    def _onboarding_widget(self) -> Optional[OnboardingChecklist]:
+        try:
+            if local_store.cache_read("onboarding_done") == "1":
+                return None
+        except Exception:
+            pass
+        installed = local_store.load_installed()
+        steps = [
+            {"text": i18n.t("onboarding.login"), "done": bool(self.ctx.logged_in), "action": i18n.t("onboarding.login_action"), "cb": lambda: self.ctx.navigate("account")},
+            {"text": i18n.t("onboarding.scan"), "done": bool(installed), "action": i18n.t("onboarding.scan_action"), "cb": lambda: self.ctx.navigate("library")},
+            {"text": i18n.t("onboarding.pick"), "done": bool(installed) or bool(local_store.load_favs()), "action": i18n.t("onboarding.pick_action"), "cb": lambda: self.ctx.navigate("library")},
+        ]
+        if all(s["done"] for s in steps):
+            try:
+                local_store.cache_write("onboarding_done", "1")
+            except Exception:
+                pass
+            return None
+        box = OnboardingChecklist(i18n.t("onboarding.title"), i18n.t("onboarding.subtitle"))
+        box.set_steps(steps)
+        return box
+
     # ------------------------------------------------------------ feed
 
     def load_feed(self) -> None:
         self._clear()
+        self.body.addWidget(label(i18n.t("nav.store"), "h1", wrap=False))
+        ob = self._onboarding_widget()
+        if ob is not None:
+            self.body.addWidget(ob)
         self.content_loading = label(i18n.t("store.loading"), "muted")
         self.body.addWidget(self.content_loading)
         api = self.ctx.api
@@ -137,7 +170,12 @@ class StorePage(ScrollPage):
                 except ValueError:
                     pass
             self._clear()
-            self.body.addWidget(label(i18n.t("common.error", err=err), "muted"))
+            self.body.addWidget(label(i18n.t("nav.store"), "h1", wrap=False))
+            box = label(i18n.t("store.empty") + " " + i18n.t("top.offline"), "muted")
+            self.body.addWidget(box)
+            retry = button(i18n.t("common.retry"), primary=True)
+            retry.clicked.connect(self.load_feed)
+            self.body.addWidget(retry, 0, Qt.AlignLeft)
 
         def work() -> FeedData:
             feed = api.feed()
@@ -163,6 +201,10 @@ class StorePage(ScrollPage):
 
     def _render_feed(self, feed: FeedData) -> None:
         self._clear()
+        self.body.addWidget(label(i18n.t("nav.store"), "h1", wrap=False))
+        ob = self._onboarding_widget()
+        if ob is not None:
+            self.body.addWidget(ob)
         hero_card: Optional[Card] = feed.top_picks[0] if feed.top_picks else None
         if hero_card is None:
             for row in feed.rows:
@@ -178,10 +220,12 @@ class StorePage(ScrollPage):
                 meta_bits.append(f"★ {hero_card.rating_avg:.1f}")
             if hero_card.size_label:
                 meta_bits.append(hero_card.size_label)
-            urls = []
+            urls: list[str] = []
+            if hero_card.steam_appid:
+                urls.extend(steam_hero_urls(hero_card.steam_appid))
             if hero_card.cover:
                 urls.append(self.ctx.api.abs(hero_card.cover))
-            urls.extend(steam_hero_urls(hero_card.steam_appid))
+            urls.extend(steam_art_urls(hero_card.steam_appid))
             banner.set_content(
                 i18n.t("store.hero_eyebrow"),
                 hero_card.title or "",
@@ -247,7 +291,10 @@ class StorePage(ScrollPage):
             self.loading = False
             loading_lbl.setParent(None)
             self._clear()
-            self.body.addWidget(label(i18n.t("common.error", err=err), "muted"))
+            self.body.addWidget(label(i18n.t("store.empty"), "muted"))
+            retry = button(i18n.t("common.retry"))
+            retry.clicked.connect(lambda: self.search(self.query, reset=True))
+            self.body.addWidget(retry, 0, Qt.AlignLeft)
 
         run_async(lambda: api.downloads(q=q, kind=kind, sort=sort, limit=self.limit, offset=start), done, fail)
 
@@ -264,7 +311,7 @@ class StorePage(ScrollPage):
         if self.offset < self.total:
             more = button(i18n.t("store.more"))
             more.clicked.connect(lambda: self.search(self.query, reset=False))
-            self.body.addWidget(more)
+            self.body.addWidget(more, 0, Qt.AlignLeft)
 
     def _clear(self) -> None:
         clear_layout(self.body)

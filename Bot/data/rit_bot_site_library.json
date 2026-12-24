@@ -1,9 +1,124 @@
 {
  "version": 3,
- "updated_at": 1798058754,
+ "updated_at": 1798075946,
  "generator": "Bot/scripts/export_site_library.py",
- "count": 108,
+ "count": 112,
  "items": [
+  {
+   "id": 293,
+   "slug": "فارسی-ساز-بازی-dishonored-2",
+   "title": "فارسی‌ساز بازی Dishonored 2",
+   "kind": "localization",
+   "game": "Dishonored 2",
+   "summary": "فارسی ساز بازی Dishonored 2 برای Pc توسط فارسی پلی منتشر شد. فارسی ساز شامل فارسی‌سازی تمام دیالوگ‌های بازی، آیتم‌ها، منوها، راهنما و.... است. + فونت اختصاصی + ترجمه‌ای پایبند به زبان اصلی + بازنویسی انیمیشن متن‌ها ﻿ خرید با قیمت 70.000 توم",
+   "tags": [
+    "فارسی ساز",
+    "بازی Dishonored 2"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%A8%D8%A7%D8%B2%DB%8C-Dishonored-2/Localization/293",
+   "link": "https://t.me/Farsibaz/16240",
+   "post_url": "https://t.me/Farsibaz/16240",
+   "tme_links": [
+    "https://t.me/Farsibaz/16240"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798075940
+  },
+  {
+   "id": 292,
+   "slug": "فارسی-ساز-بازی-lies-of-p",
+   "title": "فارسی‌ساز بازی Lies of P",
+   "kind": "localization",
+   "game": "Lies of P",
+   "summary": "☕️ فارسی ساز بازی Lies of P برای Pc توسط فارسی پلی به صورت رایگان منتشر شد! فارسی ساز شامل فارسی‌سازی تمام دیالوگ‌های بازی، آیتم‌ها، منوها، راهنما و.... است. +فونت زیبا و خوانا +ترجمه‌ای پایبند به زبان اصلی +راست‌چین سازی متون دانلود از سای",
+   "tags": [
+    "فارسی ساز",
+    "بازی Lies of P"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%A8%D8%A7%D8%B2%DB%8C-Lies-of-P/Localization/292",
+   "link": "https://t.me/Farsibaz/16239",
+   "post_url": "https://t.me/Farsibaz/16239",
+   "tme_links": [
+    "https://t.me/Farsibaz/16239",
+    "https://t.me/Farsibaz/16233"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798075940
+  },
+  {
+   "id": 291,
+   "slug": "فارسی-ساز-بازی-kingdom-come-deliverance-توسط-فارسی-پلی-با-همکاری-پارسی-تیم",
+   "title": "فارسی‌ساز بازی Kingdom Come: Deliverance توسط فارسی پلی با همکاری پارسی تیم",
+   "kind": "localization",
+   "game": "Kingdom Come: Deliverance توسط فارسی پلی با همکاری پارسی تیم",
+   "summary": "☕️ فارسی ساز بازی Kingdom Come: Deliverance توسط فارسی پلی با همکاری پارسی تیم برای Pc به صورت رایگان منتشر شد! فارسی ساز شامل فارسی‌سازی تمام دیالوگ‌های بازی، آیتم‌ها، منوها، راهنما و.... است. دانلود و دریافت فارسی‌ساز از سایت فارسی پلی اگ",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%A8%D8%A7%D8%B2%DB%8C-Kingdom-Come-Deliverance-%D8%AA%D9%88%D8%B3%D8%B7-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D9%BE%D9%84%DB%8C-%D8%A8%D8%A7-%D9%87%D9%85%DA%A9%D8%A7%D8%B1%DB%8C/Localization/291",
+   "link": "https://t.me/Farsibaz/16232",
+   "post_url": "https://t.me/Farsibaz/16232",
+   "tme_links": [
+    "https://t.me/Farsibaz/16232"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798075939
+  },
+  {
+   "id": 290,
+   "slug": "فارسی-ساز-شامل-فارسی-سازی-تمام-دیالوگ-های-بازی،-آیتم-ها،-منوها،-راهنما-و-است",
+   "title": "فارسی‌ساز شامل فارسی‌سازی تمام دیالوگ‌های بازی، آیتم‌ها، منوها، راهنما و.... است",
+   "kind": "localization",
+   "game": "شامل فارسی‌سازی تمام دیالوگ‌های بازی، آیتم‌ها، منوها، راهنما و.... است",
+   "summary": "☕️ فارسی ساز بازی Kingdom Come: Deliverance توسط فارسی پلی با همکاری پارسی تیم برای Pc به صورت رایگان منتشر شد! فارسی ساز شامل فارسی‌سازی تمام دیالوگ‌های بازی، آیتم‌ها، منوها، راهنما و.... است. دانلود و دریافت فارسی‌ساز از سایت فارسی پلی اگ",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%B4%D8%A7%D9%85%D9%84-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2%DB%8C-%D8%AA%D9%85%D8%A7%D9%85-%D8%AF%DB%8C%D8%A7%D9%84%D9%88%DA%AF-%D9%87%D8%A7%DB%8C-%D8%A8%D8%A7%D8%B2%DB%8C-%D8%A2%DB%8C%D8%AA%D9%85-%D9%87%D8%A7-%D9%85%D9%86%D9%88%D9%87%D8%A7-%D8%B1%D8%A7%D9%87%D9%86%D9%85%D8%A7-%D9%88/Localization/290",
+   "link": "https://t.me/Farsibaz/16226",
+   "post_url": "https://t.me/Farsibaz/16226",
+   "tme_links": [
+    "https://t.me/Farsibaz/16226"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798075939
+  },
   {
    "id": 289,
    "slug": "زیرنویس-فارسی-دارای-قفل-لانچر-راش-تیم-هستش-و-فقط-برای-یک-کنسول-فعال-میشود",

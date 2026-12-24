@@ -1,4 +1,4 @@
-"""Listing detail page: info, gallery, editions, parts, one-click install."""
+"""Listing detail page: hero, action bar, stats, friends, achievements, editions."""
 from __future__ import annotations
 
 import json
@@ -6,63 +6,67 @@ from pathlib import Path
 from typing import Optional
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (
     QFileDialog,
     QHBoxLayout,
-    QLabel,
-    QScrollArea,
     QVBoxLayout,
     QWidget,
 )
 
-from ... import i18n, installer, library
+from ... import achievements, i18n, installer, library
 from ... import store as local_store
 from ...downloader import DownloadSpec
-from ...models import Detail, Edition, Part
+from ...models import Detail, Edition, Part, SocialUser
 from ..async_util import run_async
 from ..context import AppContext
-from ..cover_loader import steam_art_urls
-from ..widgets import button, label, hline
+from ..cover_loader import steam_art_urls, steam_hero_urls
+from ..widgets import (
+    CoverView,
+    HeroBanner,
+    ScrollPage,
+    avatar_pixmap,
+    button,
+    chip_label,
+    clear_layout,
+    hline,
+    label,
+    panel,
+)
 
 
-class DetailPage(QWidget):
+class DetailPage(ScrollPage):
     def __init__(self, ctx: AppContext, parent: Optional[QWidget] = None):
-        super().__init__(parent)
+        super().__init__(parent, margins=(28, 16, 28, 32), spacing=16)
         self.ctx = ctx
+        self.listing_id = 0
         self.detail: Optional[Detail] = None
-        self._cover_pixmap: Optional[QPixmap] = None
-        self._cover_key = ""
+        self.friends: list[SocialUser] = []
+        self.friends_loaded = False
+        self.ach_rows: list[dict] = []
+        self.ach_loaded = False
+        self.friends_box: Optional[QVBoxLayout] = None
+        self.ach_box: Optional[QVBoxLayout] = None
+        self._fav_btn = None
+        self._wish_btn = None
 
-        root = QVBoxLayout(self)
-        root.setContentsMargins(16, 8, 16, 16)
-        root.setSpacing(8)
-        top = QHBoxLayout()
-        back = button("‹ " + i18n.t("detail.back"))
-        back.clicked.connect(lambda: self.ctx.navigate("store"))
-        top.addWidget(back)
-        top.addStretch(1)
-        root.addLayout(top)
-        self.scroll = QScrollArea()
-        self.scroll.setWidgetResizable(True)
-        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.container = QWidget()
-        self.body = QVBoxLayout(self.container)
-        self.body.setContentsMargins(0, 0, 0, 0)
-        self.body.setSpacing(12)
-        self.body.setAlignment(Qt.AlignTop)
-        self.scroll.setWidget(self.container)
-        root.addWidget(self.scroll, 1)
-        self.ctx.covers.loaded.connect(self._on_cover)
+    # ------------------------------------------------------------ loading
 
     def open(self, listing_id: int) -> None:
-        self._clear()
+        self.listing_id = int(listing_id)
+        self.detail = None
+        self.friends = []
+        self.friends_loaded = False
+        self.ach_rows = []
+        self.ach_loaded = False
+        self.clear_body()
         self.body.addWidget(label(i18n.t("common.loading"), "muted"))
         api = self.ctx.api
 
         def done(d: Detail) -> None:
             self.detail = d
             self._render()
+            self._load_social()
+            self._load_achievements()
 
         def fail(err: str) -> None:
             cached = local_store.cache_read(f"detail-{listing_id}.json")
@@ -73,114 +77,245 @@ class DetailPage(QWidget):
                     return
                 except ValueError:
                     pass
-            self._clear()
+            self.clear_body()
             self.body.addWidget(label(i18n.t("common.error", err=err), "muted"))
 
-        run_async(lambda: api.listing(listing_id), done, fail)
+        run_async(lambda: api.listing(self.listing_id), done, fail)
 
-    def _clear(self) -> None:
-        while self.body.count():
-            item = self.body.takeAt(0)
-            w = item.widget()
-            if w is not None:
-                w.setParent(None)
-                w.deleteLater()
+    def refresh(self) -> None:
+        if self.detail is None and self.listing_id:
+            self.open(self.listing_id)
+        elif self.detail is not None:
+            self._render()
 
-    def _on_cover(self, key: str, pixmap: QPixmap) -> None:
-        if key == self._cover_key:
-            self._cover_pixmap = pixmap
-            if hasattr(self, "cover_label"):
-                self._set_cover()
-
-    def _set_cover(self) -> None:
-        if self._cover_pixmap and not self._cover_pixmap.isNull():
-            self.cover_label.setPixmap(self._cover_pixmap.scaled(220, 330, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation))
-        else:
-            self.cover_label.setText("RITRO")
+    # ------------------------------------------------------------ render
 
     def _render(self) -> None:
         d = self.detail
         if d is None:
             return
-        self._clear()
-        head = QHBoxLayout()
-        head.setSpacing(16)
-        self.cover_label = QLabel()
-        self.cover_label.setFixedSize(220, 330)
-        self.cover_label.setAlignment(Qt.AlignCenter)
-        self.cover_label.setStyleSheet("background: #121212; color: #585858;")
-        head.addWidget(self.cover_label)
-        self._cover_key = f"detail:{d.id}"
-        urls = [self.ctx.api.abs(d.cover)] if d.cover else []
-        urls.extend(steam_art_urls(d.steam_appid))
-        pm = self.ctx.covers.request(self._cover_key, urls, (d.steam_appid, d.title) if d.steam_appid else (0, d.title))
-        self._cover_pixmap = pm
-        self._set_cover()
+        self.clear_body()
+        self.friends_box = None
+        self.ach_box = None
 
-        info = QVBoxLayout()
-        info.setSpacing(6)
-        info.addWidget(label(d.title, "h1"))
-        meta = [x for x in [d.kind_label, d.version, d.size_label, d.format, f"★ {d.rating_avg:.1f}" if d.rating_avg else "", i18n.t("detail.downloads") + f": {d.download_count}"] if x]
-        info.addWidget(label(" · ".join(meta), "muted"))
-        if d.summary:
-            info.addWidget(label(d.summary))
-        if d.tags:
-            info.addWidget(label(" · ".join("#" + t for t in d.tags), "faint"))
-        btns = QHBoxLayout()
-        btns.setSpacing(6)
-        fav = button(i18n.t("detail.favourite"))
-        fav.clicked.connect(self._toggle_favourite)
-        btns.addWidget(fav)
-        wish = button(i18n.t("detail.wishlist"))
-        wish.clicked.connect(self._toggle_wishlist)
-        btns.addWidget(wish)
-        if d.url_path:
-            browser = button(i18n.t("detail.browser"))
-            browser.clicked.connect(lambda: library.open_url(self.ctx.api.abs(d.url_path)))
-            btns.addWidget(browser)
-        install = button(i18n.t("detail.install"), primary=True)
-        install.clicked.connect(self._start_install)
-        btns.addWidget(install)
+        top = QHBoxLayout()
+        back = button("‹ " + i18n.t("detail.back"), ghost=True)
+        back.clicked.connect(lambda: self.ctx.navigate("store"))
+        top.addWidget(back)
+        top.addStretch(1)
+        top_wrap = QWidget()
+        top_wrap.setLayout(top)
+        self.body.addWidget(top_wrap)
+
+        favs = local_store.load_favs()
+        wish = local_store.load_wishlist()
+        is_fav = any(str(f.get("slug") or "") == d.slug for f in favs)
+        is_wish = any(str(w.get("slug") or "") == d.slug for w in wish)
+
+        meta_bits = []
+        if d.version:
+            meta_bits.append(i18n.t("detail.version") + ": " + d.version)
+        if d.size_label:
+            meta_bits.append(d.size_label)
+        if d.rating_avg > 0:
+            meta_bits.append(f"★ {d.rating_avg:.1f}")
+        if d.download_count:
+            meta_bits.append(f"{i18n.t('detail.downloads')}: {d.download_count}")
+
+        urls: list[str] = []
+        if d.cover:
+            urls.append(self.ctx.api.abs(d.cover))
+        urls.extend(steam_hero_urls(d.steam_appid))
+        urls.extend(self.ctx.api.abs(x) for x in d.images[:2] if x)
+        urls.extend(steam_art_urls(d.steam_appid))
+
+        actions: list[tuple[str, bool, object]] = []
+        actions.append((i18n.t("detail.install"), True, self._start_install))
         backup = installer.best_backup_choice(d)
         if backup and d.steam_appid > 0:
-            sb = button(i18n.t("detail.install_steam"))
-            sb.clicked.connect(lambda: self._start_steam_install(backup))
-            btns.addWidget(sb)
-        btns.addStretch(1)
-        info.addLayout(btns)
-        if d.archive_password:
-            info.addWidget(label(i18n.t("detail.password", pw=d.archive_password), "eyebrow"))
-        info.addStretch(1)
-        head.addLayout(info, 1)
-        wrap = QWidget()
-        wrap.setLayout(head)
-        self.body.addWidget(wrap)
-        self.body.addWidget(hline())
+            actions.append((i18n.t("detail.install_steam"), False, lambda b=backup: self._start_steam_install(b)))
+        if d.url_path:
+            actions.append((i18n.t("detail.browser"), False, lambda: library.open_url(self.ctx.api.abs(d.url_path))))
 
+        banner = HeroBanner(self.ctx.covers, height=320)
+        banner.set_content(
+            d.kind_label or d.kind or "",
+            d.title or "",
+            " · ".join(meta_bits),
+            d.summary or "",
+            actions,
+            f"detail:{d.id}:{d.slug or d.title}",
+            urls,
+            (d.steam_appid, d.title) if d.steam_appid else None,
+        )
+        self.body.addWidget(banner)
+
+        # Secondary action bar
+        bar = QHBoxLayout()
+        bar.setSpacing(8)
+        self._fav_btn = button(i18n.t("detail.unfavourite") if is_fav else i18n.t("detail.favourite"))
+        self._fav_btn.clicked.connect(self._toggle_favourite)
+        bar.addWidget(self._fav_btn)
+        self._wish_btn = button(i18n.t("detail.unwishlist") if is_wish else i18n.t("detail.wishlist"))
+        self._wish_btn.clicked.connect(self._toggle_wishlist)
+        bar.addWidget(self._wish_btn)
+        if d.archive_password:
+            bar.addWidget(chip_label(i18n.t("detail.password", pw=d.archive_password), badge=True))
+        bar.addStretch(1)
+        bar_wrap = QWidget()
+        bar_wrap.setLayout(bar)
+        self.body.addWidget(bar_wrap)
+
+        # Two columns: main + side
+        cols = QHBoxLayout()
+        cols.setSpacing(16)
+
+        main_col = QWidget()
+        main_box = QVBoxLayout(main_col)
+        main_box.setContentsMargins(0, 0, 0, 0)
+        main_box.setSpacing(16)
+        self._fill_main(main_box, d)
+        cols.addWidget(main_col, 2)
+
+        side_col = QWidget()
+        side_col.setFixedWidth(330)
+        side_box = QVBoxLayout(side_col)
+        side_box.setContentsMargins(0, 0, 0, 0)
+        side_box.setSpacing(14)
+        self._fill_side(side_box, d)
+        cols.addWidget(side_col, 0)
+
+        cols_wrap = QWidget()
+        cols_wrap.setLayout(cols)
+        self.body.addWidget(cols_wrap)
+
+    def _fill_main(self, box: QVBoxLayout, d: Detail) -> None:
         if d.description or d.body:
-            self.body.addWidget(label("توضیحات", "h2"))
+            p = panel()
+            lay = QVBoxLayout(p)
+            lay.setContentsMargins(18, 16, 18, 16)
+            lay.setSpacing(10)
+            lay.addWidget(label(i18n.t("detail.description"), "h2", wrap=False))
             if d.description:
-                self.body.addWidget(label(d.description))
+                lay.addWidget(label(d.description))
             if d.body:
-                body = label(d.body)
-                body.setWordWrap(True)
-                self.body.addWidget(body)
+                lay.addWidget(label(d.body))
+            box.addWidget(p)
+
+        images = [self.ctx.api.abs(x) for x in d.images if x]
+        if images:
+            p = panel()
+            lay = QVBoxLayout(p)
+            lay.setContentsMargins(18, 16, 18, 16)
+            lay.setSpacing(10)
+            lay.addWidget(label(i18n.t("detail.gallery"), "h2", wrap=False))
+            row = QHBoxLayout()
+            row.setSpacing(10)
+            for i, url in enumerate(images[:4]):
+                view = CoverView(self.ctx.covers, aspect=16 / 9, placeholder="")
+                view.setFixedSize(210, 118)
+                view.set_source(f"shot:{d.id}:{i}", [url])
+                row.addWidget(view)
+            row.addStretch(1)
+            lay.addLayout(row)
+            box.addWidget(p)
 
         if d.parts:
-            self.body.addWidget(label(i18n.t("detail.main_files"), "h2"))
-            self._add_parts(d.parts, None)
+            box.addWidget(self._parts_panel(i18n.t("detail.main_files"), "", d.parts, None))
         for ed in d.editions:
             if not ed.parts:
                 continue
-            self.body.addWidget(label(self._edition_title(ed), "h2"))
-            if ed.notes:
-                self.body.addWidget(label(ed.notes, "muted"))
-            self._add_parts(ed.parts, ed)
+            box.addWidget(self._parts_panel(self._edition_title(ed), ed.notes, ed.parts, ed))
 
         if d.requirements_min or d.requirements_recommended:
-            self.body.addWidget(label(i18n.t("detail.requirements"), "h2"))
-            req = label("\n".join(x for x in [d.requirements_min, d.requirements_recommended] if x))
-            self.body.addWidget(req)
+            p = panel()
+            lay = QVBoxLayout(p)
+            lay.setContentsMargins(18, 16, 18, 16)
+            lay.setSpacing(8)
+            lay.addWidget(label(i18n.t("detail.requirements"), "h2", wrap=False))
+            text = "\n".join(x for x in [d.requirements_min, d.requirements_recommended] if x)
+            lay.addWidget(label(text))
+            box.addWidget(p)
+
+    def _fill_side(self, box: QVBoxLayout, d: Detail) -> None:
+        # Stats panel
+        p = panel()
+        lay = QVBoxLayout(p)
+        lay.setContentsMargins(16, 14, 16, 14)
+        lay.setSpacing(8)
+        lay.addWidget(label(i18n.t("detail.stats"), "h2", wrap=False))
+        rows = [
+            (i18n.t("detail.rating"), f"★ {d.rating_avg:.1f} ({d.rating_count})" if d.rating_avg > 0 else "—"),
+            (i18n.t("detail.downloads"), str(d.download_count)),
+            (i18n.t("detail.version"), d.version or "—"),
+            (i18n.t("detail.size"), d.size_label or "—"),
+            (i18n.t("detail.format"), d.format or "—"),
+        ]
+        if d.publisher:
+            rows.append((i18n.t("game.source"), d.publisher))
+        if d.steam_appid > 0:
+            rows.append((i18n.t("game.appid"), str(d.steam_appid)))
+        for k, v in rows:
+            r = QHBoxLayout()
+            r.addWidget(label(k, "muted", wrap=False))
+            r.addStretch(1)
+            r.addWidget(label(str(v), "title", wrap=False))
+            rw = QWidget()
+            rw.setLayout(r)
+            lay.addWidget(rw)
+        box.addWidget(p)
+
+        # Friends who play
+        box.addWidget(label(i18n.t("detail.friends_play"), "h2", wrap=False))
+        self.friends_box = QVBoxLayout()
+        self.friends_box.setSpacing(0)
+        box.addLayout(self.friends_box)
+        self._render_friends()
+
+        # Achievements
+        if d.steam_appid > 0:
+            box.addWidget(label(i18n.t("detail.achievements"), "h2", wrap=False))
+            self.ach_box = QVBoxLayout()
+            self.ach_box.setSpacing(0)
+            box.addLayout(self.ach_box)
+            self._render_achievements()
+
+        if d.tags:
+            p = panel()
+            lay = QVBoxLayout(p)
+            lay.setContentsMargins(16, 14, 16, 14)
+            lay.setSpacing(8)
+            lay.addWidget(label(" · ".join("#" + t for t in d.tags), "faint"))
+            box.addWidget(p)
+
+    def _parts_panel(self, title: str, notes: str, parts: list[Part], edition: Optional[Edition]) -> QWidget:
+        p = panel()
+        lay = QVBoxLayout(p)
+        lay.setContentsMargins(18, 16, 18, 16)
+        lay.setSpacing(10)
+        lay.addWidget(label(title, "h2", wrap=False))
+        if notes:
+            lay.addWidget(label(notes, "muted"))
+        for idx, part in enumerate(parts, start=1):
+            row = QHBoxLayout()
+            row.setSpacing(8)
+            name = part.label or f"{i18n.t('detail.download')} {idx}"
+            host = "Ritro" if part.hosted else installer.source_name(part.url)
+            col = QVBoxLayout()
+            col.setSpacing(2)
+            col.addWidget(label(name, "title", wrap=False))
+            col.addWidget(label(host, "faint", wrap=False))
+            row.addLayout(col, 1)
+            dl = button(i18n.t("detail.download"), primary=True)
+            dl.clicked.connect(lambda _=False, i=idx, pt=part, ed=edition: self._queue_download(i, pt, ed))
+            row.addWidget(dl)
+            br = button(i18n.t("detail.browser"))
+            br.clicked.connect(lambda _=False, i=idx, pt=part, ed=edition: self._open_part_in_browser(i, pt, ed))
+            row.addWidget(br)
+            rw = QWidget()
+            rw.setLayout(row)
+            lay.addWidget(rw)
+        return p
 
     @staticmethod
     def _edition_title(ed: Edition) -> str:
@@ -193,23 +328,120 @@ class DetailPage(QWidget):
             bits.append(ed.size_label)
         return " · ".join(bits)
 
-    def _add_parts(self, parts: list[Part], edition: Optional[Edition]) -> None:
-        for idx, p in enumerate(parts, start=1):
-            row = QHBoxLayout()
-            row.setSpacing(8)
-            title = p.label or f"{i18n.t('detail.download')} {idx}"
-            host = "Ritro" if p.hosted else installer.source_name(p.url)
-            row.addWidget(label(f"{title}  ({host})"))
-            row.addStretch(1)
-            dl = button(i18n.t("detail.download"))
-            dl.clicked.connect(lambda _=False, i=idx, p=p, e=edition: self._queue_download(i, p, e))
-            row.addWidget(dl)
-            dl_browser = button(i18n.t("detail.browser"))
-            dl_browser.clicked.connect(lambda _=False, i=idx, p=p, e=edition: self._open_part_in_browser(i, p, e))
-            row.addWidget(dl_browser)
-            w = QWidget()
-            w.setLayout(row)
-            self.body.addWidget(w)
+    # ------------------------------------------------------------ async side data
+
+    def _load_social(self) -> None:
+        d = self.detail
+        if d is None:
+            return
+        if not self.ctx.logged_in:
+            self.friends_loaded = True
+            self._render_friends()
+            return
+        key = (d.id, d.steam_appid, (d.title or "").strip().lower())
+
+        def work():
+            return self.ctx.api.social_state()
+
+        def done(st) -> None:
+            if self.detail is None or (self.detail.id, self.detail.steam_appid, (self.detail.title or "").strip().lower()) != key:
+                return
+            out: list[SocialUser] = []
+            for u in st.friends:
+                if not u.playing():
+                    continue
+                if (key[1] > 0 and u.appid == key[1]) or (key[2] and u.game_title.strip().lower() == key[2]):
+                    out.append(u)
+            self.friends = out
+            self.friends_loaded = True
+            self._render_friends()
+
+        def fail(_err: str) -> None:
+            self.friends_loaded = True
+            self._render_friends()
+
+        run_async(work, done, fail)
+
+    def _load_achievements(self) -> None:
+        d = self.detail
+        if d is None or d.steam_appid <= 0:
+            return
+        appid = d.steam_appid
+        installed = [str(x.get("path") or "") for x in local_store.load_installed()]
+
+        def work():
+            rows = achievements.scan([p for p in installed if p])
+            return [r for r in rows if int(r.get("appid") or 0) == appid]
+
+        def done(rows) -> None:
+            if self.detail is None or self.detail.steam_appid != appid:
+                return
+            self.ach_rows = list(rows or [])
+            self.ach_loaded = True
+            self._render_achievements()
+
+        def fail(_err: str) -> None:
+            self.ach_loaded = True
+            self._render_achievements()
+
+        run_async(work, done, fail)
+
+    def _render_friends(self) -> None:
+        if self.friends_box is None:
+            return
+        clear_layout(self.friends_box)
+        box = panel()
+        lay = QVBoxLayout(box)
+        lay.setContentsMargins(16, 14, 16, 14)
+        lay.setSpacing(8)
+        if not self.ctx.logged_in:
+            lay.addWidget(label(i18n.t("detail.friends_need_login"), "muted"))
+        elif not self.friends_loaded:
+            lay.addWidget(label(i18n.t("common.loading"), "muted"))
+        elif not self.friends:
+            lay.addWidget(label(i18n.t("detail.friends_none"), "muted"))
+        else:
+            from .. import theme
+
+            pal = theme.palette(self.ctx.cfg.accent)
+            for u in self.friends:
+                row = QHBoxLayout()
+                row.setSpacing(10)
+                av = label("", wrap=False)
+                av.setPixmap(avatar_pixmap(u.name, 26, pal["accent"], pal["accent_ink"]))
+                av.setFixedSize(26, 26)
+                row.addWidget(av)
+                col = QVBoxLayout()
+                col.setSpacing(0)
+                col.addWidget(label(u.name, "title", wrap=False))
+                col.addWidget(label(i18n.t("friends.playing", game=u.game_title or "—"), "muted", wrap=False))
+                row.addLayout(col, 1)
+                rw = QWidget()
+                rw.setLayout(row)
+                lay.addWidget(rw)
+        self.friends_box.addWidget(box)
+
+    def _render_achievements(self) -> None:
+        if self.ach_box is None:
+            return
+        clear_layout(self.ach_box)
+        box = panel()
+        lay = QVBoxLayout(box)
+        lay.setContentsMargins(16, 14, 16, 14)
+        lay.setSpacing(8)
+        if not self.ach_loaded:
+            lay.addWidget(label(i18n.t("common.loading"), "muted"))
+        elif not self.ach_rows:
+            lay.addWidget(label(i18n.t("game.achievements_none"), "muted"))
+        else:
+            unlocked = sum(1 for r in self.ach_rows if r.get("unlocked"))
+            lay.addWidget(label(i18n.t("game.achievements_count", u=unlocked, n=len(self.ach_rows)), "title", wrap=False))
+            for r in self.ach_rows[:8]:
+                mark = "✓" if r.get("unlocked") else "○"
+                lay.addWidget(label(f"{mark}  {r.get('api_name')}", "muted", wrap=False))
+        self.ach_box.addWidget(box)
+
+    # ------------------------------------------------------------ actions
 
     def _need_login(self) -> bool:
         if not self.ctx.logged_in:
@@ -293,7 +525,7 @@ class DetailPage(QWidget):
             )
 
         def done(result: dict) -> None:
-            self.ctx.toast(str(result.get("message") or "نصب شد."))
+            self.ctx.toast(str(result.get("message") or i18n.t("common.saved")))
             installed = local_store.load_installed()
             installed.append(
                 {
@@ -335,7 +567,7 @@ class DetailPage(QWidget):
             )
 
         def done(result: dict) -> None:
-            self.ctx.toast(str(result.get("message") or "در استیم نصب شد."))
+            self.ctx.toast(str(result.get("message") or i18n.t("common.saved")))
             res = result.get("result") or {}
             installed = local_store.load_installed()
             installed.append(
@@ -369,6 +601,8 @@ class DetailPage(QWidget):
         if exists:
             favs = [f for f in favs if f.get("slug") != slug]
             self.ctx.toast(i18n.t("detail.unfavourite"))
+            if self._fav_btn is not None:
+                self._fav_btn.setText(i18n.t("detail.favourite"))
         else:
             favs.append(
                 {
@@ -377,6 +611,8 @@ class DetailPage(QWidget):
                 }
             )
             self.ctx.toast(i18n.t("detail.favourite"))
+            if self._fav_btn is not None:
+                self._fav_btn.setText(i18n.t("detail.unfavourite"))
         local_store.save_favs(favs)
 
         def work():
@@ -392,6 +628,8 @@ class DetailPage(QWidget):
         if any(w.get("slug") == d.slug for w in items):
             items = [w for w in items if w.get("slug") != d.slug]
             self.ctx.toast(i18n.t("detail.unwishlist"))
+            if self._wish_btn is not None:
+                self._wish_btn.setText(i18n.t("detail.wishlist"))
         else:
             items.append(
                 {
@@ -400,4 +638,6 @@ class DetailPage(QWidget):
                 }
             )
             self.ctx.toast(i18n.t("detail.wishlist"))
+            if self._wish_btn is not None:
+                self._wish_btn.setText(i18n.t("detail.unwishlist"))
         local_store.save_wishlist(items)

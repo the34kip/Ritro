@@ -1,0 +1,35 @@
+name: pally-hotfix
+on:
+  workflow_dispatch:
+    inputs:
+      path:
+        description: "target path"
+        required: true
+      payload:
+        description: "gzip+base64 content"
+        required: true
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply
+        env:
+          TARGET: ${{ inputs.path }}
+          PAYLOAD: ${{ inputs.payload }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$PAYLOAD" | base64 -d | gunzip > "$TARGET"
+          python3 -m py_compile "$TARGET"
+          git config user.name "pally-bot"
+          git config user.email "pally@ritrohub.ir"
+          git add "$TARGET"
+          if git diff --cached --quiet; then echo "no change"; else
+            git commit -m "fix(bot): Telegram sync matches فارسی‌ساز with ZWNJ and extracts the game name (Summertime Saga)"
+            git pull --rebase origin main || true
+            git push origin HEAD:main
+          fi

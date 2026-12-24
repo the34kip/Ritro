@@ -21,6 +21,7 @@ class AppContext:
         toast: Callable[[str], None],
         navigate: Callable[[str], None],
         open_detail: Callable[[int], None],
+        open_game: Optional[Callable[[str], None]] = None,
     ):
         self.cfg = cfg
         self.api = api
@@ -29,8 +30,11 @@ class AppContext:
         self.toast = toast
         self.navigate = navigate
         self.open_detail = open_detail
+        self.open_game: Callable[[str], None] = open_game or (lambda _key: None)
         self.user: Optional[UserInfo] = None
         self.offline = False
+        self.running: list[dict] = []
+        self.on_auth_change: Optional[Callable[[], None]] = None
 
     def reload_api(self) -> None:
         self.api = ApiClient(self.cfg.base, self.cfg.cookie, self.cfg.token)
@@ -38,6 +42,10 @@ class AppContext:
     def save(self) -> None:
         save_config(self.cfg)
         self.reload_api()
+
+    def notify_auth_change(self) -> None:
+        if self.on_auth_change is not None:
+            self.on_auth_change()
 
     @property
     def logged_in(self) -> bool:

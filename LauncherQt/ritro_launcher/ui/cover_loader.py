@@ -28,6 +28,20 @@ def steam_art_urls(appid: int) -> list[str]:
     ]
 
 
+def steam_hero_urls(appid: int) -> list[str]:
+    """Wide art for the hero banners (16:9-ish), then portrait fallbacks."""
+    if appid <= 0:
+        return []
+    base = f"https://shared.steamstatic.com/store_item_assets/steam/apps/{appid}"
+    return [
+        f"{base}/library_hero.jpg",
+        f"{base}/header.jpg",
+        f"{base}/capsule_616x353.jpg",
+        f"https://cdn.cloudflare.steamstatic.com/steam/apps/{appid}/library_hero.jpg",
+        f"https://cdn.cloudflare.steamstatic.com/steam/apps/{appid}/header.jpg",
+    ]
+
+
 def _hash(text: str) -> str:
     return hashlib.sha1(text.encode("utf-8")).hexdigest()
 

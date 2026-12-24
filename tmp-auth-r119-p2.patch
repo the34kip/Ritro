@@ -1,0 +1,45 @@
+--- a/Ritrohub/ritrohub/RitroHUB.ir/frontend/src/routes/auth/+page.svelte
++++ b/Ritrohub/ritrohub/RitroHUB.ir/frontend/src/routes/auth/+page.svelte
+@@ -3,6 +3,7 @@
+   import { ROBOTS_PRIVATE } from '$lib/seo';
+   import { onMount } from 'svelte';
+   import { api } from '$lib/api';
++  import AuthExtras from '$lib/components/AuthExtras.svelte';
+   import { page } from '$app/state';
+   let locale = $derived(page.data.locale === 'en' ? 'en' : 'fa');
+ 
+@@ -29,7 +30,7 @@
+ </script>
+ 
+ <Seo
+-  title="ورود با GitHub یا Steam | ریتروهاب"
++  title="ورود به ریتروهاب | ریتروهاب"
+   description="این صفحه خصوصی است و در نتایج جست‌وجو نمی‌آید."
+   path="/auth"
+   robots={ROBOTS_PRIVATE}
+@@ -63,6 +64,7 @@
+       </p>
+     {/if}
+     {#if error}<p class="error" role="alert">{error}</p>{/if}
++    <AuthExtras {locale} />
+     <div class="notice auth-security-note">
+       {locale === 'en'
+         ? 'Ritro never receives your GitHub or Steam password. Steam identity is verified with OpenID and GitHub with the official OAuth flow, on the server side.'
+--- a/Ritrohub/ritrohub/RitroHUB.ir/frontend/src/routes/login/+page.svelte
++++ b/Ritrohub/ritrohub/RitroHUB.ir/frontend/src/routes/login/+page.svelte
+@@ -3,6 +3,7 @@
+   import { ROBOTS_PRIVATE } from '$lib/seo';
+   import { onMount } from 'svelte';
+   import { page } from '$app/state';
++  import AuthExtras from '$lib/components/AuthExtras.svelte';
+ 
+   let locale = $derived(page.data.locale === 'en' ? 'en' : 'fa');
+   let data = $derived(page.data as { next?: string; steamReady?: boolean; githubReady?: boolean });
+@@ -56,6 +57,7 @@
+       </p>
+     {/if}
+     {#if error}<p class="error" role="alert">{error}</p>{/if}
++    <AuthExtras {locale} next={data.next || ''} />
+     <div class="notice auth-security-note">
+       {locale === 'en'
+         ? 'Ritro never sees your GitHub or Steam password.'

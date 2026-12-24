@@ -1,0 +1,91 @@
+"""Launcher settings stored in config.json (compatible with the Rust launcher)."""
+from __future__ import annotations
+
+import copy
+import json
+from dataclasses import dataclass, fields
+from pathlib import Path
+from typing import Any
+
+from . import paths
+
+DEFAULT_BASE_URL = "https://ritrohub.ir"
+DEFAULT_ACCENT = "#EAEAEA"
+ACCENT_VERSION = 2
+
+ACCENT_SWATCHES = ["#EAEAEA", "#ABAD7C", "#FF9F43", "#4DA3FF", "#4CD97B", "#FF5C8A"]
+
+
+@dataclass
+class Config:
+    base_url: str = DEFAULT_BASE_URL
+    accent: str = DEFAULT_ACCENT
+    download_dir: str = ""
+    auto_extract: bool = True
+    cookie: str = ""
+    token: str = ""
+    username: str = ""
+    accent_version: int = ACCENT_VERSION
+    parallel_downloads: int = 3
+    github_saves_token: str = ""
+    lan_network: str = ""
+    lan_auto_install: bool = True
+    lan_auto_connect: bool = True
+    language: str = "fa"
+    steamgriddb_key: str = ""
+    saves_repo_default: str = ""
+
+    def __post_init__(self) -> None:
+        if not self.download_dir:
+            self.download_dir = paths.default_download_dir()
+
+    @property
+    def base(self) -> str:
+        b = (self.base_url or "").strip().rstrip("/")
+        if not b:
+            return DEFAULT_BASE_URL
+        if not b.startswith("http://") and not b.startswith("https://"):
+            b = "https://" + b
+        return b
+
+    def to_dict(self) -> dict[str, Any]:
+        return {f.name: getattr(self, f.name) for f in fields(self)}
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "Config":
+        known = {f.name for f in fields(cls)}
+        clean = {k: v for k, v in (data or {}).items() if k in known}
+        cfg = cls(**clean)
+        if cfg.accent_version < ACCENT_VERSION:
+            if cfg.accent.strip().lower() in ("#ffffff", "#3ddc97"):
+                cfg.accent = DEFAULT_ACCENT
+            cfg.accent_version = ACCENT_VERSION
+        if cfg.language not in ("fa", "en", "ru"):
+            cfg.language = "fa"
+        cfg.parallel_downloads = max(1, min(int(cfg.parallel_downloads or 3), 8))
+        return cfg
+
+    def clone(self) -> "Config":
+        return copy.deepcopy(self)
+
+
+def config_file() -> Path:
+    return paths.app_data_dir() / "config.json"
+
+
+def load_config() -> Config:
+    path = config_file()
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        data = {}
+    cfg = Config.from_dict(data)
+    if not path.exists():
+        save_config(cfg)
+    return cfg
+
+
+def save_config(cfg: Config) -> None:
+    path = config_file()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(cfg.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")

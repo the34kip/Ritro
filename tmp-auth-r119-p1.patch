@@ -1,0 +1,276 @@
+--- a/Bot/src/bot.rs
++++ b/Bot/src/bot.rs
+@@ -1,4 +1,5 @@
+ use crate::archive::{is_noise_post, preview_url_from_body, live_search, LiveHit};
++use crate::auth::BotAuth;
+ use crate::config::Config;
+ use crate::insights::{clean_text, now_secs, Event, Log};
+ use crate::telegram::Api;
+@@ -784,6 +785,224 @@
+     req && !g.is_empty() && has_query_letters(&g)
+ }
+ 
++
++fn qr_pending_path(cfg: &Config) -> std::path::PathBuf {
++    cfg.data_dir().join("rit_bot_qr_pending.json")
++}
++
++fn load_qr_pending(cfg: &Config) -> HashMap<String, Value> {
++    let raw = fs::read_to_string(qr_pending_path(cfg)).unwrap_or_default();
++    if raw.trim().is_empty() {
++        return HashMap::new();
++    }
++    serde_json::from_str::<HashMap<String, Value>>(&raw).unwrap_or_default()
++}
++
++fn save_qr_pending(cfg: &Config, map: &HashMap<String, Value>) {
++    let dir = cfg.data_dir();
++    let _ = fs::create_dir_all(&dir);
++    if let Ok(text) = serde_json::to_string(map) {
++        let _ = fs::write(qr_pending_path(cfg), text);
++    }
++}
++
++fn remember_qr_pending(cfg: &Config, chat_id: &str, token: &str) {
++    let now = now_secs();
++    let mut map = load_qr_pending(cfg);
++    map.retain(|_, v| now - v.get("ts").and_then(|x| x.as_i64()).unwrap_or(0) <= 900);
++    map.insert(chat_id.to_string(), json!({ "token": token, "ts": now }));
++    save_qr_pending(cfg, &map);
++}
++
++fn take_qr_pending(cfg: &Config, chat_id: &str) -> Option<String> {
++    let now = now_secs();
++    let mut map = load_qr_pending(cfg);
++    let entry = map.remove(chat_id);
++    save_qr_pending(cfg, &map);
++    let e = entry?;
++    let ts = e.get("ts").and_then(|x| x.as_i64()).unwrap_or(0);
++    if now - ts > 600 {
++        return None;
++    }
++    let tok = e.get("token").and_then(|x| x.as_str()).unwrap_or("").trim().to_string();
++    if tok.is_empty() { None } else { Some(tok) }
++}
++
++fn qr_purpose_fa(purpose: &str) -> &'static str {
++    if purpose == "launcher" { "لانچر ریترو" } else { "سایت ریترو" }
++}
++
++fn send_contact_request(api: &Api, chat_id: &str, text: &str, reply_to: Option<i64>) -> crate::telegram::ApiResult {
++    let markup = json!({
++        "keyboard": [[{ "text": "فرستادن شماره موبایل", "request_contact": true }]],
++        "resize_keyboard": true,
++        "one_time_keyboard": true
++    }).to_string();
++    let mut params: Vec<(String, String)> = vec![
++        ("chat_id".to_string(), chat_id.to_string()),
++        ("text".to_string(), text.to_string()),
++        ("reply_markup".to_string(), markup),
++        ("disable_web_page_preview".to_string(), "true".to_string()),
++    ];
++    if let Some(rid) = reply_to {
++        params.push(("reply_to_message_id".to_string(), rid.to_string()));
++    }
++    api.call("sendMessage", &params, 20)
++}
++
++fn handle_qr_token(app: &Arc<App>, api: &Api, chat_id: &str, ct: &str, mid: Option<i64>, token: &str) -> Record {
++    let auth = BotAuth::new(&app.cfg.site_base, &app.cfg.token, &app.cfg.proxy);
++    let info = auth.qr_info(token, chat_id);
++    if !info.ok {
++        let msg = if info.status == 404 {
++            "این درخواست ورود پیدا نشد یا منقضی شده؛ از دستگاه یک QR تازه بگیر.".to_string()
++        } else if info.error.is_empty() {
++            "بررسی درخواست ورود انجام نشد؛ یک بار دیگه QR رو اسکن کن.".to_string()
++        } else {
++            info.error.clone()
++        };
++        let rec = send(app, api, chat_id, &msg, mid, "", "auth_qr_info_failed", None);
++        app.note(ct, "", "", rec.ok, false, "auth_qr_info_failed", 0);
++        return rec;
++    }
++    let status = crate::auth::body_str(&info.body, "status");
++    if status != "pending" {
++        let msg = if status == "expired" {
++            "این QR منقضی شده؛ از دستگاه یک QR تازه بگیر."
++        } else {
++            "این QR قبلاً استفاده شده یا لغو شده؛ از دستگاه یک QR تازه بگیر."
++        };
++        let rec = send(app, api, chat_id, msg, mid, "", "auth_qr_stale", None);
++        app.note(ct, "", "", rec.ok, false, "auth_qr_stale", 0);
++        return rec;
++    }
++    let purpose = crate::auth::body_str(&info.body, "purpose");
++    let device = qr_purpose_fa(purpose);
++    if crate::auth::body_bool(&info.body, "linked") {
++        let confirm = auth.qr_confirm(token, chat_id, "");
++        if confirm.ok {
++            let user = crate::auth::body_str(&confirm.body, "username");
++            let created = crate::auth::body_bool(&confirm.body, "created");
++            let msg = if created {
++                format!("حساب ریترو ساخته شد ({}) و ورود به {} تأیید شد. حالا به دستگاهت برگرد.", user, device)
++            } else if !user.is_empty() {
++                format!("ورود به {} با حساب {} تأیید شد. حالا به دستگاهت برگرد.", device, user)
++            } else {
++                format!("ورود به {} تأیید شد. حالا به دستگاهت برگرد.", device)
++            };
++            let rec = send(app, api, chat_id, &msg, mid, "", "auth_qr_confirm", None);
++            app.note(ct, "", "", rec.ok, true, "auth_qr_confirm", 0);
++            return rec;
++        }
++        if crate::auth::detail_code(&confirm.body) == "phone_required" {
++            remember_qr_pending(&app.cfg, chat_id, token);
++            let msg = format!("برای تأیید ورود به {}، شماره موبایلت رو با دکمهٔ زیر بفرست.", device);
++            let outcome = send_contact_request(api, chat_id, &msg, mid);
++            let rec = Record {
++                action: "auth_qr_need_phone".into(),
++                chat_id: Some(chat_id.to_string()),
++                ok: outcome.ok,
++                error: outcome.error,
++                retry_after: outcome.retry_after,
++                ..Default::default()
++            };
++            app.note(ct, "", "", rec.ok, false, "auth_qr_need_phone", 0);
++            return rec;
++        }
++        let msg = if confirm.error.is_empty() {
++            "تأیید ورود انجام نشد؛ از دستگاه یک QR تازه بگیر.".to_string()
++        } else {
++            confirm.error.clone()
++        };
++        let rec = send(app, api, chat_id, &msg, mid, "", "auth_qr_confirm_failed", None);
++        app.note(ct, "", "", rec.ok, false, "auth_qr_confirm_failed", 0);
++        return rec;
++    }
++    remember_qr_pending(&app.cfg, chat_id, token);
++    let msg = format!("برای تأیید ورود به {}، شماره موبایلت رو با دکمهٔ زیر بفرست.", device);
++    let outcome = send_contact_request(api, chat_id, &msg, mid);
++    let rec = Record {
++        action: "auth_qr_need_phone".into(),
++        chat_id: Some(chat_id.to_string()),
++        ok: outcome.ok,
++        error: outcome.error,
++        retry_after: outcome.retry_after,
++        ..Default::default()
++    };
++    app.note(ct, "", "", rec.ok, false, "auth_qr_need_phone", 0);
++    rec
++}
++
++fn handle_contact(app: &Arc<App>, api: &Api, msg: &Value, chat_id: &str, ct: &str, mid: Option<i64>) -> Record {
++    let contact = match msg.get("contact").filter(|v| v.is_object()) {
++        Some(c) => c,
++        None => return Record::ignored("no_contact"),
++    };
++    let from = msg.get("from").cloned().unwrap_or(Value::Null);
++    let from_id = ji(from.get("id")).unwrap_or(0);
++    let contact_uid = ji(contact.get("user_id")).unwrap_or(0);
++    if contact_uid != 0 && from_id != 0 && contact_uid != from_id {
++        let rec = send(app, api, chat_id, "فقط شمارهٔ خودت رو با دکمهٔ زیر بفرست.", mid, "", "auth_contact_wrong_user", None);
++        app.note(ct, "", "", rec.ok, false, "auth_contact_wrong_user", 0);
++        return rec;
++    }
++    let phone = js(contact.get("phone_number")).trim().to_string();
++    if phone.is_empty() {
++        return Record::ignored("no_phone");
++    }
++    let user_id_str = if from_id > 0 { from_id.to_string() } else { String::new() };
++    let username = js(from.get("username"));
++    let first_name = js(from.get("first_name"));
++    let auth = BotAuth::new(&app.cfg.site_base, &app.cfg.token, &app.cfg.proxy);
++    let link = auth.telegram_link(chat_id, &user_id_str, &username, &first_name, &phone);
++    if !link.ok {
++        let msg = if link.error.is_empty() {
++            "ثبت شماره انجام نشد؛ یک بار دیگه با دکمهٔ زیر بفرست.".to_string()
++        } else {
++            link.error.clone()
++        };
++        let rec = send(app, api, chat_id, &msg, mid, "", "auth_contact_failed", None);
++        app.note(ct, "", "", rec.ok, false, "auth_contact_failed", 0);
++        return rec;
++    }
++    let masked = crate::auth::body_str(&link.body, "phone_masked").to_string();
++    let has_account = crate::auth::body_bool(&link.body, "has_account");
++    let linked_user = crate::auth::body_str(&link.body, "username").to_string();
++    if let Some(token) = take_qr_pending(&app.cfg, chat_id) {
++        let confirm = auth.qr_confirm(&token, chat_id, &phone);
++        if confirm.ok {
++            let user = crate::auth::body_str(&confirm.body, "username");
++            let created = crate::auth::body_bool(&confirm.body, "created");
++            let shown = if user.is_empty() { linked_user.as_str() } else { user };
++            let msg = if created {
++                format!("حساب ریترو ساخته شد ({}) و ورود تأیید شد. حالا به دستگاهت برگرد.", shown)
++            } else if !shown.is_empty() {
++                format!("شماره‌ت ثبت شد و ورود با حساب {} تأیید شد. حالا به دستگاهت برگرد.", shown)
++            } else {
++                "شماره‌ت ثبت شد و ورود تأیید شد. حالا به دستگاهت برگرد.".to_string()
++            };
++            let rec = send(app, api, chat_id, &msg, mid, "", "auth_qr_confirm", None);
++            app.note(ct, "", "", rec.ok, true, "auth_qr_confirm", 0);
++            return rec;
++        }
++        let msg = format!(
++            "شماره‌ت ثبت شد ({}). ولی این QR منقضی شده؛ از دستگاه یک QR تازه بگیر و دوباره اسکن کن.",
++            masked
++        );
++        let rec = send(app, api, chat_id, &msg, mid, "", "auth_contact_linked_qr_stale", None);
++        app.note(ct, "", "", rec.ok, false, "auth_contact_linked_qr_stale", 0);
++        return rec;
++    }
++    let msg = if has_account && !linked_user.is_empty() {
++        format!("شماره‌ت ثبت شد ({}). حالا توی سایت شماره رو بزن تا کد ورود توی همین چت برات بیاد. این شماره به حساب {} وصله.", masked, linked_user)
++    } else {
++        format!("شماره‌ت ثبت شد ({}). حالا توی سایت شماره رو بزن تا کد ورود توی همین چت برات بیاد؛ اولین ورود حساب ریترو رو می‌سازه.", masked)
++    };
++    let rec = send(app, api, chat_id, &msg, mid, "", "auth_contact_linked", None);
++    app.note(ct, "", "", rec.ok, true, "auth_contact_linked", 0);
++    rec
++}
++
+ pub fn handle_update(app: &Arc<App>, api: &Api, update: &Value) -> Record {
+     if update.get("channel_post").map(|v| v.is_object()).unwrap_or(false) { return Record::ignored("channel_post_disabled"); }
+     if update.get("chat_member").map(|v| v.is_object()).unwrap_or(false) || update.get("my_chat_member").map(|v| v.is_object()).unwrap_or(false) { return Record::ignored("group_admin_disabled"); }
+@@ -796,6 +1015,34 @@
+     let in_group = ct == "group" || ct == "supergroup";
+     let mid = msg.get("message_id").and_then(|v| ji(Some(v)));
+     let (cmd, args) = parse_command(&text);
++    if ct == "private" && msg.get("contact").map(|v| v.is_object()).unwrap_or(false) {
++        return handle_contact(app, api, msg, &chat_id, &ct, mid);
++    }
++    if cmd == "start" {
++        let a = args.trim();
++        let qr_token = crate::auth::qr_token_from_arg(a);
++        if !qr_token.is_empty() {
++            return handle_qr_token(app, api, &chat_id, &ct, mid, &qr_token);
++        }
++        if a.eq_ignore_ascii_case("phone") {
++            let outcome = send_contact_request(
++                api,
++                &chat_id,
++                "برای ورود با شماره موبایل، شماره‌ت رو با دکمهٔ زیر بفرست؛ بعد توی سایت همون شماره رو بزن تا کد ورود توی همین چت برات بیاد.",
++                mid,
++            );
++            let rec = Record {
++                action: "auth_phone_link_prompt".into(),
++                chat_id: Some(chat_id.clone()),
++                ok: outcome.ok,
++                error: outcome.error,
++                retry_after: outcome.retry_after,
++                ..Default::default()
++            };
++            app.note(&ct, &text, "", rec.ok, false, "auth_phone_link_prompt", 0);
++            return rec;
++        }
++    }
+     if cmd == "start" || cmd == "help" {
+         let body = if cmd == "start" {
+             format!("سلام! من «ریت» هستم، ربات ریترو.\n\nفارسی‌ساز بازی‌ها رو برات پیدا می‌کنم. کافیه اسم بازی رو بنویسی یا سوالت رو بپرسی؛ مثلاً «فارسی ساز GTA رو داری؟»\n\n/rit — فهرست فارسی‌سازها\n/rit نام بازی — فارسی‌ساز رو با لینک پست کانالش می‌ده\n\nسایت: {}", app.cfg.site_base)
+--- a/Bot/src/main.rs
++++ b/Bot/src/main.rs
+@@ -1,4 +1,5 @@
+ mod archive;
++mod auth;
+ mod bot;
+ mod config;
+ mod insights;

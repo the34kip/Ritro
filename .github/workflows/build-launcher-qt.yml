@@ -46,6 +46,9 @@ jobs:
         run: |
           rm -rf LauncherQt/assets
           cp -r Launcher/assets LauncherQt/assets
+          # Launcher outer icon (cat in black circle) only: exe, installer, shortcuts, Qt window icon
+          cp LauncherQt/appicon/ritro-icon.ico LauncherQt/assets/icon.ico
+          cp LauncherQt/appicon/ritro-icon.png LauncherQt/assets/app-icon.png
 
       - name: Read app version
         id: meta

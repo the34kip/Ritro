@@ -1140,6 +1140,38 @@ mod tests {
     }
 
     #[test]
+    fn gta_5_query_matches_gta_v() {
+        assert_eq!(
+            parse_command("/rit@Ritro_peak_bot Gta 5"),
+            ("rit".to_string(), "Gta 5".to_string())
+        );
+        assert_eq!(query_game("Gta 5"), "gta 5");
+        assert_eq!(query_game("فارسی ساز Gta 5 رو داری؟"), "gta 5");
+        use crate::text::{canonical_text, similarity, version_digits};
+        assert_eq!(version_digits("Gta 5"), "5");
+        assert_eq!(version_digits("GTA V 1.65.zip 23 MB"), "5");
+        assert_eq!(version_digits("GTA-IV-Sub-ArchaZernevis.zip 15.4 MB"), "4");
+        assert_eq!(canonical_text("Gta 5"), canonical_text("GTA V"));
+        assert!(similarity("Gta 5", "GTA V") >= 0.9);
+        assert!(similarity("Gta 5", "GTA V 1.65.zip 23 MB") >= 0.9);
+    }
+
+    #[test]
+    fn search_gta_5_finds_gta_v_listing_not_gta_iv() {
+        let path = std::env::temp_dir().join(format!("ritro_bot_gta5_{}.json", std::process::id()));
+        let data = json!({"items": [
+            {"id": 7, "title": "فارسی ساز GTA V", "game": "GTA V", "post_url": "https://t.me/bazi_pars/10", "source": "بازی پارس", "has_link": true, "is_release": true},
+            {"id": 8, "title": "زیرنویس فارسی Grand Theft Auto IV", "game": "grand theft auto iv", "post_url": "https://t.me/other/1", "source": "دیگر", "has_link": true, "is_release": true}
+        ]});
+        std::fs::write(&path, data.to_string()).unwrap();
+        let app = App::new(test_config(&path));
+        let hits = app.search_hits("Gta 5", 5);
+        assert_eq!(hits.len(), 1);
+        assert_eq!(hits[0].id, 7);
+        let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
     fn live_hit_is_one_text_line_with_link_size_and_version() {
         let hit = hit_from_live(LiveHit {
             id: 56,

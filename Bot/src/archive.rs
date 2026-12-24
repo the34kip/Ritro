@@ -118,11 +118,7 @@ pub fn is_noise_post(title: &str, full: &str, has_file: bool) -> bool {
 /// عنوان پست باید خودِ بازی را صدا بزند، نه یک اشاره در وسط متن.
 /// اعداد جستجو و عنوان باید یکی باشند؛ GTA 5 با پست GTA IV جور نیست.
 fn digits_of(text: &str) -> String {
-    let canon = crate::text::canonical_text(&normalize(text));
-    let mut digits: Vec<char> = canon.chars().filter(|c| c.is_ascii_digit()).collect();
-    digits.sort();
-    digits.dedup();
-    digits.into_iter().collect()
+    crate::text::version_digits(text)
 }
 
 pub fn title_matches(needle: &str, title: &str, game: &str) -> bool {
@@ -241,6 +237,12 @@ pub fn message_text(block: &str) -> String {
     String::new()
 }
 
+/// File name of the attached document in a channel preview post.
+pub fn document_title(block: &str) -> String {
+    let inner = div_inner(block, "tgme_widget_message_document_title");
+    strip_tags(&inner).trim().to_string()
+}
+
 pub fn photo_url(block: &str) -> String {
     let Some(cap) = re_photo_url().captures(block) else { return String::new(); };
     let Some(m) = cap.get(1) else { return String::new(); };
@@ -278,6 +280,14 @@ pub fn parse_posts(page: &str, channel: &str) -> Vec<LivePost> {
         let end = if index + 1 < anchors.len() { anchors[index + 1].0 } else { page.len() };
         let block = &page[start..end];
         let mut text = message_text(block);
+        let file_name = document_title(block);
+        if !file_name.is_empty() && !text.contains(&file_name) {
+            text = if text.is_empty() {
+                file_name
+            } else {
+                format!("{}\n{}", file_name, text)
+            };
+        }
         if text.is_empty() {
             continue;
         }
@@ -315,18 +325,55 @@ pub fn search_terms(query: &str) -> Vec<String> {
         }
     };
     push(base.clone());
+    for variant in crate::text::numeral_variants(&base) {
+        push(variant);
+    }
     let canonical = canonical_text(&base);
     push(canonical.clone());
+    let short = crate::text::short_form(&canonical);
+    push(short.clone());
+    for variant in crate::text::numeral_variants(&short) {
+        push(variant);
+    }
     let core = crate::text::core_text(&canonical);
     push(core);
-    terms.truncate(3);
+    terms.truncate(5);
     terms
+}
+
+fn re_title_size() -> &'static Regex {
+    static R: OnceLock<Regex> = OnceLock::new();
+    R.get_or_init(|| Regex::new(r"(?i)\d+(?:[.,]\d+)?\s*(?:گیگابایت|مگابایت|گیگ|مگ|gb|mb|kb)").unwrap())
+}
+fn re_title_part() -> &'static Regex {
+    static R: OnceLock<Regex> = OnceLock::new();
+    R.get_or_init(|| Regex::new(r"(?i)\bpart[\s._-]*\d+\b").unwrap())
+}
+fn re_title_ext() -> &'static Regex {
+    static R: OnceLock<Regex> = OnceLock::new();
+    R.get_or_init(|| Regex::new(r"(?i)\.(?:zip|rar|7z|exe|apk|iso)").unwrap())
+}
+fn re_title_decimal() -> &'static Regex {
+    static R: OnceLock<Regex> = OnceLock::new();
+    R.get_or_init(|| Regex::new(r"\d+\.\d+").unwrap())
+}
+
+/// First line of a post with file names, sizes and mod version numbers taken out.
+pub fn strip_title_noise(text: &str) -> String {
+    let mut s = re_title_size().replace_all(text, " ").into_owned();
+    s = re_title_part().replace_all(&s, " ").into_owned();
+    s = re_title_ext().replace_all(&s, " ").into_owned();
+    s = re_title_decimal().replace_all(&s, " ").into_owned();
+    s.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 fn game_hint(text: &str) -> String {
     let first = text.split('\n').map(|l| l.trim()).find(|l| !l.is_empty()).unwrap_or("");
-    let g = extract_game(first);
-    let value = if g.is_empty() { first.to_string() } else { g };
+    let cleaned = strip_title_noise(first);
+    let g = extract_game(&cleaned);
+    let value = if g.is_empty() { cleaned } else { g };
+    let core = crate::text::core_text(&value);
+    let value = if core.is_empty() { value } else { core };
     clip_first(value.trim_matches(|c: char| " -–—:،,.•🎮⁺₊⊰⊱".contains(c)), 70)
 }
 
@@ -551,6 +598,41 @@ mod tests {
     fn search_terms_include_persian_alias_expansion() {
         let terms = search_terms("هالونایت");
         assert!(terms.iter().any(|t| t.contains("hollow knight")));
+    }
+
+    #[test]
+    fn search_terms_cover_roman_digit_and_short_forms() {
+        let terms = search_terms("Gta 5");
+        assert!(terms.iter().any(|t| t == "gta 5"));
+        assert!(terms.iter().any(|t| t == "gta v"));
+        assert!(terms.iter().any(|t| t == "grand theft auto 5"));
+        let terms = search_terms("GTA VI");
+        assert!(terms.iter().any(|t| t == "gta 6"));
+        assert!(terms.iter().any(|t| t == "gta vi"));
+        let terms = search_terms("جی تی ای ۵");
+        assert!(terms.iter().any(|t| t == "gta 5"));
+        assert!(terms.iter().any(|t| t == "gta v"));
+    }
+
+    const GTA_FILE_PAGE: &str = r#"
+<div class="tgme_widget_message_wrap"><div class="tgme_widget_message" data-post="Archatech_farsisaz/301">
+<div class="tgme_widget_message_document_wrapper"><div class="tgme_widget_message_document_title">GTA-V-ArchaZernevis.zip</div><div class="tgme_widget_message_document_extra">3.1 MB</div></div>
+<div class="tgme_widget_message_text js-message_text">🎮 فایل ۲ 📦 فارسی‌ساز: — 🛠 سازنده: ArchaZernevis 💾 حجم: 3.1 MB | فرمت: zip 🔑 رمز: archatech</div>
+</div></div>
+"#;
+
+    #[test]
+    fn gta_5_query_finds_gta_v_from_file_name_and_skips_other_parts() {
+        let posts = parse_posts(GTA_FILE_PAGE, "Archatech_farsisaz");
+        assert_eq!(posts.len(), 1);
+        assert!(posts[0].text.starts_with("GTA-V-ArchaZernevis.zip"));
+        let hits = score_posts("Gta 5", "Archatech_farsisaz", &posts, 5);
+        assert_eq!(hits.len(), 1);
+        assert_eq!(hits[0].url, "https://t.me/Archatech_farsisaz/301");
+        assert!(hits[0].game.to_lowercase().starts_with("gta v"));
+        assert!(!title_matches("Gta 5", "GTA-IV-Sub-ArchaZernevis.zip 15.4 MB", "gta iv"));
+        assert!(!title_matches("Gta 5", "Poormaz-GTA6-Farsi.zip 22.2 MB", "gta 6"));
+        assert!(title_matches("Gta 5", "GTA V 1.65.zip 23 MB", "gta v"));
     }
 
     #[test]

@@ -437,11 +437,98 @@ pub fn match_forms(text: &str) -> Vec<String> {
     forms
 }
 
-fn digits_in(text: &str) -> String {
-    let mut digits: Vec<char> = text.chars().filter(|c| c.is_ascii_digit()).collect();
+/// Installment digits that name the game (GTA 5 → "5"), ignoring numbers that are
+/// file sizes, mod versions or part numbers in post titles (23 MB, 1.65, part 1).
+pub fn version_digits(text: &str) -> String {
+    let canon = canonical_text(&normalize(text));
+    let tokens: Vec<&str> = canon.split_whitespace().collect();
+    let mut digits: Vec<char> = Vec::new();
+    for (index, token) in tokens.iter().enumerate() {
+        if token.is_empty() || token.chars().count() > 2 {
+            continue;
+        }
+        if !token.chars().all(|c| c.is_ascii_digit()) {
+            continue;
+        }
+        let prev = if index > 0 { tokens[index - 1] } else { "" };
+        if matches!(prev, "part" | "پارت" | "قسمت" | "ورژن") {
+            continue;
+        }
+        let next = if index + 1 < tokens.len() { tokens[index + 1] } else { "" };
+        if matches!(
+            next,
+            "mb" | "gb" | "kb" | "مگ" | "گیگ" | "مگابایت" | "گیگابایت" | "بایت"
+        ) {
+            continue;
+        }
+        digits.extend(token.chars());
+    }
     digits.sort();
     digits.dedup();
     digits.into_iter().collect()
+}
+
+/// The other numeral spelling: "gta 5" → "gta v" and "gta v" → "gta 5".
+pub fn numeral_variants(text: &str) -> Vec<String> {
+    let tokens: Vec<&str> = text.split_whitespace().collect();
+    let mut to_roman: Vec<String> = Vec::with_capacity(tokens.len());
+    let mut to_digit: Vec<String> = Vec::with_capacity(tokens.len());
+    let mut roman_changed = false;
+    let mut digit_changed = false;
+    for token in tokens.iter().copied() {
+        match digit_as_roman(token) {
+            Some(roman) => {
+                to_roman.push(roman.to_string());
+                to_digit.push(token.to_string());
+                roman_changed = true;
+            }
+            None => match roman_number(token) {
+                Some(digit) => {
+                    to_digit.push(digit.to_string());
+                    to_roman.push(token.to_string());
+                    digit_changed = true;
+                }
+                None => {
+                    to_roman.push(token.to_string());
+                    to_digit.push(token.to_string());
+                }
+            },
+        }
+    }
+    let mut out: Vec<String> = Vec::new();
+    if roman_changed {
+        out.push(to_roman.join(" "));
+    }
+    if digit_changed {
+        out.push(to_digit.join(" "));
+    }
+    out
+}
+
+fn digit_as_roman(token: &str) -> Option<&'static str> {
+    match token {
+        "1" => Some("i"),
+        "2" => Some("ii"),
+        "3" => Some("iii"),
+        "4" => Some("iv"),
+        "5" => Some("v"),
+        "6" => Some("vi"),
+        "7" => Some("vii"),
+        "8" => Some("viii"),
+        "9" => Some("ix"),
+        _ => None,
+    }
+}
+
+const SHORT_CANONICAL: [(&str, &str); 1] = [("grand theft auto", "gta")];
+
+/// The short way a canonical expansion is written on channels: «grand theft auto 5» → «gta 5».
+pub fn short_form(text: &str) -> String {
+    let mut out = text.to_string();
+    for (long, short) in SHORT_CANONICAL.iter() {
+        out = out.replace(long, short);
+    }
+    out
 }
 
 // --- transliteration / phonetic matching ---------------------------------------------------
@@ -933,8 +1020,8 @@ fn similarity_pair(a: &str, b: &str) -> f64 {
     if !flat_a.is_empty() && flat_a == flat_b {
         return 1.0;
     }
-    let digits_a = digits_in(&flat_a);
-    let digits_b = digits_in(&flat_b);
+    let digits_a = version_digits(a);
+    let digits_b = version_digits(b);
     if !digits_a.is_empty() && digits_a != digits_b {
         return 0.0;
     }
@@ -1030,8 +1117,8 @@ fn similarity_uncached(query: &str, candidate: &str) -> f64 {
     }
     let canonical_query = canonical_text(&base_query);
     let canonical_candidate = canonical_text(&base_candidate);
-    let query_digits = digits_in(&canonical_query);
-    let candidate_digits = digits_in(&canonical_candidate);
+    let query_digits = version_digits(&canonical_query);
+    let candidate_digits = version_digits(&canonical_candidate);
     if !query_digits.is_empty() && query_digits != candidate_digits {
         return 0.0;
     }

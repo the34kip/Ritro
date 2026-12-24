@@ -9,8 +9,7 @@ and exits non-zero when anything unexpected fails.
 Run from LauncherQt/:
     python smoke_test.py --out ../docs/launcher-shots
 
-Env: SMOKE_LIVE=1 (use https://ritrohub.ir), SMOKE_BASE_URL, SMOKE_WAIT_MS,
-SMOKE_STRICT=1 (fail on known issues too).
+Env: SMOKE_LIVE=1 (use https://ritrohub.ir), SMOKE_BASE_URL, SMOKE_WAIT_MS.
 """
 from __future__ import annotations
 
@@ -31,15 +30,7 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-# Bugs this test can trigger that belong to whoever works on LauncherQt/:
-# reported, but not treated as a run failure (SMOKE_STRICT=1 fails on them).
-KNOWN_ISSUES = {
-    "already deleted": "an async callback still runs after its page was rebuilt/deleted "
-    "(detail.py fail -> clear_body); fix belongs in the launcher source",
-}
-
 errors: list[dict[str, str]] = []
-known: list[dict[str, str]] = []
 lock = threading.Lock()
 log_fh = None
 stderr_buf = io.StringIO()
@@ -58,22 +49,13 @@ def log(line: str) -> None:
 
 def record(scope: str, text: str) -> None:
     text = (text or "").strip() or f"{scope}: empty traceback"
-    note = next((n for pat, n in KNOWN_ISSUES.items() if pat in text), "")
-    strict = (os.environ.get("SMOKE_STRICT") or "").strip().lower() in ("1", "true", "yes")
     with lock:
-        bucket = errors if (not note or strict) else known
-        if any(e["scope"] == scope and e["text"] == text for e in bucket):
+        if any(e["scope"] == scope and e["text"] == text for e in errors):
             return
-        item = {"scope": scope, "text": text}
-        if bucket is known:
-            item["note"] = note
-        bucket.append(item)
+        errors.append({"scope": scope, "text": text})
         if log_fh is not None:
             try:
-                log_fh.write(f"\n[{datetime.now():%Y-%m-%d %H:%M:%S}] "
-                             f"{'ERROR' if bucket is errors else 'KNOWN ISSUE'} in {scope}\n{text}\n")
-                if bucket is known:
-                    log_fh.write(f"known issue: {note}\n")
+                log_fh.write(f"\n[{datetime.now():%Y-%m-%d %H:%M:%S}] ERROR in {scope}\n{text}\n")
                 log_fh.flush()
             except Exception:
                 pass
@@ -286,7 +268,7 @@ def main() -> None:
     except Exception:
         record("run", traceback.format_exc())
 
-    if "Traceback (most recent call last)" in stderr_buf.getvalue() and not errors and not known:
+    if "Traceback (most recent call last)" in stderr_buf.getvalue() and not errors:
         record("stderr", stderr_buf.getvalue()[-4000:])
 
     ok = not errors
@@ -294,7 +276,7 @@ def main() -> None:
         "when": datetime.now().isoformat(timespec="seconds"), "platform": sys.platform,
         "qt_platform": os.environ.get("QT_QPA_PLATFORM"), "base_url": base_url,
         "app_version": APP_VERSION, "ok": ok, "screenshots": shots, "steps": steps,
-        "errors": errors, "known_issues": known,
+        "errors": errors,
     }
     (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -302,15 +284,9 @@ def main() -> None:
              f"app {APP_VERSION} | {sys.platform} | qt {summary['qt_platform']} | api {base_url}",
              f"screenshots: {len(shots)}"]
     lines += [f"  {s['file']}  {s['w']}x{s['h']}  {s['bytes']} bytes" for s in shots]
-    if known:
-        lines += ["", f"KNOWN ISSUES (reported, not failing the run): {len(known)}"]
-        for k in known:
-            lines.append(f"  [{k['scope']}] {k['text'].strip().splitlines()[-1]}")
-            lines.append(f"    -> {k.get('note', '')}")
     lines.append("")
     if ok:
-        lines.append("RESULT: OK - every page opened, no uncaught exceptions"
-                     + (f" ({len(known)} known issue(s) above)" if known else ""))
+        lines.append("RESULT: OK - every page opened, no uncaught exceptions")
     else:
         lines.append(f"RESULT: FAILED - {len(errors)} error(s)")
         for e in errors:

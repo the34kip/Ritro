@@ -7,28 +7,61 @@ from typing import Any, Callable
 
 from PySide6.QtCore import QObject, Signal
 
+try:  # PySide6 ships shiboken6, which can tell whether a C++ object is still alive
+    from shiboken6 import isValid as _qt_is_valid
+except Exception:  # pragma: no cover
+    _qt_is_valid = None
+
 
 class _Signals(QObject):
     done = Signal(object)
     error = Signal(str)
 
 
+def _alive(cb: Callable[..., Any] | None) -> bool:
+    """False when the callback belongs to a Qt object that was already deleted."""
+    if cb is None:
+        return False
+    if _qt_is_valid is None:
+        return True
+    refs: list[Any] = [getattr(cb, "__self__", None)]
+    for cell in getattr(cb, "__closure__", None) or ():
+        try:
+            refs.append(cell.cell_contents)
+        except ValueError:
+            pass
+    return not any(isinstance(r, QObject) and not _qt_is_valid(r) for r in refs)
+
+
+def _is_deleted_error(exc: RuntimeError) -> bool:
+    text = str(exc)
+    return "already deleted" in text or "has been deleted" in text
+
+
 def run_async(fn: Callable[[], Any], on_done: Callable[[Any], None] | None = None, on_error: Callable[[str], None] | None = None) -> None:
     signals = _Signals()
 
     def _ok(value: Any) -> None:
-        if on_done:
-            try:
-                on_done(value)
-            except Exception:
+        if on_done is None or not _alive(on_done):
+            return
+        try:
+            on_done(value)
+        except RuntimeError as exc:
+            if not _is_deleted_error(exc):
                 traceback.print_exc()
+        except Exception:
+            traceback.print_exc()
 
     def _err(message: str) -> None:
-        if on_error:
-            try:
-                on_error(message)
-            except Exception:
+        if on_error is None or not _alive(on_error):
+            return
+        try:
+            on_error(message)
+        except RuntimeError as exc:
+            if not _is_deleted_error(exc):
                 traceback.print_exc()
+        except Exception:
+            traceback.print_exc()
 
     signals.done.connect(_ok)
     signals.error.connect(_err)

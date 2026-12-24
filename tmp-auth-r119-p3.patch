@@ -1,0 +1,188 @@
+--- a/Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/api/auth.py
++++ b/Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/api/auth.py
+@@ -14,7 +14,8 @@
+ from app.schemas.schemas import RegisterIn, LoginIn, SetPasswordIn
+ from app.core.rate_limit import limiter
+ from app.services.accounts import account_payload, audit, touch_login, provision_allowlisted_admin, reconcile_owner_identity
+-from app.services.otp_flow import phone_login_ready
++from app.services import otp_flow as otp_service
++from app.services import telegram_bridge
+ from app.services import xp
+ 
+ log = logging.getLogger("ritro.auth")
+@@ -202,11 +203,21 @@
+     return {"ok": True}
+ 
+ @router.get("/options")
+-def options():
+-    """Expose only methods allowed by the first-login policy and provider configuration."""
++def options(db: Session = Depends(get_db)):
++    """Expose only methods allowed by the first-login policy and provider configuration.
++
++    Phone login (code in Telegram or SMS) and QR login are verified sign-in methods the
++    owner approved separately from the GitHub/Steam-first policy for passwords, so they are
++    advertised whenever their delivery is configured.
++    """
+     first_login = bool(settings.oauth_first_login_required)
++    phone_ready = otp_service.any_login_ready(db)
+     return {"password": bool(settings.password_login_enabled), "steam": settings.steam_login_enabled,
+-            "phone": bool(phone_login_ready() and not first_login),
++            "phone": bool(phone_ready),
++            "phone_sms": bool(otp_service.sms_ready()),
++            "phone_telegram": bool(otp_service.telegram_ready(db)),
++            "qr": True,
++            "telegram_bot": telegram_bridge.bot_username(),
+             "google": bool(settings.google_login_enabled and settings.google_client_id.strip() and not first_login),
+             "github": bool(settings.github_login_enabled and settings.github_client_id.strip() and settings.github_client_secret.strip()),
+             "oauth_first_login_required": first_login}
+--- a/Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/api/phone_auth.py
++++ b/Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/api/phone_auth.py
+@@ -1,4 +1,9 @@
+-"""Sign in with phone number + SMS code (creates the account on first use)."""
++"""Sign in with phone number + 6-digit code (creates the account on first use).
++
++The code goes to the Telegram chat linked to the number when that exists (delivered by the
++API server with the bot token), otherwise through the configured SMS provider. A number
++not linked to Telegram gets a clear answer with the bot link so it can be linked first.
++"""
+ import secrets
+ from fastapi import APIRouter, Depends, HTTPException, Request, Response
+ from pydantic import BaseModel, Field
+@@ -8,8 +13,8 @@
+ from app.core.rate_limit import limiter
+ from app.core.config import settings
+ from app.db.session import get_db
+-from app.models import User
+-from app.services import otp_flow
++from app.models import User, TelegramPhoneLink
++from app.services import otp_flow, telegram_bridge
+ from app.services.accounts import audit, touch_login, unique_username
+ 
+ router = APIRouter(prefix="/api/auth/phone", tags=["phone"])
+@@ -23,20 +28,29 @@
+     code: str = Field(min_length=4, max_length=8, pattern=r"^[0-9]+$")
+ 
+ 
++def _attach_link(db: Session, phone: str, user: User) -> None:
++    link = db.query(TelegramPhoneLink).filter(TelegramPhoneLink.phone == phone).first()
++    if link is not None and link.user_id != user.id:
++        link.user_id = user.id
++
++
+ @router.post("/request")
+ def request_code(data: PhoneIn, request: Request, db: Session = Depends(get_db)):
+-    if settings.oauth_first_login_required:
+-        raise HTTPException(status_code=404, detail="First sign-in must use GitHub or Steam.")
+     limiter.check(request, bucket="phone-request", limit=10, window_seconds=3600)
++    if not otp_flow.any_login_ready(db):
++        raise HTTPException(status_code=503, detail="ورود با شماره موبایل هنوز روی سرور فعال نشده.")
+     phone = otp_flow.normalize_or_422(data.phone)
+-    otp_flow.issue(db, phone, "login")          # same answer whether or not an account exists
+-    return {"ok": True, "message": "If the number is valid, a code has been sent.", "ttl_seconds": otp_flow.settings.otp_ttl_seconds}
++    channel = otp_flow.issue(db, phone, "login")          # same answer whether or not an account exists
++    bot = telegram_bridge.bot_username()
++    message = ("کد ورود در تلگرام برات اومد." if channel == "telegram"
++               else "اگه این شماره معتبر باشه، کد ورود برات پیامک شد.")
++    return {"ok": True, "channel": channel, "message": message,
++            "ttl_seconds": settings.otp_ttl_seconds, "bot_username": bot,
++            "bot_url": telegram_bridge.telegram_url("phone")}
+ 
+ 
+ @router.post("/verify")
+ def verify_code(data: PhoneVerifyIn, response: Response, request: Request, db: Session = Depends(get_db)):
+-    if settings.oauth_first_login_required:
+-        raise HTTPException(status_code=404, detail="First sign-in must use GitHub or Steam.")
+     limiter.check(request, bucket="phone-verify", limit=20, window_seconds=900)
+     phone = otp_flow.normalize_or_422(data.phone)
+     otp_flow.verify(db, phone, "login", data.code)
+@@ -57,7 +71,8 @@
+     if not user.is_active:
+         raise HTTPException(status_code=403, detail="This account is unavailable.")
+     user.phone_verified = True
+-    set_session(response, db, user); touch_login(user)
++    _attach_link(db, phone, user)
++    set_session(response, db, user, request); touch_login(user)
+     audit(db, user.id, "signup.phone" if created else "login.phone", request)
+     db.commit()
+     return {"user": user_payload(user)}
+--- a/Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/core/config.py
++++ b/Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/core/config.py
+@@ -103,6 +103,16 @@
+     otp_resend_seconds: int = 60
+     otp_max_attempts: int = 5
+     otp_max_per_hour: int = 5
++    # --- QR sign-in and Telegram-delivered phone login (owner, 24 Dec) ---
++    # The bot that confirms QR sign-ins and receives phone numbers (contact share).
++    telegram_bot_username: str = "Ritro_peak_bot"
++    # When the bot token is configured (env RIT_BOT_TOKEN or the panel row), a phone number
++    # linked to a Telegram chat gets its 6-digit login code inside @Ritro_peak_bot even if
++    # SMS is off. Set false to keep phone login strictly SMS.
++    telegram_phone_login_enabled: bool = True
++    # Steam-Guard-style QR login: how long a QR stays valid and how often the page polls.
++    qr_login_ttl_seconds: int = 120
++    qr_poll_interval_seconds: int = 2
+     audit_retention_days: int = 180
+ 
+     # --- EOS game service (launcher social read-only access, service-to-service) ---
+--- a/Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/main.py
++++ b/Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/main.py
+@@ -50,6 +50,7 @@
+     media,
+     pally_ops,
+     phone_auth,
++    qr_auth,
+     public as public_api,
+     reports,
+     site_content,
+@@ -70,7 +71,7 @@
+ from app.core.production import production_configuration_warnings, validate_production_configuration
+ from app.db.base import Base
+ from app.db.session import engine, SessionLocal
+-from app.models import User, SessionToken, EmailActionToken, PhoneOtp, AuditLog, AuthFlow
++from app.models import User, SessionToken, EmailActionToken, PhoneOtp, AuditLog, AuthFlow, LoginQrRequest
+ from app.services import maintenance as maintenance_service
+ from app.services import rit_bot
+ from app.services.accounts import reconcile_owner_identity
+@@ -96,8 +97,9 @@
+         b = db.query(EmailActionToken).filter(EmailActionToken.expires_at < now).delete(synchronize_session=False)
+         c = db.query(PhoneOtp).filter(PhoneOtp.expires_at < now - timedelta(hours=2)).delete(synchronize_session=False)
+         d = db.query(AuditLog).filter(AuditLog.created_at < now - timedelta(days=settings.audit_retention_days)).delete(synchronize_session=False)
++        g = db.query(LoginQrRequest).filter(LoginQrRequest.expires_at < now - timedelta(hours=2)).delete(synchronize_session=False)
+         db.commit()
+-    return a + b + c + d + e
++    return a + b + c + d + e + g
+ 
+ 
+ def purge_unused_tag_rows() -> int:
+@@ -365,6 +367,7 @@
+ app.include_router(github_projects.router)
+ app.include_router(google.router)
+ app.include_router(phone_auth.router)
++app.include_router(qr_auth.router)
+ app.include_router(account.router)
+ app.include_router(achievements.router)
+ app.include_router(achievement_art.router)
+--- a/Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/models/__init__.py
++++ b/Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/models/__init__.py
+@@ -1,4 +1,5 @@
+ from app.models.launcher_license import LauncherLicense
++from app.models.auth_links import TelegramPhoneLink, LoginQrRequest
+ from app.models.models import (
+     User,
+     SessionToken,
+@@ -59,4 +60,5 @@
+     'XpEvent', 'ContentSubmission', 'SiteVisit', 'ImportRun', 'ModImport',
+     'SteamProfile', 'SteamSyncRun', 'UploadGroup', 'UploadGroupMember', 'UserAchievement',
+     'GithubProject', 'SubmissionUpload', 'Collection', 'CollectionListing', 'LauncherLicense',
++    'TelegramPhoneLink', 'LoginQrRequest',
+ ]
+--- a/Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/models/models.py
++++ b/Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/models/models.py
+@@ -136,6 +136,7 @@
+     id: Mapped[int] = mapped_column(Integer, primary_key=True)
+     phone: Mapped[str] = mapped_column(String(20), index=True)
+     purpose: Mapped[str] = mapped_column(String(12))                      # login | link
++    channel: Mapped[str] = mapped_column(String(12), default="sms", server_default="sms")   # sms | telegram
+     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=True)
+     code_hash: Mapped[str] = mapped_column(String(64))
+     attempts: Mapped[int] = mapped_column(Integer, default=0)

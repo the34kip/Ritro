@@ -65,17 +65,37 @@ def ease_curve() -> QEasingCurve:
     return QEasingCurve(QEasingCurve.InOutQuad)
 
 
-def fade_in(widget: QWidget, duration: int = theme.DUR_REVEAL) -> QPropertyAnimation:
-    eff = QGraphicsOpacityEffect(widget)
-    widget.setGraphicsEffect(eff)
-    anim = QPropertyAnimation(eff, b"opacity", widget)
-    anim.setDuration(int(duration))
-    anim.setStartValue(0.0)
-    anim.setEndValue(1.0)
-    anim.setEasingCurve(ease_curve())
-    anim.finished.connect(lambda: widget.setGraphicsEffect(None) if widget.graphicsEffect() is eff else None)
-    anim.start(QPropertyAnimation.DeleteWhenStopped)
-    return anim
+def _stop_safely(anim: Optional[QPropertyAnimation]) -> None:
+    if anim is None:
+        return
+    try:
+        anim.stop()
+    except RuntimeError:
+        pass
+
+
+def _clear_effect(widget: QWidget, eff) -> None:
+    try:
+        if widget.graphicsEffect() is eff:
+            widget.setGraphicsEffect(None)
+    except RuntimeError:
+        pass
+
+
+def fade_in(widget: QWidget, duration: int = theme.DUR_REVEAL) -> Optional[QPropertyAnimation]:
+    try:
+        eff = QGraphicsOpacityEffect(widget)
+        widget.setGraphicsEffect(eff)
+        anim = QPropertyAnimation(eff, b"opacity", widget)
+        anim.setDuration(int(duration))
+        anim.setStartValue(0.0)
+        anim.setEndValue(1.0)
+        anim.setEasingCurve(ease_curve())
+        anim.finished.connect(lambda: _clear_effect(widget, eff))
+        anim.start()
+        return anim
+    except RuntimeError:
+        return None
 
 
 def clear_layout(layout) -> None:
@@ -546,7 +566,6 @@ class GameCard(QWidget):
 
         align = (Qt.AlignRight if rtl else Qt.AlignLeft) | Qt.AlignVCenter
 
-        # Optional badge (e.g. installed) at the trailing top corner — accent, ink text
         if self.badge:
             f = ui_font(8, True)
             fm = QFontMetrics(f)
@@ -557,7 +576,6 @@ class GameCard(QWidget):
             p.setPen(QColor("#000000"))
             p.drawText(QRect(bx, 6, bw, 20), Qt.AlignCenter, self.badge)
 
-        # Title
         f_title = ui_font(10.5, True)
         fm_title = QFontMetrics(f_title)
         title = fm_title.elidedText(self.card.title or "—", Qt.ElideRight, self.CARD_W)
@@ -565,7 +583,6 @@ class GameCard(QWidget):
         p.setPen(QColor(theme.TITLE))
         p.drawText(QRect(0, self.COVER_H + 8, self.CARD_W, 20), align, title)
 
-        # Meta line below the poster: rating plate (accent, ink text) then size/version
         y_meta = self.COVER_H + 34
         meta_h = 22
         meta_x = 0
@@ -625,7 +642,6 @@ class CardGrid(QWidget):
         self._grid.setAlignment(self._align())
 
     def _align(self):
-        # Logical leading edge: Qt mirrors AlignLeft to the right side in RTL.
         return Qt.AlignTop | Qt.AlignLeft
 
     def clear(self) -> None:
@@ -689,14 +705,13 @@ class HScrollRow(QScrollArea):
         delta = event.angleDelta().y() or event.angleDelta().x()
         sb = self.horizontalScrollBar()
         target = max(sb.minimum(), min(sb.maximum(), sb.value() - delta))
-        if self._scroll_anim is not None:
-            self._scroll_anim.stop()
+        _stop_safely(self._scroll_anim)
         anim = QPropertyAnimation(sb, b"value", self)
         anim.setDuration(theme.DUR_MOVE)
         anim.setStartValue(sb.value())
         anim.setEndValue(target)
         anim.setEasingCurve(ease_curve())
-        anim.start(QPropertyAnimation.DeleteWhenStopped)
+        anim.start()
         self._scroll_anim = anim
         event.accept()
 
@@ -1105,14 +1120,13 @@ class Toast(QLabel):
             x = (parent.width() - self.width()) // 2
             y = parent.height() - self.height() - 16
             self.move(max(0, x), max(0, y))
-            if self._slide is not None:
-                self._slide.stop()
+            _stop_safely(self._slide)
             anim = QPropertyAnimation(self, b"pos", self)
             anim.setDuration(theme.DUR_REVEAL)
             anim.setStartValue(QPoint(max(0, x), max(0, y) + 18))
             anim.setEndValue(QPoint(max(0, x), max(0, y)))
             anim.setEasingCurve(ease_curve())
-            anim.start(QPropertyAnimation.DeleteWhenStopped)
+            anim.start()
             self._slide = anim
         self.raise_()
         self.show()

@@ -31,6 +31,9 @@ DOCK_KEYS = ("store", "library", "friends", "shop", "minecraft", "account", "set
 
 
 class MainWindow(QMainWindow):
+    TOPBAR_CLS = TopBar
+    DOCK_CLS = Dock
+
     def __init__(self, cfg: Config, login_url: str = ""):
         super().__init__()
         self.cfg = cfg
@@ -58,7 +61,7 @@ class MainWindow(QMainWindow):
         outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(0)
 
-        self.topbar = TopBar()
+        self.topbar = self.TOPBAR_CLS()
         self.topbar.search_submitted.connect(self._search)
         self.topbar.account_clicked.connect(lambda: self.navigate("account"))
         self.topbar.back_clicked.connect(self._go_back)
@@ -68,7 +71,7 @@ class MainWindow(QMainWindow):
         body = QHBoxLayout()
         body.setContentsMargins(0, 0, 0, 0)
         body.setSpacing(0)
-        self.dock = Dock()
+        self.dock = self.DOCK_CLS()
         self.dock.navigate.connect(lambda key: self.navigate(key))
         self.stack = QStackedWidget()
         body.addWidget(self.dock)

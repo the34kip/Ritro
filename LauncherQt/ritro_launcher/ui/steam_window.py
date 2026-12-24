@@ -1,11 +1,14 @@
 from __future__ import annotations
 from PySide6.QtWidgets import QApplication
 from .main_window import MainWindow as _BaseWindow
-from .steam_chrome import extra_qss
+from .steam_chrome import Dock as SteamDock, TopBar as SteamTopBar, extra_qss
 from . import theme
 DOCK_KEYS = ("store", "library", "friends", "shop", "minecraft", "account", "settings")
 
 class MainWindow(_BaseWindow):
+    TOPBAR_CLS = SteamTopBar
+    DOCK_CLS = SteamDock
+
     def __init__(self, cfg, login_url: str = ""):
         super().__init__(cfg, login_url)
         self.topbar.navigate.connect(lambda key: self.navigate(key))
@@ -13,11 +16,19 @@ class MainWindow(_BaseWindow):
         body_item = outer.takeAt(1)
         body = body_item.layout() if body_item is not None else None
         if body is not None:
+            rest = []
             while body.count():
                 item = body.takeAt(0)
                 w = item.widget()
                 if w is not None:
-                    outer.addWidget(w, 1 if w is self.stack else 0)
+                    rest.append(w)
+            if self.stack in rest:
+                outer.addWidget(self.stack, 1)
+            if self.dock in rest:
+                outer.addWidget(self.dock, 0)
+            for w in rest:
+                if w is not self.stack and w is not self.dock:
+                    outer.addWidget(w, 0)
         self._apply_theme()
         self.topbar.set_active("store")
 

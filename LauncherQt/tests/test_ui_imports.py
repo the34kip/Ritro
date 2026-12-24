@@ -1,4 +1,4 @@
-"""Import smoke test for the Qt UI (skips when PySide6 is not installed)."""
+"""Import and navigation smoke tests for the Qt UI (skips when PySide6 is not installed)."""
 from __future__ import annotations
 
 import importlib
@@ -14,10 +14,13 @@ if str(ROOT) not in sys.path:
 UI_MODULES = [
     "ritro_launcher.ui.theme",
     "ritro_launcher.ui.widgets",
+    "ritro_launcher.ui.steam_chrome",
     "ritro_launcher.ui.cover_loader",
     "ritro_launcher.ui.context",
     "ritro_launcher.ui.pages.store",
+    "ritro_launcher.ui.pages.steam_library",
     "ritro_launcher.ui.pages.library",
+    "ritro_launcher.ui.pages.steam_game",
     "ritro_launcher.ui.pages.game",
     "ritro_launcher.ui.pages.detail",
     "ritro_launcher.ui.pages.friends",
@@ -26,13 +29,77 @@ UI_MODULES = [
     "ritro_launcher.ui.pages.shop",
     "ritro_launcher.ui.pages.minecraft",
     "ritro_launcher.ui.main_window",
+    "ritro_launcher.ui.steam_window",
 ]
+
+NAV_KEYS = ("store", "library", "game", "friends", "shop", "account", "settings", "minecraft")
 
 
 def test_ui_modules_import():
     pytest.importorskip("PySide6")
     for name in UI_MODULES:
         importlib.import_module(name)
+
+
+def test_steam_chrome_api_contract():
+    pytest.importorskip("PySide6")
+    from ritro_launcher.ui import steam_chrome
+
+    for attr in (
+        "navigate", "set_active", "retranslate", "set_user", "set_accent",
+        "set_nav_state", "set_placeholder", "add_update_button", "search_submitted",
+        "account_clicked", "back_clicked", "forward_clicked",
+    ):
+        assert hasattr(steam_chrome.TopBar, attr), f"TopBar.{attr} missing"
+    for attr in ("navigate", "set_active", "set_download_status", "retranslate"):
+        assert hasattr(steam_chrome.Dock, attr), f"Dock.{attr} missing"
+
+
+def test_steam_window_navigation_smoke(tmp_path, monkeypatch):
+    pytest.importorskip("PySide6")
+    monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
+    from PySide6.QtWidgets import QApplication
+
+    app = QApplication.instance() or QApplication([])
+    assert app is not None
+
+    for name in UI_MODULES:
+        importlib.import_module(name)
+    for name, mod in list(sys.modules.items()):
+        if name.startswith("ritro_launcher.ui") and hasattr(mod, "run_async"):
+            monkeypatch.setattr(mod, "run_async", lambda fn, on_done=None, on_error=None: None)
+
+    from ritro_launcher import APP_VERSION
+    from ritro_launcher.config import Config
+    from ritro_launcher.ui import steam_chrome
+    from ritro_launcher.ui.steam_window import MainWindow
+
+    cfg = Config(download_dir=str(tmp_path))
+    win = MainWindow(cfg)
+    try:
+        assert isinstance(win.topbar, steam_chrome.TopBar)
+        assert isinstance(win.dock, steam_chrome.Dock)
+        for key in NAV_KEYS:
+            win.navigate(key)
+            page = win._pages[key]
+            assert win.stack.currentWidget() is page
+            refresh = getattr(page, "refresh", None)
+            if callable(refresh):
+                refresh()
+        win.open_detail(1)
+        win.open_game("slug:missing")
+        win._go_back()
+        win._go_forward()
+        win._search("test")
+        win._tick_running()
+        win.reload_language()
+        win.topbar.set_active("library")
+        win.topbar.set_user("tester")
+        win.topbar.add_update_button("update", lambda: None)
+        win.dock.set_download_status(1, 50)
+        assert tuple(int(p) for p in APP_VERSION.split(".")) >= (0, 3, 1)
+    finally:
+        win.close()
 
 
 def test_app_version_is_semver():

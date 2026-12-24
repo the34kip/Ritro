@@ -93,7 +93,7 @@ ritropeak مورد ۵ از فهرست بلوک ۱۶:۰۵ (هماهنگی توک�
 - دسترسی: اکانت FTP جدا که روتش فقط `public_html/media` است؛ رمز جدا و امن فرستاده می‌شود (نه در ریپو)
 - عکس‌ها و بخشی از فایل‌های بازی از این مسیر سرو بشن؛ در کد API/لانچر آدرس پایه از env خوانده بشه تا قابل تنظیم باشه
 - فضای هاست محدوده: قبل از آپلود دسته‌جمعی بازی‌ها فضای خالی چک شود
-- آپلودر HTTP روی `https://media.cypressgames.ir/upload.php` فعال است: POST با هدر `X-Upload-Token` و فیلد `file` و اختیاری `dir=games`؛ جواب JSON با `url`. بررسی سلامت: `upload.php?check=1`
+- آپلودر HTTP روی `https://media.cypressgames.ir/upload.php` فعال است: POST با هدر `X-Upload-Token` و فیلد `file` (و اختیاری `dir=games`)؛ جواب JSON با `url`. بررسی سلامت: `upload.php?check=1`
 
 ## 2026-12-23 14:45 (تهران) - Pally (the34kip) - آدیت برابری قابلیت ها، امنیت، سئو و تثبیت محدوده ها
 

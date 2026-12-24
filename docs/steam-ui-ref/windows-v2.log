@@ -1,0 +1,103 @@
+=== before-launch 2026-12-24T17:33:48.8285457+00:00 ===
+WindowsTerminal | pid=2892 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: none
+proc steamwebhelper: none
+proc steamservice: none
+proc steamerrorreporter: none
+proc steamwebhelper: none
+=== 01-t15s 2026-12-24T17:34:03.8852467+00:00 ===
+Steam | pid=5440 | title=Steam
+WindowsTerminal | pid=2892 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: 5440
+proc steamwebhelper: none
+proc steamservice: none
+proc steamerrorreporter: none
+proc steamwebhelper: none
+=== 03-t45s 2026-12-24T17:34:34.0063170+00:00 ===
+Steam | pid=5440 | title=Steam
+WindowsTerminal | pid=2892 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: 5440
+proc steamwebhelper: none
+proc steamservice: none
+proc steamerrorreporter: none
+proc steamwebhelper: none
+=== 05-t75s 2026-12-24T17:35:04.1177258+00:00 ===
+steam | pid=6856 | title=Steam
+WindowsTerminal | pid=2892 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: 6856
+proc steamwebhelper: none
+proc steamservice: none
+proc steamerrorreporter: none
+proc steamwebhelper: none
+=== 07-t105s 2026-12-24T17:35:34.2470675+00:00 ===
+steam | pid=6856 | title=Steam
+WindowsTerminal | pid=2892 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: 6856
+proc steamwebhelper: none
+proc steamservice: none
+proc steamerrorreporter: none
+proc steamwebhelper: none
+=== 09-t135s 2026-12-24T17:36:04.3831287+00:00 ===
+steam | pid=6220 | title=Steam
+WindowsTerminal | pid=2892 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: 6220
+proc steamwebhelper: none
+proc steamservice: none
+proc steamerrorreporter: none
+proc steamwebhelper: none
+=== 11-t165s 2026-12-24T17:36:34.4958806+00:00 ===
+steam | pid=6220 | title=Steam
+WindowsTerminal | pid=2892 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: 6220
+proc steamwebhelper: none
+proc steamservice: none
+proc steamerrorreporter: none
+proc steamwebhelper: none
+=== 13-t195s 2026-12-24T17:37:04.6080947+00:00 ===
+steamwebhelper | pid=1736 | title=Sign in to Steam
+WindowsTerminal | pid=2892 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: 3412
+proc steamwebhelper: 1620,1736,2772,4264,9688
+proc steamservice: 3180
+proc steamerrorreporter: none
+proc steamwebhelper: 1620,1736,2772,4264,9688
+=== 90-login+10s 2026-12-24T17:37:29.7238889+00:00 ===
+steamwebhelper | pid=1736 | title=Sign in to Steam
+WindowsTerminal | pid=2892 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: 3412
+proc steamwebhelper: 1620,1736,2772,4264,9688
+proc steamservice: 3180
+proc steamerrorreporter: none
+proc steamwebhelper: 1620,1736,2772,4264,9688
+=== 90-login+20s 2026-12-24T17:37:39.8305000+00:00 ===
+steamwebhelper | pid=1736 | title=Sign in to Steam
+WindowsTerminal | pid=2892 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: 3412
+proc steamwebhelper: 1620,1736,2772,4264,9688
+proc steamservice: 3180
+proc steamerrorreporter: none
+proc steamwebhelper: 1620,1736,2772,4264,9688
+=== 90-login+30s 2026-12-24T17:37:49.9409519+00:00 ===
+steamwebhelper | pid=1736 | title=Sign in to Steam
+WindowsTerminal | pid=2892 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: 3412
+proc steamwebhelper: 1620,1736,2772,4264,9688
+proc steamservice: 3180
+proc steamerrorreporter: none
+proc steamwebhelper: 1620,1736,2772,4264,9688
+=== 90-login+40s 2026-12-24T17:38:00.0505482+00:00 ===
+steamwebhelper | pid=1736 | title=Sign in to Steam
+WindowsTerminal | pid=2892 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: 3412
+proc steamwebhelper: 1620,1736,2772,4264,9688
+proc steamservice: 3180
+proc steamerrorreporter: none
+proc steamwebhelper: 1620,1736,2772,4264,9688
+=== final 2026-12-24T17:38:03.2224302+00:00 ===
+steamwebhelper | pid=1736 | title=Sign in to Steam
+WindowsTerminal | pid=2892 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: 3412
+proc steamwebhelper: 1620,1736,2772,4264,9688
+proc steamservice: 3180
+proc steamerrorreporter: none
+proc steamwebhelper: 1620,1736,2772,4264,9688

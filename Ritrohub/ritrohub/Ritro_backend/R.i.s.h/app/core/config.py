@@ -105,6 +105,12 @@ class Settings(BaseSettings):
     otp_max_per_hour: int = 5
     audit_retention_days: int = 180
 
+    # --- EOS game service (launcher social read-only access, service-to-service) ---
+    # When set, GET /api/launcher/service/* accepts this token as
+    # ``Authorization: Bearer <token>`` or ``X-Service-Token: <token>``. Empty disables
+    # those endpoints (503). Ordinary launcher user tokens never open them.
+    eos_service_token: str = ""
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 

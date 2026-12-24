@@ -98,7 +98,7 @@ fn re_news_hard() -> &'static Regex {
 /// عنوان خبری (رایگان شد، کرک شد، بزودی، پیش‌فروش…) وقتی فایل همراهش نیست.
 fn re_news_title() -> &'static Regex {
     static R: OnceLock<Regex> = OnceLock::new();
-    R.get_or_init(|| Regex::new(r"(?i)رایگان\s*شد|کرک\s*شد|کرک\s+شده|توسط\s+[A-Za-z0-9_]+\s+کرک|لو\s*رفت|لیک\s*شد|خبر\s*فوری|#خبر|تاریخ\s*انتشار|بزودی|به\s*زودی|پیش[\s\u{200c}]*فروش|تخفیف|حراج|فروشگاه\s*epic|epic\s*games|در\s*کانال\s*قرار\s*دارد").unwrap())
+    R.get_or_init(|| Regex::new(r"(?i)رایگان\s*شد|کرک\s*شد|کرک\s+شده|توسط\s+[A-Za-z0-9_]+\s+کرک|لو\s*رفت|لیک\s*شد|خبر\s*فوری|#خبر|تاریخ\s*انتشار|بزودی|به\s*زودی|پیش[\s\u{200c}]*فروش|تخفیف|حراج|فروشگاه\s*epic|epic\s*games|در\s*کانال\s*قرار\s*دارد|لیکر|شایعه|شایعات|اینسایدر|insider|گفته\s*کاملاً|پورت\s*شده|فروش\s*داشته|میلیون\s*فروش|پرفروش|بیش\s*از\s*\d+\s*میلیون").unwrap())
 }
 /// ادیت، کلیپ، میم و ویدیوی ساده؛ فارسی‌ساز قابل دانلود نیست.
 fn re_edit_hard() -> &'static Regex {
@@ -748,6 +748,8 @@ mod tests {
         assert!(is_noise_post("آموزش نصب فارسی ساز Hollow Knight", "راهنمای نصب", false));
         assert!(is_noise_post("فارسی‌ساز Out of Sight در فروشگاه Epic Games رایگان شد!", "لینک دریافت بازی", false));
         assert!(is_noise_post("فارسی ساز FarCry 5 بزودی منتشر میشود", "خبر", false));
+        assert!(is_noise_post("فارسی‌ساز لیکر معروف راکستار natethehate گفته کاملاً از پورت شده", "خبر", false));
+        assert!(is_noise_post("فارسی‌ساز gta v بیش از 215 میلیون فروش داشته", "خبر", false));
         assert!(!is_noise_post("فارسی ساز GTA V", "نسخه 1.2 فایل", false));
         assert!(!is_noise_post("فارسی ساز Hollow Knight", "برای PC", true));
         assert!(!is_noise_post("فارسی‌ساز فارسی‌ساز کامل Modern Warfare 4 منتشر شد!", "فارسی‌ساز کامل", true));

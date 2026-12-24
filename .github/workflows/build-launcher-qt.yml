@@ -1,0 +1,116 @@
+name: build-launcher-qt
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "LauncherQt/**"
+      - ".github/workflows/build-launcher-qt.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-launcher-qt
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: LauncherQt
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Run core tests
+        run: python -m pytest -q tests
+
+      - name: Byte-compile check
+        run: python -m compileall -q ritro_launcher main.py
+
+      - name: Copy shared brand assets from Launcher/assets
+        shell: bash
+        working-directory: .
+        run: |
+          rm -rf LauncherQt/assets
+          cp -r Launcher/assets LauncherQt/assets
+
+      - name: Read app version
+        id: meta
+        shell: pwsh
+        run: |
+          $line = Select-String -Path "ritro_launcher\__init__.py" -Pattern 'APP_VERSION = "([^"]+)"'
+          $version = $line.Matches[0].Groups[1].Value
+          "version=$version" >> $env:GITHUB_OUTPUT
+          Write-Host "version=$version"
+
+      - name: Build standalone exe (PyInstaller)
+        run: >
+          pyinstaller --noconfirm --clean --windowed
+          --name RitroLauncher-Qt
+          --icon assets/icon.ico
+          --add-data "assets;assets"
+          --paths .
+          main.py
+
+      - name: Verify exe
+        shell: pwsh
+        run: |
+          $exe = Get-Item "dist\RitroLauncher-Qt.exe"
+          Write-Host ("exe: {0} bytes sha256={1}" -f $exe.Length, (Get-FileHash $exe.FullName -Algorithm SHA256).Hash)
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup -y --no-progress
+
+      - name: Build installer (ISCC)
+        shell: pwsh
+        run: |
+          $iscc = @(
+            "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+            "C:\Program Files\Inno Setup 6\ISCC.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) { throw "ISCC.exe not found" }
+          & $iscc "/DMyAppVersion=${{ steps.meta.outputs.version }}" "installer\installer.iss"
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+          $setup = Get-Item "dist\RitroLauncher-Qt-Setup.exe"
+          Write-Host ("setup: {0} bytes sha256={1}" -f $setup.Length, (Get-FileHash $setup.FullName -Algorithm SHA256).Hash)
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: RitroLauncherQt-windows
+          path: |
+            LauncherQt/dist/RitroLauncher-Qt.exe
+            LauncherQt/dist/RitroLauncher-Qt-Setup.exe
+          if-no-files-found: error
+
+      - name: Publish release (only when the tag is new)
+        shell: bash
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="launcher-qt-v${{ steps.meta.outputs.version }}"
+          if git ls-remote --tags origin "refs/tags/$TAG" | grep -q "$TAG"; then
+            echo "tag $TAG already exists; skipping release"
+            exit 0
+          fi
+          gh release create "$TAG" \
+            "LauncherQt/dist/RitroLauncher-Qt.exe#RitroLauncher-Qt.exe" \
+            "LauncherQt/dist/RitroLauncher-Qt-Setup.exe#RitroLauncher-Qt-Setup.exe" \
+            --title "Ritro Launcher (Qt) v${{ steps.meta.outputs.version }}" \
+            --notes "Ritro Launcher (Qt/PySide6) v${{ steps.meta.outputs.version }} — Windows x64 installer and standalone exe. Self-update reads launcher-qt-v* releases." \
+            --latest

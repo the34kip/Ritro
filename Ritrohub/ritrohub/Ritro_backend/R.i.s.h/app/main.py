@@ -22,6 +22,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api import (
     account,
+    achievement_art,
     achievements,
     admin,
     auto_import,
@@ -366,6 +367,7 @@ app.include_router(google.router)
 app.include_router(phone_auth.router)
 app.include_router(account.router)
 app.include_router(achievements.router)
+app.include_router(achievement_art.router)
 app.include_router(community.router)
 app.include_router(submissions.router)
 app.include_router(uploads.router)

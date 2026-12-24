@@ -32,6 +32,7 @@
     plainText
   } from '$lib/seo';
   import { faDate } from '$lib/dates';
+  import { achIcon, achLabel, type AchItem } from '$lib/ach';
   import StarRating from '$lib/components/StarRating.svelte';
   import { ratingLabel } from '$lib/rating';
   import CommentStar from '$lib/components/CommentStar.svelte';
@@ -72,6 +73,20 @@
   // Release 79: the quiet Steam facts block (null when the listing has no Steam App ID).
   let steam = $derived<any>(listing?.steam ?? (data as any)?.steam ?? null);
   let steamStoreUrl = $derived<string>(String(steam?.store_url || (steam?.appid ? `https://store.steampowered.com/app/${steam.appid}/` : '')).trim());
+  // Release 108: achievement definitions for the game (AWNext field shape), fetched
+  // from our own API which proxies the icons - no Steam CDN link in the page.
+  type GameAchDef = { name: string; displayName: string; description: string; hidden: boolean; icon: string; icongray: string };
+  let gameAch = $state<GameAchDef[]>([]);
+  let gameAchLoadedFor = '';
+  $effect(() => {
+    const appid = String((listing as any)?.steam_appid ?? (steam as any)?.appid ?? (steam as any)?.app_id ?? '').replace(/\D/g, '');
+    if (!appid || gameAchLoadedFor === appid) return;
+    gameAchLoadedFor = appid;
+    fetch(`/api/achievements/game/${appid}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => { if (data && Array.isArray(data.achievements)) gameAch = data.achievements; })
+      .catch(() => {});
+  });
   const joinNames = (value: any): string => Array.isArray(value) ? value.filter((v) => String(v ?? '').trim()).join('، ') : '';
   let locale = $derived(data.locale === 'en' ? 'en' : 'fa');
   // Release 78: the Pro-only look of this listing (hide brand mark, accent/background
@@ -1285,6 +1300,28 @@
       </div>
     {/if}
 
+    {#if gameAch.length}
+      <div class="steam-facts game-achievements" aria-labelledby="game-ach-title">
+        <header class="steam-facts-head">
+          <span class="eyebrow dsk-eyebrow">ACHIEVEMENTS</span>
+          <h3 id="game-ach-title">اچیومنت‌های بازی <span class="game-ach-count">{fa(gameAch.length)} مورد</span></h3>
+        </header>
+        <ul class="game-ach-list">
+          {#each gameAch as ach (ach.name)}
+            <li class="game-ach-item" class:is-hidden={ach.hidden}>
+              <span class="game-ach-ico">
+                {#if ach.icon}<img src={ach.icon} alt="" width="48" height="48" loading="lazy" decoding="async" />{:else}<span aria-hidden="true">{(ach.displayName || ach.name || '?').slice(0, 1)}</span>{/if}
+              </span>
+              <span class="game-ach-text">
+                <b dir="auto">{ach.hidden ? 'اچیومنت پنهان' : (ach.displayName || ach.name)}</b>
+                {#if ach.description && !ach.hidden}<small dir="auto">{ach.description}</small>{/if}
+              </span>
+            </li>
+          {/each}
+        </ul>
+      </div>
+    {/if}
+
     {#if companies.length}
       <div class="companies" aria-label="سازندگان">
         <h3 class="info-sub">سازندگان</h3>
@@ -2210,4 +2247,13 @@ button.part-btn:disabled{opacity:.5;cursor:default}
   .dl-hero-kind{position:absolute;z-index:2;top:12px;inset-inline-end:12px;padding:4px 9px;background:rgba(0,0,0,.78);border:1px solid var(--gd-line-2,#2c2c2c);color:#fff;font-family:var(--face-title);font-weight:800;font-size:clamp(16px,1.8vw,24px);line-height:1.2}
   .dl-page .body-text,.dl-page .body-text p,.dl-page .lead,.dl-page .dl-seo-lead,.dl-page .dl-meta,.dl-page .dl-version,.dl-page .dl-publisher,.dl-page .dl-badges *,.dl-page .downloads,.dl-page .downloads *,.dl-page .info,.dl-page .info *,.dl-page .updates,.dl-page .updates *,.dl-page .comments,.dl-page .comments *{font-family:'Ritro Estedad','Ritro Klavika',Tahoma,system-ui,sans-serif}
   .dl-page .body-text h2,.dl-page .downloads h2,.dl-page .info h2,.dl-page .updates h2{font-family:var(--face-title)}
+  .game-ach-count{font-size:var(--fs-cap);color:var(--w-56);font-weight:400;margin-inline-start:8px}
+  .game-ach-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+  .game-ach-item{display:flex;align-items:center;gap:10px;min-width:0;padding:8px;background:var(--surface-2)}
+  .game-ach-ico{width:48px;height:48px;flex:none;display:grid;place-items:center;overflow:hidden;background:#0a0a0a;font-family:var(--face-display);font-weight:800;color:var(--w-56)}
+  .game-ach-ico img{width:100%;height:100%;object-fit:contain}
+  .game-ach-text{display:grid;gap:2px;min-width:0}
+  .game-ach-text b{font-size:var(--fs-cap);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .game-ach-text small{font-size:11px;color:var(--w-56);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .game-ach-item.is-hidden .game-ach-ico img{filter:grayscale(1) brightness(.5)}
 </style>

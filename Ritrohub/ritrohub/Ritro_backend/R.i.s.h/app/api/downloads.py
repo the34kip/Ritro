@@ -1212,6 +1212,33 @@ def public_member(public_id: str, db: Session = Depends(get_db)):
     steam_block = steam_stats_service.linked_block(
         row.steam_id, settings.steam_api_key,
         persona=row.steam_persona or "", profile_url=row.steam_profile_url or "")
+    friends_list: list[dict] = []
+    friends_total = 0
+    try:
+        from app.api.launcher_social import Friend
+        friend_rows = (db.query(Friend)
+                         .filter(Friend.status == "accepted",
+                                 or_(Friend.requester_id == row.id, Friend.addressee_id == row.id))
+                         .all())
+        friends_total = len(friend_rows)
+        for fr in friend_rows[:24]:
+            other_id = fr.addressee_id if fr.requester_id == row.id else fr.requester_id
+            other = db.get(User, other_id)
+            if other is None or not getattr(other, "is_active", True) or not other.public_id:
+                continue
+            other_look = profile_service.public_user_appearance(getattr(other, "profile_appearance", None))
+            if not pro_service.is_pro(other):
+                for key in profile_service.PRO_ONLY_FIELDS:
+                    other_look.pop(key, None)
+            friends_list.append({
+                "public_id": other.public_id,
+                "display_name": other.display_name or other.username,
+                "avatar_url": str(other_look.get("avatar") or (other.steam_avatar_url or other.google_avatar_url or other.github_avatar_url or "")),
+                "url": site_urls.member_path(other.public_id),
+            })
+    except Exception:
+        friends_list = []
+        friends_total = 0
     payload = {
         "public_id": row.public_id,
         "username": row.username,
@@ -1240,6 +1267,8 @@ def public_member(public_id: str, db: Session = Depends(get_db)):
         "steam": steam_block,
         # Release 105: the account's own achievements (identifiers, counts, Steam icon URLs).
         "achievements": achievement_service.profile_block(db, row.id),
+        "friends": friends_list,
+        "friends_total": int(friends_total),
     }
     # Level only (never xp), and nothing at all when the account hid it: no hint either.
     if bool(getattr(row, "show_level", True)):

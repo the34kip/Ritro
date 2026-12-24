@@ -17,7 +17,8 @@ if str(ROOT) not in sys.path:
 
 def _fold(text) -> str:
     value = unicodedata.normalize("NFKC", str(text or ""))
-    return value.replace("ي", "ی").replace("ك", "ک").replace("ة", "ه")
+    return (value.replace("ي", "ی").replace("ك", "ک").replace("ة", "ه")
+                 .replace("\u200c", " "))
 
 
 def _norm_key(text) -> str:
@@ -55,8 +56,8 @@ SIZE_RE = re.compile(r"(\d+(?:[.,]\d+)?\s*(?:MB|GB|مگابایت|گیگابای
 
 BRACKET_RE = re.compile(r"⊰\s*(.+?)\s*⊱")
 TAIL_RE = re.compile(
-    r"\s*(?:برای|واسه|برا|for)\s+(?:pc|ps\d?|xbox(?:\s*(?:one|series\s*x))?|کامپیوتر|ویندوز"
-    r"|موبایل|اندروید|لینوکس|مک)\b.*$",
+    r"\s*(?:(?:برای|واسه|برا|for)\s+(?:pc|ps\d?|xbox(?:\s*(?:one|series\s*x))?|کامپیوتر|ویندوز"
+    r"|موبایل|اندروید|لینوکس|مک)\b|(?:توسط|از\s+طرف)\s+).*$",
     re.IGNORECASE,
 )
 DOWNLOAD_LINE_RE = re.compile(
@@ -70,7 +71,7 @@ LOC_LINE_RE = re.compile(
 )
 NOISE_WORDS = {
     "بازی", "فارسی", "ساز", "سازی", "شده", "کامل", "موبایل", "برای", "کامپیوتر", "پی", "سی",
-    "کانال", "ربات", "تلگرام", "دانلود", "رایگان", "نسخه", "جدید", "های", "ما", "در", "از",
+    "کانال", "ربات", "سازنده", "نگارش", "تلگرام", "دانلود", "رایگان", "نسخه", "جدید", "های", "ما", "در", "از",
     "با", "این", "را", "و", "به", "توی", "تو", "رو", "که", "یه", "یک",
 }
 
@@ -80,6 +81,7 @@ def clean_fragment(value: str) -> str:
     text = text.replace("🎮", " ").replace("—", " ").replace("–", " ")
     text = BRACKET_RE.sub(lambda m: " " + m.group(1) + " ", text)
     text = TAIL_RE.sub("", text)
+    text = re.sub(r"^[\W_]*بازی\s+", " ", text)
     text = re.sub(r"[\U0001F000-\U0001FAFF\u2600-\u27BF]+", " ", text)
     text = text.strip(" _*:-–—،,.()[]{}\"'«»")
     text = re.sub(r"\s+", " ", text)
@@ -112,7 +114,7 @@ def extract_game(text: str, *, title_hint: str = "") -> str:
             cleaned = clean_fragment(line)
             if cleaned and not noisy(cleaned):
                 return cleaned
-    for pattern in (DOWNLOAD_LINE_RE, GAME_LINE_RE, LOC_LINE_RE):
+    for pattern in (GAME_LINE_RE, LOC_LINE_RE, DOWNLOAD_LINE_RE):
         for line in lines:
             if BRACKET_RE.search(line):
                 continue
@@ -314,6 +316,7 @@ def main() -> int:
                         "title": title_for(game, text),
                     })
 
+        candidates.sort(key=lambda c: int(c.get("post_id") or 0), reverse=True)
         existing_rows = db.query(DownloadListing).filter(DownloadListing.kind == "localization").all()
         for item in known:
             if isinstance(item, dict) and item.get("post_url"):
@@ -446,7 +449,7 @@ def main() -> int:
                 changed = False
                 parts = list(row.download_parts or [])
                 if not any(str((p or {}).get("url") or "") == post_url for p in parts):
-                    parts.insert(0, part_for(post_url, cand["has_file"]))
+                    parts.append(part_for(post_url, cand["has_file"]))
                     row.download_parts = parts
                     changed = True
                 if len(str(row.body or "").strip()) < 25:

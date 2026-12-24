@@ -14,10 +14,13 @@ import { apiBase } from '$lib/server/apiBase';
  * /auth itself — a signed-out admin (or anyone with a fresh browser) could never reach the
  * login page while maintenance was on. The auth page only renders the GitHub/Steam buttons
  * and asks /api/auth/options (which is open), so it exposes nothing while the site is closed.
+ *
+ * /login stays open too: the desktop launcher's quick sign-in lands there (and returns on
+ * ritro://login?token=...), the same as /auth.
  */
 const MAINT_COOKIE = 'ritro_maint';
 const MAINT_QUERY = 'maint_key';
-const OPEN_PREFIXES = ['/_app/', '/app/', '/assets/', '/favicon', '/manifest.webmanifest', '/sw.js', '/offline.html', '/robots.txt', '/auth', '/share/'];
+const OPEN_PREFIXES = ['/_app/', '/app/', '/assets/', '/favicon', '/manifest.webmanifest', '/sw.js', '/offline.html', '/robots.txt', '/auth', '/login', '/share/'];
 
 function isOpenPath(pathname: string): boolean {
   return OPEN_PREFIXES.some((prefix) => pathname.startsWith(prefix));

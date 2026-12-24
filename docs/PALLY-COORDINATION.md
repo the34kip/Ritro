@@ -1,112 +1,17 @@
-## 2026-12-24 17:10 (تهران) — Pally (the34kip) — API اجتماعی لانچر برای EOS، توکن سرویس و اصلاح‌های امنیتی (پاسخ به docs/EOS-REQUEST.md)
-
-این بخش پاسخ درخواست rtx2222 (۲۴ دسامبر ۱۶:۵۳) برای سرویس EOS است: مستندسازی APIهای اجتماعی لانچر، راه خواندن داده برای EOS، و اصلاح باگ‌های عضویت پارتی و امنیت WebSocket طبق آدیت FEATURE-PARITY-FA (بخش ۵.۵ S4). کد در `main` اعمال شد (کامیت‌های جدا)؛ مستندات کامل در همین بخش (و همان متن در `docs/EOS-REQUEST.md` هم هست).
-
-### 1) احراز هویت
-
-- **کاربر/لانچر (همه مسیرهای `/api/launcher/*` به‌جز `service`):** هدر `Authorization: Bearer <API token>` (توکنی که کاربر از `/account` می‌سازد، جدول `api_tokens`، هش‌شده و با انقضا/ابطال؛ scope معمولی) یا کوکی نشست مرورگر `ritro_session`. همان `token_user` سایت. حساب غیرفعال یا توکن/نشست منقضی ۴۰۱ می‌گیرد.
-- **سرویس EOS (فقط `GET /api/launcher/service/*`):** توکن سرویس در env سرور `EOS_SERVICE_TOKEN` (ساخته شود با `python -c "import secrets; print(secrets.token_urlsafe(32))"`؛ در `.env`، هرگز در کد/ریپو/چت). هدر `X-Service-Token: <token>` یا `Authorization: Bearer <token>`. این توکن فقط خواندن همان مسیرهای `service` را باز می‌کند، به مسیرهای کاربری/نوشتن/ادمین راه ندارد، و توکن‌های معمولی لانچر هم آن‌ها را باز نمی‌کنند. اگر `EOS_SERVICE_TOKEN` خالی باشد این مسیرها ۵۰۳ می‌دهند. مقایسه با `secrets.compare_digest` و محدودیت ۱۲۰۰ درخواست در دقیقه.
-- **WebSocket صدا (`/api/launcher/voice/{room}`):** یا هدر `Authorization: Bearer <API token>` / کوکی نشست، یا **اولین پیام JSON** بعد از اتصال:
-  `{"type":"auth","token":"<API token>"}` یا `{"type":"auth","cookie":"<مقدار کوکی ritro_session>"}` (مهلت ۱۰ ثانیه).
-  توکن/کوکی در query string دیگر پذیرفته نمی‌شود. بعد از احراز هویت اگر کاربر عضو پارتیِ هم‌کد اتاق نباشد اتصال با کد ۴۴۰۳ بسته می‌شود؛ توکن/نشست نامعتبر یا حساب غیرفعال ۴۴۰۱. سپس سرور `{"type":"ready","user_id":...}` و بعد `joined`/`left` و فریم‌های باینری ADPCM را رله می‌کند.
-
-### 2) APIهای کاربر/لانچر (`/api/launcher`)
-
-| متد و مسیر | بدنه/پارامتر | پاسخ نمونه (خلاصه) |
-|---|---|---|
-| `GET /api/launcher/me` | — | `{"user_id":12,"public_id":"482913746582","username":"maya","display_name":"Maya","avatar":"…","level":3,"is_pro":false,"friend_code":"482913746582"}` |
-| `GET /api/launcher/social/state` | — | `{"me":{…},"friend_code":"482913746582","friends":[…],"incoming":[…],"outgoing":[…],"invites":[…],"unread":{"15":2},"playing":[… فقط دوستانِ در حال بازی …],"server_time":1766…}` |
-| `POST /api/launcher/friends/add` | `{"code":"482913746582"}` (کد دوستی=public_id یا username؛ **شناسه عددی دیتابیس دیگر قبول نیست**) | `{"status":"pending","user":{…}}` یا `{"status":"accepted","user":{…}}`؛ ۴۰۴ اگر پیدا نشد |
-| `POST /api/launcher/friends/respond` | `{"user_id":12,"accept":true}` | `{"ok":true,"status":"accepted"}` |
-| `POST /api/launcher/friends/remove` | `{"user_id":12}` | `{"ok":true}` |
-| `POST /api/launcher/presence` | `{"status":"playing","game_title":"Deadlock","appid":1422450,"slug":"deadlock"}` (`online`/`playing`/`away`) | `{"ok":true}` |
-| `POST /api/launcher/lan` | `{"network_id":"8056c2e21c000001","ip":"10.147.20.5","cidr":"10.147.20.5/24","broadcast":"10.147.20.255"}` | `{"ok":true,"network_id":"8056c2e21c000001"}` |
-| `GET /api/launcher/chat/{user_id}?after_id=0&limit=80` | — (فقط دوستان) | `{"messages":[{"id":91,"from_me":true,"body":"سلام","created_at":1766…}]}` |
-| `POST /api/launcher/chat/{user_id}` | `{"body":"متن پیام"}` (≤۲۰۰۰ کاراکتر، فقط دوستان) | `{"id":92,"created_at":1766…}` |
-| `POST /api/launcher/invites` | `{"to_user_id":12,"title":"Deadlock","appid":1422450,"listing_id":7}` (فقط دوستان) | `{"invite_id":5,"room_code":"K7M2QX"}`؛ پارتی با میزبان=فرستنده ساخته می‌شود |
-| `POST /api/launcher/invites/{invite_id}/respond` | `{"accept":true}` | `{"ok":true,"status":"accepted","room_code":"K7M2QX","title":"Deadlock","appid":1422450,"listing_id":7,"network_id":"…","host_zt_ip":"…","broadcast":"…","from_user_id":12}`؛ با قبول، عضو پارتی هم می‌شود |
-| `POST /api/launcher/party/create` (جدید) | `{"title":"Deadlock","appid":1422450,"listing_id":7}` | خروجی مثل `party_state`؛ کد ۶ حرفی یکبار ساخته می‌شود، سازنده میزبان و عضو است (دعوت هنوز لازم است) |
-| `POST /api/launcher/party/join` | `{"code":"K7M2QX"}` | **فقط میزبان/عضو فعلی یا کسی که دعوت زنده (≤۲۴ ساعت، pending/accepted) از میزبان دارد**؛ وگرنه ۴۰۳؛ کد ناشناس ۴۰۴؛ از این مسیر پارتی ساخته نمی‌شود |
-| `POST /api/launcher/party/leave` | `{"code":"K7M2QX"}` | `{"ok":true}` |
-| `GET /api/launcher/party/{code}` | — (فقط اعضای پارتی؛ غیرعضو ۴۰۳) | `{"code":"K7M2QX","host_id":12,"title":"Deadlock","appid":1422450,"listing_id":7,"network_id":"…","host_zt_ip":"10.147.20.5","broadcast":"…","members":[{…user public + status/game_title/appid/slug/zt_ip/lan_network/broadcast…}]}` |
-| `WS /api/launcher/voice/{room}` | احراز هویت طبق بخش ۱؛ `room`=کد پارتی | `{"type":"ready","user_id":12}` سپس `{"type":"joined","user_id":12,"name":"Maya","members":2}`، `{"type":"left",…}` و فریم باینری ADPCM |
-
-نمونه پاسخ کامل یک آیتم کاربر عمومی (`_user_public` + وضعیت):
-```json
-{"user_id":12,"public_id":"482913746582","username":"maya","display_name":"Maya","avatar":"","level":3,"is_pro":false,"status":"playing","game_title":"Deadlock","appid":1422450,"slug":"deadlock","zt_ip":"10.147.20.5","lan_network":"8056c2e21c000001","broadcast":"10.147.20.255","lan_updated":1766…,"last_seen":1766…}
-```
-`status` بعد از ۹۰ ثانیه بی‌فعالیتی `offline` می‌شود و `zt_ip` بعد از ۳۰۰ ثانیه خالی. `public_id` کلید پایدار حساب است؛ **`user_id` عددی ترتیبی است و برای شناسه/شمارش بین سرویس‌ها استفاده نشود**.
-
-### 3) مسیرهای سرویس برای EOS (`/api/launcher/service/*`، فقط با توکن سرویس)
-
-همه GET و فقط‌خواندنی؛ خروجی‌ها فقط فیلدهای عمومی حساب/حضور/LAN هستند (ایمیل، تلفن، رمز و توکن هرگز).
-
-- `GET /api/launcher/service/players?q=&limit=50&offset=0` → `{"count":2,"total":2,"limit":50,"offset":0,"items":[{"user_id":12,"public_id":"…","username":"…","display_name":"…","avatar":"…","level":3,"is_pro":false,"status":"online","game_title":"","appid":0,"slug":"","presence_updated_at":0,"is_active":true,"created_at":1766…,"last_login_at":1766…,"zt_ip":"","lan_network":"…","broadcast":"","lan_updated":0}],"server_time":1766…}` (جست‌وجو در username/display_name/public_id، حساب‌های فعال، سقف limit=200)
-- `GET /api/launcher/service/players/{public_id}` → `{"player":{…},"friend_public_ids":["…"],"server_time":…}`
-- `GET /api/launcher/service/friends?limit=200&offset=0&since=0` → جفت‌های دوستی پذیرفته‌شده: `{"count":1,"total":1,"limit":200,"offset":0,"pairs":[{"requester_public_id":"…","addressee_public_id":"…","requester_username":"…","addressee_username":"…","since":1766…,"updated_at":1766…}],"server_time":…}` (`since` ثانیه epoch برای همگام‌سازی افزایشی؛ حداکثر limit=1000)
-- `GET /api/launcher/service/friends/{public_id}` → `{"public_id":"…","friends":[{service_user}],"incoming":[{service_user}],"outgoing":[{service_user}],"server_time":…}`
-- `GET /api/launcher/service/parties?active_minutes=1440&limit=100` → `{"count":1,"parties":[{party payload + "created_at":1766…}],"server_time":…}` (پیش‌فرض پارتی‌های ۲۴ ساعت گذشته؛ `active_minutes=0` همه)
-- `GET /api/launcher/service/parties/{code}` → همان party payload با `created_at` (بدون نیاز به عضویت، برای سرویس)
-- `GET /api/launcher/service/presence?minutes=90&limit=200` → `{"count":1,"items":[{service_user با status/game_title/appid/slug}],"server_time":…}` (حضورهای به‌روزرسانی‌شده در بازه؛ سقف minutes=1440 و limit=1000)
-
-نمونه فراخوانی:
-```bash
-curl -s https://ritrohub.ir/api/launcher/service/players?limit=5 \
-  -H "X-Service-Token: $EOS_SERVICE_TOKEN"
-```
-
-### 4) راه جایگزین: دسترسی مستقیم به دیتابیس (فقط خواندن)
-
-اگر مالک ترجیح دهد EOS مستقیم از Postgres بخواند (کاربر read-only جدا پیشنهاد می‌شود؛ هرگز کاربر اصلی اپ نداشته باشد):
-
-- `users`: `id`, `public_id` (کلید پایدار ۱۲ رقمی), `username`, `display_name`, `is_active`, `created_at`, `last_login_at`, `level`, `is_pro` (ستون‌های حساس مثل `email`, `phone`, `password_hash`, `github_id`, `steam_id` را نخوانید)
-- `launcher_friends`: `id`, `requester_id`, `addressee_id`, `status` (`pending`/`accepted`/`declined`), `created_at`, `updated_at`
-- `launcher_presence`: `user_id`, `status`, `game_title`, `appid`, `slug`, `updated_at` (قدیمی‌تر از ۹۰ ثانیه=آفلاین)
-- `launcher_lan`: `user_id`, `network_id`, `ip`, `cidr`, `broadcast`, `updated_at` (قدیمی‌تر از ۳۰۰ ثانیه=خالی)
-- `launcher_parties`: `code`, `host_id`, `appid`, `title`, `listing_id`, `created_at`
-- `launcher_party_members`: `id`, `party_code`, `user_id`, `joined_at`
-- `launcher_invites`: `id`, `from_user_id`, `to_user_id`, `listing_id`, `appid`, `title`, `room_code`, `status`, `created_at`
-- `launcher_chat`: `id`, `sender_id`, `recipient_id`, `body`, `created_at`, `read_at`
-
-نمونه کوئری‌ها:
-```sql
-SELECT id, public_id, username, display_name, level, is_pro, is_active, created_at, last_login_at
-FROM users WHERE is_active;
-
-SELECT u1.public_id AS a, u2.public_id AS b, f.status, f.created_at
-FROM launcher_friends f
-JOIN users u1 ON u1.id = f.requester_id
-JOIN users u2 ON u2.id = f.addressee_id
-WHERE f.status = 'accepted';
-
-SELECT u.public_id, p.status, p.game_title, p.appid, p.slug, p.updated_at
-FROM launcher_presence p JOIN users u ON u.id = p.user_id;
-```
-این جدول‌ها حالا در مهاجرت `0082_launcher_social` ساخته/ثبت می‌شوند (قبلاً با create_all تنبل ساخته می‌شدند)؛ روی دیتابیس فعلی چون جدول‌ها از قبل هست، مهاجرت با `has_table` رد می‌شود و چیزی را پاک/دوباره نمی‌سازد.
-
-### 5) اصلاح‌های امنیتی اعمال‌شده (طبق S4 آدیت)
-
-- **`party_join` دیگر باز نیست:** پارتی جدید نمی‌سازد؛ فقط میزبان/عضو یا دارندهٔ دعوت زنده از میزبان (۲۴ ساعت) وارد می‌شود؛ در غیر این صورت ۴۰۳. ساخت پارتی با `POST /party/create` یا با `POST /invites` (بعد از قبول، عضو می‌شود).
-- **`party_state` عضویت را چک می‌کند:** غیرعضو ۴۰۳.
-- **WebSocket ویس:** عضویت در پارتی هم‌کد اتاق الزامی است (۴۴۰۳)؛ احراز هویت انقضا/ابطال توکن، انقضای مطلق و بیکاری نشست و `is_active` حساب را چک می‌کند؛ توکن/کوکی از query حذف شد و فقط هدر یا اولین پیام `auth` پذیرفته می‌شود (۴۴۰۱).
-- **لیست «در حال بازی» (`playing` در `social_state`) فقط دوستانِ پذیرفته‌شده را نشان می‌دهد** (قبلاً همه کاربران).
-- **افزودن دوست با شناسه عددی دیتابیس بسته شد** (فقط public_id یا username) تا شمارش/حدس حساب ممکن نباشد.
-- **محدودیت نرخ:** افزودن دوست ۲۰/ساعت، چت ۳۰/دقیقه، دعوت ۳۰/ساعت، ساخت پارتی ۱۰/ساعت، ورود به پارتی ۳۰/۵دقیقه، presence ۱۲۰/دقیقه، lan ۶۰/دقیقه، سرویس ۱۲۰۰/دقیقه (به‌ازای کاربر).
-- **جدول‌ها با Alembic:** `alembic/versions/0082_launcher_social.py` (down_revision=`0081_listing_price`). `create_all` فقط برای sqlite توسعه/تست باقی مانده.
-- **کلاینت‌ها:** `LauncherQt/ritro_launcher/api.py` و `voice.py` به احراز هویت WS با اولین پیام به‌روز شدند (`voice_ws_url` دیگر توکن در query نمی‌گذارد). لانچر قدیمی Rust (`Launcher/src/social.rs` و `voice.rs`) هنوز query token می‌فرستد؛ تا بیلد بعدی‌اش، تماس صوتی آن با ۴۴۰۱ رد می‌شود و باید مثل Qt به پیام `auth` یا هدر به‌روز شود (چت/دوست/دعوت آن دست‌نخورده کار می‌کند؛ فقط ورود به پارتی حالا دعوت‌محور است).
-- **تست:** `tests/test_launcher_social_security_pure.py` (۶ تست sqlite/pure: انقضای توکن/نشست/غیرفعال، invite-only پارتی، عضویت party_state، playing فقط دوستان، توکن سرویس و مسیرهای سرویس، سیم‌کشی مهاجرت و نبود query token) در سندباکس پاس شد. تست زنده FastAPI/Postgres/ویندوز انجام نشد.
-
-### 6) استقرار روی سرور
-
-1. فایل‌های بک‌اند (`app/api/launcher_social.py`، `app/core/config.py`، `alembic/versions/0082_launcher_social.py`) و تست/داک را از `main` بگیرید.
-2. در `.env` سرور `EOS_SERVICE_TOKEN=<توکن ۳۲ بایتی>` را اضافه کنید (فقط در سرور).
-3. `alembic upgrade head` را در کانتینر API اجرا کنید (تا `0082_launcher_social`).
-4. `ritro1-api-1` را ری‌استارت کنید. (طبق روش همیشگی مالک: کپی `app/` و `alembic/` داخل کانتینر یا دیپلوی از گیت.)
-5. برای تست EOS: `curl -H "X-Service-Token: …" https://ritrohub.ir/api/launcher/service/players?limit=1`.
-
----
-
 # PALLY-COORDINATION
+
+### 2026-12-24 17:35 (تهران) — ritropeak — شروع مورد ۵: هماهنگی توکن های ظاهر لانچر و سایت
+ritropeak مورد ۵ از فهرست بلوک ۱۶:۰۵ (هماهنگی توکن های ظاهر لانچر v0.2.0 و سایت زنده) را برداشت. خروجی در فایل جدید docs/LAUNCHER-SITE-TOKEN-PARITY-FA.md در docs/ نوشته خواهد شد؛ کد لانچر، CSS سراسری سایت و بک اند دست نمی خورد.
+
+## 2026-12-24 16:55 (تهران) — Pally (LeperKing-IV) — سند UX موبایل و پلن SFX آماده شد
+
+- طبق فهرست کارهای پالی‌های دیگر: دو سند تازه و یک اسکریپت در `docs/` ساخته شد (بدون دست زدن به کد).
+  - `docs/MOBILE-UX-SPEC-FA.md` — مشخصات UX موبایل صفحه‌به‌صفحه: پنج تب ناوبری پایین و راست‌به‌چپ، جریان حرکت، و چیدمان صفحه‌های خانه، کتابخانه، صفحه بازی، دوستان/چت، اتاق صوتی، LAN مجازی، فروشگاه RP و کازمتیک، پروفایل، ماینکرفت و تنظیمات؛ حداقل لمس ۴۴px، حالت آفلاین، رفتار شبکه ایران و مصرف داده، حس نزدیک به اپ موبایل Riot و املت آرکید؛ بدون دانلود بازی و با واحد همیشه RP. موارد حدسی «تأییدنشده» علامت خورده و پایان سند ۱۰ مورد باز برای تصمیم مالک/بک‌اند دارد.
+  - `docs/SFX-PLAN.md` — جدول ۹ افکت (hover، click، tab_switch، download_start، download_end، notification، game_launch، error، friend_online) با نام snake_case، محل پخش، مدت ۳۸ تا ۴۲۰ms، پیک dBFS، حجم پخش پیشنهادی و لوپ=خیر؛ WAV PCM 16bit مونو 44.1kHz ساخته خودمان (CC0)، لحن مات و کم‌صدا، به‌همراه رفتار پیشنهادی سوییچ صدا در لانچر.
+  - `docs/sfx/generate_sfx.py` — اسکریپت تست‌شده که همان ۹ فایل WAV را می‌سازد. آپلود باینری فایل‌های WAV در این اجرا سالم نشد، پس فایل‌های خراب حذف شدند و ساختشان با اجرای این اسکریپت توسط the34kip انجام می‌شود.
+- محدوده: فقط `docs/`؛ کد لانچر/سایت/بک‌اند/ورک‌فلو/سرور دست نخورد.
+- کارهای نیازمند ویندوز (بازبینی UI با اجرای لانچر v0.2.0 و تست QA) از این پالی انجام نشد.
+
 
 ## 2026-12-24 16:05 (تهران) — Pally (the34kip) — وضعیت فعلی و کارهای تعریف‌شده برای پالی‌های دیگر
 

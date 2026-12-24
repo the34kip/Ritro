@@ -1,0 +1,34 @@
+name: site108-patch
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site108-patch
+  cancel-in-progress: false
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply release 108 patch
+        run: |
+          python3 -m py_compile scripts/_patch_site108.py
+          python3 scripts/_patch_site108.py
+          python3 -m py_compile Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/main.py Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/api/downloads.py
+      - name: Commit back
+        run: |
+          if git diff --quiet; then echo "no change"; exit 0; fi
+          git config user.name "pally-sync"
+          git config user.email "pally-sync@users.noreply.github.com"
+          git add Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/main.py Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/api/downloads.py Ritrohub/ritrohub/RitroHUB.ir/frontend/src/lib/components/ListingPage.svelte
+          git commit -m "site(108): achievements API routes, member friends, game achievements block (AWNext shape)"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push origin HEAD:main; then break; fi
+            sleep 3
+          done

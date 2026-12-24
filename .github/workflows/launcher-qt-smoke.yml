@@ -1,0 +1,73 @@
+name: launcher-qt-smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      live:
+        description: "Use the real https://ritrohub.ir API instead of the offline fixture"
+        type: boolean
+        default: false
+  push:
+    paths:
+      - "LauncherQt/**"
+      - ".github/workflows/launcher-qt-smoke.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: launcher-qt-smoke
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: LauncherQt
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Copy shared brand assets from Launcher/assets
+        shell: bash
+        working-directory: .
+        run: |
+          rm -rf LauncherQt/assets
+          cp -r Launcher/assets LauncherQt/assets
+          cp LauncherQt/appicon/ritro-icon.ico LauncherQt/assets/icon.ico
+          cp LauncherQt/appicon/ritro-icon.png LauncherQt/assets/app-icon.png
+
+      - name: Smoke test (offscreen, every page, screenshots)
+        id: smoke
+        continue-on-error: true
+        env:
+          QT_QPA_PLATFORM: offscreen
+          PYTHONUTF8: "1"
+          SMOKE_LIVE: ${{ inputs.live && '1' || '0' }}
+        run: python smoke_test.py --out ../docs/launcher-shots
+
+      - name: Upload screenshots + crash.log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: launcher-qt-smoke
+          path: docs/launcher-shots
+          if-no-files-found: warn
+
+      - name: Fail the run when the smoke test failed
+        if: steps.smoke.outcome != 'success'
+        shell: bash
+        run: |
+          echo "Smoke test failed - see the run log and the launcher-qt-smoke artifact"
+          exit 1

@@ -41,12 +41,12 @@ class FlowLayout(QVBoxLayout):
 
 
 class QGridLayoutLite:
-    """Thin wrapper around QGridLayout with clear()."""
+    """Thin wrapper around an unparented QGridLayout with clear()."""
 
-    def __init__(self, parent: QWidget):
+    def __init__(self):
         from PySide6.QtWidgets import QGridLayout
 
-        self._grid = QGridLayout(parent)
+        self._grid = QGridLayout()
         self._grid.setContentsMargins(0, 0, 0, 0)
         self._grid.setHorizontalSpacing(14)
         self._grid.setVerticalSpacing(18)
@@ -73,7 +73,7 @@ class CardGrid(QWidget):
         self.cover_loader = cover_loader
         self.base_url = base_url
         self._cards: list[GameCard] = []
-        self._layout = QGridLayoutLite(self)
+        self._layout = QGridLayoutLite()
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
         outer.addLayout(self._layout._grid)

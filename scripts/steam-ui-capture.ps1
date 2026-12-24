@@ -131,21 +131,45 @@ function Test-LoggedIn([string]$steamDir) {
   return $false
 }
 
+function Invoke-Telegram([string]$token, [string]$method, [hashtable]$form) {
+  return Invoke-RestMethod -Method Post -Uri ("https://api.telegram.org/bot{0}/{1}" -f $token, $method) -Form $form
+}
+
+function Send-TelegramText([string]$token, [string]$text) {
+  if (-not $token) { Log "telegram token missing"; return }
+  try {
+    $resp = Invoke-Telegram $token "sendMessage" @{ chat_id = $TelegramChat; text = $text }
+    if ($resp.ok) { Log ("telegram text sent ok msg={0}" -f $resp.result.message_id) } else { Log "telegram text not ok" }
+  } catch {
+    $err = $_.Exception.Message -replace [regex]::Escape($token), "***"
+    Log ("telegram text failed: {0}" -f $err)
+  }
+}
+
 function Send-TelegramQr([string]$token, [string]$link, [string]$qrPng) {
   if (-not $token) { Log "telegram token missing"; return }
-  $caption = "QR رو با اپ استیم اسکن کن — یا دکمه «تایید ورود استیم» رو بزن (کد هر ۳۰ ثانیه عوض میشه، آخرین پیام رو بزن)"
+  $caption = "QR رو با اپ استیم اسکن کن — یا دکمه «تایید ورود استیم» رو بزن (این کد ~۳۰ ثانیه اعتبار داره؛ پیام‌های بعدی کد تازه‌ست)"
   $markup = '{"inline_keyboard":[[{"text":"تایید ورود استیم","url":"' + $link + '"}]]}'
   try {
-    $resp = Invoke-RestMethod -Method Post -Uri ("https://api.telegram.org/bot{0}/sendPhoto" -f $token) -Form @{
+    $resp = Invoke-Telegram $token "sendPhoto" @{
       chat_id = $TelegramChat
       caption = $caption
       photo = (Get-Item $qrPng)
       reply_markup = $markup
     }
-    if ($resp.ok) { Log "telegram QR sent ok" } else { Log "telegram send not ok" }
+    if ($resp.ok) { Log ("telegram QR sent ok msg={0}" -f $resp.result.message_id) } else { Log "telegram send not ok" }
   } catch {
     $err = $_.Exception.Message -replace [regex]::Escape($token), "***"
     Log ("telegram send failed: {0}" -f $err)
+    # fallback: the link as a text message so a fresh code still reaches the owner
+    try {
+      $markup2 = '{"inline_keyboard":[[{"text":"تایید ورود استیم","url":"' + $link + '"}]]}'
+      $r2 = Invoke-Telegram $token "sendMessage" @{ chat_id = $TelegramChat; text = ("QR ورود استیم (کد تازه): " + $link); reply_markup = $markup2 }
+      if ($r2.ok) { Log ("telegram link text sent ok msg={0}" -f $r2.result.message_id) }
+    } catch {
+      $err2 = $_.Exception.Message -replace [regex]::Escape($token), "***"
+      Log ("telegram link text failed: {0}" -f $err2)
+    }
   }
 }
 
@@ -194,14 +218,28 @@ if (-not $loginFound) {
 }
 Start-Sleep -Seconds 14
 
+$token = $env:RIT_BOT_TOKEN
+if ($token) {
+  try {
+    $me = Invoke-RestMethod -Method Get -Uri ("https://api.telegram.org/bot{0}/getMe" -f $token) -TimeoutSec 20
+    Log ("telegram bot: @{0} id={1}" -f $me.result.username, $me.result.id)
+    $ch = Invoke-RestMethod -Method Get -Uri ("https://api.telegram.org/bot{0}/getChat?chat_id={1}" -f $token, $TelegramChat) -TimeoutSec 20
+    Log ("telegram chat {0}: ok={1} type={2}" -f $TelegramChat, $ch.ok, $ch.result.type)
+  } catch {
+    $err = $_.Exception.Message -replace [regex]::Escape($token), "***"
+    Log ("telegram precheck failed: {0}" -f $err)
+  }
+  Send-TelegramText $token ("ربات ریترو آماده‌ست — تا چند لحظه QR ورود استیم همین‌جا میاد. با اپ استیم اسکن کن یا دکمه «تایید ورود استیم» رو بزن.")
+}
+
 $qrPng = Join-Path $QrDir "steam-qr.png"
 $shotPng = Join-Path $QrDir "login-screen.png"
-$token = $env:RIT_BOT_TOKEN
 $lastLink = ""
 $sent = 0
 $deadline = (Get-Date).AddMinutes($WaitMinutes)
 $pushUntil = (Get-Date).AddMinutes($PushMinutes)
 $loggedIn = $false
+$lastRefreshClick = (Get-Date).AddMinutes(-10)
 Log "QR loop start (wait $WaitMinutes min, push $PushMinutes min)"
 while ((Get-Date) -lt $deadline) {
   if ((Test-LoggedIn $steamDir) -and (-not (Get-LoginWindow))) { $loggedIn = $true; break }
@@ -211,14 +249,34 @@ while ((Get-Date) -lt $deadline) {
     $joined = ($out -join "`n")
     $link = ""
     if ($joined -match 'QR_LINK\s+(\S+)') { $link = $Matches[1] }
-    if ($link -and ($link -ne $lastLink)) {
-      $lastLink = $link
-      Send-TelegramQr $token $link $qrPng
-      $sent++
-      Log ("QR rotation caught #{0}" -f $sent)
-      Start-Sleep -Seconds 2
+    if ($link) {
+      if ($link -ne $lastLink) {
+        $lastLink = $link
+        Send-TelegramQr $token $link $qrPng
+        $sent++
+        Log ("QR rotation caught #{0}" -f $sent)
+        Start-Sleep -Seconds 2
+      } else {
+        Start-Sleep -Seconds 4
+      }
     } else {
-      Start-Sleep -Seconds 4
+      # Steam's QR expired to its refresh icon: click it so a fresh code appears
+      if (((Get-Date) - $lastRefreshClick).TotalSeconds -ge 8) {
+        $box = & python scripts/steam_qr_box.py $shotPng
+        $boxLine = ($box -join "`n")
+        if ($boxLine -match 'QR_BOX\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)') {
+          $cx = [int]$Matches[1]; $cy = [int]$Matches[2]
+          [Display]::Click($cx, $cy)
+          $lastRefreshClick = Get-Date
+          Log ("QR expired -> refresh click at {0},{1}" -f $cx, $cy)
+          Start-Sleep -Seconds 2
+        } else {
+          Log "QR not decoded and no QR box found"
+          Start-Sleep -Seconds 4
+        }
+      } else {
+        Start-Sleep -Seconds 2
+      }
     }
   } else {
     Start-Sleep -Seconds 5

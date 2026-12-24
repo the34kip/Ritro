@@ -1,9 +1,2319 @@
 {
  "version": 3,
- "updated_at": 1798130335,
+ "updated_at": 1798131193,
  "generator": "Bot/scripts/export_site_library.py",
- "count": 127,
+ "count": 207,
  "items": [
+  {
+   "id": 388,
+   "slug": "فارسی-ساز-last-of-us-1",
+   "title": "فارسی‌ساز Last of us 1",
+   "kind": "localization",
+   "game": "Last of us 1",
+   "summary": "🎮 Last of us 1 📦 فارسی ساز: v1 🛠 سازنده: ---- 💾 حجم: 3.3 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. !!️ این فارسی ساز با همه ورژن ها و نس",
+   "tags": [
+    "فارسی ساز",
+    "Last of us 1"
+   ],
+   "size": "3.3 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Last-of-us-1/Localization/388",
+   "link": "https://t.me/Archatech_farsisaz/66",
+   "post_url": "https://t.me/Archatech_farsisaz/66",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/66"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131185
+  },
+  {
+   "id": 387,
+   "slug": "فارسی-ساز-minecraft-dungeons",
+   "title": "فارسی‌ساز Minecraft Dungeons",
+   "kind": "localization",
+   "game": "Minecraft Dungeons",
+   "summary": "🎮 Minecraft Dungeons 📦 فارسی ساز: V1 🛠 سازنده: --- 💾 حجم: 2.3 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. ( درصورت نبود فایل ستاپ ، فایل ه",
+   "tags": [
+    "فارسی ساز",
+    "Minecraft Dungeons"
+   ],
+   "size": "2.3 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Minecraft-Dungeons/Localization/387",
+   "link": "https://t.me/Archatech_farsisaz/67",
+   "post_url": "https://t.me/Archatech_farsisaz/67",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/67"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131185
+  },
+  {
+   "id": 386,
+   "slug": "فارسی-ساز-راهنمای-نصب-فارسی-ساز-heavy-rain-تیم-subquest",
+   "title": "فارسی‌ساز راهنمای نصب فارسی ساز Heavy Rain | تیم SUBQUEST",
+   "kind": "localization",
+   "game": "راهنمای نصب فارسی ساز Heavy Rain | تیم SUBQUEST",
+   "summary": "📥 راهنمای نصب فارسی ساز Heavy Rain | تیم SUBQUEST 1️⃣ فایل نصاب HeavyRain_Farsi_Installer_SUBQUEST.exe را دانلود کنید. 2️⃣ پیش از اجرا، حتماً مطمئن شوید بازی بسته است و فضای آزاد کافی روی درایو بازی دارید. 3️⃣ فایل نصاب را اجرا کنید؛ در صور",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%B1%D8%A7%D9%87%D9%86%D9%85%D8%A7%DB%8C-%D9%86%D8%B5%D8%A8-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Heavy-Rain-%D8%AA%DB%8C%D9%85-SUBQUEST/Localization/386",
+   "link": "https://t.me/SubQuestFarsi/68",
+   "post_url": "https://t.me/SubQuestFarsi/68",
+   "tme_links": [
+    "https://t.me/SubQuestFarsi/68"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "SubQuest",
+   "source_url": "https://t.me/SubQuestFarsi",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131184
+  },
+  {
+   "id": 385,
+   "slug": "فارسی-ساز-insomnia",
+   "title": "فارسی‌ساز INSOMNIA",
+   "kind": "localization",
+   "game": "INSOMNIA",
+   "summary": "🎮 INSOMNIA 📦 فارسی ساز: V1 🛠 سازنده: Mosion 💾 حجم: 1.9 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. ( درصورت نبود فایل ستاپ ، فایل هارا در",
+   "tags": [
+    "فارسی ساز",
+    "INSOMNIA"
+   ],
+   "size": "1.9 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-INSOMNIA/Localization/385",
+   "link": "https://t.me/Archatech_farsisaz/68",
+   "post_url": "https://t.me/Archatech_farsisaz/68",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/68"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131184
+  },
+  {
+   "id": 384,
+   "slug": "فارسی-ساز-hollow-knight-silksong",
+   "title": "فارسی‌ساز Hollow Knight Silksong",
+   "kind": "localization",
+   "game": "Hollow Knight Silksong",
+   "summary": "🎮 Hollow Knight Silksong 📦 فارسی ساز: V1.0 🛠 سازنده: -- 💾 حجم: 15.3 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل با فرمت Rar را استخراج کنید پوشه و فایلای بدست آمده را در محل (Hollow Knigh_Data)نصب بازی کپی کنید و تمام. !!️ توجه :",
+   "tags": [
+    "فارسی ساز",
+    "Hollow Knight Silksong"
+   ],
+   "size": "15.3 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Hollow-Knight-Silksong/Localization/384",
+   "link": "https://t.me/Archatech_farsisaz/69",
+   "post_url": "https://t.me/Archatech_farsisaz/69",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/69"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131184
+  },
+  {
+   "id": 383,
+   "slug": "فارسی-ساز-terra-nil",
+   "title": "فارسی‌ساز Terra nil",
+   "kind": "localization",
+   "game": "Terra nil",
+   "summary": "🎮 Terra nil 📦 فارسی ساز: V1.0 🛠 سازنده: --- 💾 حجم: 2.7 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. ( درصورت نبود فایل ستاپ ، فایل هارا در",
+   "tags": [
+    "فارسی ساز",
+    "Terra nil"
+   ],
+   "size": "2.7 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Terra-nil/Localization/383",
+   "link": "https://t.me/Archatech_farsisaz/70",
+   "post_url": "https://t.me/Archatech_farsisaz/70",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/70"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131184
+  },
+  {
+   "id": 382,
+   "slug": "فارسی-ساز-forest",
+   "title": "فارسی‌ساز Forest",
+   "kind": "localization",
+   "game": "Forest",
+   "summary": "🎮 Forest 📦 فارسی ساز: v1.0 🛠 سازنده: dlfox 💾 حجم: 0.8 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. !!️ این فارسی ساز با همه ورژن ها و نسخه",
+   "tags": [
+    "فارسی ساز",
+    "Forest"
+   ],
+   "size": "0.8 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Forest/Localization/382",
+   "link": "https://t.me/Archatech_farsisaz/71",
+   "post_url": "https://t.me/Archatech_farsisaz/71",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/71"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131184
+  },
+  {
+   "id": 381,
+   "slug": "فارسی-ساز-remember-me",
+   "title": "فارسی‌ساز Remember me",
+   "kind": "localization",
+   "game": "Remember me",
+   "summary": "🎮 Remember me 📦 فارسی ساز: V1.0 🛠 سازنده: -- 💾 حجم: 13.1 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. !!️ این فارسی ساز با همه ورژن ها و نس",
+   "tags": [
+    "فارسی ساز",
+    "Remember me"
+   ],
+   "size": "13.1 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Remember-me/Localization/381",
+   "link": "https://t.me/Archatech_farsisaz/72",
+   "post_url": "https://t.me/Archatech_farsisaz/72",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/72"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131184
+  },
+  {
+   "id": 380,
+   "slug": "فارسی-ساز-ghoul",
+   "title": "فارسی‌ساز Ghoul",
+   "kind": "localization",
+   "game": "Ghoul",
+   "summary": "🎮 Ghoul 📦 فارسی ساز: V1 🛠 سازنده: Sub_FPS 💾 حجم: 3.3 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. ( درصورت نبود فایل ستاپ ، فایل هارا در مح",
+   "tags": [
+    "فارسی ساز",
+    "Ghoul"
+   ],
+   "size": "3.3 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Ghoul/Localization/380",
+   "link": "https://t.me/Archatech_farsisaz/73",
+   "post_url": "https://t.me/Archatech_farsisaz/73",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/73"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131184
+  },
+  {
+   "id": 379,
+   "slug": "فارسی-ساز-done-comiing-soon",
+   "title": "فارسی‌ساز DONE Comiing soon",
+   "kind": "localization",
+   "game": "DONE Comiing soon",
+   "summary": "✅ DONE Comiing soon 🆓 دوستان، زیرنویس های ما رایگانه؛ دوست داشتید استفاده کنید، دوست نداشتید می تونید از گروه های مشابه خرید کنید! 😉 😏 اما روی صحبتم با عزیزانیه که با اکانت فیک میان و فحاشی می کنن؛ دلیل ناراحتیتون هم مشخصه ظاهراً! 💪 پس فحش",
+   "tags": [
+    "فارسی ساز",
+    "DONE Comiing soon"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-DONE-Comiing-soon/Localization/379",
+   "link": "https://t.me/SubQuestFarsi/74",
+   "post_url": "https://t.me/SubQuestFarsi/74",
+   "tme_links": [
+    "https://t.me/SubQuestFarsi/74"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "SubQuest",
+   "source_url": "https://t.me/SubQuestFarsi",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131184
+  },
+  {
+   "id": 378,
+   "slug": "فارسی-ساز-the-alters",
+   "title": "فارسی‌ساز The Alters",
+   "kind": "localization",
+   "game": "The Alters",
+   "summary": "🎮 The Alters 📦 فارسی ساز: V1.0 🛠 سازنده: نکسوس گیم 💾 حجم: 9.6 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. ( درصورت نبود فایل ستاپ ، فایل ه",
+   "tags": [
+    "فارسی ساز",
+    "The Alters"
+   ],
+   "size": "9.6 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-The-Alters/Localization/378",
+   "link": "https://t.me/Archatech_farsisaz/74",
+   "post_url": "https://t.me/Archatech_farsisaz/74",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/74"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131184
+  },
+  {
+   "id": 377,
+   "slug": "فارسی-ساز-lies-of-p-a4cba4",
+   "title": "فارسی‌ساز Lies of P",
+   "kind": "localization",
+   "game": "Lies of P",
+   "summary": "🎮 Lies of P 📦 فارسی ساز: v2.0 🛠 سازنده: ایرانی ساب 💾 حجم: 4.2 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. !!️ این فارسی ساز با همه ورژن ها",
+   "tags": [
+    "فارسی ساز",
+    "Lies of P"
+   ],
+   "size": "4.2 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Lies-of-P/Localization/377",
+   "link": "https://t.me/Archatech_farsisaz/75",
+   "post_url": "https://t.me/Archatech_farsisaz/75",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/75"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131184
+  },
+  {
+   "id": 376,
+   "slug": "فارسی-ساز-fnaf-return-to-bloody-night",
+   "title": "فارسی‌ساز FNAF Return To Bloody Night",
+   "kind": "localization",
+   "game": "FNAF Return To Bloody Night",
+   "summary": "🎮 FNAF Return To Bloody Night 📦 فارسی ساز: V1 🛠 سازنده: --- 💾 حجم: 1.5 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. ( درصورت نبود فایل ستاپ",
+   "tags": [
+    "فارسی ساز",
+    "FNAF Return To Bloody Night"
+   ],
+   "size": "1.5 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-FNAF-Return-To-Bloody-Night/Localization/376",
+   "link": "https://t.me/Archatech_farsisaz/76",
+   "post_url": "https://t.me/Archatech_farsisaz/76",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/76"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131184
+  },
+  {
+   "id": 375,
+   "slug": "فارسی-ساز-راهنمای-نصب-فارسی-ساز-need-for-speed-heat",
+   "title": "فارسی‌ساز راهنمای نصب فارسی ساز Need for Speed Heat",
+   "kind": "localization",
+   "game": "راهنمای نصب فارسی ساز Need for Speed Heat",
+   "summary": "📥 راهنمای نصب فارسی ساز Need for Speed Heat: 1️⃣ ابتدا آنتی ویروس یا Windows Defender را موقتاً غیرفعال کنید تا مانع تغییر فایل های پوشه بازی نشود (در صورت نصب بودن بازی در Program Files، برنامه را با Run as administrator اجرا کنید). 2️⃣ فا",
+   "tags": [
+    "فارسی ساز",
+    "کرک"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%B1%D8%A7%D9%87%D9%86%D9%85%D8%A7%DB%8C-%D9%86%D8%B5%D8%A8-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Need-for-Speed-Heat/Localization/375",
+   "link": "https://t.me/SubQuestFarsi/77",
+   "post_url": "https://t.me/SubQuestFarsi/77",
+   "tme_links": [
+    "https://t.me/SubQuestFarsi/77"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "SubQuest",
+   "source_url": "https://t.me/SubQuestFarsi",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": true,
+   "is_release": true,
+   "published_at": 1798131184
+  },
+  {
+   "id": 374,
+   "slug": "فارسی-ساز-resident-evil-requiem",
+   "title": "فارسی‌ساز Resident Evil Requiem",
+   "kind": "localization",
+   "game": "Resident Evil Requiem",
+   "summary": "🎮 Resident Evil Requiem 📦 فارسی ساز: v1.5.0 🛠 سازنده: game sub 💾 حجم: 5.9 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. !!️ این فارسی ساز با",
+   "tags": [
+    "فارسی ساز",
+    "Resident Evil Requiem"
+   ],
+   "size": "5.9 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Resident-Evil-Requiem/Localization/374",
+   "link": "https://t.me/Archatech_farsisaz/77",
+   "post_url": "https://t.me/Archatech_farsisaz/77",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/77"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131184
+  },
+  {
+   "id": 373,
+   "slug": "فارسی-ساز-resident-evil-4",
+   "title": "فارسی‌ساز Resident Evil 4",
+   "kind": "localization",
+   "game": "Resident Evil 4",
+   "summary": "🎮 Resident Evil 4 📦 فارسی ساز: v1.5.0 🛠 سازنده: ایرانی ساب 💾 حجم: 13.4 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. !!️ این فارسی ساز با هم",
+   "tags": [
+    "فارسی ساز",
+    "Resident Evil 4"
+   ],
+   "size": "13.4 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Resident-Evil-4/Localization/373",
+   "link": "https://t.me/Archatech_farsisaz/78",
+   "post_url": "https://t.me/Archatech_farsisaz/78",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/78"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131184
+  },
+  {
+   "id": 372,
+   "slug": "فارسی-ساز-mound-omen-of-cthulhu",
+   "title": "فارسی‌ساز Mound Omen of Cthulhu",
+   "kind": "localization",
+   "game": "Mound Omen of Cthulhu",
+   "summary": "🎮 Mound Omen of Cthulhu 📦 فارسی ساز: V1 🛠 سازنده: Game host 💾 حجم: 1.1 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. ( درصورت نبود فایل ستاپ",
+   "tags": [
+    "فارسی ساز",
+    "Mound Omen of Cthulhu"
+   ],
+   "size": "1.1 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Mound-Omen-of-Cthulhu/Localization/372",
+   "link": "https://t.me/Archatech_farsisaz/79",
+   "post_url": "https://t.me/Archatech_farsisaz/79",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/79"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131184
+  },
+  {
+   "id": 371,
+   "slug": "فارسی-ساز-اسطورهههه",
+   "title": "فارسی‌ساز اسطورهههه",
+   "kind": "localization",
+   "game": "اسطورهههه",
+   "summary": "🎮 اسطورهههه 📦 فارسی ساز: 3.1v 🛠 سازنده: آپولوآرکید 💾 حجم: 6.8 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. !!️ این فارسی ساز با همه ورژن ها",
+   "tags": [
+    "فارسی ساز",
+    "اسطورهههه"
+   ],
+   "size": "6.8 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%A7%D8%B3%D8%B7%D9%88%D8%B1%D9%87%D9%87%D9%87%D9%87/Localization/371",
+   "link": "https://t.me/Archatech_farsisaz/80",
+   "post_url": "https://t.me/Archatech_farsisaz/80",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/80"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131184
+  },
+  {
+   "id": 370,
+   "slug": "فارسی-ساز-assassins-creed-origins",
+   "title": "فارسی‌ساز Assassins Creed Origins",
+   "kind": "localization",
+   "game": "Assassins Creed Origins",
+   "summary": "🎮 Assassins Creed Origins 📦 فارسی ساز: ها و نسخه های بازی هماهنگ می باشد. 🛠 سازنده: فارسی ساز 💾 حجم: 8.2 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی",
+   "tags": [
+    "فارسی ساز",
+    "Assassins Creed Origins"
+   ],
+   "size": "8.2 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Assassins-Creed-Origins/Localization/370",
+   "link": "https://t.me/Archatech_farsisaz/81",
+   "post_url": "https://t.me/Archatech_farsisaz/81",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/81"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131184
+  },
+  {
+   "id": 369,
+   "slug": "فارسی-ساز-garten-of-banban",
+   "title": "فارسی‌ساز Garten Of BanBan",
+   "kind": "localization",
+   "game": "Garten Of BanBan",
+   "summary": "🎮 Garten Of BanBan 📦 فارسی ساز: V1 🛠 سازنده: Game host 💾 حجم: 1.5 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. ( درصورت نبود فایل ستاپ ، فا",
+   "tags": [
+    "فارسی ساز",
+    "Garten Of BanBan"
+   ],
+   "size": "1.5 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Garten-Of-BanBan/Localization/369",
+   "link": "https://t.me/Archatech_farsisaz/82",
+   "post_url": "https://t.me/Archatech_farsisaz/82",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/82"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131184
+  },
+  {
+   "id": 368,
+   "slug": "فارسی-ساز-outlast-2",
+   "title": "فارسی‌ساز OutLast 2",
+   "kind": "localization",
+   "game": "OutLast 2",
+   "summary": "🎮 OutLast 2 📦 فارسی ساز: v1.0 🛠 سازنده: گیم ساب 💾 حجم: 2.8 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. !!️ این فارسی ساز با همه ورژن ها و",
+   "tags": [
+    "فارسی ساز",
+    "OutLast 2"
+   ],
+   "size": "2.8 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-OutLast-2/Localization/368",
+   "link": "https://t.me/Archatech_farsisaz/83",
+   "post_url": "https://t.me/Archatech_farsisaz/83",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/83",
+    "https://t.me/Archatech_farsisaz/55"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131184
+  },
+  {
+   "id": 367,
+   "slug": "فارسی-ساز-mortal-kombat-1",
+   "title": "فارسی‌ساز Mortal Kombat 1",
+   "kind": "localization",
+   "game": "Mortal Kombat 1",
+   "summary": "🎮 Mortal Kombat 1 📦 فارسی ساز: V1.0 🛠 سازنده: Gamehost 💾 حجم: 1.7 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. ( درصورت نبود فایل ستاپ ، فا",
+   "tags": [
+    "فارسی ساز",
+    "Mortal Kombat 1"
+   ],
+   "size": "1.7 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Mortal-Kombat-1/Localization/367",
+   "link": "https://t.me/Archatech_farsisaz/84",
+   "post_url": "https://t.me/Archatech_farsisaz/84",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/84"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131184
+  },
+  {
+   "id": 366,
+   "slug": "فارسی-ساز-روان،-خیابانی-و-بدون-سانسور-تمام-کات-سین-ها-و-کل-کل-های-داستانی",
+   "title": "فارسی‌ساز روان، خیابانی و بدون سانسور تمام کات سین ها و کل کل های داستانی",
+   "kind": "localization",
+   "game": "روان، خیابانی و بدون سانسور تمام کات سین ها و کل کل های داستانی",
+   "summary": "🔥 انتشار رایگان برای اولین بار | فارسی ساز و زیرنویس کامل بازی Need for Speed: Carbon 🏁 🏎 بالاخره بعد از سال ها، نسخه کامل فارسی ساز و زیرنویس داستانی «نید فور اسپید: کربن» با لحن تند، خیابانی و بدون سانسور توسط تیم SUBQUEST آماده شد! در ای",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%B1%D9%88%D8%A7%D9%86-%D8%AE%DB%8C%D8%A7%D8%A8%D8%A7%D9%86%DB%8C-%D9%88-%D8%A8%D8%AF%D9%88%D9%86-%D8%B3%D8%A7%D9%86%D8%B3%D9%88%D8%B1-%D8%AA%D9%85%D8%A7%D9%85-%DA%A9%D8%A7%D8%AA-%D8%B3%DB%8C%D9%86-%D9%87%D8%A7-%D9%88-%DA%A9%D9%84-%DA%A9%D9%84-%D9%87%D8%A7%DB%8C/Localization/366",
+   "link": "https://t.me/SubQuestFarsi/85",
+   "post_url": "https://t.me/SubQuestFarsi/85",
+   "tme_links": [
+    "https://t.me/SubQuestFarsi/85"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "SubQuest",
+   "source_url": "https://t.me/SubQuestFarsi",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131184
+  },
+  {
+   "id": 365,
+   "slug": "فارسی-ساز-devils-hunt",
+   "title": "فارسی‌ساز Devils Hunt",
+   "kind": "localization",
+   "game": "Devils Hunt",
+   "summary": "🎮 Devils Hunt 📦 فارسی ساز: v1.0 🛠 سازنده: -- 💾 حجم: 3.3 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. وارد بازی شده و از تنظیمات زیرنویس را ر",
+   "tags": [
+    "فارسی ساز",
+    "Devils Hunt"
+   ],
+   "size": "3.3 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Devils-Hunt/Localization/365",
+   "link": "https://t.me/Archatech_farsisaz/85",
+   "post_url": "https://t.me/Archatech_farsisaz/85",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/85"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131184
+  },
+  {
+   "id": 364,
+   "slug": "فارسی-ساز-days-gone",
+   "title": "فارسی‌ساز Days Gone",
+   "kind": "localization",
+   "game": "Days Gone",
+   "summary": "🎮 Days Gone 📦 فارسی ساز: v1.0 🛠 سازنده: پارسی گیم 💾 حجم: 15.8 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. !!️ این فارسی ساز با همه ورژن ها",
+   "tags": [
+    "فارسی ساز",
+    "Days Gone"
+   ],
+   "size": "15.8 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Days-Gone/Localization/364",
+   "link": "https://t.me/Archatech_farsisaz/87",
+   "post_url": "https://t.me/Archatech_farsisaz/87",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/87"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131184
+  },
+  {
+   "id": 363,
+   "slug": "فارسی-ساز-half-sword",
+   "title": "فارسی‌ساز Half sword",
+   "kind": "localization",
+   "game": "Half sword",
+   "summary": "🎮 Half sword 📦 فارسی ساز: V1.0 🛠 سازنده: Gamehost 💾 حجم: 4.0 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. ( درصورت نبود فایل ستاپ ، فایل ها",
+   "tags": [
+    "فارسی ساز",
+    "Half sword"
+   ],
+   "size": "4.0 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Half-sword/Localization/363",
+   "link": "https://t.me/Archatech_farsisaz/89",
+   "post_url": "https://t.me/Archatech_farsisaz/89",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/89"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131184
+  },
+  {
+   "id": 362,
+   "slug": "فارسی-ساز-resident-evil-7-biohazard",
+   "title": "فارسی‌ساز Resident Evil 7 Biohazard",
+   "kind": "localization",
+   "game": "Resident Evil 7 Biohazard",
+   "summary": "🎮 Resident Evil 7 Biohazard 📦 فارسی ساز: v1.0 🛠 سازنده: --- 💾 حجم: 9.1 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. !!️ این فارسی ساز با هم",
+   "tags": [
+    "فارسی ساز",
+    "Resident Evil 7 Biohazard"
+   ],
+   "size": "9.1 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Resident-Evil-7-Biohazard/Localization/362",
+   "link": "https://t.me/Archatech_farsisaz/90",
+   "post_url": "https://t.me/Archatech_farsisaz/90",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/90"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131184
+  },
+  {
+   "id": 361,
+   "slug": "فارسی-ساز-good-kill",
+   "title": "فارسی‌ساز Good Kill",
+   "kind": "localization",
+   "game": "Good Kill",
+   "summary": "🎮 Good Kill 📦 فارسی ساز: V1 🛠 سازنده: Mosion 💾 حجم: 4.6 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. ( درصورت نبود فایل ستاپ ، فایل هارا در",
+   "tags": [
+    "فارسی ساز",
+    "Good Kill"
+   ],
+   "size": "4.6 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Good-Kill/Localization/361",
+   "link": "https://t.me/Archatech_farsisaz/91",
+   "post_url": "https://t.me/Archatech_farsisaz/91",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/91"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131184
+  },
+  {
+   "id": 360,
+   "slug": "فارسی-ساز-فارسی-ساز-یکی-از-بازی-های-مورد-علاقه-خودم",
+   "title": "فارسی‌ساز فارسی ساز یکی از بازی های مورد علاقه خودم",
+   "kind": "localization",
+   "game": "فارسی ساز یکی از بازی های مورد علاقه خودم",
+   "summary": "🎮 فارسی ساز یکی از بازی های مورد علاقه خودم 📦 فارسی ساز: v1 🛠 سازنده: --- 💾 حجم: 2.7 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. !!️ این ف",
+   "tags": [
+    "فارسی ساز",
+    "کرک"
+   ],
+   "size": "2.7 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%DB%8C%DA%A9%DB%8C-%D8%A7%D8%B2-%D8%A8%D8%A7%D8%B2%DB%8C-%D9%87%D8%A7%DB%8C-%D9%85%D9%88%D8%B1%D8%AF-%D8%B9%D9%84%D8%A7%D9%82%D9%87-%D8%AE%D9%88%D8%AF%D9%85/Localization/360",
+   "link": "https://t.me/Archatech_farsisaz/92",
+   "post_url": "https://t.me/Archatech_farsisaz/92",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/92"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": true,
+   "is_release": true,
+   "published_at": 1798131184
+  },
+  {
+   "id": 359,
+   "slug": "فارسی-ساز-mortal-shell-2",
+   "title": "فارسی‌ساز Mortal Shell 2",
+   "kind": "localization",
+   "game": "Mortal Shell 2",
+   "summary": "🎮 Mortal Shell 2 📦 فارسی ساز: V1 🛠 سازنده: سین زیت ساب 💾 حجم: 1.7 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. ( درصورت نبود فایل ستاپ ، فا",
+   "tags": [
+    "فارسی ساز",
+    "Mortal Shell 2"
+   ],
+   "size": "1.7 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Mortal-Shell-2/Localization/359",
+   "link": "https://t.me/Archatech_farsisaz/93",
+   "post_url": "https://t.me/Archatech_farsisaz/93",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/93"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131184
+  },
+  {
+   "id": 358,
+   "slug": "فارسی-ساز-فایل-۲",
+   "title": "فارسی‌ساز فایل ۲",
+   "kind": "localization",
+   "game": "فایل ۲",
+   "summary": "🎮 فایل ۲ 📦 فارسی ساز: — 🛠 سازنده: ArchaZernevis 💾 حجم: 3.1 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: طبق توضیحات داخل آرشیو عمل کنید. تلگرام 🔗 سایت 🔗 یوتیوب 🔗 آپارات 🔗 بله",
+   "tags": [
+    "فارسی ساز",
+    "فایل ۲"
+   ],
+   "size": "3.1 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%81%D8%A7%DB%8C%D9%84-%DB%B2/Localization/358",
+   "link": "https://t.me/Archatech_farsisaz/94",
+   "post_url": "https://t.me/Archatech_farsisaz/94",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/94"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131184
+  },
+  {
+   "id": 357,
+   "slug": "فارسی-ساز-life-is-strange-1",
+   "title": "فارسی‌ساز Life is strange 1",
+   "kind": "localization",
+   "game": "Life is strange 1",
+   "summary": "🎮 Life is strange 1 📦 فارسی ساز: v1 🛠 سازنده: game sub 💾 حجم: 5.4 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. !!️ این فارسی ساز با همه ورژ",
+   "tags": [
+    "فارسی ساز",
+    "Life is strange 1"
+   ],
+   "size": "5.4 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Life-is-strange-1/Localization/357",
+   "link": "https://t.me/Archatech_farsisaz/95",
+   "post_url": "https://t.me/Archatech_farsisaz/95",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/95"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 356,
+   "slug": "فارسی-ساز-resident-evil-4-remake",
+   "title": "فارسی‌ساز Resident Evil 4 Remake",
+   "kind": "localization",
+   "game": "Resident Evil 4 Remake",
+   "summary": "🎮 Resident Evil 4 Remake 📦 فارسی ساز: v1.0 🛠 سازنده: iranisub 💾 حجم: 13.4 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. مرسی از کانالای همکا",
+   "tags": [
+    "فارسی ساز",
+    "Resident Evil 4 Remake"
+   ],
+   "size": "13.4 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Resident-Evil-4-Remake/Localization/356",
+   "link": "https://t.me/Archatech_farsisaz/96",
+   "post_url": "https://t.me/Archatech_farsisaz/96",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/96"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 355,
+   "slug": "فارسی-ساز-bright-memory-infinite",
+   "title": "فارسی‌ساز Bright Memory Infinite",
+   "kind": "localization",
+   "game": "Bright Memory Infinite",
+   "summary": "🎮 Bright Memory Infinite 📦 فارسی ساز: v1 🛠 سازنده: gameq 💾 حجم: 1.4 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. وارد بازی شده و از تنظیمات",
+   "tags": [
+    "فارسی ساز",
+    "Bright Memory Infinite"
+   ],
+   "size": "1.4 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Bright-Memory-Infinite/Localization/355",
+   "link": "https://t.me/Archatech_farsisaz/98",
+   "post_url": "https://t.me/Archatech_farsisaz/98",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/98"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 354,
+   "slug": "فارسی-ساز-dying-light-the-beast",
+   "title": "فارسی‌ساز Dying Light The Beast",
+   "kind": "localization",
+   "game": "Dying Light The Beast",
+   "summary": "🎮 Dying Light The Beast 📦 فارسی ساز: v1.0 🛠 سازنده: -- 💾 حجم: 2.1 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. !!️ این فارسی ساز با همه ورژ",
+   "tags": [
+    "فارسی ساز",
+    "Dying Light The Beast"
+   ],
+   "size": "2.1 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Dying-Light-The-Beast/Localization/354",
+   "link": "https://t.me/Archatech_farsisaz/99",
+   "post_url": "https://t.me/Archatech_farsisaz/99",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/99"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 353,
+   "slug": "فارسی-ساز-crimson-snow",
+   "title": "فارسی‌ساز Crimson Snow",
+   "kind": "localization",
+   "game": "Crimson Snow",
+   "summary": "🎮 Crimson Snow 📦 فارسی ساز: v1.0 🛠 سازنده: پرشین لینگو 💾 حجم: 1.8 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. !!️ این فارسی ساز با همه ورژ",
+   "tags": [
+    "فارسی ساز",
+    "Crimson Snow"
+   ],
+   "size": "1.8 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Crimson-Snow/Localization/353",
+   "link": "https://t.me/Archatech_farsisaz/100",
+   "post_url": "https://t.me/Archatech_farsisaz/100",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/100"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 352,
+   "slug": "فارسی-ساز-wuchang-fallen-feathers",
+   "title": "فارسی‌ساز Wuchang Fallen Feathers",
+   "kind": "localization",
+   "game": "Wuchang Fallen Feathers",
+   "summary": "🎮 Wuchang Fallen Feathers 📦 فارسی ساز: v1.0 🛠 سازنده: فارسی پلی 💾 حجم: 10.3 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. وارد بازی شده و از",
+   "tags": [
+    "فارسی ساز",
+    "Wuchang Fallen Feathers"
+   ],
+   "size": "10.3 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Wuchang-Fallen-Feathers/Localization/352",
+   "link": "https://t.me/Archatech_farsisaz/102",
+   "post_url": "https://t.me/Archatech_farsisaz/102",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/102"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 351,
+   "slug": "فارسی-ساز-نسخه-هماهنگ-با-بازی-v1-0-0-1-نسخه-کامل-به-همراه-تمام-dlcها",
+   "title": "فارسی‌ساز نسخه هماهنگ با بازی: v1.0.0.1 (نسخه کامل به همراه تمام DLCها",
+   "kind": "localization",
+   "game": "نسخه هماهنگ با بازی: v1.0.0.1 (نسخه کامل به همراه تمام DLCها",
+   "summary": "🩸 فارسی ساز کامل بازی Castlevania: Lords of Shadow 2 🎮 نسخه هماهنگ با بازی: v1.0.0.1 (نسخه کامل به همراه تمام DLCها) 💿 v1.0.0.1-FitGirl ✅ ویژگی ها: 📝 ترجمه کامل منوها، تنظیمات، دفترچه سفر، نامه ها، راهنماها، دیالوگ ها و بخش DLC 🔤 فونت استان",
+   "tags": [
+    "فارسی ساز",
+    "کرک"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%86%D8%B3%D8%AE%D9%87-%D9%87%D9%85%D8%A7%D9%87%D9%86%DA%AF-%D8%A8%D8%A7-%D8%A8%D8%A7%D8%B2%DB%8C-v1-0-0-1-%D9%86%D8%B3%D8%AE%D9%87-%DA%A9%D8%A7%D9%85%D9%84-%D8%A8%D9%87-%D9%87%D9%85%D8%B1%D8%A7%D9%87-%D8%AA%D9%85%D8%A7%D9%85-DLC%D9%87%D8%A7/Localization/351",
+   "link": "https://t.me/SubQuestFarsi/103",
+   "post_url": "https://t.me/SubQuestFarsi/103",
+   "tme_links": [
+    "https://t.me/SubQuestFarsi/103"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "SubQuest",
+   "source_url": "https://t.me/SubQuestFarsi",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": true,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 350,
+   "slug": "فارسی-ساز-silent-hill-f",
+   "title": "فارسی‌ساز Silent Hill f",
+   "kind": "localization",
+   "game": "Silent Hill f",
+   "summary": "🎮 Silent Hill f 📦 فارسی ساز: v1.0 🛠 سازنده: نکسوس 💾 حجم: 5.3 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. !!️ این فارسی ساز با همه ورژن ها",
+   "tags": [
+    "فارسی ساز",
+    "Silent Hill f"
+   ],
+   "size": "5.3 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Silent-Hill-f/Localization/350",
+   "link": "https://t.me/Archatech_farsisaz/103",
+   "post_url": "https://t.me/Archatech_farsisaz/103",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/103"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 349,
+   "slug": "فارسی-ساز-tails-of-iron-1",
+   "title": "فارسی‌ساز Tails Of Iron 1",
+   "kind": "localization",
+   "game": "Tails Of Iron 1",
+   "summary": "🎮 Tails Of Iron 1 📦 فارسی ساز: V1 🛠 سازنده: Game host 💾 حجم: 2.4 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. ( درصورت نبود فایل ستاپ ، فای",
+   "tags": [
+    "فارسی ساز",
+    "Tails Of Iron 1"
+   ],
+   "size": "2.4 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Tails-Of-Iron-1/Localization/349",
+   "link": "https://t.me/Archatech_farsisaz/104",
+   "post_url": "https://t.me/Archatech_farsisaz/104",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/104"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 348,
+   "slug": "فارسی-ساز-creepy-camping",
+   "title": "فارسی‌ساز Creepy Camping",
+   "kind": "localization",
+   "game": "Creepy Camping",
+   "summary": "🎮 Creepy Camping 📦 فارسی ساز: V1 🛠 سازنده: Mosion 💾 حجم: 1.3 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. ( درصورت نبود فایل ستاپ ، فایل ها",
+   "tags": [
+    "فارسی ساز",
+    "Creepy Camping"
+   ],
+   "size": "1.3 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Creepy-Camping/Localization/348",
+   "link": "https://t.me/Archatech_farsisaz/105",
+   "post_url": "https://t.me/Archatech_farsisaz/105",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/105"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 347,
+   "slug": "فارسی-ساز-high-on-life-2",
+   "title": "فارسی‌ساز High On Life 2",
+   "kind": "localization",
+   "game": "High On Life 2",
+   "summary": "🎮 High On Life 2 📦 فارسی ساز: v1.0 🛠 سازنده: سینزیت ساب 💾 حجم: 2.9 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. وارد بازی شده و از تنظیمات ز",
+   "tags": [
+    "فارسی ساز",
+    "High On Life 2"
+   ],
+   "size": "2.9 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-High-On-Life-2/Localization/347",
+   "link": "https://t.me/Archatech_farsisaz/106",
+   "post_url": "https://t.me/Archatech_farsisaz/106",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/106"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 346,
+   "slug": "فارسی-ساز-max-payne-3",
+   "title": "فارسی‌ساز Max Payne 3",
+   "kind": "localization",
+   "game": "Max Payne 3",
+   "summary": "🎮 Max Payne 3 📦 فارسی ساز: v1.0 🛠 سازنده: گیم ساب 💾 حجم: 0.8 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. !!️ این فارسی ساز با همه ورژن ها",
+   "tags": [
+    "فارسی ساز",
+    "Max Payne 3"
+   ],
+   "size": "0.8 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Max-Payne-3/Localization/346",
+   "link": "https://t.me/Archatech_farsisaz/107",
+   "post_url": "https://t.me/Archatech_farsisaz/107",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/107"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 345,
+   "slug": "فارسی-ساز-stardew-valley",
+   "title": "فارسی‌ساز stardew valley",
+   "kind": "localization",
+   "game": "stardew valley",
+   "summary": "🎮 stardew valley 📦 فارسی ساز: V1 🛠 سازنده: Nima ac 💾 حجم: 2.3 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ── نصب ── 1. بازی را ببندید و Setup را اجرا کنید. 2. اگر مسیر بازی خودکار پیدا نشد، پوشهای را انتخاب کنید که فایل «Stardew Valley.e",
+   "tags": [
+    "فارسی ساز",
+    "Stardew valley"
+   ],
+   "size": "2.3 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-stardew-valley/Localization/345",
+   "link": "https://t.me/Archatech_farsisaz/108",
+   "post_url": "https://t.me/Archatech_farsisaz/108",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/108"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 344,
+   "slug": "فارسی-ساز-minecraft-bedrock",
+   "title": "فارسی‌ساز Minecraft Bedrock",
+   "kind": "localization",
+   "game": "Minecraft Bedrock",
+   "summary": "🎮 Minecraft Bedrock 📦 فارسی ساز: v1 🛠 سازنده: --- 💾 حجم: 0.1 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. مثل ماد روی ماینکرفت نصبش کنید: رو فایل کلیک کنید و با ماینکرفت بازش کنید و Play - Create تو صفحه اص",
+   "tags": [
+    "فارسی ساز",
+    "Minecraft Bedrock"
+   ],
+   "size": "0.1 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Minecraft-Bedrock/Localization/344",
+   "link": "https://t.me/Archatech_farsisaz/109",
+   "post_url": "https://t.me/Archatech_farsisaz/109",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/109"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 343,
+   "slug": "فارسی-ساز-mafia",
+   "title": "فارسی‌ساز Mafia",
+   "kind": "localization",
+   "game": "Mafia",
+   "summary": "🎮 Mafia 📦 فارسی ساز: v1.0 🛠 سازنده: پارسی گیم 💾 حجم: 13.6 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. !!️ این فارسی ساز با همه ورژن ها و ن",
+   "tags": [
+    "فارسی ساز",
+    "Mafia"
+   ],
+   "size": "13.6 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Mafia/Localization/343",
+   "link": "https://t.me/Archatech_farsisaz/110",
+   "post_url": "https://t.me/Archatech_farsisaz/110",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/110"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 342,
+   "slug": "فارسی-ساز-the-wolf-among-us",
+   "title": "فارسی‌ساز The Wolf Among Us",
+   "kind": "localization",
+   "game": "The Wolf Among Us",
+   "summary": "🎮 The Wolf Among Us 📦 فارسی ساز: V1.0 🛠 سازنده: -- 💾 حجم: 7.0 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. !!️ این فارسی ساز با همه ورژن ها",
+   "tags": [
+    "فارسی ساز",
+    "The Wolf Among Us"
+   ],
+   "size": "7.0 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-The-Wolf-Among-Us/Localization/342",
+   "link": "https://t.me/Archatech_farsisaz/111",
+   "post_url": "https://t.me/Archatech_farsisaz/111",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/111"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 341,
+   "slug": "فارسی-ساز-frostpunk-2",
+   "title": "فارسی‌ساز Frostpunk 2",
+   "kind": "localization",
+   "game": "Frostpunk 2",
+   "summary": "🎮 Frostpunk 2 📦 فارسی ساز: V1.0 🛠 سازنده: -- 💾 حجم: 8.9 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. وارد بازی شده و از تنظیمات زیرنویس را ر",
+   "tags": [
+    "فارسی ساز",
+    "Frostpunk 2"
+   ],
+   "size": "8.9 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Frostpunk-2/Localization/341",
+   "link": "https://t.me/Archatech_farsisaz/112",
+   "post_url": "https://t.me/Archatech_farsisaz/112",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/112"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 340,
+   "slug": "فارسی-ساز-storyteller-ff5024",
+   "title": "فارسی‌ساز Storyteller",
+   "kind": "localization",
+   "game": "Storyteller",
+   "summary": "🎮 Storyteller 📦 فارسی ساز: V1 🛠 سازنده: پارسی زیرو 💾 حجم: 0.0 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. ( درصورت نبود فایل ستاپ ، فایل ه",
+   "tags": [
+    "فارسی ساز",
+    "Storyteller"
+   ],
+   "size": "0.0 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Storyteller/Localization/340",
+   "link": "https://t.me/Archatech_farsisaz/113",
+   "post_url": "https://t.me/Archatech_farsisaz/113",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/113"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 339,
+   "slug": "فارسی-ساز-elden-ring",
+   "title": "فارسی‌ساز Elden Ring",
+   "kind": "localization",
+   "game": "Elden Ring",
+   "summary": "🎮 Elden Ring 📦 فارسی ساز: V1.15 🛠 سازنده: -- 💾 حجم: 3.0 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. ( درصورت نبود فایل ستاپ ، فایل هارا در",
+   "tags": [
+    "فارسی ساز",
+    "Elden Ring"
+   ],
+   "size": "3.0 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Elden-Ring/Localization/339",
+   "link": "https://t.me/Archatech_farsisaz/114",
+   "post_url": "https://t.me/Archatech_farsisaz/114",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/114"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 338,
+   "slug": "فارسی-ساز-astroneer",
+   "title": "فارسی‌ساز Astroneer",
+   "kind": "localization",
+   "game": "Astroneer",
+   "summary": "🎮 Astroneer 📦 فارسی ساز: v1.0 🛠 سازنده: تیم f90 💾 حجم: 0.5 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. وارد بازی شده و از تنظیمات زیرنویس ر",
+   "tags": [
+    "فارسی ساز",
+    "Astroneer"
+   ],
+   "size": "0.5 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Astroneer/Localization/338",
+   "link": "https://t.me/Archatech_farsisaz/115",
+   "post_url": "https://t.me/Archatech_farsisaz/115",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/115"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 337,
+   "slug": "فارسی-ساز-chernobylite",
+   "title": "فارسی‌ساز Chernobylite",
+   "kind": "localization",
+   "game": "Chernobylite",
+   "summary": "🎮 Chernobylite 📦 فارسی ساز: v7.0 🛠 سازنده: lite 💾 حجم: 5.3 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. !!️ این فارسی ساز با همه ورژن ها و",
+   "tags": [
+    "فارسی ساز",
+    "Chernobylite"
+   ],
+   "size": "5.3 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Chernobylite/Localization/337",
+   "link": "https://t.me/Archatech_farsisaz/116",
+   "post_url": "https://t.me/Archatech_farsisaz/116",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/116"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 336,
+   "slug": "فارسی-ساز-god-of-war-2018",
+   "title": "فارسی‌ساز God Of War 2018",
+   "kind": "localization",
+   "game": "God Of War 2018",
+   "summary": "🎮 God Of War 2018 📦 فارسی ساز: ها و نسخه های بازی هماهنگ می باشد. 🛠 سازنده: آپولوآرکید/پارسی گیم 💾 حجم: 8.8 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه با",
+   "tags": [
+    "فارسی ساز",
+    "God Of War 2018"
+   ],
+   "size": "8.8 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-God-Of-War-2018/Localization/336",
+   "link": "https://t.me/Archatech_farsisaz/118",
+   "post_url": "https://t.me/Archatech_farsisaz/118",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/118"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 335,
+   "slug": "فارسی-ساز-dispatch",
+   "title": "فارسی‌ساز Dispatch",
+   "kind": "localization",
+   "game": "Dispatch",
+   "summary": "🎮 Dispatch 📦 فارسی ساز: ها و نسخه های بازی هماهنگ می باشد. 🛠 سازنده: نکسوس 💾 حجم: 5.1 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. !!️ این",
+   "tags": [
+    "فارسی ساز",
+    "DISPATCH"
+   ],
+   "size": "5.1 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Dispatch/Localization/335",
+   "link": "https://t.me/Archatech_farsisaz/119",
+   "post_url": "https://t.me/Archatech_farsisaz/119",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/119"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 334,
+   "slug": "فارسی-ساز-subquest-pinned-فهرست-فارسی-سازهای-رایگان-subquest-absolum-ryse-son-of-rome-gears-of-wa",
+   "title": "فارسی‌ساز SubQuest pinned « فهرست فارسی سازهای رایگان SUBQUEST Absolum Ryse: Son of Rome Gears of Wa",
+   "kind": "localization",
+   "game": "SubQuest pinned « فهرست فارسی سازهای رایگان SUBQUEST Absolum Ryse: Son of Rome G",
+   "summary": "SubQuest pinned «📌 فهرست فارسی سازهای رایگان SUBQUEST 🎮 Absolum 🎮 Ryse: Son of Rome 🎮 Gears of War 4 🎮 Takeover 2 🎮 ELDEN RING: Shadow of the Erdtree 🎮 Deus Ex: Mankind Divided 🎮 Heavy Rain 🏎 Need for Speed Heat 🏎 Need for Speed: Carbon 🏎 N",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-SubQuest-pinned-%D9%81%D9%87%D8%B1%D8%B3%D8%AA-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2%D9%87%D8%A7%DB%8C-%D8%B1%D8%A7%DB%8C%DA%AF%D8%A7%D9%86-SUBQUEST-Absolum/Localization/334",
+   "link": "https://t.me/SubQuestFarsi/120",
+   "post_url": "https://t.me/SubQuestFarsi/120",
+   "tme_links": [
+    "https://t.me/SubQuestFarsi/120"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "SubQuest",
+   "source_url": "https://t.me/SubQuestFarsi",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 333,
+   "slug": "فارسی-ساز-hell-is-us",
+   "title": "فارسی‌ساز Hell is Us",
+   "kind": "localization",
+   "game": "Hell is Us",
+   "summary": "🎮 Hell is Us 📦 فارسی ساز: V1.0 🛠 سازنده: پارسی هاست 💾 حجم: 2.2 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. !!️ این فارسی ساز با همه ورژن ه",
+   "tags": [
+    "فارسی ساز",
+    "Hell is Us"
+   ],
+   "size": "2.2 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Hell-is-Us/Localization/333",
+   "link": "https://t.me/Archatech_farsisaz/120",
+   "post_url": "https://t.me/Archatech_farsisaz/120",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/120"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 332,
+   "slug": "فارسی-ساز-god-of-war-3",
+   "title": "فارسی‌ساز God of war 3",
+   "kind": "localization",
+   "game": "God of war 3",
+   "summary": "🎮 God of war 3 📦 فارسی ساز: V1.0 🛠 سازنده: gamesub 💾 حجم: 2.0 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. ( درصورت نبود فایل ستاپ ، فایل ه",
+   "tags": [
+    "فارسی ساز",
+    "God of war 3"
+   ],
+   "size": "2.0 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-God-of-war-3/Localization/332",
+   "link": "https://t.me/Archatech_farsisaz/121",
+   "post_url": "https://t.me/Archatech_farsisaz/121",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/121"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 331,
+   "slug": "فارسی-ساز-resident-evil-3",
+   "title": "فارسی‌ساز Resident Evil 3",
+   "kind": "localization",
+   "game": "Resident Evil 3",
+   "summary": "🎮 Resident Evil 3 📦 فارسی ساز: v1.0 🛠 سازنده: گیم ساب 💾 حجم: 3.8 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. !!️ این فارسی ساز با همه ورژن",
+   "tags": [
+    "فارسی ساز",
+    "Resident Evil 3"
+   ],
+   "size": "3.8 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Resident-Evil-3/Localization/331",
+   "link": "https://t.me/Archatech_farsisaz/122",
+   "post_url": "https://t.me/Archatech_farsisaz/122",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/122"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 330,
+   "slug": "فارسی-ساز-a-way-out",
+   "title": "فارسی‌ساز A Way Out",
+   "kind": "localization",
+   "game": "A Way Out",
+   "summary": "🎮 A Way Out 📦 فارسی ساز: v1.2.0.2 🛠 سازنده: سینزیت ساب 💾 حجم: 1.7 MB | فرمت: zip 🔑 رمز: archatech 📥 راهنمای نصب: ◀️ فایل فارسی ساز را اجرا کنید. حال مراحل نصب را طی کنید و حتما در محل نصب را پوشه بازی قرار دهید. !!️ این فارسی ساز با همه ورژ",
+   "tags": [
+    "فارسی ساز",
+    "A Way Out"
+   ],
+   "size": "1.7 MB",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-A-Way-Out/Localization/330",
+   "link": "https://t.me/Archatech_farsisaz/123",
+   "post_url": "https://t.me/Archatech_farsisaz/123",
+   "tme_links": [
+    "https://t.me/Archatech_farsisaz/123"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "ارچاتک",
+   "source_url": "https://t.me/Archatech_farsisaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 329,
+   "slug": "فارسی-ساز-با-یکی-از-خاطره-انگیزترین-بازی-های-تاریخ،-این-بار-با-لحن-کاملاً-محاوره-ای،-خیابانی،-کل-کلی",
+   "title": "فارسی‌ساز با یکی از خاطره انگیزترین بازی های تاریخ، این بار با لحن کاملاً محاوره ای، خیابانی، کل کلی",
+   "kind": "localization",
+   "game": "با یکی از خاطره انگیزترین بازی های تاریخ، این بار با لحن کاملاً محاوره ای، خیابا",
+   "summary": "🔥 فارسی ساز کامل و جامع بازی Need for Speed: Most Wanted (2005) Remaster منتشر شد! 🏁 🎮 با یکی از خاطره انگیزترین بازی های تاریخ، این بار با لحن کاملاً محاوره ای، خیابانی، کل کلی و بدون سانسور همراه شوید! تمام کات سین ها، پیامک ها، منوها، تن",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%A8%D8%A7-%DB%8C%DA%A9%DB%8C-%D8%A7%D8%B2-%D8%AE%D8%A7%D8%B7%D8%B1%D9%87-%D8%A7%D9%86%DA%AF%DB%8C%D8%B2%D8%AA%D8%B1%DB%8C%D9%86-%D8%A8%D8%A7%D8%B2%DB%8C-%D9%87%D8%A7%DB%8C-%D8%AA%D8%A7%D8%B1%DB%8C%D8%AE-%D8%A7%DB%8C%D9%86-%D8%A8%D8%A7%D8%B1-%D8%A8%D8%A7-%D9%84%D8%AD%D9%86/Localization/329",
+   "link": "https://t.me/SubQuestFarsi/129",
+   "post_url": "https://t.me/SubQuestFarsi/129",
+   "tme_links": [
+    "https://t.me/SubQuestFarsi/129"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "SubQuest",
+   "source_url": "https://t.me/SubQuestFarsi",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 328,
+   "slug": "فارسی-ساز-از-این-به-بعد-بیشتر-به-بازی-های-ایندی-و-مستقل-بها-می-دم؛-منتظر-فارسی-سازهای-خاص-باشید",
+   "title": "فارسی‌ساز از این به بعد بیشتر به بازی های ایندی و مستقل بها می دم؛ منتظر فارسی سازهای خاص باشید",
+   "kind": "localization",
+   "game": "از این به بعد بیشتر به بازی های ایندی و مستقل بها می دم؛ منتظر فارسی سازهای خاص ",
+   "summary": "🔥 پیشواز خبرای خوب! 🔥 سه فارسی ساز تکمیل و آمادهٔ انتشاره: 🌌 1000xRESIST ✅ 🪖 CONSCRIPT: Director's Cut ✅ 🎖 Call of Duty: Black Ops ✅ 🏎 بازی Need for Speed: The Run هم شنبهٔ هفتهٔ آینده منتشر می شه. قرار نبود تا انتشار نسخهٔ یکی از گروه ها م",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%A7%D8%B2-%D8%A7%DB%8C%D9%86-%D8%A8%D9%87-%D8%A8%D8%B9%D8%AF-%D8%A8%DB%8C%D8%B4%D8%AA%D8%B1-%D8%A8%D9%87-%D8%A8%D8%A7%D8%B2%DB%8C-%D9%87%D8%A7%DB%8C-%D8%A7%DB%8C%D9%86%D8%AF%DB%8C-%D9%88-%D9%85%D8%B3%D8%AA%D9%82%D9%84-%D8%A8%D9%87%D8%A7-%D9%85%DB%8C-%D8%AF%D9%85/Localization/328",
+   "link": "https://t.me/SubQuestFarsi/150",
+   "post_url": "https://t.me/SubQuestFarsi/150",
+   "tme_links": [
+    "https://t.me/SubQuestFarsi/150"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "SubQuest",
+   "source_url": "https://t.me/SubQuestFarsi",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 327,
+   "slug": "فارسی-ساز-با-افتخار-فارسی-ساز-کامل-بازی-ترسناک-بقا-و-تاریخی-conscript-را-برای-نسخه-ی-کامپیوتر-pc-م",
+   "title": "فارسی‌ساز با افتخار فارسی ساز کامل بازی ترسناک بقا و تاریخی CONSCRIPT را برای نسخه ی کامپیوتر (PC) م",
+   "kind": "localization",
+   "game": "با افتخار فارسی ساز کامل بازی ترسناک بقا و تاریخی CONSCRIPT را برای نسخه ی کامپی",
+   "summary": "🪖 فارسی ساز کامل و بدون سانسور بازی CONSCRIPT: Director's Cut 🔥 تجربه ی جهنم سنگرهای وردون (۱۹۱۶) به زبان فارسی 🎮 با افتخار فارسی ساز کامل بازی ترسناک بقا و تاریخی CONSCRIPT را برای نسخه ی کامپیوتر (PC) منتشر می کنم. ✨ ویژگی های فارسی ساز:",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%A8%D8%A7-%D8%A7%D9%81%D8%AA%D8%AE%D8%A7%D8%B1-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%DA%A9%D8%A7%D9%85%D9%84-%D8%A8%D8%A7%D8%B2%DB%8C-%D8%AA%D8%B1%D8%B3%D9%86%D8%A7%DA%A9-%D8%A8%D9%82%D8%A7-%D9%88-%D8%AA%D8%A7%D8%B1%DB%8C%D8%AE%DB%8C-CONSCRIPT/Localization/327",
+   "link": "https://t.me/SubQuestFarsi/153",
+   "post_url": "https://t.me/SubQuestFarsi/153",
+   "tme_links": [
+    "https://t.me/SubQuestFarsi/153"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "SubQuest",
+   "source_url": "https://t.me/SubQuestFarsi",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 326,
+   "slug": "فارسی-ساز-نیگا-گی-مورایی",
+   "title": "فارسی‌ساز نیگا گی مورایی",
+   "kind": "localization",
+   "game": "نیگا گی مورایی",
+   "summary": "فارسی ساز بازی نیگا گی مورایی Assassin creed Shadows فوق اختصاصی سازنده : سابافبیاس Sub FPS رمز : تست شده روی نسخه ال آمیگوس Assassin’s Creed Shadows Premium Edition v1.1.11 - Voices38 Telegram : @bazi_pars Group: @bazi_parsgoro",
+   "tags": [
+    "فارسی ساز",
+    "نیگا گی مورایی"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%86%DB%8C%DA%AF%D8%A7-%DA%AF%DB%8C-%D9%85%D9%88%D8%B1%D8%A7%DB%8C%DB%8C/Localization/326",
+   "link": "https://t.me/bazi_pars/740",
+   "post_url": "https://t.me/bazi_pars/740",
+   "tme_links": [
+    "https://t.me/bazi_pars/740"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 325,
+   "slug": "فارسی-ساز-نیگا-گی-مورایی-assassin-creed-shadows-فوق-اختصاصی-سازنده-سابافبیاس-sub-fps-رمز-sub-fp",
+   "title": "فارسی‌ساز نیگا گی مورایی Assassin creed Shadows فوق اختصاصی سازنده : سابافبیاس Sub FPS رمز : @Sub_FP",
+   "kind": "localization",
+   "game": "نیگا گی مورایی Assassin creed Shadows فوق اختصاصی سازنده : سابافبیاس Sub FPS رمز",
+   "summary": "فارسی ساز بازی نیگا گی مورایی Assassin creed Shadows فوق اختصاصی سازنده : سابافبیاس Sub FPS رمز : @Sub_FPS تست شده روی نسخه ال آمیگوس Assassin’s Creed Shadows Premium Edition v1.1.11 - Voices38 Telegram : @bazi_pars Group: @bazi_parsgoro",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%86%DB%8C%DA%AF%D8%A7-%DA%AF%DB%8C-%D9%85%D9%88%D8%B1%D8%A7%DB%8C%DB%8C-Assassin-creed-Shadows-%D9%81%D9%88%D9%82-%D8%A7%D8%AE%D8%AA%D8%B5%D8%A7%D8%B5%DB%8C-%D8%B3%D8%A7%D8%B2%D9%86%D8%AF%D9%87/Localization/325",
+   "link": "https://t.me/bazi_pars/741",
+   "post_url": "https://t.me/bazi_pars/741",
+   "tme_links": [
+    "https://t.me/bazi_pars/741"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131183
+  },
+  {
+   "id": 324,
+   "slug": "فارسی-ساز-kingdom-come-deliverance-2-به-شدت-اختصاصی",
+   "title": "فارسی‌ساز kingdom come deliverance 2 به شدت اختصاصی",
+   "kind": "localization",
+   "game": "kingdom come deliverance 2 به شدت اختصاصی",
+   "summary": "فارسی ساز بازی kingdom come deliverance 2 به شدت اختصاصی فارسی ساز تست شد سازنده: روباه FOX رمز bazi_pars Telegram : @bazi_pars Group: @bazi_parsgoro",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-kingdom-come-deliverance-2-%D8%A8%D9%87-%D8%B4%D8%AF%D8%AA-%D8%A7%D8%AE%D8%AA%D8%B5%D8%A7%D8%B5%DB%8C/Localization/324",
+   "link": "https://t.me/bazi_pars/754",
+   "post_url": "https://t.me/bazi_pars/754",
+   "tme_links": [
+    "https://t.me/bazi_pars/754"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131182
+  },
+  {
+   "id": 323,
+   "slug": "فارسی-ساز-kingdom-come-deliverance-2-به-شدت-اختصاصی-فارسی-ساز-تست-شد-سازنده-روباه-fox-رمز-bazi-pars",
+   "title": "فارسی‌ساز kingdom come deliverance 2 به شدت اختصاصی فارسی ساز تست شد سازنده: روباه FOX رمز bazi_pars",
+   "kind": "localization",
+   "game": "kingdom come deliverance 2 به شدت اختصاصی فارسی ساز تست شد سازنده: روباه FOX رمز",
+   "summary": "فارسی ساز بازی kingdom come deliverance 2 به شدت اختصاصی فارسی ساز تست شد سازنده: روباه FOX رمز bazi_pars Telegram : @bazi_pars Group: @bazi_parsgoro",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-kingdom-come-deliverance-2-%D8%A8%D9%87-%D8%B4%D8%AF%D8%AA-%D8%A7%D8%AE%D8%AA%D8%B5%D8%A7%D8%B5%DB%8C-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%AA%D8%B3%D8%AA-%D8%B4%D8%AF/Localization/323",
+   "link": "https://t.me/bazi_pars/756",
+   "post_url": "https://t.me/bazi_pars/756",
+   "tme_links": [
+    "https://t.me/bazi_pars/756",
+    "https://t.me/bazi_pars/755"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131182
+  },
+  {
+   "id": 322,
+   "slug": "فارسی-ساز-۳-پست-بالا-جمع-ری-اکشن-هاش-برسه-به-۵۵۰-تا-میریم-برای-فارسی-ساز-های-فوق-اختصاصی-بعدی",
+   "title": "فارسی‌ساز ۳ پست بالا جمع ری اکشن هاش برسه به ۵۵۰ تا میریم برای فارسی ساز های فوق اختصاصی بعدی",
+   "kind": "localization",
+   "game": "۳ پست بالا جمع ری اکشن هاش برسه به ۵۵۰ تا میریم برای فارسی ساز های فوق اختصاصی ب",
+   "summary": "۳ پست بالا جمع ری اکشن هاش برسه به ۵۵۰ تا میریم برای فارسی ساز های فوق اختصاصی بعدی طبق درخواست خودتون ۳ فارسی ساز فوق اختصاصی Crimson Desert و Elden ring 1.16 و kingdome 2 قرار گرفت Telegram : @bazi_pars Group: @bazi_parsgoro",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%DB%B3-%D9%BE%D8%B3%D8%AA-%D8%A8%D8%A7%D9%84%D8%A7-%D8%AC%D9%85%D8%B9-%D8%B1%DB%8C-%D8%A7%DA%A9%D8%B4%D9%86-%D9%87%D8%A7%D8%B4-%D8%A8%D8%B1%D8%B3%D9%87-%D8%A8%D9%87-%DB%B5%DB%B5%DB%B0-%D8%AA%D8%A7-%D9%85%DB%8C%D8%B1%DB%8C%D9%85-%D8%A8%D8%B1%D8%A7%DB%8C-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C/Localization/322",
+   "link": "https://t.me/bazi_pars/757",
+   "post_url": "https://t.me/bazi_pars/757",
+   "tme_links": [
+    "https://t.me/bazi_pars/757"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131182
+  },
+  {
+   "id": 321,
+   "slug": "فارسی-ساز-کریمسون-دیزرت",
+   "title": "فارسی‌ساز کریمسون دیزرت",
+   "kind": "localization",
+   "game": "کریمسون دیزرت",
+   "summary": "#خبر #کرک بازی کریمسون دیزرت توسط Voices38 کرک شد انگاری نسخه 1.14 رو کرک کرده اینم فارسی سازش لینک دانلود بازی Telegram : @bazi_pars Group: @bazi_parsgoro",
+   "tags": [
+    "فارسی ساز",
+    "کریمسون دیزرت"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%DA%A9%D8%B1%DB%8C%D9%85%D8%B3%D9%88%D9%86-%D8%AF%DB%8C%D8%B2%D8%B1%D8%AA/Localization/321",
+   "link": "https://t.me/bazi_pars/758",
+   "post_url": "https://t.me/bazi_pars/758",
+   "tme_links": [
+    "https://t.me/bazi_pars/758"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": true,
+   "is_release": true,
+   "published_at": 1798131182
+  },
+  {
+   "id": 320,
+   "slug": "فارسی-ساز-mortalshell2",
+   "title": "فارسی‌ساز MORTALSHELL2",
+   "kind": "localization",
+   "game": "MORTALSHELL2",
+   "summary": "فارسی ساز MORTALSHELL2 PC",
+   "tags": [
+    "فارسی ساز",
+    "MORTALSHELL2"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-MORTALSHELL2/Localization/320",
+   "link": "https://t.me/bazi_pars/781",
+   "post_url": "https://t.me/bazi_pars/781",
+   "tme_links": [
+    "https://t.me/bazi_pars/781"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131182
+  },
+  {
+   "id": 319,
+   "slug": "فارسی-ساز-همانگ-با-نسخه-کرک",
+   "title": "فارسی‌ساز همانگ با نسخه کرک",
+   "kind": "localization",
+   "game": "همانگ با نسخه کرک",
+   "summary": "همانگ با نسخه کرک فایل فارسی ساز",
+   "tags": [
+    "فارسی ساز",
+    "همانگ با نسخه کرک"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%87%D9%85%D8%A7%D9%86%DA%AF-%D8%A8%D8%A7-%D9%86%D8%B3%D8%AE%D9%87-%DA%A9%D8%B1%DA%A9/Localization/319",
+   "link": "https://t.me/bazi_pars/782",
+   "post_url": "https://t.me/bazi_pars/782",
+   "tme_links": [
+    "https://t.me/bazi_pars/782"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": true,
+   "is_release": true,
+   "published_at": 1798131182
+  },
+  {
+   "id": 318,
+   "slug": "فارسی-ساز-onimusha",
+   "title": "فارسی‌ساز Onimusha",
+   "kind": "localization",
+   "game": "Onimusha",
+   "summary": "فارسی ساز Onimusha Pc پس از نصب زبان را روی عربی بزارید",
+   "tags": [
+    "فارسی ساز",
+    "Onimusha"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Onimusha/Localization/318",
+   "link": "https://t.me/bazi_pars/789",
+   "post_url": "https://t.me/bazi_pars/789",
+   "tme_links": [
+    "https://t.me/bazi_pars/789"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131182
+  },
+  {
+   "id": 317,
+   "slug": "فارسی-ساز-the-blood-of-dawnwalk",
+   "title": "فارسی‌ساز The_Blood_of_Dawnwalk",
+   "kind": "localization",
+   "game": "The_Blood_of_Dawnwalk",
+   "summary": "فارسی ساز The_Blood_of_Dawnwalk Pc",
+   "tags": [
+    "فارسی ساز",
+    "The_Blood_of_Dawnwalk"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-The_Blood_of_Dawnwalk/Localization/317",
+   "link": "https://t.me/bazi_pars/798",
+   "post_url": "https://t.me/bazi_pars/798",
+   "tme_links": [
+    "https://t.me/bazi_pars/798"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131182
+  },
+  {
+   "id": 316,
+   "slug": "فارسی-ساز-فایل-فارسی-ساز-resident-evil-6-راهنما-نصب-1-فایل-نصبی-رو-اجرا-کنید-و-روی-next-کلیک-کن",
+   "title": "فارسی‌ساز فایل فارسی ساز Resident Evil 6 - راهنما نصب - 1- فایل نصبی رو اجرا کنید و روی Next کلیک کن",
+   "kind": "localization",
+   "game": "فایل فارسی ساز Resident Evil 6 - راهنما نصب - 1- فایل نصبی رو اجرا کنید و روی Ne",
+   "summary": "🔷 فایل فارسی ساز Resident Evil 6 - راهنما نصب - 1- فایل نصبی رو اجرا کنید و روی Next کلیک کنید. 2- در اینجا محل نصب رزیدنت اویل 6 رو انتخاب کنید. 3- منتظر بمانید تا فارسی ساز نصب شود. 4- بعد از نصب روی Finish کلیک کنید و گیم رو اجرا کنید و",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%81%D8%A7%DB%8C%D9%84-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Resident-Evil-6-%D8%B1%D8%A7%D9%87%D9%86%D9%85%D8%A7-%D9%86%D8%B5%D8%A8-1-%D9%81%D8%A7%DB%8C%D9%84-%D9%86%D8%B5%D8%A8%DB%8C-%D8%B1%D9%88/Localization/316",
+   "link": "https://t.me/bazi_pars/802",
+   "post_url": "https://t.me/bazi_pars/802",
+   "tme_links": [
+    "https://t.me/bazi_pars/802"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131182
+  },
+  {
+   "id": 315,
+   "slug": "زیرنویس-فارسی-و-فارس-ساز-star-wars-outlaws-فونت-اختصاصی-ترجمه-ی-عالی-و-بی-نظیر-bazi-pars",
+   "title": "زیرنویس فارسی و فارس ساز Star Wars Outlaws فونت اختصاصی ترجمه ی عالی و بی نظیر @bazi_pars",
+   "kind": "localization",
+   "game": "و فارس ساز Star Wars Outlaws فونت اختصاصی ترجمه ی عالی و بی نظیر @bazi_pars",
+   "summary": "دانلود زیرنویس فارسی و فارس ساز Star Wars Outlaws فونت اختصاصی ترجمه ی عالی و بی نظیر @bazi_pars",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D8%B2%DB%8C%D8%B1%D9%86%D9%88%DB%8C%D8%B3-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D9%88-%D9%81%D8%A7%D8%B1%D8%B3-%D8%B3%D8%A7%D8%B2-Star-Wars-Outlaws-%D9%81%D9%88%D9%86%D8%AA-%D8%A7%D8%AE%D8%AA%D8%B5%D8%A7%D8%B5%DB%8C-%D8%AA%D8%B1%D8%AC%D9%85%D9%87-%DB%8C-%D8%B9%D8%A7%D9%84%DB%8C/Localization/315",
+   "link": "https://t.me/bazi_pars/810",
+   "post_url": "https://t.me/bazi_pars/810",
+   "tme_links": [
+    "https://t.me/bazi_pars/810"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131182
+  },
+  {
+   "id": 314,
+   "slug": "فارسی-ساز-pt-دانلود-بازی-dl1-fansub-store-pt-projectteaser-rar-bazi-pars",
+   "title": "فارسی‌ساز Pt دانلود بازی : dl1. .store/PT/ProjectTeaser @bazi_pars",
+   "kind": "localization",
+   "game": "Pt دانلود بازی : dl1. .store/PT/ProjectTeaser @bazi_pars",
+   "summary": "فارسی ساز Pt دانلود بازی : dl1.fansub.store/PT/ProjectTeaser.rar @bazi_pars",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Pt-%D8%AF%D8%A7%D9%86%D9%84%D9%88%D8%AF-%D8%A8%D8%A7%D8%B2%DB%8C-dl1-fansub-store-PT-ProjectTeaser-rar/Localization/314",
+   "link": "https://t.me/bazi_pars/844",
+   "post_url": "https://t.me/bazi_pars/844",
+   "tme_links": [
+    "https://t.me/bazi_pars/844"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "بازی پارس",
+   "source_url": "https://t.me/bazi_pars",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131182
+  },
+  {
+   "id": 313,
+   "slug": "فارسی-ساز-موبایل-you-me-and-her-a-love-story-تو،-من-و-او-داستانه-عاشقانه",
+   "title": "فارسی‌ساز موبایل YOU, ME AND HER: A LOVE STORY [تو، من و او: داستانه عاشقانه",
+   "kind": "localization",
+   "game": "YOU, ME AND HER: A LOVE STORY [تو، من و او: داستانه عاشقانه",
+   "summary": "فارسی ساز بازی YOU, ME AND HER: A LOVE STORY [تو، من و او: داستانه عاشقانه] توسط تیم نومی ساب برای اندروید و بصورت رایگان منتشر شد. دانلود از ربات نومی ساب داستان از یک رابطه و زندگی عاشقانه ی معمولی شروع می شود؛ اما با پیشروی در بازی، مرز",
+   "tags": [
+    "فارسی ساز",
+    "موبایل"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%85%D9%88%D8%A8%D8%A7%DB%8C%D9%84-YOU-ME-AND-HER-A-LOVE-STORY-%D8%AA%D9%88-%D9%85%D9%86-%D9%88-%D8%A7%D9%88-%D8%AF%D8%A7%D8%B3%D8%AA%D8%A7%D9%86%D9%87/Localization/313",
+   "link": "https://t.me/Farsibaz/16184",
+   "post_url": "https://t.me/Farsibaz/16184",
+   "tme_links": [
+    "https://t.me/Farsibaz/16184"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131182
+  },
+  {
+   "id": 312,
+   "slug": "فارسی-ساز-سازگار-با-نسخه-ی-steam",
+   "title": "فارسی‌ساز سازگار با نسخه ی Steam",
+   "kind": "localization",
+   "game": "سازگار با نسخه ی Steam",
+   "summary": "فارسی ساز بازی Call of Juarez: Gunslinger توسط تیم SheikhSub | شیخ ساب برای PC و بصورت رایگان منتشر شد ✅ ترجمه ی فارسی منوها، راهنماها و زیرنویس ها ✅ راست به چپ (RTL) با حروف کاملاً درست ✅ متن ها مرتب و از بالا به پایین ✅ سه فونت به انتخاب",
+   "tags": [
+    "فارسی ساز",
+    "سازگار با نسخه ی Steam"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%B3%D8%A7%D8%B2%DA%AF%D8%A7%D8%B1-%D8%A8%D8%A7-%D9%86%D8%B3%D8%AE%D9%87-%DB%8C-Steam/Localization/312",
+   "link": "https://t.me/Farsibaz/16185",
+   "post_url": "https://t.me/Farsibaz/16185",
+   "tme_links": [
+    "https://t.me/Farsibaz/16185"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131182
+  },
+  {
+   "id": 311,
+   "slug": "فارسی-ساز-موبایل-hotline-miami-1-نسخه-اندروید",
+   "title": "فارسی‌ساز موبایل Hotline Miami 1 نسخه اندروید",
+   "kind": "localization",
+   "game": "Hotline Miami 1 نسخه اندروید",
+   "summary": "فارسی ساز بازی Hotline Miami 1 – نسخه اندروید توسط تیم افغان ساب (AfghanSub) بصورت رایگان منتشر کند. ویژگی ها: - 📝 ترجمه و فارسی سازی دیالوگ ها - 📖 فارسی سازی نوشته ها و متون داخل بازی - 🎯 فارسی سازی منوها و گزینه های بازی - ⚙️ فارسی سازی پ",
+   "tags": [
+    "فارسی ساز",
+    "Hotline Miami 1 نسخه اندروید",
+    "موبایل"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%85%D9%88%D8%A8%D8%A7%DB%8C%D9%84-Hotline-Miami-1-%D9%86%D8%B3%D8%AE%D9%87-%D8%A7%D9%86%D8%AF%D8%B1%D9%88%DB%8C%D8%AF/Localization/311",
+   "link": "https://t.me/Farsibaz/16198",
+   "post_url": "https://t.me/Farsibaz/16198",
+   "tme_links": [
+    "https://t.me/Farsibaz/16198"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131182
+  },
+  {
+   "id": 310,
+   "slug": "فارسی-ساز-grand-theft-auto-vi",
+   "title": "فارسی‌ساز Grand Theft Auto VI",
+   "kind": "localization",
+   "game": "Grand Theft Auto VI",
+   "summary": "فارسی ساز Grand Theft Auto VI 🌴🚗 «در خیابان های آفتابی و غرق در نئون وایس سیتی، جایی که مرز میان رؤیاهای پرزرق وبرق و جنایات بی رحمانه از همیشه باریک تر شده است، تنها اعتماد و بقا می تواند شما را از این جهنم باشکوه زنده بیرون بکشد.» هماهنگ",
+   "tags": [
+    "فارسی ساز",
+    "Grand Theft Auto VI"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Grand-Theft-Auto-VI/Localization/310",
+   "link": "https://t.me/Farsibaz/16265",
+   "post_url": "https://t.me/Farsibaz/16265",
+   "tme_links": [
+    "https://t.me/Farsibaz/16265",
+    "https://t.me/Farsibaz/16264"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": true,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131182
+  },
+  {
+   "id": 309,
+   "slug": "فارسی-ساز-خود-زبان-پارسی-را-دارا-بود-منتهی-پشتیبانی-از-فونت-و-فنی-زبان-پارسی-در-بازی-وجود-نداشت-که-م",
+   "title": "فارسی‌ساز خود زبان پارسی را دارا بود منتهی پشتیبانی از فونت و فنی زبان پارسی در بازی وجود نداشت که م",
+   "kind": "localization",
+   "game": "خود زبان پارسی را دارا بود منتهی پشتیبانی از فونت و فنی زبان پارسی در بازی وجود ",
+   "summary": "فارسی ساز بازی Age Of History 3 توسط پرشین ساب برای PC و رایگان منتشر شد. این فارسی ساز شامل ترجمه زیرنویس ها، دیالوگ ها، منوها، رابط کاربری و سایر بخش های بازی است. بازی خود زبان پارسی را دارا بود منتهی پشتیبانی از فونت و فنی زبان پارسی در",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%AE%D9%88%D8%AF-%D8%B2%D8%A8%D8%A7%D9%86-%D9%BE%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B1%D8%A7-%D8%AF%D8%A7%D8%B1%D8%A7-%D8%A8%D9%88%D8%AF-%D9%85%D9%86%D8%AA%D9%87%DB%8C-%D9%BE%D8%B4%D8%AA%DB%8C%D8%A8%D8%A7%D9%86%DB%8C-%D8%A7%D8%B2-%D9%81%D9%88%D9%86%D8%AA-%D9%88-%D9%81%D9%86%DB%8C/Localization/309",
+   "link": "https://t.me/Farsibaz/16266",
+   "post_url": "https://t.me/Farsibaz/16266",
+   "tme_links": [
+    "https://t.me/Farsibaz/16266"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798131182
+  },
   {
    "id": 308,
    "slug": "فارسی-ساز-ترجمه-کامل-آموزش-های-داخل-بازی-و-راهنمای-کلیدهای-سه-بعدی-کیبورد،-ماوس-و-کنترلر",
@@ -1452,7 +3762,10 @@
    "post_url": "https://t.me/bazi_pars/865",
    "tme_links": [
     "https://t.me/bazi_pars/865",
-    "https://t.me/bazi_pars/864"
+    "https://t.me/bazi_pars/864",
+    "https://t.me/bazi_pars/868",
+    "https://t.me/bazi_pars/867",
+    "https://t.me/bazi_pars/866"
    ],
    "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
    "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
@@ -1539,7 +3852,8 @@
    "link": "https://t.me/bazi_pars/813",
    "post_url": "https://t.me/bazi_pars/813",
    "tme_links": [
-    "https://t.me/bazi_pars/813"
+    "https://t.me/bazi_pars/813",
+    "https://t.me/bazi_pars/814"
    ],
    "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
    "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
@@ -1547,7 +3861,7 @@
    "source": "بازی پارس",
    "source_url": "https://t.me/bazi_pars",
    "has_link": true,
-   "has_file": false,
+   "has_file": true,
    "has_cracked": false,
    "is_release": true,
    "published_at": 0
@@ -3134,7 +5448,8 @@
    "link": "https://t.me/Archatech_farsisaz/129",
    "post_url": "https://t.me/Archatech_farsisaz/129",
    "tme_links": [
-    "https://t.me/Archatech_farsisaz/129"
+    "https://t.me/Archatech_farsisaz/129",
+    "https://t.me/Archatech_farsisaz/88"
    ],
    "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
    "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",

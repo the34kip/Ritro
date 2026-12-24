@@ -36,7 +36,7 @@ jobs:
         shell: pwsh
         env:
           RIT_BOT_TOKEN: ${{ secrets.RIT_BOT_TOKEN }}
-        run: ./scripts/steam-ui-capture.ps1 -OutDir docs/steam-ui-ref -QrDir qr-out -WaitMinutes ${{ inputs.wait_minutes || '9' }} -PushMinutes 5 -TelegramChat 8026871112
+        run: ./scripts/steam-ui-capture.ps1 -OutDir docs/steam-ui-ref -QrDir qr-out -WaitMinutes ${{ inputs.wait_minutes || '9' }} -PushMinutes ${{ inputs.wait_minutes || '9' }} -TelegramChat 8026871112
 
       - name: Upload screenshots artifact
         if: always()

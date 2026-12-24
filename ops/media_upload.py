@@ -7,10 +7,13 @@ Uploader contract (rtx2222, docs/PALLY-COORDINATION.md 15:29):
   -> JSON with {"url": "..."}
 Health check: GET {MEDIA_BASE_URL}/upload.php?check=1 -> ok
 
+The check parameter only answers the health check (plain "ok"); it is never sent with an
+upload, because upload.php?check=1 does not take a file.
+
 Usage:
   MEDIA_TOKEN=... python3 ops/media_upload.py --test
-      uploads a small generated PNG to upload.php?check=1 (dir=games) and verifies
-      the returned URL actually loads. Never prints the token.
+      GETs upload.php?check=1 (health), then POSTs a small generated PNG to upload.php
+      (dir=games) and verifies the returned URL actually loads. Never prints the token.
 Env:
   MEDIA_TOKEN       upload token (required; secret)
   MEDIA_TOKEN_FILE  file holding the token when MEDIA_TOKEN is unset
@@ -74,7 +77,7 @@ def _parse_json(raw: bytes):
         return json.loads(text)
     except Exception:
         pass
-    # Some PHP uploaders prefix warnings; try the outer {...} object.
+    # Some PHP uploaders print warnings before the JSON; try the outer {...} object.
     start = text.find("{")
     end = text.rfind("}")
     if 0 <= start < end:
@@ -155,7 +158,7 @@ def upload_bytes(data: bytes, filename: str, directory: str = "images",
 
 
 def _small_png(width: int = 64, height: int = 64) -> bytes:
-    """Tiny valid PNG (solid dark tile) built with stdlib only."""
+    """Tiny valid PNG (solid light tile) built with stdlib only."""
     def chunk(tag: bytes, data: bytes) -> bytes:
         return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
     raw = b"".join(b"\x00" + bytes((234, 234, 234)) * width for _ in range(height))
@@ -179,7 +182,7 @@ def self_test() -> int:
         result["check_endpoint"] = f"error:{type(exc).__name__}"
     png = _small_png()
     up = upload_bytes(png, "ritro-media-upload-test.png", directory="games",
-                      content_type="image/png", query="check=1")
+                      content_type="image/png")
     result.update({"upload": up, "ok": bool(up.get("ok") and up.get("verified"))})
     print("MEDIA_UPLOAD_TEST:" + json.dumps(result, ensure_ascii=False), flush=True)
     return 0 if result["ok"] else 1

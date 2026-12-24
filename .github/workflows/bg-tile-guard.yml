@@ -1,0 +1,46 @@
+name: bg-tile-guard
+on:
+  push:
+    paths:
+      - '.github/workflows/bg-tile-guard.yml'
+permissions:
+  contents: write
+concurrency:
+  group: bg-tile-guard
+  cancel-in-progress: false
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make launcher loaders keep the current tile
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('scripts/launcher_v123.py')
+          s = p.read_text(encoding='utf-8')
+          old = '        p.write_bytes(tile)\n        print("tile written: " + rel)'
+          new = '        print("kept current tile: " + rel)'
+          if old in s:
+              p.write_text(s.replace(old, new), encoding='utf-8')
+              print('v123 guard added')
+          else:
+              print('v123 guard already there or pattern missing')
+          p = Path('scripts/launcher_v124.py')
+          s = p.read_text(encoding='utf-8')
+          old = '                p.write_bytes(tile)\n                print("v124: tile ->", rel)'
+          new = '                print("v124: kept current tile:", rel)'
+          if old in s:
+              p.write_text(s.replace(old, new), encoding='utf-8')
+              print('v124 guard added')
+          else:
+              print('v124 guard already there or pattern missing')
+          PY
+          git diff --stat
+      - name: Commit and push
+        run: |
+          git config user.name "pally"
+          git config user.email "pally@users.noreply.github.com"
+          git add scripts/launcher_v123.py scripts/launcher_v124.py
+          git commit -m "launcher loaders: keep the current bg tile instead of writing the bundled old one"
+          git push origin HEAD:main || (git pull --rebase origin main && git push origin HEAD:main)

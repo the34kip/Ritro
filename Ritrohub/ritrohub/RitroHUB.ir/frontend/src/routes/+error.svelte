@@ -17,9 +17,9 @@
   {#if missing}
     <h1 class="visually-hidden">این صفحه پیدا نشد</h1>
     <picture>
-      <!-- the owner's artwork: white ink on the page's own black, so it sits on it, not in it -->
-      <source srcset="/assets/404-art.webp" type="image/webp" />
-      <img class="art" src="/assets/404-art.png" alt="صفحه پیدا نشد" width="300" height="300" loading="eager" decoding="async" />
+      <!-- the owner's artwork: white ink on the page's own black, so it sits on it, not in it; ?v=2 busts the old cached drawing -->
+      <source srcset="/assets/404-art.webp?v=2" type="image/webp" />
+      <img class="art" src="/assets/404-art.png?v=2" alt="صفحه پیدا نشد" width="300" height="300" loading="eager" decoding="async" />
     </picture>
     <p class="muted">این صفحه نیست، شاید آدرس عوض شده. می‌تونی برگردی به خونه یا فهرست دانلود‌ها رو ببینی</p>
   {:else}

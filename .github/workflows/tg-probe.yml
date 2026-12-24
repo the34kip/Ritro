@@ -1,0 +1,51 @@
+name: tg-probe
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Probe Telegram bot and owner DM
+        env:
+          RIT_BOT_TOKEN: ${{ secrets.RIT_BOT_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.parse
+          tok = os.environ.get("RIT_BOT_TOKEN", "")
+          print("token_present", bool(tok), "len", len(tok))
+          base = f"https://api.telegram.org/bot{tok}/"
+
+          def call(method, params=None):
+              data = urllib.parse.urlencode(params or {}).encode()
+              req = urllib.request.Request(base + method, data=data)
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      return json.loads(r.read().decode())
+              except urllib.error.HTTPError as e:
+                  try:
+                      return json.loads(e.read().decode())
+                  except Exception:
+                      return {"ok": False, "error": str(e)}
+              except Exception as e:
+                  return {"ok": False, "error": str(e)}
+
+          me = call("getMe")
+          r = me.get("result") or {}
+          print("getMe ok=", me.get("ok"), "username=", r.get("username"), "id=", r.get("id"), "is_bot=", r.get("is_bot"))
+
+          for cid in ("8026871112", "5793733628"):
+              g = call("getChat", {"chat_id": cid})
+              gr = g.get("result") or {}
+              print("getChat", cid, "ok=", g.get("ok"), "type=", gr.get("type"), "username=", gr.get("username"), "err=", g.get("description"))
+
+          text = "تست ربات ریترو: پیام تستی برای بررسی رسیدن پیام‌ها (QR استیم)"
+          for cid in ("8026871112", "5793733628"):
+              m = call("sendMessage", {"chat_id": cid, "text": text})
+              mr = m.get("result") or {}
+              print("sendMessage", cid, "ok=", m.get("ok"), "message_id=", mr.get("message_id"), "chat_id=", (mr.get("chat") or {}).get("id"), "err=", m.get("description"))
+          PY

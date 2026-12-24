@@ -3,6 +3,7 @@ param(
 )
 $ErrorActionPreference = "Continue"
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
+Remove-Item (Join-Path $OutDir "windows-v2.log") -ErrorAction SilentlyContinue
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 
@@ -24,6 +25,7 @@ public class Display {
   }
   [DllImport("user32.dll", CharSet = CharSet.Ansi)] public static extern int EnumDisplaySettings(string deviceName, int modeNum, ref DEVMODE devMode);
   [DllImport("user32.dll", CharSet = CharSet.Ansi)] public static extern int ChangeDisplaySettings(ref DEVMODE devMode, int flags);
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
   public static bool Set(int w, int h) {
     DEVMODE dm = new DEVMODE(); dm.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE));
     if (EnumDisplaySettings(null, -1, ref dm) == 0) return false;
@@ -33,6 +35,9 @@ public class Display {
 }
 "@
   [void][Display]::Set(1600, 900)
+  Get-Process WindowsTerminal -ErrorAction SilentlyContinue | ForEach-Object {
+    if ($_.MainWindowHandle -ne 0) { [void][Display]::ShowWindow($_.MainWindowHandle, 6) }
+  }
 } catch { Write-Host "display resize skipped: $_" }
 
 function Shot([string]$name) {
@@ -54,11 +59,11 @@ function WindowInfo([string]$tag) {
   foreach ($p in Get-Process | Where-Object { $_.MainWindowTitle -ne "" } | Sort-Object ProcessName) {
     $lines += ("{0} | pid={1} | title={2}" -f $p.ProcessName, $p.Id, $p.MainWindowTitle)
   }
-  foreach ($n in "steam", "steamwebhelper", "steamservice", "steamerrorreporter") {
+  foreach ($n in "steam", "steamwebhelper", "steamservice", "steamerrorreporter", "steamwebhelper") {
     $ps = Get-Process -Name $n -ErrorAction SilentlyContinue
     if ($ps) { $lines += ("proc {0}: {1}" -f $n, (($ps | ForEach-Object { $_.Id }) -join ",")) } else { $lines += "proc ${n}: none" }
   }
-  $lines | Out-File -FilePath (Join-Path $OutDir "windows.log") -Append -Encoding utf8
+  $lines | Out-File -FilePath (Join-Path $OutDir "windows-v2.log") -Append -Encoding utf8
 }
 
 $urls = @(
@@ -92,22 +97,33 @@ Shot "00-desktop-before.png"
 WindowInfo "before-launch"
 Start-Process -FilePath $steam -ArgumentList "-no-cef-sandbox"
 
-$waits = @(8, 10, 12, 15, 15, 15, 20, 20, 20, 30, 30, 30, 30)
-$idx = 1
-$seenLogin = $false
-foreach ($w in $waits) {
-  Start-Sleep -Seconds $w
-  $tag = ("{0:d2}-t{1}s" -f $idx, (($waits[0..($idx-1)] | Measure-Object -Sum).Sum))
-  WindowInfo $tag
-  $titles = (Get-Process | Where-Object { $_.MainWindowTitle -ne "" -and $_.ProcessName -match "steam" } | ForEach-Object { $_.MainWindowTitle }) -join "; "
-  if ($titles -and -not $seenLogin) { $seenLogin = $true }
-  Shot "$tag.png"
-  $idx++
-  if ($seenLogin -and $idx -ge 6) { break }
+# Fresh installer runs a first-run self update; the login window appears after it.
+$webSeen = 0
+$lastShot = -60
+for ($i = 1; $i -le 44; $i++) {
+  Start-Sleep -Seconds 15
+  $elapsed = $i * 15
+  $web = Get-Process -Name steamwebhelper -ErrorAction SilentlyContinue
+  if ($web) { $webSeen++ } else { $webSeen = 0 }
+  if (($elapsed - $lastShot) -ge 30) {
+    $tag = ("{0:d2}-t{1}s" -f $i, $elapsed)
+    WindowInfo $tag
+    Shot "$tag.png"
+    $lastShot = $elapsed
+  }
+  if ($webSeen -ge 3) {
+    # steamwebhelper is up for ~45s: the CEF UI (login) should be on screen
+    for ($k = 1; $k -le 4; $k++) {
+      Start-Sleep -Seconds 10
+      $tag = ("90-login+{0}s" -f ($k * 10))
+      WindowInfo $tag
+      Shot "$tag.png"
+    }
+    break
+  }
 }
 
-# One last set after a short settle, then shut Steam down.
-Start-Sleep -Seconds 5
+Start-Sleep -Seconds 3
 Shot "99-final.png"
 WindowInfo "final"
 Get-Process -Name steam, steamwebhelper, steamservice -ErrorAction SilentlyContinue | ForEach-Object { try { $_.Kill() } catch {} }

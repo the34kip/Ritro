@@ -29,9 +29,12 @@ router = APIRouter(prefix="/api/achievements", tags=["achievements"])
 
 _ICON_HOSTS = (
     "https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/{appid}/{hash}.jpg",
+    "https://community.fastly.steamstatic.com/economy/image/{hash}/64fx64f",
+    "https://community.cloudflare.steamstatic.com/economy/image/{hash}/64fx64f",
     "https://steamcdn-a.akamaihd.net/steamcommunity/public/images/apps/{appid}/{hash}.jpg",
-    "https://community.cloudflare.steamstatic.com/economy/image/class/{appid}/{hash}/64fx64f",
+    "https://wsrv.nl/?url=c{iurl}%2Fsteamcommunity%2Fpublic%2Fimages%2Fapps%2F{appid}%2F{hash}.jpg&w=64&h=64&output=jpg",
 )
+_IURL = "dn.cloudflare.steamstatic.com"
 _SCHEMA_URL = "https://api.steampowered.com/ISteamUserStats/GetSchemaForGame/v2/"
 _STATS_PAGE = "https://steamcommunity.com/stats/{appid}/achievements/?l=english"
 _ICON_TTL = 7 * 24 * 3600
@@ -79,7 +82,7 @@ def fetch_icon(appid: int, icon_hash: str) -> tuple[bytes, str]:
         if hit and now - hit[2] < _ICON_TTL:
             return hit[0], hit[1]
     for template in _ICON_HOSTS:
-        url = template.format(appid=appid, hash=icon_hash)
+        url = template.format(appid=appid, hash=icon_hash, iurl=_IURL)
         try:
             body, ctype = _http_get(url)
         except Exception:
@@ -165,7 +168,7 @@ def _community_definitions(appid: int, page: str) -> dict:
     """Definitions parsed from Steam's public community stats page (no API key)."""
     out: list[dict] = []
     seen: set[str] = set()
-    pattern = re.compile(r'<img[^>]+src="[^"]*/apps/' + str(appid) + r'/([0-9a-fA-F]{8,64})\.jpg"')
+    pattern = re.compile(r'<img[^>]+src="[^"]*(?:/apps/' + str(appid) + r'/|/economy/image/)([0-9a-fA-F]{8,64})(?:\.jpg|/)')
     for match in pattern.finditer(page or ""):
         h = match.group(1)
         if h in seen:

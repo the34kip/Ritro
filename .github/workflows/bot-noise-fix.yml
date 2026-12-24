@@ -1,0 +1,38 @@
+name: bot-noise-fix
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust (stable)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Bot -> target
+
+      - name: Apply noise filter fix
+        run: python3 ops/bot_noise_filter.py
+
+      - name: Test bot
+        working-directory: Bot
+        run: cargo test --release
+
+      - name: Commit
+        run: |
+          git config user.name "pally-bot"
+          git config user.email "pally@ritrohub.ir"
+          git add Bot/src/archive.rs Bot/src/bot.rs ops/bot_noise_filter.py .github/workflows/bot-noise-fix.yml
+          git diff --cached --quiet || git commit -m "fix(bot): filter edits, clips, iPhone/frame-rate videos, tutorials and news posts"
+          git pull --rebase origin main || true
+          git push origin HEAD:main

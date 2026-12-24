@@ -2,6 +2,12 @@ name: steam-ui-capture
 
 on:
   workflow_dispatch:
+    inputs:
+      wait_minutes:
+        description: "Minutes to wait for the QR scan"
+        required: false
+        default: "12"
+        type: string
 
 permissions:
   contents: write
@@ -13,14 +19,34 @@ concurrency:
 jobs:
   capture:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Steam and capture its UI
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install QR tools
+        run: pip install opencv-python-headless pillow qrcode
+
+      - name: Install Steam and capture login QR
         shell: pwsh
-        run: ./scripts/steam-ui-capture.ps1 -OutDir docs/steam-ui-ref
+        run: ./scripts/steam-ui-capture.ps1 -Mode prepare -OutDir docs/steam-ui-ref -QrDir qr-out
+
+      - name: Upload login QR artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: steam-login-qr
+          path: qr-out
+          if-no-files-found: warn
+
+      - name: Wait for scan and capture UI
+        shell: pwsh
+        run: ./scripts/steam-ui-capture.ps1 -Mode wait -OutDir docs/steam-ui-ref -QrDir qr-out -WaitMinutes ${{ inputs.wait_minutes || '12' }}
 
       - name: Upload screenshots artifact
         if: always()
@@ -44,3 +70,8 @@ jobs:
             git pull --rebase origin main || true
             git push || true
           fi
+
+      - name: Kill Steam
+        if: always()
+        shell: pwsh
+        run: Get-Process -Name steam, steamwebhelper, steamservice -ErrorAction SilentlyContinue | ForEach-Object { try { $_.Kill() } catch {} }

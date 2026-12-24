@@ -1,13 +1,14 @@
 param(
-  [string]$OutDir = "docs/steam-ui-ref"
+  [ValidateSet("prepare", "wait")]
+  [string]$Mode = "prepare",
+  [string]$OutDir = "docs/steam-ui-ref",
+  [string]$QrDir = "qr-out",
+  [int]$WaitMinutes = 12
 )
 $ErrorActionPreference = "Continue"
-New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
-Remove-Item (Join-Path $OutDir "windows-v2.log") -ErrorAction SilentlyContinue
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 
-# Try to put the virtual desktop at 1600x900 so screenshots have a desktop-like width.
 try {
   Add-Type @"
 using System;
@@ -26,6 +27,16 @@ public class Display {
   [DllImport("user32.dll", CharSet = CharSet.Ansi)] public static extern int EnumDisplaySettings(string deviceName, int modeNum, ref DEVMODE devMode);
   [DllImport("user32.dll", CharSet = CharSet.Ansi)] public static extern int ChangeDisplaySettings(ref DEVMODE devMode, int flags);
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int X, int Y);
+  [DllImport("user32.dll")] public static extern void mouse_event(uint dwFlags, uint dx, uint dy, uint dwData, UIntPtr dwExtraInfo);
+  public static void Click(int x, int y) {
+    SetCursorPos(x, y);
+    System.Threading.Thread.Sleep(300);
+    mouse_event(0x0002, 0, 0, 0, UIntPtr.Zero);
+    System.Threading.Thread.Sleep(80);
+    mouse_event(0x0004, 0, 0, 0, UIntPtr.Zero);
+  }
   public static bool Set(int w, int h) {
     DEVMODE dm = new DEVMODE(); dm.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE));
     if (EnumDisplaySettings(null, -1, ref dm) == 0) return false;
@@ -34,19 +45,20 @@ public class Display {
   }
 }
 "@
-  [void][Display]::Set(1600, 900)
-  Get-Process WindowsTerminal -ErrorAction SilentlyContinue | ForEach-Object {
-    if ($_.MainWindowHandle -ne 0) { [void][Display]::ShowWindow($_.MainWindowHandle, 6) }
-  }
-} catch { Write-Host "display resize skipped: $_" }
+} catch { Write-Host "add-type failed: $_" }
 
-function Shot([string]$name) {
+function Ensure-Dirs {
+  New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
+  New-Item -ItemType Directory -Force -Path $QrDir | Out-Null
+}
+
+function Shot([string]$dir, [string]$name) {
   try {
     $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
     $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
     $g = [System.Drawing.Graphics]::FromImage($bmp)
     $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
-    $path = Join-Path $OutDir $name
+    $path = Join-Path $dir $name
     $bmp.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
     $g.Dispose(); $bmp.Dispose()
     Write-Host "shot $name ($($b.Width)x$($b.Height))"
@@ -59,72 +71,202 @@ function WindowInfo([string]$tag) {
   foreach ($p in Get-Process | Where-Object { $_.MainWindowTitle -ne "" } | Sort-Object ProcessName) {
     $lines += ("{0} | pid={1} | title={2}" -f $p.ProcessName, $p.Id, $p.MainWindowTitle)
   }
-  foreach ($n in "steam", "steamwebhelper", "steamservice", "steamerrorreporter", "steamwebhelper") {
+  foreach ($n in @("steam", "steamwebhelper", "steamservice")) {
     $ps = Get-Process -Name $n -ErrorAction SilentlyContinue
     if ($ps) { $lines += ("proc {0}: {1}" -f $n, (($ps | ForEach-Object { $_.Id }) -join ",")) } else { $lines += "proc ${n}: none" }
   }
   $lines | Out-File -FilePath (Join-Path $OutDir "windows-v2.log") -Append -Encoding utf8
 }
 
-$urls = @(
-  "https://cdn.cloudflare.steamstatic.com/client/installer/SteamSetup.exe",
-  "https://steamcdn-a.akamaihd.net/client/installer/SteamSetup.exe"
-)
-$installer = Join-Path $env:RUNNER_TEMP "SteamSetup.exe"
-$got = $false
-foreach ($u in $urls) {
+function Find-Steam {
+  $steam = "C:\Program Files (x86)\Steam\steam.exe"
+  if (-not (Test-Path $steam)) {
+    $cand = Get-ChildItem -Path "C:\Program Files*\Steam\steam.exe", "C:\Program Files*(x86)\Steam\steam.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($cand) { $steam = $cand.FullName }
+  }
+  return $steam
+}
+
+function Set-Desktop {
   try {
-    Write-Host "downloading $u"
-    Invoke-WebRequest -Uri $u -OutFile $installer -UseBasicParsing -TimeoutSec 180
-    $sz = (Get-Item $installer).Length
-    Write-Host "downloaded $sz bytes"
-    if ($sz -gt 1500000) { $got = $true; break }
-  } catch { Write-Host "download failed: $_" }
-}
-if (-not $got) { Write-Host "STEAM_SETUP_DOWNLOAD_FAILED"; exit 1 }
-
-Write-Host "installing Steam silently"
-Start-Process -FilePath $installer -ArgumentList "/S" -Wait
-$steam = "C:\Program Files (x86)\Steam\steam.exe"
-if (-not (Test-Path $steam)) {
-  $cand = Get-ChildItem -Path "C:\Program Files*\(x86)*\Steam\steam.exe", "C:\Program Files*\Steam\steam.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
-  if ($cand) { $steam = $cand.FullName }
-}
-Write-Host "steam exe: $steam exists=$(Test-Path $steam)"
-if (-not (Test-Path $steam)) { Shot "00-install-failed.png"; exit 2 }
-
-Shot "00-desktop-before.png"
-WindowInfo "before-launch"
-Start-Process -FilePath $steam -ArgumentList "-no-cef-sandbox"
-
-# Fresh installer runs a first-run self update; the login window appears after it.
-$webSeen = 0
-$lastShot = -60
-for ($i = 1; $i -le 44; $i++) {
-  Start-Sleep -Seconds 15
-  $elapsed = $i * 15
-  $web = Get-Process -Name steamwebhelper -ErrorAction SilentlyContinue
-  if ($web) { $webSeen++ } else { $webSeen = 0 }
-  if (($elapsed - $lastShot) -ge 30) {
-    $tag = ("{0:d2}-t{1}s" -f $i, $elapsed)
-    WindowInfo $tag
-    Shot "$tag.png"
-    $lastShot = $elapsed
-  }
-  if ($webSeen -ge 3) {
-    # steamwebhelper is up for ~45s: the CEF UI (login) should be on screen
-    for ($k = 1; $k -le 4; $k++) {
-      Start-Sleep -Seconds 10
-      $tag = ("90-login+{0}s" -f ($k * 10))
-      WindowInfo $tag
-      Shot "$tag.png"
+    [void][Display]::Set(1600, 900)
+    Get-Process WindowsTerminal -ErrorAction SilentlyContinue | ForEach-Object {
+      if ($_.MainWindowHandle -ne 0) { [void][Display]::ShowWindow($_.MainWindowHandle, 6) }
     }
-    break
+  } catch { Write-Host "display resize skipped: $_" }
+}
+
+function Get-LoginWindow {
+  $w = Get-Process -Name steamwebhelper -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -ne "" }
+  $sign = $w | Where-Object { $_.MainWindowTitle -match "Sign in" } | Select-Object -First 1
+  if ($sign) { return $sign }
+  return ($w | Select-Object -First 1)
+}
+
+function Focus-Steam {
+  $p = Get-Process -Name steam -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+  if ($p) {
+    [void][Display]::ShowWindow($p.MainWindowHandle, 3)
+    [void][Display]::SetForegroundWindow($p.MainWindowHandle)
+    Start-Sleep -Milliseconds 800
   }
 }
 
-Start-Sleep -Seconds 3
-Shot "99-final.png"
-WindowInfo "final"
-Get-Process -Name steam, steamwebhelper, steamservice -ErrorAction SilentlyContinue | ForEach-Object { try { $_.Kill() } catch {} }
-Write-Host "STEAM_CAPTURE_DONE"
+function Test-LoggedIn([string]$steamDir) {
+  $lu = Join-Path $steamDir "config\loginusers.vdf"
+  if (Test-Path $lu) {
+    $txt = Get-Content $lu -Raw -ErrorAction SilentlyContinue
+    if ($txt -match '7656119\d{10}' -and $txt -match '"MostRecent"\s+"1"') { return $true }
+  }
+  $ud = Join-Path $steamDir "userdata"
+  if (Test-Path $ud) {
+    $d = Get-ChildItem $ud -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^\d{17}$' } | Select-Object -First 1
+    if ($d) { return $true }
+  }
+  return $false
+}
+
+if ($Mode -eq "prepare") {
+  Ensure-Dirs
+  Get-ChildItem -Path $OutDir -Filter "*.png" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+  Remove-Item (Join-Path $OutDir "windows-v2.log") -ErrorAction SilentlyContinue
+  Get-ChildItem -Path $QrDir -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+  Set-Desktop
+
+  $urls = @(
+    "https://cdn.cloudflare.steamstatic.com/client/installer/SteamSetup.exe",
+    "https://steamcdn-a.akamaihd.net/client/installer/SteamSetup.exe"
+  )
+  $installer = Join-Path $env:RUNNER_TEMP "SteamSetup.exe"
+  $got = $false
+  foreach ($u in $urls) {
+    try {
+      Write-Host "downloading $u"
+      Invoke-WebRequest -Uri $u -OutFile $installer -UseBasicParsing -TimeoutSec 180
+      $sz = (Get-Item $installer).Length
+      Write-Host "downloaded $sz bytes"
+      if ($sz -gt 1500000) { $got = $true; break }
+    } catch { Write-Host "download failed: $_" }
+  }
+  if (-not $got) { Write-Host "STEAM_SETUP_DOWNLOAD_FAILED"; exit 1 }
+
+  Write-Host "installing Steam silently"
+  Start-Process -FilePath $installer -ArgumentList "/S" -Wait
+  $steam = Find-Steam
+  Write-Host "steam exe: $steam exists=$(Test-Path $steam)"
+  if (-not (Test-Path $steam)) { exit 2 }
+
+  Write-Host "launching Steam (first-run self-update takes ~3-4 min)"
+  Start-Process -FilePath $steam -ArgumentList "-no-cef-sandbox"
+  $loginFound = $false
+  for ($i = 1; $i -le 32; $i++) {
+    Start-Sleep -Seconds 15
+    if (Get-LoginWindow) { $loginFound = $true; Write-Host "login window seen at $($i * 15)s"; break }
+  }
+  if (-not $loginFound) {
+    Write-Host "LOGIN_WINDOW_NOT_FOUND"
+    WindowInfo "no-login-window"
+    Shot $QrDir "login-not-found.png"
+    exit 3
+  }
+
+  Start-Sleep -Seconds 18
+  $qrOk = $false
+  for ($k = 1; $k -le 8; $k++) {
+    $shot = Join-Path $QrDir "login-screen.png"
+    Shot $QrDir "login-screen.png"
+    python scripts/steam_qr.py $shot (Join-Path $QrDir "steam-qr.png")
+    if ($LASTEXITCODE -eq 0) { $qrOk = $true; Write-Host "QR_READY attempt $k"; break }
+    Start-Sleep -Seconds 8
+  }
+  WindowInfo "qr-ready"
+  if (-not $qrOk) { Write-Host "QR_NOT_FOUND"; exit 4 }
+  Write-Host "STEAM_PREPARED"
+  exit 0
+}
+
+if ($Mode -eq "wait") {
+  Ensure-Dirs
+  $steam = Find-Steam
+  $steamDir = Split-Path $steam -Parent
+  Write-Host "steam dir: $steamDir"
+  if (-not (Get-Process -Name steam -ErrorAction SilentlyContinue)) {
+    Write-Host "steam not running; starting"
+    Start-Process -FilePath $steam -ArgumentList "-no-cef-sandbox"
+    Start-Sleep -Seconds 25
+  }
+  Write-Host "waiting up to $WaitMinutes min for QR scan"
+  $deadline = (Get-Date).AddMinutes($WaitMinutes)
+  $loggedIn = $false
+  while ((Get-Date) -lt $deadline) {
+    if ((Test-LoggedIn $steamDir) -and (-not (Get-LoginWindow))) { $loggedIn = $true; break }
+    Start-Sleep -Seconds 5
+  }
+  WindowInfo "after-wait loggedIn=$loggedIn"
+  if (-not $loggedIn) {
+    Shot $OutDir "00-login-timeout.png"
+    Write-Host "LOGIN_TIMEOUT"
+  } else {
+    Write-Host "LOGIN_DETECTED"
+    Start-Sleep -Seconds 20
+    Focus-Steam
+    Start-Sleep -Seconds 6
+    Shot $OutDir "01-home.png"
+    WindowInfo "home"
+
+    Start-Process "steam://open/store"
+    Start-Sleep -Seconds 14
+    WindowInfo "store"
+    Shot $OutDir "02-store.png"
+
+    Start-Process "steam://open/library"
+    Start-Sleep -Seconds 12
+    WindowInfo "library"
+    Shot $OutDir "03-library.png"
+
+    $appid = $null
+    $ud = Join-Path $steamDir "userdata"
+    if (Test-Path $ud) {
+      $local = Get-ChildItem $ud -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^\d{17}$' } | Select-Object -First 1
+      if ($local) {
+        $lc = Join-Path $local.FullName "config\localconfig.vdf"
+        if (Test-Path $lc) {
+          $txt = Get-Content $lc -Raw -ErrorAction SilentlyContinue
+          if ($txt -match '"apps"\s*\{\s*"(\d+)"') { $appid = $Matches[1] }
+        }
+      }
+    }
+    if (-not $appid) {
+      $mf = Get-ChildItem (Join-Path $steamDir "steamapps") -Filter "appmanifest_*.acf" -ErrorAction SilentlyContinue | Select-Object -First 1
+      if ($mf -and $mf.Name -match 'appmanifest_(\d+)\.acf') { $appid = $Matches[1] }
+    }
+    if ($appid) {
+      Write-Host "opening game page for appid $appid"
+      Start-Process "steam://nav/games/details/$appid"
+      Start-Sleep -Seconds 10
+    } else {
+      Write-Host "no appid found; clicking first library card"
+      Focus-Steam
+      [Display]::Click(450, 300)
+      Start-Sleep -Seconds 8
+    }
+    WindowInfo "game"
+    Shot $OutDir "04-game-page.png"
+
+    Start-Process "steam://open/friends"
+    Start-Sleep -Seconds 10
+    WindowInfo "friends"
+    Shot $OutDir "05-friends.png"
+
+    Start-Process "steam://open/downloads"
+    Start-Sleep -Seconds 10
+    WindowInfo "downloads"
+    Shot $OutDir "06-downloads.png"
+  }
+  Start-Sleep -Seconds 3
+  Shot $OutDir "99-final.png"
+  WindowInfo "final"
+  Get-Process -Name steam, steamwebhelper, steamservice -ErrorAction SilentlyContinue | ForEach-Object { try { $_.Kill() } catch {} }
+  Write-Host "STEAM_CAPTURE_DONE"
+  exit 0
+}

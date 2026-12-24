@@ -21,7 +21,7 @@ FALLBACK_CHANNELS = [
 SEARCH_QUERIES = ["فارسی ساز", "Far Cry", "FarCry", "Farcry"]
 # How many older pages of the channel's main feed to walk back (t.me/s/<channel>?before=).
 # Busy channels post dozens of times a day, so the first page alone misses recent releases.
-MAX_OLDER_PAGES = 4
+MAX_OLDER_PAGES = 15
 BEFORE_RE = re.compile(r'data-before="(\d+)"|/s/[A-Za-z0-9_]+(?:\?[^"\']*?)?before=(\d+)')
 UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
       "Chrome/124.0 Safari/537.36 RitroTelegramCrawler/1.0")

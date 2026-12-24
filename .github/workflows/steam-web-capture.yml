@@ -1,0 +1,55 @@
+name: steam-web-capture
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: steam-web-capture
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright + Chromium
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Capture Steam web pages
+        run: python scripts/steam-web-capture.py
+
+      - name: Upload screenshots artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: steam-web-ref
+          path: docs/steam-web-ref
+          if-no-files-found: warn
+
+      - name: Commit screenshots to docs/steam-web-ref
+        if: always()
+        shell: bash
+        run: |
+          git config user.name "pally-bot"
+          git config user.email "pally@ritrohub.ir"
+          git add docs/steam-web-ref
+          if git diff --cached --quiet; then
+            echo "no screenshots to commit"
+          else
+            git commit -m "docs(web): Steam website reference screenshots"
+            git pull --rebase origin main || true
+            git push || true
+          fi

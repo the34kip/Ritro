@@ -3,6 +3,7 @@
   import { ROBOTS_PRIVATE } from '$lib/seo';
   import { onMount } from 'svelte';
   import { page } from '$app/state';
+  import AuthExtras from '$lib/components/AuthExtras.svelte';
 
   let locale = $derived(page.data.locale === 'en' ? 'en' : 'fa');
   let data = $derived(page.data as { next?: string; steamReady?: boolean; githubReady?: boolean });
@@ -56,6 +57,7 @@
       </p>
     {/if}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
+    <AuthExtras {locale} next={data.next || ''} />
     <div class="notice auth-security-note">
       {locale === 'en'
         ? 'Ritro never sees your GitHub or Steam password.'

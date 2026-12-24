@@ -50,6 +50,7 @@ from app.api import (
     media,
     pally_ops,
     phone_auth,
+    qr_auth,
     public as public_api,
     reports,
     site_content,
@@ -70,7 +71,7 @@ from app.core.rate_limit import limiter
 from app.core.production import production_configuration_warnings, validate_production_configuration
 from app.db.base import Base
 from app.db.session import engine, SessionLocal
-from app.models import User, SessionToken, EmailActionToken, PhoneOtp, AuditLog, AuthFlow
+from app.models import User, SessionToken, EmailActionToken, PhoneOtp, AuditLog, AuthFlow, LoginQrRequest
 from app.services import maintenance as maintenance_service
 from app.services import rit_bot
 from app.services.accounts import reconcile_owner_identity
@@ -96,8 +97,9 @@ def purge_expired() -> int:
         b = db.query(EmailActionToken).filter(EmailActionToken.expires_at < now).delete(synchronize_session=False)
         c = db.query(PhoneOtp).filter(PhoneOtp.expires_at < now - timedelta(hours=2)).delete(synchronize_session=False)
         d = db.query(AuditLog).filter(AuditLog.created_at < now - timedelta(days=settings.audit_retention_days)).delete(synchronize_session=False)
+        g = db.query(LoginQrRequest).filter(LoginQrRequest.expires_at < now - timedelta(hours=2)).delete(synchronize_session=False)
         db.commit()
-    return a + b + c + d + e
+    return a + b + c + d + e + g
 
 
 def purge_unused_tag_rows() -> int:
@@ -365,6 +367,7 @@ app.include_router(github.router)
 app.include_router(github_projects.router)
 app.include_router(google.router)
 app.include_router(phone_auth.router)
+app.include_router(qr_auth.router)
 app.include_router(account.router)
 app.include_router(achievements.router)
 app.include_router(achievement_art.router)

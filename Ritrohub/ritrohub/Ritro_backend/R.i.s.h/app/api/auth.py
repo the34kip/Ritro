@@ -14,7 +14,8 @@ from app.models import User, SessionToken, EmailActionToken
 from app.schemas.schemas import RegisterIn, LoginIn, SetPasswordIn
 from app.core.rate_limit import limiter
 from app.services.accounts import account_payload, audit, touch_login, provision_allowlisted_admin, reconcile_owner_identity
-from app.services.otp_flow import phone_login_ready
+from app.services import otp_flow as otp_service
+from app.services import telegram_bridge
 from app.services import xp
 
 log = logging.getLogger("ritro.auth")
@@ -202,11 +203,21 @@ def logout(request: Request, response: Response, db: Session = Depends(get_db)):
     return {"ok": True}
 
 @router.get("/options")
-def options():
-    """Expose only methods allowed by the first-login policy and provider configuration."""
+def options(db: Session = Depends(get_db)):
+    """Expose only methods allowed by the first-login policy and provider configuration.
+
+    Phone login (code in Telegram or SMS) and QR login are verified sign-in methods the
+    owner approved separately from the GitHub/Steam-first policy for passwords, so they are
+    advertised whenever their delivery is configured.
+    """
     first_login = bool(settings.oauth_first_login_required)
+    phone_ready = otp_service.any_login_ready(db)
     return {"password": bool(settings.password_login_enabled), "steam": settings.steam_login_enabled,
-            "phone": bool(phone_login_ready() and not first_login),
+            "phone": bool(phone_ready),
+            "phone_sms": bool(otp_service.sms_ready()),
+            "phone_telegram": bool(otp_service.telegram_ready(db)),
+            "qr": True,
+            "telegram_bot": telegram_bridge.bot_username(),
             "google": bool(settings.google_login_enabled and settings.google_client_id.strip() and not first_login),
             "github": bool(settings.github_login_enabled and settings.github_client_id.strip() and settings.github_client_secret.strip()),
             "oauth_first_login_required": first_login}

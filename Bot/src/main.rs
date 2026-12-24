@@ -1,4 +1,5 @@
 mod archive;
+mod auth;
 mod bot;
 mod config;
 mod insights;

@@ -103,6 +103,16 @@ class Settings(BaseSettings):
     otp_resend_seconds: int = 60
     otp_max_attempts: int = 5
     otp_max_per_hour: int = 5
+    # --- QR sign-in and Telegram-delivered phone login (owner, 24 Dec) ---
+    # The bot that confirms QR sign-ins and receives phone numbers (contact share).
+    telegram_bot_username: str = "Ritro_peak_bot"
+    # When the bot token is configured (env RIT_BOT_TOKEN or the panel row), a phone number
+    # linked to a Telegram chat gets its 6-digit login code inside @Ritro_peak_bot even if
+    # SMS is off. Set false to keep phone login strictly SMS.
+    telegram_phone_login_enabled: bool = True
+    # Steam-Guard-style QR login: how long a QR stays valid and how often the page polls.
+    qr_login_ttl_seconds: int = 120
+    qr_poll_interval_seconds: int = 2
     audit_retention_days: int = 180
 
     # --- EOS game service (launcher social read-only access, service-to-service) ---

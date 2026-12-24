@@ -1,4 +1,5 @@
 from app.models.launcher_license import LauncherLicense
+from app.models.auth_links import TelegramPhoneLink, LoginQrRequest
 from app.models.models import (
     User,
     SessionToken,
@@ -59,4 +60,5 @@ __all__ = [
     'XpEvent', 'ContentSubmission', 'SiteVisit', 'ImportRun', 'ModImport',
     'SteamProfile', 'SteamSyncRun', 'UploadGroup', 'UploadGroupMember', 'UserAchievement',
     'GithubProject', 'SubmissionUpload', 'Collection', 'CollectionListing', 'LauncherLicense',
+    'TelegramPhoneLink', 'LoginQrRequest',
 ]

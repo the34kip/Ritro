@@ -142,6 +142,7 @@ def test_phone_resend_cooldown_and_validation(monkeypatch):
 
 def test_phone_endpoints_answer_503_when_not_configured(monkeypatch):
     monkeypatch.setattr(settings, "phone_login_enabled", False)
+    monkeypatch.setattr(settings, "telegram_phone_login_enabled", False)
     with TestClient(app) as c:
         assert c.get("/api/auth/options").json()["phone"] is False
         assert c.post("/api/auth/phone/request", json={"phone": "09123456789"}).status_code == 503

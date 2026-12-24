@@ -70,6 +70,10 @@ def test_options_advertise_only_allowed_first_login_methods(monkeypatch):
     monkeypatch.setattr(settings, "password_login_enabled", True)
     monkeypatch.setattr(settings, "google_login_enabled", True)
     monkeypatch.setattr(settings, "google_client_id", "configured-client")
+    # Phone login and QR are verified methods the owner approved separately; with no
+    # delivery configured they stay off even while the GitHub/Steam-first policy is on.
+    monkeypatch.setattr(settings, "phone_login_enabled", False)
+    monkeypatch.setattr(settings, "telegram_phone_login_enabled", False)
     with TestClient(app) as client:
         options = client.get("/api/auth/options").json()
     assert options["oauth_first_login_required"] is True

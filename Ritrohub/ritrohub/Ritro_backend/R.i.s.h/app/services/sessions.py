@@ -146,7 +146,7 @@ def issue_session(response, db: Session, user, request: Request | None = None) -
         # Read by /account only to say one calm line; it is not a session or a secret.
         response.set_cookie(NOTICE_COOKIE, quote(revoked_label), max_age=180,
                             httponly=False, secure=settings.cookie_secure, samesite="lax", path="/")
-    return {"device_id": device_id, "device_label": label, "revoked_label": revoked_label}
+    return {"device_id": device_id, "device_label": label, "revoked_label": revoked_label, "token": token}
 
 
 def check_and_touch(db: Session, session: SessionToken) -> bool:

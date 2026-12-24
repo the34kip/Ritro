@@ -1,4 +1,9 @@
-"""Sign in with phone number + SMS code (creates the account on first use)."""
+"""Sign in with phone number + 6-digit code (creates the account on first use).
+
+The code goes to the Telegram chat linked to the number when that exists (delivered by the
+API server with the bot token), otherwise through the configured SMS provider. A number
+not linked to Telegram gets a clear answer with the bot link so it can be linked first.
+"""
 import secrets
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
@@ -8,8 +13,8 @@ from app.api.auth import set_session, user_payload
 from app.core.rate_limit import limiter
 from app.core.config import settings
 from app.db.session import get_db
-from app.models import User
-from app.services import otp_flow
+from app.models import User, TelegramPhoneLink
+from app.services import otp_flow, telegram_bridge
 from app.services.accounts import audit, touch_login, unique_username
 
 router = APIRouter(prefix="/api/auth/phone", tags=["phone"])
@@ -23,20 +28,29 @@ class PhoneVerifyIn(PhoneIn):
     code: str = Field(min_length=4, max_length=8, pattern=r"^[0-9]+$")
 
 
+def _attach_link(db: Session, phone: str, user: User) -> None:
+    link = db.query(TelegramPhoneLink).filter(TelegramPhoneLink.phone == phone).first()
+    if link is not None and link.user_id != user.id:
+        link.user_id = user.id
+
+
 @router.post("/request")
 def request_code(data: PhoneIn, request: Request, db: Session = Depends(get_db)):
-    if settings.oauth_first_login_required:
-        raise HTTPException(status_code=404, detail="First sign-in must use GitHub or Steam.")
     limiter.check(request, bucket="phone-request", limit=10, window_seconds=3600)
+    if not otp_flow.any_login_ready(db):
+        raise HTTPException(status_code=503, detail="ورود با شماره موبایل هنوز روی سرور فعال نشده.")
     phone = otp_flow.normalize_or_422(data.phone)
-    otp_flow.issue(db, phone, "login")          # same answer whether or not an account exists
-    return {"ok": True, "message": "If the number is valid, a code has been sent.", "ttl_seconds": otp_flow.settings.otp_ttl_seconds}
+    channel = otp_flow.issue(db, phone, "login")          # same answer whether or not an account exists
+    bot = telegram_bridge.bot_username()
+    message = ("کد ورود در تلگرام برات اومد." if channel == "telegram"
+               else "اگه این شماره معتبر باشه، کد ورود برات پیامک شد.")
+    return {"ok": True, "channel": channel, "message": message,
+            "ttl_seconds": settings.otp_ttl_seconds, "bot_username": bot,
+            "bot_url": telegram_bridge.telegram_url("phone")}
 
 
 @router.post("/verify")
 def verify_code(data: PhoneVerifyIn, response: Response, request: Request, db: Session = Depends(get_db)):
-    if settings.oauth_first_login_required:
-        raise HTTPException(status_code=404, detail="First sign-in must use GitHub or Steam.")
     limiter.check(request, bucket="phone-verify", limit=20, window_seconds=900)
     phone = otp_flow.normalize_or_422(data.phone)
     otp_flow.verify(db, phone, "login", data.code)
@@ -57,7 +71,8 @@ def verify_code(data: PhoneVerifyIn, response: Response, request: Request, db: S
     if not user.is_active:
         raise HTTPException(status_code=403, detail="This account is unavailable.")
     user.phone_verified = True
-    set_session(response, db, user); touch_login(user)
+    _attach_link(db, phone, user)
+    set_session(response, db, user, request); touch_login(user)
     audit(db, user.id, "signup.phone" if created else "login.phone", request)
     db.commit()
     return {"user": user_payload(user)}

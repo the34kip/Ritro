@@ -6,7 +6,7 @@ import time
 from typing import Optional
 
 from PySide6.QtCore import Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QPainter
+from PySide6.QtGui import QColor, QIcon, QPainter
 from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ... import i18n, netplay, social
+from ... import i18n, netplay, paths, social
 from ...models import ChatMsg, SocialState, SocialUser
 from ...voice import VoiceSession
 from ..async_util import run_async
@@ -71,10 +71,17 @@ class FriendRow(QWidget):
             badge.setMinimumWidth(22)
             lay.addWidget(badge)
 
-        self.more_btn = QPushButton("⋯")
+        self.more_btn = QPushButton("")
         self.more_btn.setObjectName("ghost")
         self.more_btn.setFixedSize(26, 26)
         self.more_btn.setCursor(Qt.PointingHandCursor)
+        more_icon = paths.asset("menus", "more.png")
+        if not more_icon.is_file():
+            more_icon = paths.asset("icons", "more.png")
+        if more_icon.is_file():
+            self.more_btn.setIcon(QIcon(str(more_icon)))
+        else:
+            self.more_btn.setText("...")
         self.more_btn.clicked.connect(lambda: self.more_clicked.emit(self.user))
         lay.addWidget(self.more_btn)
 
@@ -150,6 +157,7 @@ class FriendsPage(QWidget):
         add_row.setSpacing(6)
         self.code_input = QLineEdit()
         self.code_input.setPlaceholderText(i18n.t("friends.add_code"))
+        self.code_input.setMinimumWidth(120)
         add_row.addWidget(self.code_input, 1)
         add = button(i18n.t("friends.add"), primary=True)
         add.clicked.connect(self._add_friend)
@@ -176,8 +184,10 @@ class FriendsPage(QWidget):
         left_lay.addWidget(self.friends_scroll, 1)
         root.addWidget(left)
 
-        # ---------------- center column: chat
-        center = QWidget()
+        # ---------------- center column: chat (own panel, tile never shows through)
+        center = QFrame()
+        center.setObjectName("panel")
+        center.setAttribute(Qt.WA_StyledBackground, True)
         center_lay = QVBoxLayout(center)
         center_lay.setContentsMargins(0, 0, 0, 0)
         center_lay.setSpacing(0)
@@ -230,14 +240,14 @@ class FriendsPage(QWidget):
 
         rl.addWidget(label(i18n.t("friends.party"), "h2", wrap=False))
         self.party_input = QLineEdit()
-        self.party_input.setPlaceholderText(i18n.t("friends.party_join"))
+        self.party_input.setPlaceholderText(i18n.t("friends.party_code"))
         rl.addWidget(self.party_input)
         pj = button(i18n.t("friends.party_join"))
         pj.clicked.connect(self._party_join)
         rl.addWidget(pj)
 
         rl.addSpacing(6)
-        rl.addWidget(label(i18n.t("friends.voice_start"), "h2", wrap=False))
+        rl.addWidget(label(i18n.t("friends.voice_room"), "h2", wrap=False))
         self.voice_room_input = QLineEdit()
         self.voice_room_input.setPlaceholderText(i18n.t("friends.voice_room"))
         rl.addWidget(self.voice_room_input)
@@ -362,7 +372,10 @@ class FriendsPage(QWidget):
     def _render_friends(self) -> None:
         clear_layout(self.friends_box)
         if not self.ctx.logged_in:
-            self.friends_box.addWidget(label(i18n.t("top.login"), "muted"))
+            self.friends_box.addWidget(label(i18n.t("friends.empty"), "muted"))
+            lb = button(i18n.t("top.login"), primary=True)
+            lb.clicked.connect(lambda: self.ctx.navigate("account"))
+            self.friends_box.addWidget(lb)
             return
         friends = list(self.state.friends)
         if not friends:
@@ -488,20 +501,20 @@ class FriendsPage(QWidget):
             self.chat_input.setEnabled(False)
             self.send_btn.setEnabled(False)
             self.chat_view.setHtml(
-                f"<div style='color:#8f8f8f;text-align:center;margin-top:40px'>{html.escape(i18n.t('friends.pick_chat'))}</div>"
+                f"<div style='color:#9a9a9a;text-align:center;margin-top:40px'>{html.escape(i18n.t('friends.pick_chat'))}</div>"
             )
             return
         parts: list[str] = []
         for m in self.chat_msgs:
             who = i18n.t("friends.me") if m.from_me else self.chat_with.name
-            color = "#f4f4f4" if m.from_me else "#c9c9c9"
+            color = "#ffffff" if m.from_me else "#c9c9c9"
             parts.append(
                 "<div dir='auto' style='margin:6px 0'>"
-                f"<span style='color:#8f8f8f;font-size:11px'>{html.escape(who)}</span><br/>"
+                f"<span style='color:#9a9a9a;font-size:11px'>{html.escape(who)}</span><br/>"
                 f"<span style='color:{color}'>{html.escape(m.body)}</span></div>"
             )
         if not parts:
-            parts.append(f"<div style='color:#8f8f8f'>{html.escape(i18n.t('friends.chat_empty'))}</div>")
+            parts.append(f"<div style='color:#9a9a9a'>{html.escape(i18n.t('friends.chat_empty'))}</div>")
         self.chat_view.setHtml("".join(parts))
         sb = self.chat_view.verticalScrollBar()
         sb.setValue(sb.maximum())

@@ -16,6 +16,7 @@ in the repository (Launcher/LICENSES/AWNext-NOTICE.txt).
 from __future__ import annotations
 
 import json
+import re
 import threading
 import time
 import urllib.parse
@@ -32,6 +33,7 @@ _ICON_HOSTS = (
     "https://community.cloudflare.steamstatic.com/economy/image/class/{appid}/{hash}/64fx64f",
 )
 _SCHEMA_URL = "https://api.steampowered.com/ISteamUserStats/GetSchemaForGame/v2/"
+_STATS_PAGE = "https://steamcommunity.com/stats/{appid}/achievements/?l=english"
 _ICON_TTL = 7 * 24 * 3600
 _SCHEMA_TTL = 24 * 3600
 _ICON_MAX = 600
@@ -60,7 +62,7 @@ def _clean_hash(value: str) -> str:
 def _http_get(url: str, timeout: float = 8.0) -> tuple[bytes, str]:
     req = urllib.request.Request(url, headers={
         "User-Agent": "Mozilla/5.0 (compatible; RitroHub/1.0)",
-        "Accept": "image/jpeg,image/png,image/*;q=0.8,*/*;q=0.5",
+        "Accept": "image/jpeg,image/png,image/*;q=0.8,text/html;q=0.9,*/*;q=0.5",
     })
     with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 - fixed hosts
         body = resp.read(512 * 1024)
@@ -149,6 +151,44 @@ def _schema_definitions(appid: int, payload) -> dict:
     return {"appid": appid, "total": len(out), "achievements": out}
 
 
+_TAG_RE = re.compile(r"<[^>]+>")
+_TITLE_RE = re.compile(r'class="[^"]*achieveTxt[^"]*"[^>]*>(.*?)</div>', re.S | re.I)
+_DESC_RE = re.compile(r'class="[^"]*achieveDesc[^"]*"[^>]*>(.*?)</div>', re.S | re.I)
+
+
+def _strip_html(value: str) -> str:
+    import html as _html
+    return _html.unescape(_TAG_RE.sub(" ", value or "")).strip()
+
+
+def _community_definitions(appid: int, page: str) -> dict:
+    """Definitions parsed from Steam's public community stats page (no API key)."""
+    out: list[dict] = []
+    seen: set[str] = set()
+    pattern = re.compile(r'<img[^>]+src="[^"]*/apps/' + str(appid) + r'/([0-9a-fA-F]{8,64})\.jpg"')
+    for match in pattern.finditer(page or ""):
+        h = match.group(1)
+        if h in seen:
+            continue
+        seen.add(h)
+        window = page[match.start(): match.start() + 2600]
+        title_m = _TITLE_RE.search(window)
+        desc_m = _DESC_RE.search(window)
+        name = _strip_html(title_m.group(1)) if title_m else ""
+        desc = _strip_html(desc_m.group(1)) if desc_m else ""
+        if not name:
+            continue
+        out.append({
+            "name": f"ach_{h[:12]}",
+            "displayName": name[:200],
+            "description": desc[:400],
+            "hidden": False,
+            "icon": _icon_path(appid, h),
+            "icongray": "",
+        })
+    return {"appid": appid, "total": len(out), "achievements": out}
+
+
 def fetch_game_definitions(appid: int) -> dict:
     now = time.time()
     with _LOCK:
@@ -172,6 +212,12 @@ def fetch_game_definitions(appid: int) -> dict:
     except Exception:
         payload = {}
     data = _schema_definitions(appid, payload)
+    if not data["achievements"]:
+        try:
+            body, _ = _http_get(_STATS_PAGE.format(appid=appid), timeout=8.0)
+            data = _community_definitions(appid, body.decode("utf-8", "replace"))
+        except Exception:
+            pass
     data["available"] = bool(data["achievements"])
     with _LOCK:
         _SCHEMA_CACHE[appid] = (data, now)

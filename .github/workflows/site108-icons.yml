@@ -1,0 +1,34 @@
+name: site108-icons
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site108-icons
+  cancel-in-progress: false
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply achievement icon fallbacks
+        run: |
+          python3 -m py_compile scripts/_patch_site108_icons.py
+          python3 scripts/_patch_site108_icons.py
+          python3 -m py_compile Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/api/achievement_art.py
+      - name: Commit back
+        run: |
+          if git diff --quiet; then echo "no change"; exit 0; fi
+          git config user.name "pally-sync"
+          git config user.email "pally-sync@users.noreply.github.com"
+          git add Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/api/achievement_art.py
+          git commit -m "site(108b): achievement icon proxy fallbacks (economy host, wsrv mirror) + economy hashes"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push origin HEAD:main; then break; fi
+            sleep 3
+          done

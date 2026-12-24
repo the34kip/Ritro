@@ -20,6 +20,19 @@
 export const STEAM_CDN = 'https://shared.steamstatic.com/store_item_assets/steam/apps';
 export const RITRO_IMG = STEAM_CDN;
 export const SGDB_CDN = 'https://cdn2.steamgriddb.com';
+/** Ritro media host: a new game's main cover art is uploaded here and stored on the listing. */
+export const MEDIA_CDN = 'https://media.cypressgames.ir';
+
+export function isMediaArt(url: string): boolean {
+  const value = String(url || '').trim();
+  if (!value) return false;
+  try {
+    return new URL(value, 'https://ritrohub.ir').hostname.toLowerCase() === 'media.cypressgames.ir';
+  } catch {
+    return false;
+  }
+}
+
 export type SteamArtType = 'cover' | 'capsule' | 'header' | 'hero' | 'logo' | 'logotype' | 'gallery';
 export type SgdbSlot = 'cover' | 'capsule' | 'hero' | 'logo';
 
@@ -86,12 +99,13 @@ export function steamArtUrl(appid: string, type: SteamArtType, n = 1): string {
   }
 }
 
-/** Portrait art for cards: direct Steam cover by App ID, else the listing cover (also direct Steam). */
+/** Portrait art for cards: media-host main art stored on the listing first, direct Steam cover as fallback. */
 export function cardCover(card: any): string {
   const id = steamAppid(card);
+  const direct = String(card?.cover ?? '');
+  if (isMediaArt(direct)) return direct;
   const fallback = id ? SGDB_FALLBACK[id]?.cover : '';
   if (fallback) return fallback;
-  const direct = String(card?.cover ?? '');
   if (direct.includes('steamstatic.com')) return direct;
   return id ? steamArtUrl(id, 'cover') : direct;
 }

@@ -52,8 +52,10 @@ jobs:
             ssh-keyscan -T 10 -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && break || sleep 5
           done || true
           touch ~/.ssh/known_hosts; chmod 600 ~/.ssh/known_hosts
-      - name: Patch crawler (Persian text + publish switch + progress)
-        run: python3 ops/patch_weekly_games.py
+      - name: Patch crawler (Persian text + publish switch + progress + media art)
+        run: |
+          python3 ops/patch_weekly_games.py
+          python3 ops/patch_media_art.py
       - name: Run weekly crawler on server
         env:
           SSH_USER: ${{ secrets.SSH_USER }}
@@ -65,8 +67,16 @@ jobs:
           ART: ${{ inputs.art_limit }}
           BUD: ${{ inputs.budget }}
           SKIP: ${{ inputs.skip }}
+          MEDIA_TOKEN: ${{ secrets.MEDIA_TOKEN }}
+          MEDIA_BASE_URL: ${{ secrets.MEDIA_BASE_URL }}
         run: |
           set -uo pipefail
+          MEDIA_BASE_URL="${MEDIA_BASE_URL:-https://media.cypressgames.ir}"
+          if [ -n "${MEDIA_TOKEN:-}" ]; then
+            printf '%s' "$MEDIA_TOKEN" | ssh -o ConnectTimeout=20 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" "cat > /tmp/media_token && chmod 600 /tmp/media_token" || true
+          else
+            ssh -o ConnectTimeout=20 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" "rm -f /tmp/media_token" || true
+          fi
           ARG_JSON=$(python3 -c 'import json,os; print(json.dumps({"dry_run": os.environ.get("DRY","true").lower() in ("1","true","yes"), "max_new_games": int(os.environ.get("MNG") or 6), "max_per_source": int(os.environ.get("MPS") or 4), "art_limit": int(os.environ.get("ART") or 12), "budget": float(os.environ.get("BUD") or 2100), "skip": [x.strip() for x in (os.environ.get("SKIP") or "").split(",") if x.strip()]}))')
           ARG_B64=$(printf '%s' "$ARG_JSON" | base64 -w0)
           python3 - <<'PY'
@@ -83,14 +93,14 @@ jobs:
               s = s.replace('        # 7) Tags', '        print("PHASE_TAGS", flush=True)\n        # 7) Tags')
               open(p, 'w').write(s)
           PY
-          for f in ops/weekly_crawler.py ops/crawlsrc.py; do
+          for f in ops/weekly_crawler.py ops/media_upload.py ops/crawlsrc.py; do
             for i in 1 2 3 4 5; do
               timeout 45 ssh -o ConnectTimeout=25 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" "cat > /tmp/$(basename $f)" < "$f" && break || sleep 5
             done
           done
           set +e
           timeout 2400 ssh -o ConnectTimeout=20 -o ServerAliveInterval=15 -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" \
-            "docker cp /tmp/weekly_crawler.py ritro1-api-1:/tmp/weekly_crawler.py && docker cp /tmp/crawlsrc.py ritro1-api-1:/tmp/crawlsrc.py && docker exec -e PYTHONUNBUFFERED=1 -e WEEKLY_ARG_B64='${ARG_B64}' -w /app ritro1-api-1 python -u /tmp/weekly_crawler.py; rc=\$?; docker exec ritro1-api-1 rm -f /tmp/weekly_crawler.py /tmp/crawlsrc.py; exit \$rc" > /tmp/weekly_out.txt 2>&1
+            "docker cp /tmp/weekly_crawler.py ritro1-api-1:/tmp/weekly_crawler.py && docker cp /tmp/media_upload.py ritro1-api-1:/tmp/media_upload.py && docker cp /tmp/crawlsrc.py ritro1-api-1:/tmp/crawlsrc.py && (docker cp /tmp/media_token ritro1-api-1:/tmp/media_token 2>/dev/null || true) && docker exec -e PYTHONUNBUFFERED=1 -e MEDIA_BASE_URL='${MEDIA_BASE_URL}' -e WEEKLY_ARG_B64='${ARG_B64}' -w /app ritro1-api-1 python -u /tmp/weekly_crawler.py; rc=\$?; docker exec ritro1-api-1 rm -f /tmp/weekly_crawler.py /tmp/media_upload.py /tmp/crawlsrc.py /tmp/media_token; rm -f /tmp/media_token; exit \$rc" > /tmp/weekly_out.txt 2>&1
           RC=$?
           set -e
           printf 'rc=%s\n' "$RC" >> /tmp/weekly_out.txt

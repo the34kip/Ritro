@@ -1,4 +1,7 @@
-"""Site theme for Qt: palette, QSS, fonts and the low-contrast tiled backdrop."""
+"""Site theme for Qt: palette, QSS, fonts and the low-contrast tiled backdrop.
+
+Aligned with docs/LAUNCHER-SITE-TOKEN-PARITY-FA.md (site R1 tokens).
+"""
 from __future__ import annotations
 
 from pathlib import Path
@@ -11,22 +14,30 @@ from .. import config as _config
 from .. import paths
 from ..config import normalize_accent, parse_hex
 
-# Surfaces (dark OLED black family, square corners, matte)
-BG = "#0b0b0b"
-SURFACE = "#111111"
-SURFACE2 = "#181818"
-SURFACE3 = "#202020"
-HOVER = "#262626"
-LINE = "#1e1e1e"
+# Surfaces — site R1 tokens (OLED black family, square corners, matte)
+BG = "#000000"
+SURFACE = "#0b0b0b"
+SURFACE2 = "#121212"
+SURFACE3 = "#121212"
+HOVER = "#1c1c1c"
+LINE = "#1a1a1a"
 LINE2 = "#2c2c2c"
-TITLE = "#f4f4f4"
+FIELD_LINE = "#2a2a2a"
+TITLE = "#ffffff"
 TEXT = "#c9c9c9"
-MUTED = "#8f8f8f"
-FAINT = "#5c5c5c"
+MUTED = "#9a9a9a"
+FAINT = "#666666"
 
-# Backdrop tile: small, crisp and low contrast (cat mark on the site's #0b0b0b).
-TILE_SIZE = 104
-TILE_OPACITY = 0.62
+# Backdrop tile: 128px like the site (SiteBackground / bg-tile), low contrast.
+TILE_SIZE = 128
+TILE_OPACITY = 0.42
+
+# Motion scale (site R1: press 90 / fast 120 / hover 150 / move 180 / reveal 220 / hover-card 190)
+DUR_PRESS = 90
+DUR_FAST = 120
+DUR_HOVER = 190
+DUR_MOVE = 180
+DUR_REVEAL = 220
 
 _FAMILY = "Estedad"
 # Live accent used by custom-painted widgets (cards, dock, hero).
@@ -48,10 +59,20 @@ def set_accent(hex_color: str) -> str:
     return ACCENT_FALLBACK
 
 
+def _channel_lum(c: int) -> float:
+    v = c / 255.0
+    return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+
+
+def accent_ink(accent: str) -> str:
+    """WCAG relative luminance: light accents get black ink (site accentInk())."""
+    r, g, b = parse_hex(accent)
+    lum = 0.2126 * _channel_lum(r) + 0.7152 * _channel_lum(g) + 0.0722 * _channel_lum(b)
+    return "#000000" if lum >= 0.179 else "#ffffff"
+
+
 def palette(accent: str = _config.DEFAULT_ACCENT) -> dict[str, Any]:
     r, g, b = parse_hex(accent)
-    lum = 0.299 * r + 0.587 * g + 0.114 * b
-    ink = "#000000" if lum > 150 else "#ffffff"
     return {
         "bg": BG,
         "surface": SURFACE,
@@ -65,7 +86,7 @@ def palette(accent: str = _config.DEFAULT_ACCENT) -> dict[str, Any]:
         "line": LINE,
         "line2": LINE2,
         "accent": f"#{r:02X}{g:02X}{b:02X}",
-        "accent_ink": ink,
+        "accent_ink": accent_ink(accent),
         "accent_rgb": (r, g, b),
     }
 
@@ -73,7 +94,7 @@ def palette(accent: str = _config.DEFAULT_ACCENT) -> dict[str, Any]:
 def load_fonts() -> str:
     """Register Estedad (SIL OFL) and return the family name to use."""
     family = "Estedad"
-    for name in ("Estedad-Regular.ttf", "Estedad-Medium.ttf", "Estedad-Bold.ttf"):
+    for name in ("Estedad-Regular.ttf", "Estedad-Medium.ttf", "Estedad-Bold.ttf", "Estedad-ExtraBold.ttf"):
         path = paths.asset("fonts", name)
         if path.is_file():
             fid = QFontDatabase.addApplicationFont(str(path))
@@ -103,28 +124,29 @@ def build_qss(p: dict[str, Any], family: str) -> str:
     }}
     QWidget {{
         color: {p['text']};
-        font-size: 13px;
+        font-size: 14px;
     }}
     QDialog, QDialog#dlg {{
         background: {p['surface']};
-        border: 1px solid {p['line2']};
+        border: 1px solid #232323;
     }}
     QLabel {{
         background: transparent;
     }}
     QLabel#title {{ color: {p['title']}; font-weight: 700; }}
-    QLabel#h1 {{ color: {p['title']}; font-weight: 700; font-size: 26px; }}
-    QLabel#h2 {{ color: {p['title']}; font-weight: 700; font-size: 17px; }}
-    QLabel#h3 {{ color: {p['title']}; font-weight: 700; font-size: 14px; }}
+    QLabel#h1 {{ color: {p['title']}; font-weight: 800; font-size: 28px; }}
+    QLabel#h2 {{ color: {p['title']}; font-weight: 800; font-size: 22px; }}
+    QLabel#h3 {{ color: {p['title']}; font-weight: 700; font-size: 18px; }}
     QLabel#muted {{ color: {p['muted']}; }}
     QLabel#faint {{ color: {p['faint']}; font-size: 12px; }}
-    QLabel#eyebrow {{ color: {p['accent']}; font-size: 11px; font-weight: 700; }}
-    QLabel#heroTitle {{ color: #ffffff; font-size: 30px; font-weight: 700; }}
+    QLabel#eyebrow {{ color: {p['accent']}; font-size: 11px; font-weight: 700; letter-spacing: 2px; }}
+    QLabel#heroTitle {{ color: #ffffff; font-size: 34px; font-weight: 600; }}
     QLabel#chip {{
-        background: {p['surface2']};
+        background: {p['surface']};
         color: {p['text']};
+        border: 1px solid {p['line2']};
         padding: 4px 10px;
-        font-size: 11px;
+        font-size: 12px;
     }}
     QLabel#badge {{
         background: {p['accent']};
@@ -134,20 +156,20 @@ def build_qss(p: dict[str, Any], family: str) -> str:
         font-weight: 700;
     }}
     QLabel#statValue {{ color: {p['title']}; font-size: 20px; font-weight: 700; }}
-    QLabel#statLabel {{ color: {p['muted']}; font-size: 11px; }}
+    QLabel#statLabel {{ color: {p['muted']}; font-size: 12px; }}
     QLabel#toast {{
-        background: {p['surface3']};
+        background: {p['surface2']};
         color: {p['title']};
         padding: 12px 22px;
         border: 1px solid {p['line2']};
         border-bottom: 3px solid {p['accent']};
     }}
     QFrame#topbar {{
-        background: #0e0e0e;
+        background: {p['surface']};
         border-bottom: 1px solid {p['line']};
     }}
     QFrame#sidebar {{
-        background: #0e0e0e;
+        background: {p['surface']};
     }}
     QFrame#panel {{
         background: {p['surface']};
@@ -158,45 +180,51 @@ def build_qss(p: dict[str, Any], family: str) -> str:
         border: none;
     }}
     QPushButton {{
-        background: {p['surface2']};
+        background: transparent;
         color: {p['text']};
-        border: none;
-        padding: 8px 14px;
+        border: 1px solid {p['line2']};
+        padding: 8px 16px;
         font-weight: 500;
     }}
     QPushButton:hover {{ background: {p['hover']}; color: {p['title']}; }}
     QPushButton:pressed {{ background: {p['accent']}; color: {p['accent_ink']}; }}
-    QPushButton:disabled {{ background: {p['surface']}; color: {p['faint']}; }}
+    QPushButton:focus {{ border: 1px solid {p['accent']}; }}
+    QPushButton:disabled {{ background: {p['surface']}; color: {p['faint']}; border: 1px solid {p['line']}; }}
     QPushButton#primary {{
         background: {p['accent']};
         color: {p['accent_ink']};
+        border: 1px solid {p['accent']};
         font-weight: 700;
         padding: 10px 22px;
     }}
-    QPushButton#primary:hover {{ background: #ffffff; color: #000000; }}
-    QPushButton#primary:disabled {{ background: {p['surface2']}; color: {p['faint']}; }}
-    QPushButton#danger {{ background: #2a1414; color: #ff8a8a; }}
-    QPushButton#danger:hover {{ background: #3a1818; color: #ffb0b0; }}
+    QPushButton#primary:hover {{ background: #ffffff; color: #000000; border: 1px solid #ffffff; }}
+    QPushButton#primary:disabled {{ background: {p['surface2']}; color: {p['faint']}; border: 1px solid {p['line']}; }}
+    QPushButton#danger {{ background: transparent; color: #ffffff; border: 1px solid {p['line2']}; font-weight: 700; }}
+    QPushButton#danger:hover {{ background: {p['hover']}; color: #ffffff; }}
     QPushButton#ghost {{
         background: transparent;
         color: {p['muted']};
+        border: 1px solid transparent;
         padding: 6px 10px;
     }}
-    QPushButton#ghost:hover {{ background: {p['surface2']}; color: {p['title']}; }}
+    QPushButton#ghost:hover {{ background: {p['hover']}; color: {p['title']}; }}
     QPushButton#chip {{
-        background: {p['surface2']};
+        background: {p['surface']};
         color: {p['text']};
+        border: 1px solid {p['line2']};
         padding: 6px 14px;
     }}
     QPushButton#chip:hover {{ background: {p['hover']}; color: {p['title']}; }}
     QPushButton#chip[active="true"] {{
         background: {p['accent']};
         color: {p['accent_ink']};
+        border: 1px solid {p['accent']};
         font-weight: 700;
     }}
     QPushButton#account {{
         background: {p['surface2']};
         color: {p['title']};
+        border: 1px solid {p['line2']};
         padding: 6px 12px;
         text-align: center;
     }}
@@ -204,28 +232,28 @@ def build_qss(p: dict[str, Any], family: str) -> str:
     QPushButton#select {{
         background: {p['surface2']};
         color: {p['title']};
+        border: 1px solid {p['line2']};
         padding: 8px 12px;
     }}
     QPushButton#select:hover {{ background: {p['hover']}; }}
     QLineEdit, QTextEdit, QPlainTextEdit, QTextBrowser, QComboBox, QSpinBox {{
         background: {p['surface2']};
         color: {p['title']};
-        border: 1px solid transparent;
-        border-bottom: 1px solid {p['line2']};
-        padding: 8px 10px;
+        border: 1px solid {FIELD_LINE};
+        padding: 7px 10px;
         selection-background-color: {p['accent']};
         selection-color: {p['accent_ink']};
     }}
-    QLineEdit:hover, QTextEdit:hover {{ border-bottom: 1px solid {p['faint']}; }}
+    QLineEdit:hover, QTextEdit:hover {{ border: 1px solid {p['line2']}; }}
     QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus, QSpinBox:focus {{
-        border-bottom: 1px solid {p['accent']};
+        border: 1px solid {p['accent']};
     }}
     QLineEdit#search {{
         background: {p['surface2']};
-        padding: 8px 10px;
-        border-bottom: 1px solid transparent;
+        padding: 4px 10px;
+        border: 1px solid {FIELD_LINE};
     }}
-    QLineEdit#search:focus {{ border-bottom: 1px solid {p['accent']}; }}
+    QLineEdit#search:focus {{ border: 1px solid {p['accent']}; }}
     QComboBox::drop-down {{ border: none; width: 26px; }}
     QComboBox QAbstractItemView {{
         background: {p['surface']};
@@ -244,7 +272,7 @@ def build_qss(p: dict[str, Any], family: str) -> str:
     QMenu::item:selected {{ background: {p['hover']}; color: {p['title']}; }}
     QMenu::item:checked {{ color: {p['accent']}; }}
     QToolTip {{
-        background: {p['surface3']};
+        background: {p['surface2']};
         color: {p['title']};
         border: 1px solid {p['line2']};
         padding: 5px 8px;
@@ -289,7 +317,7 @@ def build_qss(p: dict[str, Any], family: str) -> str:
 
 
 class Backdrop:
-    """Paints the site's #0b0b0b background with the small, low-contrast cat tile."""
+    """Paints the site's #000 background with the 128px low-contrast cat tile."""
 
     def __init__(self) -> None:
         self.tile: QPixmap | None = None

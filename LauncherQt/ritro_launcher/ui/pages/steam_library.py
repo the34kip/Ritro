@@ -16,7 +16,8 @@ from ...models import Card
 from ..async_util import run_async
 from ..context import AppContext
 from ..steam_chrome import STEAM_LIBRARY_GAP, STEAM_LIBRARY_MIN, STEAM_LIBRARY_SIDEBAR_W
-from ..widgets import CardGrid, CoverView, button, clear_layout, label, panel
+from ..cover_loader import steam_art_urls, steam_hero_urls
+from ..widgets import CardGrid, CoverView, HeroBanner, button, clear_layout, label, panel
 from .game import installed_key
 TAB_INSTALLED = "installed"
 TAB_DOWNLOADS = "downloading"
@@ -74,10 +75,12 @@ class LibraryPage(QWidget):
         sl = QVBoxLayout(side); sl.setContentsMargins(16, 18, 16, 12); sl.setSpacing(8)
         tr = QHBoxLayout(); tr.addWidget(label(i18n.t("library.title"), "h2", wrap=False)); tr.addStretch(1)
         self.status_lbl = label("", "muted", wrap=False); tr.addWidget(self.status_lbl); sl.addLayout(tr)
-        self.search_edit = QLineEdit(); self.search_edit.setObjectName("librarySearch"); self.search_edit.setPlaceholderText(i18n.t("top.search")); self.search_edit.setClearButtonEnabled(True); self.search_edit.textChanged.connect(self._on_filter); sl.addWidget(self.search_edit)
+        # Steam order: collections first, then the search/filter field, then the games list.
         self.tab_btns: dict[str, QPushButton] = {}
         for key in (TAB_INSTALLED, TAB_DOWNLOADS, TAB_FAVS, TAB_WISH):
             b = QPushButton(i18n.t(TITLES[key])); b.setObjectName("libraryCollection"); b.setProperty("active", "false"); b.setCursor(Qt.PointingHandCursor); b.clicked.connect(lambda _=False, k=key: self.set_tab(k)); sl.addWidget(b); self.tab_btns[key] = b
+        sl.addSpacing(6)
+        self.search_edit = QLineEdit(); self.search_edit.setObjectName("librarySearch"); self.search_edit.setPlaceholderText(i18n.t("top.search")); self.search_edit.setClearButtonEnabled(True); self.search_edit.textChanged.connect(self._on_filter); sl.addWidget(self.search_edit)
         self.games_scroll = QScrollArea(); self.games_scroll.setWidgetResizable(True); self.games_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff); self.games_scroll.setFrameShape(QFrame.NoFrame)
         self.games_container = QWidget(); self.games_box = QVBoxLayout(self.games_container); self.games_box.setContentsMargins(0, 0, 0, 0); self.games_box.setSpacing(2); self.games_box.setAlignment(Qt.AlignTop); self.games_scroll.setWidget(self.games_container); sl.addWidget(self.games_scroll, 1)
         # Stacked full-width actions: short labels so nothing clips.
@@ -148,6 +151,37 @@ class LibraryPage(QWidget):
             cards.append(card)
         if not cards:
             self._empty(i18n.t("store.empty")); return
+        # Steam library home: one large "continue" hero for the most recently played game.
+        hero_item = None
+        records = local_store.load_playtime()
+        best_last = -1
+        for it in self.installed:
+            title = str(it.get("title") or it.get("slug") or "Game")
+            if self._filter_text and self._filter_text not in title.lower(): continue
+            path = str(it.get("path") or "")
+            last = 0
+            key = local_store.record_key(path)
+            for r in records:
+                if local_store.record_key(str(r.get("path", ""))) == key:
+                    last = int(r.get("last_played") or 0); break
+            if last > best_last:
+                best_last = last; hero_item = it
+        if hero_item is None:
+            hero_item = self.installed[0]
+        h_title = str(hero_item.get("title") or hero_item.get("slug") or "Game")
+        h_appid = int(hero_item.get("steam_appid") or 0)
+        h_urls: list[str] = []
+        if h_appid: h_urls.extend(steam_hero_urls(h_appid))
+        h_cover = cov.get(str(hero_item.get("slug") or ""), "")
+        if h_cover: h_urls.append(self.ctx.api.abs(h_cover))
+        h_urls.extend(steam_art_urls(h_appid))
+        h_meta = " · ".join([b for b in [str(hero_item.get("version") or ""), str(hero_item.get("kind_label") or "")] if b])
+        pt = local_store.format_playtime(local_store.playtime_seconds(records, str(hero_item.get("path") or "")), i18n.get_language())
+        if pt:
+            h_meta = (h_meta + " · " if h_meta else "") + i18n.t("game.playtime") + ": " + pt
+        banner = HeroBanner(self.ctx.covers, height=250)
+        banner.set_content(i18n.t("nav.library"), h_title, h_meta, "", [(i18n.t("library.open_game"), True, lambda it=hero_item: self.ctx.open_game(installed_key(it)))], f"libhero:{h_appid}:{hero_item.get('slug') or h_title}", h_urls, (h_appid, h_title) if h_appid else None)
+        self.body.addWidget(banner)
         grid = CardGrid(self.ctx.covers, self.ctx.api.base); grid.card_clicked.connect(self._open_card); grid.set_cards(cards, self._cols()); self.body.addWidget(grid)
     def _render_saved(self, items: list[dict], empty_text: str) -> None:
         if self._filter_text:

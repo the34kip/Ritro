@@ -42,6 +42,7 @@ from app.api import (
     google,
     groups,
     import_mods,
+    launcher_licenses,
     launcher_social,
     link_import,
     maintenance as maintenance_api,
@@ -328,7 +329,8 @@ async def maintenance_gate(request, call_next):
     path = request.url.path
     if (request.method == "OPTIONS"
             or path in {"/api/health", "/api/maintenance/status", "/api/pally/ops"}
-            or path.startswith("/api/auth/") or path.startswith("/api/steam")):
+            or path.startswith("/api/auth/") or path.startswith("/api/steam")
+            or path.startswith("/api/launcher/licenses/")):
         return await call_next(request)
     try:
         with SessionLocal() as db:
@@ -392,6 +394,10 @@ app.include_router(backup_admin.router)
 app.include_router(pally_ops.router)
 try:
     app.include_router(launcher_social.router)
+except Exception:  # optional launcher API must never break the site
+    pass
+try:
+    app.include_router(launcher_licenses.router)
 except Exception:  # optional launcher API must never break the site
     pass
 

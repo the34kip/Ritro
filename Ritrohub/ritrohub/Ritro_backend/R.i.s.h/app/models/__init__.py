@@ -1,3 +1,4 @@
+from app.models.launcher_license import LauncherLicense
 from app.models.models import (
     User,
     SessionToken,
@@ -57,5 +58,5 @@ __all__ = [
     'Tag', 'ListingReport', 'Feedback', 'AppSetting', 'TelegramOutbox', 'ApiToken', 'CommunityCategory', 'CommunityTopic', 'CommunityPost',
     'XpEvent', 'ContentSubmission', 'SiteVisit', 'ImportRun', 'ModImport',
     'SteamProfile', 'SteamSyncRun', 'UploadGroup', 'UploadGroupMember', 'UserAchievement',
-    'GithubProject', 'SubmissionUpload', 'Collection', 'CollectionListing',
+    'GithubProject', 'SubmissionUpload', 'Collection', 'CollectionListing', 'LauncherLicense',
 ]

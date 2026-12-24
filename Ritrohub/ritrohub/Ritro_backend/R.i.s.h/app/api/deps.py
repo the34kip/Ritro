@@ -75,18 +75,36 @@ def bearer_token(request: Request) -> str | None:
 
 def _token_identity(request: Request, db: Session) -> User:
     from app.services import api_tokens
-    raw = bearer_token(request)
-    row = api_tokens.lookup(db, raw or "")
-    if row is None:
-        raise HTTPException(status_code=401, detail="Invalid or expired token")
-    user = db.get(User, row.user_id)
-    if not user or not user.is_active:
-        raise HTTPException(status_code=401, detail="Account unavailable")
-    api_tokens.touch(db, row)
-    request.state.auth_method = "token"
-    request.state.token_scopes = set(row.scopes or [])
-    request.state.api_token_id = row.id
-    return user
+    raw = bearer_token(request) or ""
+    row = api_tokens.lookup(db, raw)
+    if row is not None:
+        user = db.get(User, row.user_id)
+        if not user or not user.is_active:
+            raise HTTPException(status_code=401, detail="Account unavailable")
+        api_tokens.touch(db, row)
+        request.state.auth_method = "token"
+        request.state.token_scopes = set(row.scopes or [])
+        request.state.api_token_id = row.id
+        return user
+    # Quick desktop sign-in (ritro://login?token=...): the site's own session token is
+    # accepted as a Bearer credential too, with the same absolute/idle/device rules as
+    # the cookie path. It carries no API token scopes, exactly like a cookie session.
+    session = (db.query(SessionToken).filter(SessionToken.token_hash == digest_token(raw)).first()
+               if raw else None)
+    if session is not None:
+        from app.services import sessions as session_service
+        if not session_service.check_and_touch(db, session):
+            db.delete(session); db.commit()
+            raise HTTPException(status_code=401, detail="Session expired")
+        user = db.get(User, session.user_id)
+        if not user or not user.is_active:
+            raise HTTPException(status_code=401, detail="Account unavailable")
+        if db.is_modified(session):
+            db.commit()
+        request.state.auth_method = "session"
+        request.state.token_scopes = set()
+        return user
+    raise HTTPException(status_code=401, detail="Invalid or expired token")
 
 
 def token_user(request: Request, response: Response, db: Session = Depends(get_db)) -> User:

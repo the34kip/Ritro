@@ -55,9 +55,29 @@ const pages = [
 if (me && me.public_id) pages.push({ name: 'member', path: `/member/${me.public_id}` });
 pages.push({ name: 'account', path: '/account' });
 pages.push({ name: 'account_library', path: '/account/library' });
-pages.push({ name: 'account_favourites', path: '/account/favourites' });
 
-const report = { base: BASE, at: new Date().toISOString(), signedIn: Boolean(me), me: me ? { id: me.id, username: me.username, public_id: me.public_id, role: me.role } : null, pages: [] };
+async function scrollThrough(page) {
+  try {
+    let y = 0;
+    for (let i = 0; i < 80; i++) {
+      const h = await page.evaluate(() => document.documentElement.scrollHeight);
+      if (y >= h - 900) break;
+      y += 850;
+      await page.evaluate((v) => window.scrollTo(0, v), y);
+      await page.waitForTimeout(120);
+    }
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(500);
+  } catch (e) {}
+}
+
+const report = {
+  base: BASE,
+  at: new Date().toISOString(),
+  signedIn: Boolean(me),
+  me: me ? { id: me.id, username: me.username, public_id: me.public_id, role: me.role } : null,
+  pages: []
+};
 
 for (const item of pages) {
   const diag = { name: item.name, path: item.path };
@@ -75,34 +95,33 @@ for (const item of pages) {
 
   let status = 0;
   try {
-    const resp = await page.goto(BASE + item.path, { waitUntil: 'networkidle', timeout: 60000 });
+    const resp = await page.goto(BASE + item.path, { waitUntil: 'domcontentloaded', timeout: 60000 });
     status = resp ? resp.status() : 0;
+    await page.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {});
   } catch (e) {
     diag.gotoError = String(e).slice(0, 240);
-    try {
-      await page.waitForTimeout(1000);
-    } catch (e2) {}
   }
-  await page.waitForTimeout(1800);
+  await page.waitForTimeout(1500);
+  await scrollThrough(page);
 
   let info = null;
   try {
     info = await page.evaluate(() => {
-      const imgs = [...document.images].map((i) => ({ src: i.currentSrc || i.src || '', ok: i.complete && i.naturalWidth > 0 }));
-      const deviceImgs = [...document.querySelectorAll('.devices img, .devices svg')].length;
-      const overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+      const imgs = [...document.images]
+        .filter((i) => {
+          const r = i.getBoundingClientRect();
+          return i.offsetParent !== null || r.width > 0;
+        })
+        .map((i) => ({ src: i.currentSrc || i.src || '', ok: i.complete && i.naturalWidth > 0 }));
       return {
         title: document.title,
         url: location.href,
-        scrollWidth: document.documentElement.scrollWidth,
-        clientWidth: document.documentElement.clientWidth,
-        overflow,
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         docHeight: document.documentElement.scrollHeight,
         imageCount: imgs.length,
-        brokenImages: imgs.filter((i) => !i.ok).map((i) => i.src).slice(0, 30),
-        deviceImgs,
+        brokenImages: [...new Set(imgs.filter((i) => !i.ok).map((i) => i.src))].slice(0, 30),
         hasLibraryTab: [...document.querySelectorAll('a,button,h2,h3')].some((el) => (el.textContent || '').includes('\u06a9\u062a\u0627\u0628\u062e\u0627\u0646\u0647')),
-        text: (document.body.innerText || '').replace(/\n{2,}/g, '\n').slice(0, 1600)
+        text: (document.body.innerText || '').replace(/\n{2,}/g, '\n').slice(0, 2400)
       };
     });
   } catch (e) {
@@ -114,24 +133,30 @@ for (const item of pages) {
     if (memberHref) diag.memberHref = memberHref;
   } catch (e) {}
 
-  try {
-    await page.screenshot({ path: `${OUT}/${item.name}.png`, fullPage: true });
-  } catch (e) {
-    diag.shotError = String(e).slice(0, 200);
-  }
+  const slice = async (suffix, y) => {
+    try {
+      await page.evaluate((v) => window.scrollTo(0, v), y);
+      await page.waitForTimeout(350);
+      await page.screenshot({ path: `${OUT}/${item.name}${suffix}.png` });
+    } catch (e) {
+      diag.shotError = String(e).slice(0, 200);
+    }
+  };
+  const h = info?.docHeight || 900;
+  await slice('', 0);
+  const slices = h > 1500 ? Math.min(3, Math.ceil(h / 900) - 1) : 0;
+  for (let k = 1; k <= slices; k++) await slice(`-${k + 1}`, k * 900);
+  await page.evaluate(() => window.scrollTo(0, 0));
 
   diag.status = status;
   diag.finalUrl = info?.url || '';
   diag.title = info?.title || '';
   if (info) {
     diag.overflow = info.overflow;
-    diag.scrollWidth = info.scrollWidth;
-    diag.clientWidth = info.clientWidth;
     diag.docHeight = info.docHeight;
     diag.imageCount = info.imageCount;
     diag.brokenImages = info.brokenImages;
     diag.brokenCount = info.brokenImages.length;
-    diag.deviceImgs = info.deviceImgs;
     diag.hasLibraryTab = info.hasLibraryTab;
     diag.text = info.text;
   }
@@ -142,37 +167,17 @@ for (const item of pages) {
   await page.close();
 }
 
-// A member page for the signed-in account, when /account showed its public link.
-const accountDiag = report.pages.find((p) => p.name === 'account');
-if (accountDiag?.memberHref && !report.pages.some((p) => p.name === 'member')) {
-  const page = await context.newPage();
-  const diag = { name: 'member', path: accountDiag.memberHref };
-  try {
-    const resp = await page.goto(BASE + accountDiag.memberHref, { waitUntil: 'networkidle', timeout: 60000 });
-    diag.status = resp ? resp.status() : 0;
-  } catch (e) {
-    diag.gotoError = String(e).slice(0, 240);
-  }
-  await page.waitForTimeout(1500);
-  try {
-    const info = await page.evaluate(() => {
-      const imgs = [...document.images].map((i) => ({ src: i.currentSrc || i.src || '', ok: i.complete && i.naturalWidth > 0 }));
-      return {
-        title: document.title,
-        url: location.href,
-        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        docHeight: document.documentElement.scrollHeight,
-        brokenImages: imgs.filter((i) => !i.ok).map((i) => i.src).slice(0, 30),
-        text: (document.body.innerText || '').replace(/\n{2,}/g, '\n').slice(0, 1600)
-      };
-    });
-    Object.assign(diag, { title: info.title, finalUrl: info.url, overflow: info.overflow, docHeight: info.docHeight, brokenImages: info.brokenImages, text: info.text });
-  } catch (e) {}
-  await page.screenshot({ path: `${OUT}/member.png`, fullPage: true }).catch(() => {});
-  report.pages.push(diag);
-  await page.close();
-}
-
 fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2));
-console.log(JSON.stringify({ ok: true, out: OUT, signedIn: report.signedIn, pages: report.pages.map((p) => ({ name: p.name, status: p.status, overflow: p.overflow, broken: p.brokenCount, title: p.title })) }, null, 2));
+console.log(
+  JSON.stringify(
+    {
+      ok: true,
+      out: OUT,
+      signedIn: report.signedIn,
+      pages: report.pages.map((p) => ({ name: p.name, status: p.status, finalUrl: p.finalUrl, overflow: p.overflow, broken: p.brokenCount, docHeight: p.docHeight, hasLibraryTab: p.hasLibraryTab, title: p.title }))
+    },
+    null,
+    2
+  )
+);
 await browser.close();

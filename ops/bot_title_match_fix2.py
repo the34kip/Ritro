@@ -7,7 +7,7 @@ from __future__ import annotations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BOT = ROOT / "Bot" / "src"
+SRC = ROOT / "Bot" / "src"
 
 
 def patch(path: Path, edits: list[tuple[str, str]]) -> None:
@@ -21,7 +21,7 @@ def patch(path: Path, edits: list[tuple[str, str]]) -> None:
     print(f"patched {path.relative_to(ROOT)}")
 
 
-ARCHIVE = [
+ARCHIVE_EDITS = [
     (
         '''    let hits = tokens.iter().filter(|t| hay_words.contains(t.as_str())).count();
     if tokens.len() == 1 {
@@ -40,7 +40,7 @@ ARCHIVE = [
     ),
 ]
 
-BOT = [
+BOT_EDITS = [
     (
         '''            let token_hits = tokens.iter().filter(|w| hay_words.contains(w.as_str())).count();
             let token_ok = tokens.is_empty() || token_hits * 2 >= tokens.len();
@@ -55,8 +55,8 @@ BOT = [
 
 
 def main() -> int:
-    patch(BOT / "archive.rs", ARCHIVE)
-    patch(BOT / "bot.rs", BOT)
+    patch(SRC / "archive.rs", ARCHIVE_EDITS)
+    patch(SRC / "bot.rs", BOT_EDITS)
     print("bot title match fix2 applied")
     return 0
 

@@ -1,6 +1,6 @@
 <script lang="ts">
   /** /m/me — profile summary laid out like the Steam mobile community profile:
-   * banner + square avatar, name, 2-column stat tiles, menu rows, PWA install and logout. */
+   * banner + large avatar, name, 2-column stat tiles, menu rows, PWA install and logout. */
   import { onMount } from 'svelte';
   import { browser } from '$app/environment';
   import { api, safeMediaUrl } from '$lib/api';
@@ -74,9 +74,9 @@
   <section class="m-header">
     <span class="m-eyebrow">حساب</span>
     <h1 class="m-h1">پروفایل</h1>
+    <p class="m-sub">با حسابت وارد شو تا کتابخانه، دوستان، چت و کیف RP را ببینی.</p>
   </section>
   <div class="m-login">
-    <p class="m-sub">برای دیدن حسابت وارد شو.</p>
     <a class="m-btn" href="/auth">ورود به حساب</a>
   </div>
 {:else}
@@ -90,19 +90,13 @@
         {#if currentUser.role && currentUser.role !== 'user'}<span class="m-badge" style="width:max-content">{currentUser.role === 'owner' ? 'مالک' : 'مدیر'}</span>{/if}
       </span>
     </div>
-    {#if state?.friend_code}
-      <div class="m-row" style="padding:0 14px 12px">
-        <span class="m-muted">کد دوستی</span>
-        <bdi dir="ltr" class="m-name">{state.friend_code}</bdi>
-      </div>
-    {/if}
   </section>
 
   {#if error}<p class="m-error" style="padding:12px 14px 0" role="alert">{error}</p>{/if}
 
-  <div class="m-stats" style="padding-top:2px">
+  <div class="m-stats">
     <div class="m-stat">
-      <span class="m-stat-label">بازی‌های ثبت‌شده</span>
+      <span class="m-stat-label">بازی های ثبت شده</span>
       <span class="m-stat-value">{libraryCount === null ? '—' : fa(libraryCount)}</span>
     </div>
     <div class="m-stat">
@@ -111,29 +105,27 @@
     </div>
     <div class="m-stat">
       <span class="m-stat-label">کیف RP</span>
-      <span class="m-stat-value">
-        {#if wallet}<bdi dir="ltr">{fa(wallet.balance_rp)}</bdi> RP{:else}—{/if}
-      </span>
+      <span class="m-stat-value">{#if wallet}<bdi dir="ltr">{fa(wallet.balance_rp)}</bdi> RP{:else}—{/if}</span>
     </div>
     <div class="m-stat">
-      <span class="m-stat-label">حساب</span>
-      <span class="m-stat-value" style="font-size:14px">{displayName}</span>
+      <span class="m-stat-label">کد دوستی</span>
+      <span class="m-stat-value" style="font-size:15px"><bdi dir="ltr">{state?.friend_code || '—'}</bdi></span>
     </div>
   </div>
 
   {#if loading}<p class="m-muted" style="padding:12px 14px 0">در حال خواندن حساب...</p>{/if}
 
-  <section class="m-sec">
-    <h2 class="m-sec-title">حساب من</h2>
-    <nav class="m-menu-list">
+  <section class="m-section">
+    <div class="m-section-head"><h2 class="m-section-title" style="padding:0">حساب من</h2></div>
+    <nav class="m-menu-list" style="padding:0 14px">
+      <a class="m-menu-row" href="/m/games">
+        <img src="/assets/icons/pixel/library.png" width="20" height="20" alt="" />
+        <span class="m-menu-label">کتابخانه بازی ها</span>
+        <span class="m-menu-arrow">&#8249;</span>
+      </a>
       <a class="m-menu-row" href="/m/shop">
         <img src="/assets/icons/pixel/star.png" width="20" height="20" alt="" />
         <span class="m-menu-label">فروشگاه RP</span>
-        <span class="m-menu-arrow">&#8249;</span>
-      </a>
-      <a class="m-menu-row" href="/m/games">
-        <img src="/assets/icons/pixel/library.png" width="20" height="20" alt="" />
-        <span class="m-menu-label">کتابخانه بازی‌ها</span>
         <span class="m-menu-arrow">&#8249;</span>
       </a>
       <a class="m-menu-row" href="/m/friends">
@@ -149,10 +141,10 @@
     </nav>
   </section>
 
-  <section class="m-sec">
-    <h2 class="m-sec-title">برنامه موبایل</h2>
-    <div class="m-card" style="margin:0">
-      <p class="m-sub">این صفحه یک وب‌اپ قابل نصبه: از منوی مرورگر «افزودن به صفحه اصلی» را بزن یا دکمه زیر را. لانچر ویندوز از صفحه دانلود در دسترس است.</p>
+  <section class="m-section">
+    <div class="m-section-head"><h2 class="m-section-title" style="padding:0">برنامه موبایل</h2></div>
+    <div class="m-card" style="margin-inline:14px">
+      <p class="m-sub">این صفحه یک وب اپ قابل نصبه: از منوی مرورگر «افزودن به صفحه اصلی» را بزن یا دکمه زیر را. لانچر ویندوز از صفحه دانلود در دسترس است.</p>
       {#if canInstall && !installed}
         <button class="m-btn" type="button" onclick={installApp}>نصب برنامه روی گوشی</button>
       {:else if installed}

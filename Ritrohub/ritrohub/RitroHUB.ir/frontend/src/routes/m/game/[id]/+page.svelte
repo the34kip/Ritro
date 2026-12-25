@@ -1,161 +1,199 @@
 <script lang="ts">
   /**
-   * /m/game/[id] — one game from the account library, laid out after the Steam mobile
-   * store app page: full-bleed hero, title, meta rows, tags, description.
-   * It is an account/library page only: no download button or file link (owner rule).
+   * /m/game/[id] — one game page, laid out after the Steam mobile store app page:
+   * full-bleed hero art, title, developer/publisher/release rows, summary, horizontal
+   * screenshot gallery and a similar-games shelf. No tag chips, no download button:
+   * the phone shows the page and never offers game files.
    */
   import { onMount } from 'svelte';
-  import { api, safeMediaUrl } from '$lib/api';
+  import { api } from '$lib/api';
   import { page } from '$app/state';
 
-  type Game = {
-    id: number; listing_id?: number; steam_appid?: number; slug?: string;
-    title: string; kind?: string; kind_label?: string; version?: string;
-    source?: string; cover?: string; summary?: string; tags?: string[];
-    file_format?: string; file_size_label?: string;
-    rating_avg?: number; rating_count?: number; last_update_at?: string | null;
-    installed_at?: string; installed_source?: string;
+  type Listing = {
+    id: number; slug?: string; url?: string; title: string; kind?: string; kind_label?: string;
+    summary?: string; description?: string; body?: string; publisher?: string;
+    company?: { name?: string } | null; version?: string; file_size_label?: string;
+    images?: string[]; cover?: string; steam_appid?: number;
+    related_games?: any[]; similar?: any[];
   };
+  type SteamInfo = { appid?: number; developers?: string[]; publishers?: string[]; release_date?: string; coming_soon?: boolean } | null;
+  type LibGame = { id: number; title: string; cover?: string; version?: string; source?: string; steam_appid?: number; slug?: string };
 
   let currentUser = $derived((page.data as any)?.currentUser ?? null);
   let paramId = $derived(String((page.params as any)?.id || ''));
-  let game = $state<Game | null>(null);
+  let listing = $state<Listing | null>(null);
+  let steam = $state<SteamInfo>(null);
+  let libGame = $state<LibGame | null>(null);
   let loading = $state(true);
   let error = $state('');
+  let expanded = $state(false);
 
-  const SOURCE_FA: Record<string, string> = { launcher: 'نصب‌شده با لانچر ریترو', steam: 'از کتابخانه استیم', system: 'پیدا شده روی سیستم' };
-  const fa = (n: number) => Number(n || 0).toLocaleString('fa-IR');
-
-  function heroCover(g: Game): string {
-    const appid = Number(g.steam_appid || 0);
+  function isScreenshot(url: string): boolean {
+    return !!url && !/library_600x900|\/header\.jpg|\/logo\.(png|jpg)/i.test(url);
+  }
+  function shotsOf(l: Listing): string[] {
+    return (l.images || []).filter(isScreenshot).slice(0, 8);
+  }
+  function heroOf(l: Listing, s: SteamInfo): string {
+    const appid = Number(s?.appid || l.steam_appid || 0);
     if (appid > 0) return `https://shared.steamstatic.com/store_item_assets/steam/apps/${appid}/header.jpg`;
-    return safeMediaUrl(g.cover);
+    const shots = shotsOf(l);
+    return shots[0] || l.cover || '';
   }
-  function dateFa(value?: string | null): string {
-    if (!value) return '';
-    try { return new Date(value).toLocaleDateString('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' }); } catch { return ''; }
+  function libHero(g: LibGame): string {
+    const appid = Number(g?.steam_appid || 0);
+    if (appid > 0) return `https://shared.steamstatic.com/store_item_assets/steam/apps/${appid}/header.jpg`;
+    return g?.cover || '';
   }
-  function matches(g: Game, id: string): boolean {
-    const raw = decodeURIComponent(id);
-    if (String(g.id || '') === raw) return true;
-    if (g.slug && g.slug === raw) return true;
-    if (g.steam_appid && String(g.steam_appid) === raw) return true;
-    return false;
+  function heroFallback(event: Event): void {
+    const img = event.currentTarget as HTMLImageElement;
+    const fb = (listing && (shotsOf(listing)[0] || listing.cover)) || libGame?.cover || '';
+    if (fb && img.getAttribute('src') !== fb) img.src = fb;
   }
+
+  const devText = $derived(steam?.developers?.length ? steam.developers.join('، ') : (listing?.company?.name || ''));
+  const pubText = $derived(steam?.publishers?.length ? steam.publishers.join('، ') : (listing?.publisher || ''));
+  const releaseText = $derived(steam?.release_date ? (steam.coming_soon ? 'به زودی' : steam.release_date) : '');
+  const paragraphs = $derived.by(() => {
+    const raw = String(listing?.body || listing?.description || '').trim();
+    if (!raw) return [] as string[];
+    return raw.split(/\n{2,}|\r\n\r\n/).map((p) => p.trim()).filter(Boolean);
+  });
+  const similar = $derived.by(() => {
+    const list = [...((listing?.related_games || []) as any[]), ...((listing?.similar || []) as any[])];
+    const seen = new Set<number>();
+    const out: any[] = [];
+    for (const it of list) {
+      if (!it || !it.id || seen.has(Number(it.id))) continue;
+      seen.add(Number(it.id));
+      out.push(it);
+      if (out.length >= 12) break;
+    }
+    return out;
+  });
 
   onMount(async () => {
-    if (!currentUser) { loading = false; return; }
+    if (!paramId) { loading = false; error = 'این بازی پیدا نشد.'; return; }
     try {
-      const payload = await api<{ items: Game[] }>('/api/launcher/library');
-      const list = payload.items ?? [];
-      game = list.find((g) => matches(g, paramId)) || null;
-      if (!game) error = 'این بازی در کتابخانه حسابت پیدا نشد.';
-    } catch (cause) {
-      error = cause instanceof Error ? cause.message : 'کتابخانه دریافت نشد';
+      const res = await api<any>(`/api/listings/${encodeURIComponent(paramId)}`);
+      listing = res?.listing || null;
+      steam = res?.steam || listing?.steam || null;
+      if (!listing) throw new Error('missing');
+    } catch {
+      listing = null; steam = null;
+      if (currentUser) {
+        try {
+          const lib = await api<{ items: LibGame[] }>('/api/launcher/library');
+          const raw = decodeURIComponent(paramId);
+          libGame = (lib.items || []).find((g) => String(g.id) === raw || (g.slug && g.slug === raw) || (g.steam_appid && String(g.steam_appid) === raw)) || null;
+        } catch { libGame = null; }
+      }
+      if (!libGame) error = 'این بازی پیدا نشد یا هنوز در سایت منتشر نشده.';
     } finally {
       loading = false;
     }
   });
 </script>
 
-{#if !currentUser}
-  <section class="m-header">
-    <span class="m-eyebrow">کتابخانه</span>
-    <h1 class="m-h1">صفحه بازی</h1>
-  </section>
-  <div class="m-login">
-    <p class="m-sub">برای دیدن بازی‌های حسابت وارد شو.</p>
-    <a class="m-btn" href="/auth">ورود به حساب</a>
-  </div>
-{:else if loading}
-  <section class="m-header"><h1 class="m-h1">در حال خواندن...</h1></section>
-  <p class="m-muted" style="padding:0 14px">کتابخانه حسابت خوانده می‌شود.</p>
-{:else if !game}
-  <section class="m-header">
-    <span class="m-eyebrow">کتابخانه</span>
-    <h1 class="m-h1">بازی پیدا نشد</h1>
-    <p class="m-sub">{error || 'این آیتم در کتابخانه حسابت نیست.'}</p>
-  </section>
-  <div class="m-sec">
-    <a class="m-btn ghost" href="/m/games">بازگشت به کتابخانه</a>
-  </div>
-{:else}
+{#if loading}
+  <div class="m-hero-skeleton"></div>
+  <p class="m-muted" style="padding:14px 14px 0">در حال خواندن صفحه بازی...</p>
+{:else if listing}
   <div class="m-game-hero">
-    {#if heroCover(game)}
-      <img src={heroCover(game)} alt={game.title} />
+    {#if heroOf(listing, steam)}
+      <img src={heroOf(listing, steam)} alt={listing.title} onerror={heroFallback} />
+    {:else}
+      <img class="px" src="/assets/icons/pixel/gamepad.png" width="64" height="64" alt="" />
+    {/if}
+  </div>
+
+  <div class="m-game-body">
+    <h1 class="m-game-title">{listing.title}</h1>
+    {#if listing.summary}<p class="m-prose">{listing.summary}</p>{/if}
+    <dl class="m-kv">
+      {#if devText}<dt>سازنده</dt><dd>{devText}</dd>{/if}
+      {#if pubText}<dt>ناشر</dt><dd>{pubText}</dd>{/if}
+      {#if releaseText}<dt>انتشار</dt><dd><bdi dir="ltr">{releaseText}</bdi></dd>{/if}
+      {#if listing.version}<dt>نسخه</dt><dd><bdi dir="ltr">{listing.version}</bdi></dd>{/if}
+      {#if listing.file_size_label}<dt>حجم</dt><dd><bdi dir="ltr">{listing.file_size_label}</bdi></dd>{/if}
+    </dl>
+  </div>
+
+  {#if shotsOf(listing).length}
+    <section class="m-section" style="padding-top:4px">
+      <div class="m-section-head"><h2 class="m-section-title">تصاویر</h2></div>
+      <div class="m-gallery">
+        {#each shotsOf(listing) as shot, si (shot + ':' + si)}
+          <span class="m-shot"><img src={shot} alt={listing.title} loading="lazy" decoding="async" /></span>
+        {/each}
+      </div>
+    </section>
+  {/if}
+
+  {#if paragraphs.length}
+    <section class="m-section">
+      <div class="m-section-head"><h2 class="m-section-title">درباره بازی</h2></div>
+      <div style="padding:0 14px;display:grid;gap:10px">
+        {#each (expanded ? paragraphs : paragraphs.slice(0, 2)) as para, pi (pi)}
+          <p class="m-prose">{para}</p>
+        {/each}
+        {#if paragraphs.length > 2}
+          <button class="m-link-more" type="button" onclick={() => (expanded = !expanded)}>
+            {expanded ? 'کمتر' : 'توضیحات بیشتر'}
+          </button>
+        {/if}
+      </div>
+    </section>
+  {/if}
+
+  {#if similar.length}
+    <section class="m-section">
+      <div class="m-section-head"><h2 class="m-section-title">بازی های مشابه</h2></div>
+      <div class="m-shelf">
+        {#each similar as it, si (it.id + ':' + si)}
+          <a class="m-tile" href={`/m/game/${it.id}`}>
+            <div class="m-tile-art">
+              {#if it.cover}
+                <img src={it.cover} alt={it.title} loading="lazy" decoding="async" />
+              {:else}
+                <img class="m-tile-fallback" src="/assets/icons/pixel/gamepad.png" width="38" height="38" alt="" />
+              {/if}
+            </div>
+            <div class="m-tile-name">{it.title}</div>
+          </a>
+        {/each}
+      </div>
+    </section>
+  {/if}
+
+  <div class="m-sec">
+    {#if listing.url}<a class="m-btn ghost" href={listing.url}>صفحه کامل در سایت</a>{/if}
+    <p class="m-muted" style="text-align:center">نسخه موبایل فایل بازی را دانلود نمی کند؛ بازی را روی گوشی خودت نصب می کنی.</p>
+  </div>
+{:else if libGame}
+  <div class="m-game-hero">
+    {#if libHero(libGame)}
+      <img src={libHero(libGame)} alt={libGame.title} onerror={heroFallback} />
     {:else}
       <img class="px" src="/assets/icons/pixel/gamepad.png" width="64" height="64" alt="" />
     {/if}
   </div>
   <div class="m-game-body">
-    <div>
-      <span class="m-eyebrow">کتابخانهٔ من</span>
-      <h1 class="m-h1">{game.title || 'بازی نصب‌شده'}</h1>
-    </div>
-
+    <h1 class="m-game-title">{libGame.title}</h1>
     <dl class="m-kv">
-      <dt>وضعیت</dt>
-      <dd>روی کامپیوترت نصب یا ثبت شده</dd>
-      {#if game.source || game.installed_source}
-        <dt>منبع</dt>
-        <dd>{SOURCE_FA[String(game.source || game.installed_source)] || game.source || 'لانچر'}</dd>
-      {/if}
-      {#if game.kind || game.kind_label}
-        <dt>نوع</dt>
-        <dd>{game.kind_label || game.kind}</dd>
-      {/if}
-      {#if game.version}
-        <dt>نسخه</dt>
-        <dd><bdi dir="ltr">{game.version}</bdi></dd>
-      {/if}
-      {#if game.file_size_label}
-        <dt>حجم</dt>
-        <dd><bdi dir="ltr">{game.file_size_label}</bdi></dd>
-      {/if}
-      {#if game.file_format}
-        <dt>فرمت</dt>
-        <dd><bdi dir="ltr">{game.file_format}</bdi></dd>
-      {/if}
-      {#if game.steam_appid}
-        <dt>شناسه استیم</dt>
-        <dd><bdi dir="ltr">{game.steam_appid}</bdi></dd>
-      {/if}
-      {#if Number(game.rating_count || 0) > 0}
-        <dt>امتیاز</dt>
-        <dd><bdi dir="ltr">{Number(game.rating_avg || 0).toLocaleString('fa-IR', { maximumFractionDigits: 1 })}</bdi> از ۵ ({fa(Number(game.rating_count || 0))} رای)</dd>
-      {/if}
-      {#if dateFa(game.last_update_at)}
-        <dt>آخرین تغییر</dt>
-        <dd>{dateFa(game.last_update_at)}</dd>
-      {/if}
-      {#if dateFa(game.installed_at)}
-        <dt>ثبت در حساب</dt>
-        <dd>{dateFa(game.installed_at)}</dd>
-      {/if}
+      <dt>وضعیت</dt><dd>در کتابخانه حسابت ثبت شده</dd>
+      {#if libGame.version}<dt>نسخه</dt><dd><bdi dir="ltr">{libGame.version}</bdi></dd>{/if}
     </dl>
-
-    {#if game.summary}
-      <p class="m-sub">{game.summary}</p>
-    {/if}
-
-    {#if game.tags?.length}
-      <div>
-        <div class="m-meta" style="margin-bottom:6px">برچسب‌ها</div>
-        <div class="m-tag-row">
-          {#each game.tags as tag (tag)}
-            <span class="m-tag">{tag}</span>
-          {/each}
-        </div>
-      </div>
-    {/if}
-
-    <div class="m-card" style="margin:0">
-      <p class="m-sub">این صفحه فقط بازی‌های ثبت‌شده در حسابت را نشان می‌دهد. نسخه موبایل فایل بازی دانلود نمی‌کند؛ نصب و اجرا روی کامپیوتر با لانچر ریترو است.</p>
-    </div>
-
-    <div class="m-actions">
-      <a class="m-btn ghost" style="flex:1" href="/m/games">کتابخانه</a>
-      <a class="m-btn" style="flex:1" href="/download">لانچر ویندوز</a>
-    </div>
+  </div>
+  <div class="m-sec">
+    <a class="m-btn ghost" href="/m/games">بازگشت به کتابخانه</a>
+  </div>
+{:else}
+  <section class="m-header">
+    <h1 class="m-h1">بازی پیدا نشد</h1>
+    <p class="m-sub">{error}</p>
+  </section>
+  <div class="m-sec">
+    <a class="m-btn ghost" href="/m">بازگشت به خانه</a>
   </div>
 {/if}

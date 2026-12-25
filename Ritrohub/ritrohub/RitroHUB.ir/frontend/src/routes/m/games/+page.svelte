@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * /m/games — the account's registered games (GET /api/launcher/library), laid out like
-   * the Steam mobile library: search field, filter chips, 3-column 2:3 cover grid.
+   * the Steam mobile library: a slim search field and a 2-column grid of large 2:3 covers.
    * The phone only lists/opens them and never offers a download.
    */
   import { onMount } from 'svelte';
@@ -14,10 +14,8 @@
   let loading = $state(true);
   let error = $state('');
   let query = $state('');
-  let filter = $state('all');
   let currentUser = $derived((page.data as any)?.currentUser ?? null);
 
-  const SOURCE_FA: Record<string, string> = { launcher: 'لانچر', steam: 'استیم', system: 'سیستم' };
   const fa = (n: number) => Number(n || 0).toLocaleString('fa-IR');
 
   function gameKey(g: Game): string {
@@ -25,12 +23,9 @@
     return String(g.slug || g.title || '');
   }
 
-  let sources = $derived(Array.from(new Set(items.map((g) => String(g.source || 'launcher')))));
   let filtered = $derived(items.filter((g) => {
     const q = query.trim().toLowerCase();
-    if (q && !String(g.title || '').toLowerCase().includes(q)) return false;
-    if (filter !== 'all' && String(g.source || 'launcher') !== filter) return false;
-    return true;
+    return !q || String(g.title || '').toLowerCase().includes(q);
   }));
 
   async function load() {
@@ -52,13 +47,13 @@
 
 <section class="m-header">
   <span class="m-eyebrow">کتابخانه</span>
-  <h1 class="m-h1">کتابخانهٔ من</h1>
-  <p class="m-sub">بازی‌هایی که با لانچر روی کامپیوترت نصب یا پیدا شده و به حسابت ثبت شده‌اند. نسخه موبایل بازی دانلود نمی‌کند؛ هر بازی را روی گوشی خودت نصب می‌کنی.</p>
+  <h1 class="m-h1">کتابخانه من</h1>
+  <p class="m-sub">بازی هایی که با لانچر روی کامپیوترت نصب یا ثبت شده اند. نسخه موبایل بازی دانلود نمی کند؛ هر بازی را روی گوشی خودت نصب می کنی.</p>
 </section>
 
 {#if !currentUser}
   <div class="m-login">
-    <p class="m-sub">برای دیدن کتابخانه‌ات وارد شو.</p>
+    <p class="m-sub">برای دیدن کتابخانه ات وارد شو.</p>
     <a class="m-btn" href="/auth">ورود به حساب</a>
   </div>
 {:else if error}
@@ -71,44 +66,33 @@
 {:else if !items.length}
   <div class="m-sec">
     <div class="m-card">
-      <p class="m-empty">هنوز بازی‌ای روی حسابت ثبت نشده. لانچر را روی کامپیوتر باز کن تا بازی‌هایت اینجا ظاهر شوند.</p>
+      <p class="m-empty">هنوز بازی ای روی حسابت ثبت نشده. لانچر را روی کامپیوتر باز کن تا بازی هایت اینجا ظاهر شوند.</p>
     </div>
     <a class="m-btn ghost" href="/download">دانلود لانچر ویندوز</a>
   </div>
 {:else}
-  <div class="m-search">
-    <img src="/assets/icons/pixel/search.png" width="18" height="18" alt="" />
-    <input bind:value={query} placeholder="جست‌وجو در کتابخانه" aria-label="جست‌وجو در کتابخانه" autocomplete="off" />
+  <div class="m-sec">
+    <input class="m-input" type="search" bind:value={query} placeholder="جستجو در کتابخانه" aria-label="جستجو در کتابخانه" autocomplete="off" />
   </div>
-  {#if sources.length > 1}
-    <div class="m-chip-row" aria-label="فیلتر منبع">
-      <button class="m-chip" class:on={filter === 'all'} type="button" onclick={() => (filter = 'all')}>همه</button>
-      {#each sources as src (src)}
-        <button class="m-chip" class:on={filter === src} type="button" onclick={() => (filter = src)}>{SOURCE_FA[src] || src}</button>
-      {/each}
-    </div>
-  {/if}
-
   <div class="m-row" style="padding:12px 14px 0">
-    <span class="m-muted">{fa(filtered.length)} از {fa(total)} بازی</span>
-    <button class="m-btn small ghost" type="button" onclick={load}>به‌روزرسانی</button>
+    <span class="m-count" style="padding:0">{fa(filtered.length)} از {fa(total)} بازی</span>
+    <button class="m-link-more" type="button" onclick={load}>به روزرسانی</button>
   </div>
 
   {#if !filtered.length}
-    <p class="m-empty">بازی‌ای با این جست‌وجو پیدا نشد.</p>
+    <p class="m-empty">بازی ای با این اسم پیدا نشد.</p>
   {:else}
-    <div class="m-grid-covers">
-      {#each filtered as game (gameKey(game))}
-        <a class="m-cover-card" href={`/m/game/${encodeURIComponent(gameKey(game))}`}>
-          <div class="m-cover">
+    <div class="m-grid">
+      {#each filtered as game, gi (gameKey(game) + ':' + gi)}
+        <a class="m-tile" href={`/m/game/${encodeURIComponent(gameKey(game))}`}>
+          <div class="m-tile-art">
             {#if game.cover}
               <img src={game.cover} alt={game.title} loading="lazy" decoding="async" />
             {:else}
-              <img class="px" src="/assets/icons/pixel/gamepad.png" width="34" height="34" alt="" />
+              <img class="m-tile-fallback" src="/assets/icons/pixel/gamepad.png" width="38" height="38" alt="" />
             {/if}
           </div>
-          <span class="m-cover-title">{game.title || 'بازی نصب‌شده'}</span>
-          <span class="m-cover-sub">{SOURCE_FA[String(game.source || 'launcher')] || 'لانچر'}{game.version ? ` · ${game.version}` : ''}</span>
+          <div class="m-tile-name">{game.title || 'بازی نصب شده'}</div>
         </a>
       {/each}
     </div>

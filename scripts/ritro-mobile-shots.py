@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture live https://ritrohub.ir/m screenshots at 390x844 into docs/ritro-mobile-shots/ (v3)."""
+"""Capture live https://ritrohub.ir/m screenshots at 390x844 into docs/ritro-mobile-shots/ (v4)."""
 import asyncio
 import datetime
 import pathlib
@@ -19,6 +19,9 @@ PAGES = [
     ("05-me.png", "/m/me"),
     ("06-minecraft.png", "/m/minecraft"),
     ("07-lan.png", "/m/lan"),
+    ("08-search.png", "/m/search"),
+    ("09-search-results.png", "/m/search?q=deadlock"),
+    ("10-game.png", "/m/game/142"),
 ]
 
 
@@ -46,14 +49,14 @@ async def main():
                     await page.wait_for_load_state("networkidle", timeout=10000)
                 except Exception:
                     pass
-                await page.wait_for_timeout(1500)
+                await page.wait_for_timeout(1800)
                 await page.screenshot(path=str(OUT / name))
                 title = await page.title()
                 log.append(f"ok\t{name}\t{title}\t{page.url}")
                 if path == "/m":
                     try:
                         await page.click("button[aria-label='منو']")
-                        await page.wait_for_timeout(600)
+                        await page.wait_for_timeout(700)
                         await page.screenshot(path=str(OUT / "01b-home-drawer.png"))
                         log.append("ok\t01b-home-drawer.png\tdrawer opened")
                     except Exception as exc:

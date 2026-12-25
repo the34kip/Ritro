@@ -1,9 +1,9 @@
 <script lang="ts">
   /**
    * Ritro Mobile shell (/m) — rebuilt 2026-12-26 from the Steam mobile references
-   * (docs/steam-mobile-ref): sticky top app bar with brand + avatar + hamburger menu,
-   * slide-in menu drawer, 5-tab bottom bar, full RTL and OLED black. No site header,
-   * footer or dock; /m never shows game download listings or files.
+   * (docs/steam-mobile-ref): a flat Steam-style top bar (hamburger, brand, search, avatar),
+   * a 5-tab bottom bar with icons, a slide-in drawer, full RTL and OLED black.
+   * No site header, footer or dock; /m never offers game file downloads.
    */
   import '../../mobile.css';
   import { page } from '$app/state';
@@ -99,17 +99,22 @@
 
 <div class="m-shell" class:chat={chatMode} dir="rtl" lang="fa">
   <header class="m-top">
-    <a class="m-brand" href="/m">
-      <img src="/assets/brand/website/ritrohub-tile-48.png?v=4" width="30" height="30" alt="" />
-      <span>ریترو</span>
-    </a>
-    <div class="m-top-actions">
-      <a class="m-top-avatar" href={currentUser ? '/m/me' : '/auth'} aria-label={currentUser ? 'پروفایل' : 'ورود'}>
-        {#if avatar}<img src={avatar} alt="" />{:else if currentUser}{initial}{:else}<img src="/assets/icons/pixel/user.png" width="18" height="18" alt="" />{/if}
-      </a>
+    <div class="m-topbar">
       <button class="m-icon-btn" type="button" onclick={() => (open = true)} aria-label="منو">
         <img src="/assets/icons/pixel/menu.png" width="22" height="22" alt="" />
       </button>
+      <a class="m-brand" href="/m">
+        <img src="/assets/brand/website/ritrohub-tile-48.png?v=4" width="26" height="26" alt="" />
+        <span>ریترو</span>
+      </a>
+      <div class="m-top-actions">
+        <a class="m-icon-btn" href="/m/search" aria-label="جستجو">
+          <img src="/assets/icons/pixel/search.png" width="21" height="21" alt="" />
+        </a>
+        <a class="m-top-avatar" href={currentUser ? '/m/me' : '/auth'} aria-label={currentUser ? 'پروفایل' : 'ورود'}>
+          {#if avatar}<img src={avatar} alt="" />{:else if currentUser}{initial}{:else}<img src="/assets/icons/pixel/user.png" width="18" height="18" alt="" />{/if}
+        </a>
+      </div>
     </div>
   </header>
 
@@ -119,7 +124,7 @@
     {#each TABS as tab (tab.key)}
       <a class="m-tab" class:active={tabActive(tab.key, tab.href)} href={tab.href}
          aria-current={tabActive(tab.key, tab.href) ? 'page' : undefined}>
-        <img src={`/assets/icons/pixel/${tab.icon}.png`} width="23" height="23" alt="" />
+        <img src={`/assets/icons/pixel/${tab.icon}.png`} width="22" height="22" alt="" />
         <span>{tab.label}</span>
       </a>
     {/each}
@@ -131,7 +136,7 @@
   <aside class="m-drawer" class:open aria-label="منوی ریترو" aria-hidden={!open}>
     <div class="m-drawer-head">
       <a class="m-brand" href="/m">
-        <img src="/assets/brand/website/ritrohub-tile-48.png?v=4" width="26" height="26" alt="" />
+        <img src="/assets/brand/website/ritrohub-tile-48.png?v=4" width="24" height="24" alt="" />
         <span>ریترو</span>
       </a>
       <button class="m-icon-btn" type="button" onclick={() => (open = false)} aria-label="بستن">
@@ -185,7 +190,7 @@
       {:else}
         <a class="m-btn" href="/auth">ورود به حساب</a>
       {/if}
-      <p class="m-drawer-note">نسخه موبایل برای دیدن حساب، دوستان، چت، LAN مجازی و فروشگاه RP است. بازی را روی گوشی خودت نصب می‌کنی؛ اینجا فایل بازی دانلود نمی‌شود.</p>
+      <p class="m-drawer-note">نسخه موبایل برای دیدن بازی‌ها، حساب، دوستان، چت، LAN مجازی و فروشگاه RP است. بازی را روی گوشی خودت نصب می‌کنی؛ اینجا فایل بازی دانلود نمی‌شود.</p>
     </div>
   </aside>
 </div>

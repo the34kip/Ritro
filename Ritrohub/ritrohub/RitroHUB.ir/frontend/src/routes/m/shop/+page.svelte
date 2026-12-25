@@ -1,16 +1,17 @@
 <script lang="ts">
   /**
    * /m/shop — Ritro Point (RP) shop on mobile, laid out after the Steam mobile store:
-   * header block, wallet card, filter chips, featured hero, 2-column item cards, purchases
-   * with the admin-approved refund request and the refund policy.
+   * header block, wallet card, a full-bleed feature banner, 2-column item cards with large
+   * square art, purchases with the admin-approved refund request and the refund policy.
    * Prices come from the server only; nothing is calculated or sent from the client.
    */
   import { onMount } from 'svelte';
   import { api } from '$lib/api';
   import { page } from '$app/state';
 
-  type Item = { id: number; key: string; name: string; description: string; kind: string; rarity: string; price_rp: number; owned?: boolean; fair_band?: { min_rp: number; max_rp: number } };
+  type Item = { id: number; key: string; name: string; description: string; kind: string; rarity: string; price_rp: number; owned?: boolean };
   type Purchase = { id: number; item_key: string; item_name: string; price_rp: number; status: string; can_request_refund?: boolean; refund?: any };
+
   let items = $state<Item[]>([]);
   let policy = $state<any>(null);
   let wallet = $state<any>(null);
@@ -22,14 +23,13 @@
   let selected = $state<Item | null>(null);
   let refundFor = $state<number | null>(null);
   let refundReason = $state('');
-  let kindFilter = $state('all');
   let currentUser = $derived((page.data as any)?.currentUser ?? null);
 
   const KIND_FA: Record<string, string> = {
-    profile_background: 'پس‌زمینه پروفایل', profile_background_animated: 'پس‌زمینه متحرک',
+    profile_background: 'پس زمینه پروفایل', profile_background_animated: 'پس زمینه متحرک',
     avatar_frame: 'قاب آواتار', badge: 'نشان', showcase: 'ویترین پروفایل', avatar_animated: 'آواتار متحرک'
   };
-  const RARITY_FA: Record<string, string> = { common: 'معمولی', rare: 'کمیاب', epic: 'حماسی', legendary: 'افسانه‌ای' };
+  const RARITY_FA: Record<string, string> = { common: 'معمولی', rare: 'کمیاب', epic: 'حماسی', legendary: 'افسانه ای' };
   const STATUS_FA: Record<string, string> = { active: 'فعال', refund_pending: 'در انتظار تایید بازگشت', refunded: 'بازگشت داده شده', refund_denied: 'بازگشت رد شده' };
   const ICON_BY_KIND: Record<string, string> = {
     profile_background: 'image', profile_background_animated: 'image', avatar_frame: 'user',
@@ -40,9 +40,7 @@
   const rarityLabel = (r: string) => RARITY_FA[r] || r || 'معمولی';
   const iconOf = (k: string) => ICON_BY_KIND[k] || 'star';
 
-  let kinds = $derived(Array.from(new Set(items.map((i) => String(i.kind || 'cosmetic')))));
-  let filtered = $derived(items.filter((i) => kindFilter === 'all' || String(i.kind) === kindFilter));
-  let featured = $derived(filtered[0] || null);
+  let featured = $derived(items[0] || null);
 
   function newKey(): string {
     try { return crypto.randomUUID(); } catch { return 'm-' + Date.now() + '-' + Math.random().toString(16).slice(2, 10); }
@@ -65,8 +63,8 @@
         wallet = w;
         purchases = p.items ?? [];
       }
-    } catch (cause) {
-      error = cause instanceof Error ? cause.message : 'فروشگاه دریافت نشد';
+    } catch {
+      error = 'فروشگاه الان در دسترس نیست؛ کمی بعد دوباره امتحان کن.';
     } finally { loading = false; }
   }
   onMount(load);
@@ -107,7 +105,7 @@
 <section class="m-header">
   <span class="m-eyebrow">فروشگاه</span>
   <h1 class="m-h1">فروشگاه RP</h1>
-  <p class="m-sub">کازمتیک‌ها و پس‌زمینه‌های دست‌ساز با Ritro Point. قیمت‌ها سمت سرور است و خرید از موجودی کیف RP کم می‌شود.</p>
+  <p class="m-sub">کازمتیک ها و پس زمینه های دست ساز با Ritro Point. قیمت ها سمت سرور است و خرید از موجودی کیف RP کم می شود.</p>
 </section>
 
 {#if error}<p class="m-error" style="padding:12px 14px 0" role="alert">{error}</p>{/if}
@@ -125,7 +123,7 @@
         <span class="m-muted">موجودی کیف RP</span>
         <span class="m-price">{fa(wallet.balance_rp)} RP</span>
       </div>
-      <p class="m-muted">۱ RP پایه: {fa(wallet.rp_base_toman)} تومان — شارژ ریالی در نسخه بعد وصل می‌شود.</p>
+      <p class="m-muted">۱ RP پایه: {fa(wallet.rp_base_toman)} تومان — شارژ ریالی در نسخه بعد وصل می شود.</p>
     </div>
   </div>
 {/if}
@@ -133,54 +131,35 @@
 {#if loading}
   <p class="m-muted" style="padding:16px 14px 0">در حال خواندن فروشگاه...</p>
 {:else if items.length}
-  {#if kinds.length > 1}
-    <div class="m-chip-row" aria-label="فیلتر نوع کالا">
-      <button class="m-chip" class:on={kindFilter === 'all'} type="button" onclick={() => (kindFilter = 'all')}>همه</button>
-      {#each kinds as kind (kind)}
-        <button class="m-chip" class:on={kindFilter === kind} type="button" onclick={() => (kindFilter = kind)}>{kindLabel(kind)}</button>
-      {/each}
-    </div>
-  {/if}
-
   {#if featured}
-    <section class="m-sec">
-      <div class="m-hero">
-        <div>
-          <span class="m-eyebrow">پیشنهاد فروشگاه · {rarityLabel(featured.rarity)}</span>
-          <h2 class="m-hero-title">{featured.name}</h2>
-          <p class="m-hero-desc">{featured.description || kindLabel(featured.kind)}</p>
-        </div>
-        <div class="m-hero-foot">
-          <span class="m-price">{fa(featured.price_rp)} RP</span>
-          <div class="m-hero-actions">
-            {#if featured.owned}
-              <span class="m-badge">داریدش</span>
-            {:else}
-              <button class="m-btn small" type="button" onclick={() => { selected = featured; error = ''; ok = ''; }}
-                      disabled={!currentUser}>
-                {currentUser ? 'خرید با RP' : 'برای خرید وارد شو'}
-              </button>
-            {/if}
-          </div>
-        </div>
-      </div>
-      {#if selected?.key === featured.key && !featured.owned}
-        <div class="m-card">
-          <p class="m-sub">خرید «{featured.name}» با {fa(featured.price_rp)} RP از کیف پول؟</p>
+    <section class="m-feature" style="margin-top:14px">
+      <span class="m-eyebrow">پیشنهاد فروشگاه · {rarityLabel(featured.rarity)}</span>
+      <h2 class="m-hero-title">{featured.name}</h2>
+      <p class="m-hero-desc">{featured.description || kindLabel(featured.kind)}</p>
+      <div class="m-feature-foot">
+        <span class="m-price">{fa(featured.price_rp)} RP</span>
+        {#if featured.owned}
+          <span class="m-badge">داریدش</span>
+        {:else if selected?.key === featured.key}
           <div class="m-actions">
             <button class="m-btn small" type="button" onclick={() => buy(featured)} disabled={busy === 'buy'}>تایید و خرید</button>
             <button class="m-btn small ghost" type="button" onclick={() => (selected = null)} disabled={busy === 'buy'}>لغو</button>
           </div>
-        </div>
-      {/if}
+        {:else}
+          <button class="m-btn small" type="button" onclick={() => { selected = featured; error = ''; ok = ''; }}
+                  disabled={!currentUser}>
+            {currentUser ? 'خرید با RP' : 'برای خرید وارد شو'}
+          </button>
+        {/if}
+      </div>
     </section>
   {/if}
 
   <div class="m-item-grid">
-    {#each filtered as item (item.key)}
+    {#each items as item (item.key)}
       <div class="m-item-card">
         <div class="m-item-art">
-          <img src={`/assets/icons/pixel/${iconOf(item.kind)}.png`} width="42" height="42" alt="" />
+          <img src={`/assets/icons/pixel/${iconOf(item.kind)}.png`} width="46" height="46" alt="" />
         </div>
         <div class="m-item-body">
           <span class="m-item-name">{item.name}</span>
@@ -208,9 +187,9 @@
 {/if}
 
 {#if currentUser && purchases.length}
-  <section class="m-sec">
-    <h2 class="m-sec-title">خریدهای من</h2>
-    <div class="m-list" style="margin:0">
+  <section class="m-section">
+    <div class="m-section-head"><h2 class="m-section-title">خریدهای من</h2></div>
+    <div class="m-list">
       {#each purchases as p (p.id)}
         <div class="m-card" style="margin:0">
           <div class="m-row">
@@ -238,13 +217,13 @@
 {/if}
 
 {#if policy}
-  <section class="m-sec">
-    <div class="m-card">
-      <h2 class="m-h2">سیاست بازگشت خرید</h2>
+  <section class="m-section">
+    <div class="m-section-head"><h2 class="m-section-title">سیاست بازگشت خرید</h2></div>
+    <div class="m-card" style="margin-inline:14px">
       <p class="m-sub">{policy.policy_fa}</p>
       {#if policy.packs?.length}
         <div class="m-divider"></div>
-        <div class="m-muted">بسته‌های RP:</div>
+        <div class="m-muted">بسته های RP:</div>
         <div class="m-pill-row">
           {#each policy.packs as pack}
             <span class="m-pill"><bdi dir="ltr">{fa(pack.rp)} RP</bdi> — {fa(pack.toman)} تومان</span>

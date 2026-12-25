@@ -151,33 +151,45 @@ jobs:
           source /tmp/ritro-ssh-helper.sh
           ensure_master
           for attempt in 1 2 3; do
-            if rssh '/opt/ritro-deploy/self-update.sh --if-changed </dev/null'; then exit 0; fi
+            if timeout 900 rssh '/opt/ritro-deploy/self-update.sh --if-changed </dev/null'; then exit 0; fi
             echo "self-update attempt $attempt failed"; sleep 10
           done
           exit 1
       - name: Verify on server
         run: |
           source /tmp/ritro-ssh-helper.sh
-          ensure_master
-          rssh '
-            echo "== containers ==";
-            docker ps --format "{{.Names}} {{.Status}}" | grep -E "ritro1-(api|web)" || true;
-            echo "== self-update state ==";
-            cat /opt/ritro-deploy/self-update.state 2>/dev/null || true;
-            echo "== source files ==";
-            ls -l /opt/ritro1/ritrohub/RitroHUB.ir/frontend/src/lib/components/SteamHero.svelte \
-                  /opt/ritro1/ritrohub/RitroHUB.ir/frontend/static/assets/brand/ritrohub-cat.png \
-                  /opt/ritro1/ritrohub/RitroHUB.ir/frontend/static/assets/brand/ritrohub-cat.webp \
-                  /opt/ritro1/ritrohub/RitroHUB.ir/frontend/static/assets/brand/ritrohub-logo.png \
-                  /opt/ritro1/ritrohub/RitroHUB.ir/frontend/static/assets/brand/ritrohub-logo.webp \
-                  /opt/ritro1/ritrohub/RitroHUB.ir/frontend/static/favicon.ico;
-            echo "== sw.js marker ==";
-            grep -c "ritro-v4" /opt/ritro1/ritrohub/RitroHUB.ir/frontend/static/sw.js || true;
-            echo "== header v4 marker ==";
-            grep -c "?v=4" /opt/ritro1/ritrohub/RitroHUB.ir/frontend/src/lib/components/SiteHeader.svelte || true;
-            echo "== build output ==";
-            ls -la /opt/ritro1/ritrohub/RitroHUB.ir/frontend/build | head -8;
-            echo "== api health ==";
-            curl -s -m 8 -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8010/api/health;
-            echo "VERIFY_DONE"
-          '
+          ok=0
+          for attempt in 1 2 3; do
+            # fresh connection each attempt: a stale control socket or a dropped link must not fail the job
+            ssh -S "$SOCK" -O exit "$SSH_USER@$SSH_HOST" >/dev/null 2>&1 || true
+            rm -f "$SOCK"
+            if ! ensure_master; then
+              echo "verify attempt $attempt: could not open ssh master"; sleep 10; continue
+            fi
+            if timeout 150 ssh -S "$SOCK" -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=6 "$SSH_USER@$SSH_HOST" '
+              echo "== containers ==";
+              docker ps --format "{{.Names}} {{.Status}}" | grep -E "ritro1-(api|web)" || true;
+              echo "== self-update state ==";
+              cat /opt/ritro-deploy/self-update.state 2>/dev/null || true;
+              echo "== source files ==";
+              ls -l /opt/ritro1/ritrohub/RitroHUB.ir/frontend/src/lib/components/SteamHero.svelte \
+                    /opt/ritro1/ritrohub/RitroHUB.ir/frontend/static/assets/brand/ritrohub-cat.png \
+                    /opt/ritro1/ritrohub/RitroHUB.ir/frontend/static/assets/brand/ritrohub-cat.webp \
+                    /opt/ritro1/ritrohub/RitroHUB.ir/frontend/static/assets/brand/ritrohub-logo.png \
+                    /opt/ritro1/ritrohub/RitroHUB.ir/frontend/static/assets/brand/ritrohub-logo.webp \
+                    /opt/ritro1/ritrohub/RitroHUB.ir/frontend/static/favicon.ico;
+              echo "== sw.js marker ==";
+              grep -c "ritro-v4" /opt/ritro1/ritrohub/RitroHUB.ir/frontend/static/sw.js || true;
+              echo "== header v4 marker ==";
+              grep -c "?v=4" /opt/ritro1/ritrohub/RitroHUB.ir/frontend/src/lib/components/SiteHeader.svelte || true;
+              echo "== build output ==";
+              ls -la /opt/ritro1/ritrohub/RitroHUB.ir/frontend/build | head -8;
+              echo "== api health ==";
+              code=$(curl -s -m 8 -o /dev/null -w "%{http_code}" http://127.0.0.1:8010/api/health || true);
+              echo "$code";
+              echo "VERIFY_DONE";
+              test "$code" = "200"
+            '; then ok=1; break; fi
+            echo "verify attempt $attempt failed"; sleep 10
+          done
+          if [ "$ok" != "1" ]; then echo "verify on server failed after 3 attempts"; exit 1; fi

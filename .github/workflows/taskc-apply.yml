@@ -1,0 +1,26 @@
+name: taskc-apply
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply R120 existing-file patches
+        run: |
+          set -e
+          git apply --check ops/taskc_existing.patch
+          git apply ops/taskc_existing.patch
+          python3 -m py_compile Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/main.py
+          git config user.name "pally-bot"
+          git config user.email "pally@ritrohub.ir"
+          git add Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/main.py Ritrohub/ritrohub/RitroHUB.ir/frontend/src/routes/+layout.svelte Ritrohub/ritrohub/RitroHUB.ir/frontend/src/lib/components/SiteFooter.svelte Ritrohub/ritrohub/RitroHUB.ir/frontend/static/sw.js
+          git commit -m "R120: wire shop+mobile routers, mobile bare layout, /download footer link, sw v6"
+          git push

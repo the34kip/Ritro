@@ -1,0 +1,98 @@
+--- a/Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/main.py	2026-12-25 00:37:50.234286089 +0000
++++ b/Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/main.py	2026-12-25 00:35:50.575077133 +0000
+@@ -48,11 +48,13 @@
+     link_import,
+     maintenance as maintenance_api,
+     media,
++    mobile_app,
+     pally_ops,
+     phone_auth,
+     qr_auth,
+     public as public_api,
+     reports,
++    rp_shop,
+     site_content,
+     sources,
+     steam,
+@@ -406,6 +408,21 @@
+ except Exception:  # optional launcher API must never break the site
+     pass
+ 
++# Ritro Point (RP) shop and Ritro Mobile bootstrap (owner 2026-12-24/25).
++# These were written but never mounted, so /api/shop/items and /api/shop/refund-policy
++# answered 404 on the live site. Include them like the launcher routers: a failure in
++# an optional module must never take the whole site down.
++try:
++    app.include_router(rp_shop.router)
++    app.include_router(rp_shop.admin_router)
++except Exception:
++    log.warning("shop API router failed to load", exc_info=True)
++
++try:
++    app.include_router(mobile_app.router)
++except Exception:
++    log.warning("mobile API router failed to load", exc_info=True)
++
+ 
+ @app.get("/api")
+ def api_root():
+--- a/Ritrohub/ritrohub/RitroHUB.ir/frontend/src/routes/+layout.svelte	2026-12-25 00:38:21.684077736 +0000
++++ b/Ritrohub/ritrohub/RitroHUB.ir/frontend/src/routes/+layout.svelte	2026-12-25 00:35:50.565077199 +0000
+@@ -26,7 +26,7 @@
+   let bgSeed = $derived(Number(data.bgSeed) || 1);
+   let locale = $derived(data.locale === 'en' ? 'en' : 'fa');
+   // Admin and auth render their own frame (AdminShell / the sign-in card): no site header or footer.
+-  let bare = $derived(page.url.pathname.startsWith('/admin') || page.url.pathname.startsWith('/auth'));
++  let bare = $derived(page.url.pathname.startsWith('/admin') || page.url.pathname.startsWith('/auth') || /^\/m(\/|$)/.test(page.url.pathname));
+   let sources = $derived(data.sources ?? []);
+   // Release 49 (speed): mirror the layout data into the client layout store once per change,
+   // so in-site navigation reads the cached site content / sources instead of fetching them.
+--- a/Ritrohub/ritrohub/RitroHUB.ir/frontend/src/lib/components/SiteFooter.svelte	2026-12-25 00:38:21.684077736 +0000
++++ b/Ritrohub/ritrohub/RitroHUB.ir/frontend/src/lib/components/SiteFooter.svelte	2026-12-25 00:35:50.565077199 +0000
+@@ -8,10 +8,6 @@
+   import { browser } from '$app/environment';
+   import { trustBadge, siteLinks, BALE_CHANNEL_URL, BALE_CHANNEL_TITLE, BOT_URL, type SiteContent, type SourceSite } from '$lib/api';
+ 
+-  // The launcher has no page of its own on the site; one small footer link goes straight
+-  // to the Windows installer of the latest public launcher release.
+-  const LAUNCHER_URL = 'https://github.com/the34kip/Ritro-launcher-v2/releases/latest/download/RitroLauncher-Setup.exe';
+-
+   let {
+     content,
+     locale = 'fa',
+@@ -45,7 +41,7 @@
+         { href: '/rules', fa: 'قوانین', en: 'Rules' },
+         { href: '/support', fa: 'پشتیبانی', en: 'Support' },
+         { href: '/submit', fa: 'افزودن مود', en: 'Add mod' },
+-        { href: LAUNCHER_URL, fa: 'دانلود لانچر', en: 'Launcher download', external: true }
++        { href: '/download', fa: 'دانلود لانچر', en: 'Launcher download' }
+       ]
+     },
+     {
+--- a/Ritrohub/ritrohub/RitroHUB.ir/frontend/static/sw.js	2026-12-25 00:38:21.684077736 +0000
++++ b/Ritrohub/ritrohub/RitroHUB.ir/frontend/static/sw.js	2026-12-25 00:35:50.565077199 +0000
+@@ -14,7 +14,7 @@
+  *
+  * Bump VERSION to drop every old cache on the next visit.
+  */
+-const VERSION = 'ritro-v5';
++const VERSION = 'ritro-v6';
+ const STATIC_CACHE = `ritro-static-${VERSION}`;
+ const PAGE_CACHE = `ritro-pages-${VERSION}`;
+ const PAGE_CACHE_LIMIT = 20;
+@@ -25,6 +25,7 @@
+   '/assets/offline-art.webp',
+   '/assets/offline-art.png',
+   '/manifest.webmanifest',
++  '/manifest-mobile.webmanifest',
+   '/assets/brand/website/ritrohub-tile-48.png?v=4',
+   '/assets/brand/website/ritrohub-tile-96.png?v=4',
+   '/assets/brand/website/ritrohub-tile-180.png?v=4',
+@@ -45,7 +46,7 @@
+ function isStaticAsset(url, request) {
+   if (url.pathname.startsWith('/_app/')) return true;
+   if (url.pathname.startsWith('/assets/')) return true;
+-  if (url.pathname === '/manifest.webmanifest') return true;
++  if (url.pathname === '/manifest.webmanifest' || url.pathname === '/manifest-mobile.webmanifest') return true;
+   return ['style', 'script', 'font', 'image'].includes(request.destination);
+ }

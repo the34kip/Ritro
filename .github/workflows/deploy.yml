@@ -151,7 +151,7 @@ jobs:
           source /tmp/ritro-ssh-helper.sh
           ensure_master
           for attempt in 1 2 3; do
-            if timeout 900 rssh '/opt/ritro-deploy/self-update.sh --if-changed </dev/null'; then exit 0; fi
+            if timeout 600 ssh -S "$SOCK" -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=8 "$SSH_USER@$SSH_HOST" '/opt/ritro-deploy/self-update.sh --if-changed </dev/null'; then exit 0; fi
             echo "self-update attempt $attempt failed"; sleep 10
           done
           exit 1

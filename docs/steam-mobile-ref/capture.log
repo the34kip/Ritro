@@ -1,0 +1,17 @@
+captured 2026-12-25T20:42:57.616893+00:00 (390x844 @2x mobile)
+ok	01-store-home.png	Welcome to Steam	https://store.steampowered.com/
+ok	02-store-game-deadlock.png	Deadlock on Steam	https://store.steampowered.com/app/1422450/Deadlock/
+ok	03-store-search.png	Steam Search	https://store.steampowered.com/search/?filter=popularnew
+ok	04-community-home.png	Steam Community	https://steamcommunity.com/
+ok	05-community-profile.png	Steam Community :: Gabe newell	https://steamcommunity.com/profiles/76561199435386370
+ok	06-login.png	Sign In	https://store.steampowered.com/login/
+itunes: None shots=0
+play: candidates=177
+play shot 1: 37860 bytes
+play shot 2: 0 bytes
+play shot 3: 16668 bytes
+play shot 4: 41032 bytes
+play shot 5: 286 bytes
+play shot 6: 546 bytes
+play shot 7: 600 bytes
+play shot 8: 1134 bytes

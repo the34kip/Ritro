@@ -1,0 +1,42 @@
+name: launcher-ui-fix2
+
+on:
+  push:
+    paths:
+      - ".github/workflows/launcher-ui-fix2.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for uninstall in build workflow and remove this workflow
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path(".github/workflows/build-launcher-qt.yml")
+          s = p.read_text(encoding="utf-8")
+          old = """          $unins = Join-Path $dir \"unins000.exe\"
+          if (Test-Path $unins) { Start-Process -FilePath $unins -ArgumentList @(\"/VERYSILENT\", \"/SUPPRESSMSGBOXES\", \"/NORESTART\") -Wait | Out-Null }
+          if (Test-Path $exe) { throw \"uninstall did not remove exe\" }
+          """
+          new = """          $unins = Join-Path $dir \"unins000.exe\"
+          if (Test-Path $unins) {
+            Start-Process -FilePath $unins -ArgumentList @(\"/VERYSILENT\", \"/SUPPRESSMSGBOXES\", \"/NORESTART\") -Wait | Out-Null
+            for ($i = 0; $i -lt 40 -and (Test-Path $exe); $i++) { Start-Sleep -Seconds 1 }
+          }
+          if (Test-Path $exe) { throw \"uninstall did not remove exe (waited 40s)\" }
+          """
+          assert old in s, "uninstall block not found"
+          p.write_text(s.replace(old, new), encoding="utf-8")
+          print("patched")
+          PY
+          rm -f .github/workflows/launcher-ui-fix2.yml
+          git config user.name "pally-bot"
+          git config user.email "pally@ritrohub.ir"
+          git add -A
+          git commit -m "launcher-qt: wait for Inno uninstaller before asserting exe removed"
+          git push

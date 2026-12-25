@@ -1,0 +1,30 @@
+name: account-bidi-fix
+
+on:
+  push:
+    paths:
+      - scripts/patch_account_bidi.py
+      - .github/workflows/account-bidi-fix.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Apply account bidi/image fix
+        run: python3 scripts/patch_account_bidi.py
+
+      - name: Commit
+        run: |
+          git config user.name "pally-bot"
+          git config user.email "pally@ritrohub.ir"
+          git add "Ritrohub/ritrohub/RitroHUB.ir/frontend/src/routes/account/+page.svelte" "Ritrohub/ritrohub/RitroHUB.ir/frontend/src/lib/api.ts"
+          git diff --cached --quiet || git commit -m "fix(account): bidi-safe stats, safer avatar/icon URLs"
+          git pull --rebase origin main || true
+          git push origin HEAD:main

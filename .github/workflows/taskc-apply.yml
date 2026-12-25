@@ -16,9 +16,50 @@ jobs:
       - name: Apply R120 existing-file patches
         run: |
           set -e
-          git apply --check ops/taskc_existing.patch
-          git apply ops/taskc_existing.patch
+          python3 - <<'PY'
+          from pathlib import Path
+
+          def sub(path, old, new, marker):
+              p = Path(path)
+              s = p.read_text(encoding='utf-8')
+              if marker in s:
+                  print('already', path)
+                  return
+              assert old in s, 'missing anchor in ' + path
+              p.write_text(s.replace(old, new, 1), encoding='utf-8')
+              print('patched', path)
+
+          main = 'Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/main.py'
+          sub(main, '    maintenance as maintenance_api,\n    media,\n    pally_ops,', '    maintenance as maintenance_api,\n    media,\n    mobile_app,\n    pally_ops,', '    mobile_app,\n')
+          sub(main, '    reports,\n    site_content,', '    reports,\n    rp_shop,\n    site_content,', '    rp_shop,\n')
+          block = '\n# Ritro Point (RP) shop and Ritro Mobile bootstrap (owner 2026-12-24/25).\n# These were written but never mounted, so /api/shop/items and /api/shop/refund-policy\n# answered 404 on the live site. Include them like the launcher routers: a failure in\n# an optional module must never take the whole site down.\ntry:\n    app.include_router(rp_shop.router)\n    app.include_router(rp_shop.admin_router)\nexcept Exception:\n    log.warning("shop API router failed to load", exc_info=True)\n\ntry:\n    app.include_router(mobile_app.router)\nexcept Exception:\n    log.warning("mobile API router failed to load", exc_info=True)\n'
+          anchor = 'try:\n    app.include_router(launcher_licenses.router)\nexcept Exception:  # optional launcher API must never break the site\n    pass\n'
+          sub(main, anchor, anchor + block, 'app.include_router(rp_shop.router)')
+
+          layout = 'Ritrohub/ritrohub/RitroHUB.ir/frontend/src/routes/+layout.svelte'
+          sub(layout, "  let bare = $derived(page.url.pathname.startsWith('/admin') || page.url.pathname.startsWith('/auth'));", "  let bare = $derived(page.url.pathname.startsWith('/admin') || page.url.pathname.startsWith('/auth') || /^\\/m(\\/|$)/.test(page.url.pathname));", '/^\\/m(\\/|$)/')
+
+          footer = 'Ritrohub/ritrohub/RitroHUB.ir/frontend/src/lib/components/SiteFooter.svelte'
+          p = Path(footer)
+          s = p.read_text(encoding='utf-8')
+          const = "  // The launcher has no page of its own on the site; one small footer link goes straight\n  // to the Windows installer of the latest public launcher release.\n  const LAUNCHER_URL = 'https://github.com/the34kip/Ritro-launcher-v2/releases/latest/download/RitroLauncher-Setup.exe';\n\n"
+          if const in s:
+              s = s.replace(const, '', 1)
+          old_link = "        { href: LAUNCHER_URL, fa: 'دانلود لانچر', en: 'Launcher download', external: true }"
+          new_link = "        { href: '/download', fa: 'دانلود لانچر', en: 'Launcher download' }"
+          if old_link in s:
+              assert new_link not in s
+              s = s.replace(old_link, new_link, 1)
+          p.write_text(s, encoding='utf-8')
+          print('footer synced')
+
+          sw = 'Ritrohub/ritrohub/RitroHUB.ir/frontend/static/sw.js'
+          sub(sw, "const VERSION = 'ritro-v5';", "const VERSION = 'ritro-v6';", 'ritro-v6')
+          sub(sw, "  '/manifest.webmanifest',\n", "  '/manifest.webmanifest',\n  '/manifest-mobile.webmanifest',\n", "  '/manifest-mobile.webmanifest',\n")
+          sub(sw, "  if (url.pathname === '/manifest.webmanifest') return true;", "  if (url.pathname === '/manifest.webmanifest' || url.pathname === '/manifest-mobile.webmanifest') return true;", "|| url.pathname === '/manifest-mobile.webmanifest'")
+          PY
           python3 -m py_compile Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/main.py
+          git diff --stat
           git config user.name "pally-bot"
           git config user.email "pally@ritrohub.ir"
           git add Ritrohub/ritrohub/Ritro_backend/R.i.s.h/app/main.py Ritrohub/ritrohub/RitroHUB.ir/frontend/src/routes/+layout.svelte Ritrohub/ritrohub/RitroHUB.ir/frontend/src/lib/components/SiteFooter.svelte Ritrohub/ritrohub/RitroHUB.ir/frontend/static/sw.js

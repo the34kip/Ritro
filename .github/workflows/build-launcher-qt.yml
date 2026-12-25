@@ -127,12 +127,20 @@ jobs:
           Start-Sleep -Seconds 10
           if ($gui.HasExited) { throw "launcher exited during normal launch (code $($gui.ExitCode))" }
           Write-Host "normal launch: still running after 10s (pid $($gui.Id))"
-          Stop-Process -Id $gui.Id -Force
-          Start-Sleep -Seconds 2
+          Stop-Process -Id $gui.Id -Force -ErrorAction SilentlyContinue
+          try { $gui.WaitForExit(15000) | Out-Null } catch {}
+          Start-Sleep -Seconds 3
 
-          # 3) uninstall
+          # 3) uninstall: Inno can leave the exe when a handle is still closing, so retry
           $unins = Join-Path $dir "unins000.exe"
-          if (Test-Path $unins) { Start-Process -FilePath $unins -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART") -Wait | Out-Null }
+          if (Test-Path $unins) {
+            Start-Process -FilePath $unins -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART") -Wait | Out-Null
+          }
+          for ($i = 0; $i -lt 15 -and (Test-Path $exe); $i++) { Start-Sleep -Seconds 2 }
+          if ((Test-Path $unins) -and (Test-Path $exe)) {
+            Start-Process -FilePath $unins -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART") -Wait | Out-Null
+            for ($i = 0; $i -lt 10 -and (Test-Path $exe); $i++) { Start-Sleep -Seconds 2 }
+          }
           if (Test-Path $exe) { throw "uninstall did not remove exe" }
           Write-Host "installed exe test: OK"
 

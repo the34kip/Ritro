@@ -47,7 +47,7 @@
   const statusFa = (s?: string) => ({ online: 'آنلاین', playing: 'در حال بازی', away: 'غایب', offline: 'آفلاین' } as Record<string, string>)[String(s || 'offline')] || 'آفلاین';
 
   let heroItem = $derived(items[0] || null);
-  let onlineFriends = $derived<Person[]>([
+  let onlineFriends: Person[] = $derived([
     ...((social?.playing || []) as Person[]),
     ...((social?.friends || []) as Person[]).filter((f) => f.status && f.status !== 'offline')
   ].slice(0, 4));

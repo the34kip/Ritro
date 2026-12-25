@@ -1,4 +1,4 @@
-use crate::archive::{is_noise_post, preview_url_from_body, live_search, LiveHit};
+use crate::archive::{is_noise_post, preview_url_from_body, live_search_priority, LiveHit};
 use crate::auth::BotAuth;
 use crate::config::Config;
 use crate::insights::{clean_text, now_secs, Event, Log};
@@ -46,6 +46,62 @@ fn fl(v: &Value) -> String {
         Value::Number(n) => n.to_string(),
         _ => String::new(),
     }
+}
+
+/// Channel username from a t.me post link (https://t.me/NexusGamesIR/123 -> NexusGamesIR).
+fn channel_from_link(link: &str) -> String {
+    let l = link.trim();
+    let lower = l.to_ascii_lowercase();
+    for prefix in [
+        "https://t.me/", "http://t.me/", "https://telegram.me/", "http://telegram.me/",
+        "t.me/", "telegram.me/",
+    ] {
+        if lower.starts_with(prefix) {
+            let rest = &l[prefix.len()..];
+            let name = rest.split(|c| c == '/' || c == '?' || c == '#').next().unwrap_or("");
+            return name.trim().trim_start_matches('@').to_string();
+        }
+    }
+    String::new()
+}
+
+/// Persian source labels used in the site DB -> Telegram channel username.
+fn source_handle_alias(source: &str) -> Option<&'static str> {
+    match source.trim() {
+        "نکسوس گیم" | "نکسوس" | "Nexus Games" => Some("NexusGamesIR"),
+        "ارچاتک" | "Archatech" => Some("Archatech_farsisaz"),
+        "پارسی زیرو" => Some("ParsiZero"),
+        "نکویامی" => Some("NekoYamiVN"),
+        _ => None,
+    }
+}
+
+/// True when a hit came from one of the preferred source channels.
+fn source_channel_matches(h: &Hit, priority: &[String]) -> bool {
+    if priority.is_empty() {
+        return false;
+    }
+    let channel = channel_from_link(&hit_link(h));
+    let source = h.source.trim().trim_start_matches('@').to_string();
+    for p in priority {
+        let p = p.trim().trim_start_matches('@');
+        if p.is_empty() {
+            continue;
+        }
+        if !channel.is_empty() && p.eq_ignore_ascii_case(&channel) {
+            return true;
+        }
+        if !source.is_empty() && p.eq_ignore_ascii_case(&source) {
+            return true;
+        }
+        if source_handle_alias(&source)
+            .map(|a| a.eq_ignore_ascii_case(p))
+            .unwrap_or(false)
+        {
+            return true;
+        }
+    }
+    false
 }
 
 #[derive(Clone, Debug, Default)]
@@ -257,6 +313,12 @@ impl App {
         BAD.iter().any(|w| n.contains(w))
     }
     pub fn search_hits(&self, q: &str, limit: usize) -> Vec<Hit> {
+        self.search_hits_for(q, limit, &[])
+    }
+    /// Local listing search. If one of the `priority` channels has a match for
+    /// this query, only those are returned; when none matches, every channel is
+    /// returned as before (fallback).
+    pub fn search_hits_for(&self, q: &str, limit: usize, priority: &[String]) -> Vec<Hit> {
         let needle = normalize(q);
         if needle.is_empty() || !has_query_letters(q) { return Vec::new(); }
         let tokens: Vec<&str> = needle.split_whitespace().filter(|w| w.chars().count() >= 2).collect();
@@ -321,9 +383,20 @@ impl App {
                 .then(b.1.cmp(&a.1))
                 .then(b.2.cmp(&a.2))
         });
+        let mut ranked: Vec<Hit> = scored.into_iter().map(|(_, _, _, hit)| hit).collect();
+        if !priority.is_empty() {
+            let preferred: Vec<Hit> = ranked
+                .iter()
+                .filter(|h| source_channel_matches(h, priority))
+                .cloned()
+                .collect();
+            if !preferred.is_empty() {
+                ranked = preferred;
+            }
+        }
         let mut seen: HashMap<String, ()> = HashMap::new();
         let mut out: Vec<Hit> = Vec::new();
-        for (_, _, _, hit) in scored {
+        for hit in ranked {
             let game_key = normalize(&hit.game);
             let game_key = if game_key.is_empty() { normalize(&hit.title) } else { game_key };
             let source_key = normalize(&hit.source);
@@ -336,14 +409,23 @@ impl App {
         out
     }
     pub fn search_live(&self, q: &str, limit: usize) -> Vec<Hit> {
-        live_search(&self.cfg, q, limit.max(1)).into_iter().map(hit_from_live).collect()
+        self.search_live_for(q, limit, &[])
+    }
+    pub fn search_live_for(&self, q: &str, limit: usize, priority: &[String]) -> Vec<Hit> {
+        live_search_priority(&self.cfg, q, limit.max(1), priority)
+            .into_iter()
+            .map(hit_from_live)
+            .collect()
     }
     pub fn search_site(&self, q: &str, limit: usize) -> Vec<Hit> {
-        let hits = self.search_hits(q, limit);
+        self.search_site_for(q, limit, &[])
+    }
+    pub fn search_site_for(&self, q: &str, limit: usize, priority: &[String]) -> Vec<Hit> {
+        let hits = self.search_hits_for(q, limit, priority);
         if !hits.is_empty() {
             return hits;
         }
-        let live = self.search_live(q, limit);
+        let live = self.search_live_for(q, limit, priority);
         if live.is_empty() {
             self.log_miss(q, "library+live");
         }
@@ -697,9 +779,9 @@ fn is_more_request(text: &str) -> bool {
 
 impl App {
     /// برای ادامهٔ لیست: هم نتایج کتابخانه و هم کانال‌ها، بدون تکراری‌های قبلی.
-    fn more_hits(&self, query: &str, seen: &[String], limit: usize) -> Vec<Hit> {
-        let mut all = self.search_hits(query, 30);
-        let live = self.search_live(query, 30);
+    fn more_hits(&self, query: &str, seen: &[String], limit: usize, priority: &[String]) -> Vec<Hit> {
+        let mut all = self.search_hits_for(query, 30, priority);
+        let live = self.search_live_for(query, 30, priority);
         for h in live {
             let link = hit_link(&h);
             if !all.iter().any(|x| hit_link(x) == link) {
@@ -714,7 +796,7 @@ impl App {
 }
 
 /// اگر درخواست «بیشتر» باشد و لیست قبلی ذخیره شده باشد، (query، نتیجه‌های بعدی).
-fn take_more(cfg: &Config, app: &App, chat_id: &str) -> Option<(String, Vec<Hit>)> {
+fn take_more(cfg: &Config, app: &App, chat_id: &str, priority: &[String]) -> Option<(String, Vec<Hit>)> {
     let mut map = load_followups(cfg);
     let entry = map.get(chat_id)?.clone();
     let query = entry.get("query").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
@@ -732,7 +814,7 @@ fn take_more(cfg: &Config, app: &App, chat_id: &str) -> Option<(String, Vec<Hit>
         .and_then(|v| v.as_array())
         .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
         .unwrap_or_default();
-    let more = app.more_hits(&query, &seen, 5);
+    let more = app.more_hits(&query, &seen, 5, priority);
     for h in &more {
         let l = hit_link(h);
         if !l.is_empty() && !seen.contains(&l) {
@@ -1009,6 +1091,8 @@ pub fn handle_update(app: &Arc<App>, api: &Api, update: &Value) -> Record {
     let msg = match update.get("message").filter(|v| v.is_object()) { Some(m) => m, None => return Record::ignored("no_message") };
     let chat = match msg.get("chat") { Some(c) if c.is_object() => c, _ => return Record::ignored("no_chat") };
     let chat_id = match chat.get("id") { Some(v) if !v.is_null() => fl(v), _ => return Record::ignored("no_chat") };
+    let chat_username = js(chat.get("username")).trim().trim_start_matches('@').to_string();
+    let priority = app.cfg.priority_sources_for(&chat_username, &chat_id);
     if msg.get("from").and_then(|s| s.get("is_bot")).and_then(|v| v.as_bool()).unwrap_or(false) { return Record::ignored("from_bot"); }
     let text = js(msg.get("text"));
     let ct = { let t = js(chat.get("type")); if t.is_empty() { "private".into() } else { t } };
@@ -1066,7 +1150,7 @@ pub fn handle_update(app: &Arc<App>, api: &Api, update: &Value) -> Record {
         let mut results = 0usize;
         let mut retry_after = 0i64;
         let (body, preview, sent) = if !q.is_empty() {
-            let hits = app.search_site(q, 5);
+            let hits = app.search_site_for(q, 5, &priority);
             results = hits.len();
             remember_followup(&app.cfg, &chat_id, q, &hits);
             let (line_opt, retry) = deliver(app, api, &chat_id, q, mid);
@@ -1094,7 +1178,7 @@ pub fn handle_update(app: &Arc<App>, api: &Api, update: &Value) -> Record {
     if text.chars().count() > 400 { return Record::ignored("too_long"); }
     let clean_msg = strip_bot_mention(&text);
     if is_more_request(&text) {
-        if let Some((query, more)) = take_more(&app.cfg, app, &chat_id) {
+        if let Some((query, more)) = take_more(&app.cfg, app, &chat_id, &priority) {
             let results = more.len();
             let body = if more.is_empty() {
                 "فارسی ساز یاب.\n\nبیشتر از این پیدا نکردم.\n\nفارسی ساز دیگه میخوای ؟".to_string()
@@ -1125,8 +1209,8 @@ pub fn handle_update(app: &Arc<App>, api: &Api, update: &Value) -> Record {
             return Record::ignored("not_a_request");
         }
         let (line_opt, retry_after) = deliver(app, api, &chat_id, &game, mid);
-        let local_hits = app.search_hits(&game, 3);
-        let hits = if local_hits.is_empty() && line_opt.is_none() { app.search_live(&game, 3) } else { local_hits };
+        let local_hits = app.search_hits_for(&game, 3, &priority);
+        let hits = if local_hits.is_empty() && line_opt.is_none() { app.search_live_for(&game, 3, &priority) } else { local_hits };
         let results = hits.len();
         remember_followup(&app.cfg, &chat_id, &game, &hits);
         let sent = line_opt.is_some();
@@ -1150,7 +1234,7 @@ pub fn handle_update(app: &Arc<App>, api: &Api, update: &Value) -> Record {
         return rec;
     }
     let (line_opt, retry_after) = deliver(app, api, &chat_id, &game, mid);
-    let hits = app.search_site(&game, 5);
+    let hits = app.search_site_for(&game, 5, &priority);
     let results = hits.len();
     remember_followup(&app.cfg, &chat_id, &game, &hits);
     let sent = line_opt.is_some();
@@ -1268,6 +1352,7 @@ mod tests {
             sync_interval: 300,
             listings_file: path.to_string_lossy().to_string(),
             groups_file: String::new(),
+            group_sources: vec![("farsisazgap".to_string(), vec!["NexusGamesIR".to_string()])],
             insights_file: String::new(),
             insights_off: true,
         }
@@ -1526,6 +1611,56 @@ mod tests {
         assert!(!body.contains("]("), "no markdown links");
         assert!(!body.contains("!["));
         assert!(!body.contains("900 MB"));
+        let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn channel_parsing_and_priority_match() {
+        assert_eq!(channel_from_link("https://t.me/NexusGamesIR/9411"), "NexusGamesIR");
+        assert_eq!(channel_from_link("https://telegram.me/NexusGamesIR/9?x=1"), "NexusGamesIR");
+        assert_eq!(channel_from_link("https://ritrohub.ir/12"), "");
+        let h = Hit {
+            id: 37,
+            title: "فارسی ساز ULTRAKILL".into(),
+            game: "ULTRAKILL".into(),
+            link: "https://t.me/NexusGamesIR/9411".into(),
+            site_url: "https://ritrohub.ir".into(),
+            source: "نکسوس گیم".into(),
+            cover: FALLBACK_COVER.into(),
+            size: String::new(),
+            version: String::new(),
+            score: 0.9,
+            has_file: false,
+        };
+        assert!(source_channel_matches(&h, &["NexusGamesIR".to_string()]));
+        assert!(!source_channel_matches(&h, &["Archatech_farsisaz".to_string()]));
+        let alias_only = Hit { link: "https://ritrohub.ir/1".into(), ..h.clone() };
+        assert!(source_channel_matches(&alias_only, &["nexusgamesir".to_string()]));
+    }
+
+    #[test]
+    fn farsisazgap_prefers_nexus_and_falls_back() {
+        let path = std::env::temp_dir().join(format!("ritro_bot_nexus_{}.json", std::process::id()));
+        let data = json!({"items": [
+            {"id": 1, "title": "فارسی ساز Hollow Knight", "game": "Hollow Knight", "post_url": "https://t.me/Archatech_farsisaz/56", "source": "ارچاتک", "has_link": true, "is_release": true},
+            {"id": 2, "title": "فارسی ساز Hollow Knight", "game": "Hollow Knight", "post_url": "https://t.me/NexusGamesIR/2393", "source": "نکسوس گیم", "has_link": true, "is_release": true},
+            {"id": 3, "title": "فارسی ساز Stray", "game": "Stray", "post_url": "https://t.me/Archatech_farsisaz/140", "source": "ارچاتک", "has_link": true, "is_release": true}
+        ]});
+        std::fs::write(&path, data.to_string()).unwrap();
+        let app = App::new(test_config(&path));
+        let prio = app.cfg.priority_sources_for("farsisazgap", "-1001234567890");
+        assert_eq!(prio, vec!["NexusGamesIR".to_string()]);
+        assert!(app.cfg.priority_sources_for("othergroup", "-100999").is_empty());
+        let by_id = app.cfg.priority_sources_for("", "-1001234567890");
+        assert!(by_id.is_empty(), "id not configured");
+        let hk = app.search_hits_for("Hollow Knight", 5, &prio);
+        assert_eq!(hk.len(), 1);
+        assert!(hk[0].link.contains("t.me/NexusGamesIR/2393"));
+        let stray = app.search_hits_for("Stray", 5, &prio);
+        assert_eq!(stray.len(), 1);
+        assert!(stray[0].link.contains("t.me/Archatech_farsisaz/140"));
+        let no_prio = app.search_hits("Hollow Knight", 5);
+        assert_eq!(no_prio.len(), 2);
         let _ = std::fs::remove_file(&path);
     }
 }

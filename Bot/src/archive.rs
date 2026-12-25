@@ -523,8 +523,42 @@ pub fn clear_live_cache() {
     }
 }
 
+fn channel_in_priority(channel: &str, priority: &[String]) -> bool {
+    let ch = channel.trim().trim_start_matches('@');
+    if ch.is_empty() {
+        return false;
+    }
+    priority.iter().any(|p| {
+        let p = p.trim().trim_start_matches('@');
+        !p.is_empty() && p.eq_ignore_ascii_case(ch)
+    })
+}
+
+/// If the preferred source(s) returned anything, keep only those hits;
+/// otherwise fall back to the hits from every other channel.
+fn apply_channel_priority(hits: Vec<LiveHit>, priority: &[String]) -> Vec<LiveHit> {
+    if priority.is_empty() || hits.is_empty() {
+        return hits;
+    }
+    let preferred: Vec<LiveHit> = hits
+        .iter()
+        .filter(|h| channel_in_priority(&h.channel, priority))
+        .cloned()
+        .collect();
+    if preferred.is_empty() { hits } else { preferred }
+}
+
 pub fn live_search(cfg: &Config, query: &str, limit: usize) -> Vec<LiveHit> {
-    let key = format!("{}|{}", normalize(query), limit);
+    live_search_priority(cfg, query, limit, &[])
+}
+
+pub fn live_search_priority(cfg: &Config, query: &str, limit: usize, priority: &[String]) -> Vec<LiveHit> {
+    let prio_key: Vec<String> = priority
+        .iter()
+        .map(|p| p.trim().trim_start_matches('@').to_lowercase())
+        .filter(|p| !p.is_empty())
+        .collect();
+    let key = format!("{}|{}|{}", normalize(query), limit, prio_key.join(","));
     if let Ok(g) = cache().lock() {
         if let Some((at, hits)) = g.get(&key) {
             if at.elapsed().as_secs() < CACHE_SECONDS {
@@ -536,7 +570,12 @@ pub fn live_search(cfg: &Config, query: &str, limit: usize) -> Vec<LiveHit> {
     if terms.is_empty() {
         return Vec::new();
     }
-    let channels = cfg.archive_channels();
+    let mut channels = cfg.archive_channels();
+    for p in &prio_key {
+        if !channels.iter().any(|x| x.eq_ignore_ascii_case(p)) {
+            channels.insert(0, p.clone());
+        }
+    }
     let client = match build_client(FETCH_TIMEOUT.max(1), &cfg.proxy) {
         Ok(c) => c,
         Err(_) => return Vec::new(),
@@ -571,6 +610,7 @@ pub fn live_search(cfg: &Config, query: &str, limit: usize) -> Vec<LiveHit> {
             }
         }
     });
+    let mut collected = apply_channel_priority(collected, &prio_key);
     collected.sort_by(|a, b| {
         let sa = similarity(query, &a.game);
         let sb = similarity(query, &b.game);
@@ -596,6 +636,31 @@ pub fn live_search(cfg: &Config, query: &str, limit: usize) -> Vec<LiveHit> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn priority_channel_wins_and_others_fallback() {
+        let mk = |channel: &str, id: i64| LiveHit {
+            id,
+            url: format!("https://t.me/{}/{}", channel, id),
+            game: "Hollow Knight".into(),
+            channel: channel.into(),
+            photo: String::new(),
+            size: String::new(),
+            version: String::new(),
+        };
+        let hits = vec![mk("Archatech_farsisaz", 56), mk("NexusGamesIR", 2393)];
+        let only = apply_channel_priority(hits.clone(), &["NexusGamesIR".to_string()]);
+        assert_eq!(only.len(), 1);
+        assert_eq!(only[0].channel, "NexusGamesIR");
+        let fallback = apply_channel_priority(
+            vec![mk("Archatech_farsisaz", 56)],
+            &["NexusGamesIR".to_string()],
+        );
+        assert_eq!(fallback.len(), 1);
+        assert_eq!(fallback[0].channel, "Archatech_farsisaz");
+        let none = apply_channel_priority(hits, &[]);
+        assert_eq!(none.len(), 2);
+    }
 
     const PAGE: &str = r#"
 <div class="tgme_widget_message_wrap"><div class="tgme_widget_message" data-post="Archatech_farsisaz/56">

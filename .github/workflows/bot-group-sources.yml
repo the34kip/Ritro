@@ -1,0 +1,30 @@
+name: bot-group-sources
+
+on:
+  push:
+    paths:
+      - ops/bot_group_sources.py
+      - .github/workflows/bot-group-sources.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Apply per-group source priority patch
+        run: python3 ops/bot_group_sources.py
+
+      - name: Commit
+        run: |
+          git config user.name "pally-bot"
+          git config user.email "pally@ritrohub.ir"
+          git add Bot/src/bot.rs Bot/src/archive.rs Bot/src/config.rs
+          git diff --cached --quiet || git commit -m "feat(bot): search NexusGamesIR first in t.me/farsisazgap group, fall back to other channels"
+          git pull --rebase origin main || true
+          git push origin HEAD:main

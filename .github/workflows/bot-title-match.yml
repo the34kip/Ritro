@@ -1,0 +1,43 @@
+name: bot-title-match
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bot-title-match
+  cancel-in-progress: false
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust (stable)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Bot -> target
+
+      - name: Apply title match patch
+        run: python3 ops/bot_title_match.py
+
+      - name: Test bot
+        working-directory: Bot
+        run: cargo test --release
+
+      - name: Commit
+        run: |
+          git config user.name "pally-bot"
+          git config user.email "pally@ritrohub.ir"
+          git add Bot/src/text.rs Bot/src/archive.rs Bot/src/bot.rs
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "fix(bot): keep and/of/the, whole-title matching, no partial matches for /rit"
+          git pull --rebase origin main || true
+          git push origin HEAD:main

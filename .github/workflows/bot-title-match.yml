@@ -26,7 +26,9 @@ jobs:
           workspaces: Bot -> target
 
       - name: Apply title match patch
-        run: python3 ops/bot_title_match.py
+        run: |
+          python3 ops/bot_title_match.py
+          python3 ops/bot_title_match_fix2.py
 
       - name: Test bot
         working-directory: Bot

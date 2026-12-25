@@ -1,0 +1,116 @@
+name: mobile-m3-verify
+on:
+  push:
+    paths:
+      - ".github/workflows/mobile-m3-verify.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mobile-m3-verify
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup SSH
+        env:
+          KEY_B64: ${{ secrets.SSH_PRIVATE_KEY_B64 }}
+          KEY_RAW: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          python3 .github/scripts/setup_ssh.py
+          for i in 1 2 3 4 5 6; do
+            ssh-keyscan -T 10 -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && break || sleep 5
+          done || true
+          touch ~/.ssh/known_hosts
+
+      - name: Diagnose /api/shop/items on server
+        run: |
+          mkdir -p docs
+          cat > /tmp/shopdiag.py <<'PY'
+          import sys, traceback
+          sys.path.insert(0, "/app")
+          try:
+              from sqlalchemy import inspect
+              from app.db.session import engine, SessionLocal
+              from app.api import rp_shop
+              insp = inspect(engine)
+              tables = [t for t in insp.get_table_names() if t.startswith(("shop_", "rp_"))]
+              print("TABLES", tables)
+              for t in tables:
+                  print("COLS", t, [c["name"] for c in insp.get_columns(t)])
+              try:
+                  rp_shop.ensure_tables()
+                  print("ENSURE_OK")
+              except Exception:
+                  print("ENSURE_ERR")
+                  traceback.print_exc()
+              with SessionLocal() as db:
+                  try:
+                      rows = db.query(rp_shop.ShopItem).all()
+                      print("ITEMS", len(rows))
+                  except Exception:
+                      print("QUERY_ERR")
+                      traceback.print_exc()
+          except Exception:
+              print("FATAL")
+              traceback.print_exc()
+          PY
+          { timeout 120 ssh -o BatchMode=yes -o ConnectTimeout=20 -o IdentitiesOnly=yes -i "$HOME/.ssh/id_ed25519" "${SSH_USER}@${SSH_HOST}" 'docker exec -i ritro1-api-1 python -' < /tmp/shopdiag.py; } > docs/shopdiag.txt 2>&1 || true
+          cat docs/shopdiag.txt
+          { timeout 60 ssh -o BatchMode=yes -o ConnectTimeout=20 -o IdentitiesOnly=yes -i "$HOME/.ssh/id_ed25519" "${SSH_USER}@${SSH_HOST}" 'docker logs --tail 60 ritro1-api-1 2>&1 | grep -iA12 "shop" | tail -80'; } >> docs/shopdiag.txt 2>&1 || true
+
+      - name: Verify live /m and endpoints
+        run: |
+          {
+            echo "== $(date -u +%FT%TZ) =="
+            for path in /m /m/shop /m/games /m/friends /m/me /m/search /m/game/142 /m/minecraft /m/lan /api/shop/items /api/feed; do
+              code=$(curl -s -m 20 -o /tmp/out.txt -w '%{http_code}' "https://ritrohub.ir$path" || true)
+              echo "$path -> $code ($(wc -c < /tmp/out.txt) bytes)"
+              if [ "$path" = "/m" ]; then
+                grep -o 'm-topbar\|m-tabbar\|m-hero-bleed\|m-tile\|m-searchbar' /tmp/out.txt | sort | uniq -c || true
+              fi
+            done
+            echo '--- CSS markers ---'
+            css=$(curl -s -m 20 https://ritrohub.ir/ | grep -o '/_app/immutable/assets/[^" ]*\.css' | head -3 || true)
+            echo "root css: $css"
+            for u in $css; do
+              c=$(curl -s -m 20 "https://ritrohub.ir$u" || true)
+              echo "$u bytes=${#c} tile168=$(echo "$c" | grep -c '0 0 168px') btn52=$(echo "$c" | grep -c 'min-height:52px' || true)"
+            done
+          } > docs/mobile-verify.txt 2>&1 || true
+          cat docs/mobile-verify.txt
+
+      - name: Capture live mobile screenshots
+        run: |
+          sed -i 's|/m/search?q=deadlock|/m/search?q=Terraria|' scripts/ritro-mobile-shots.py || true
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          python scripts/ritro-mobile-shots.py || true
+          cat docs/ritro-mobile-shots/shots.log || true
+
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name "pally-bot"
+          git config user.email "pally@ritrohub.ir"
+          git add docs/ritro-mobile-shots docs/shopdiag.txt docs/mobile-verify.txt scripts/ritro-mobile-shots.py || true
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "docs(mobile): live verification, shop diag and fresh /m screenshots" || true
+            git pull --rebase origin main || true
+            git push origin HEAD:main || true
+          fi

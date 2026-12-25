@@ -361,14 +361,14 @@ pub fn canonical_text(value: &str) -> String {
 
 // --- edition noise / forms -----------------------------------------------------------------
 
-const EDITION_NOISE: [&str; 57] = [
+const EDITION_NOISE: [&str; 55] = [
     "anniversary", "bundle", "codex", "collection", "complete", "coop", "crack", "cut",
     "definitive", "deluxe", "digital", "director", "directors", "dlc", "dodi", "edition",
     "editions", "elamigos", "enhanced", "fa", "farsi", "fitgirl", "game", "gold", "goty",
-    "localisation", "localization", "multiplayer", "of", "online", "ost", "patch", "pc",
+    "localisation", "localization", "multiplayer", "online", "ost", "patch", "pc",
     "persian", "persianization", "plaza", "reloaded", "remade", "remake", "remaster",
     "remastered", "repack", "soundtrack", "special", "standard", "steam", "subtitle",
-    "subtitles", "the", "trainer", "ultimate", "update", "ver", "version", "windows", "year",
+    "subtitles", "trainer", "ultimate", "update", "ver", "version", "windows", "year",
     "آخرین",
 ];
 
@@ -988,17 +988,29 @@ fn token_match(query_token: &str, candidate_token: &str) -> f64 {
     if query_token == candidate_token {
         return 1.0;
     }
-    if query_token.chars().count() < 3 || candidate_token.chars().count() < 3 {
-        if query_token.chars().count() >= 2
-            && candidate_token.chars().count() >= 2
+    let q_len = query_token.chars().count();
+    let c_len = candidate_token.chars().count();
+    let shorter = q_len.min(c_len);
+    if q_len < 3 || c_len < 3 {
+        if q_len >= 2
+            && c_len >= 2
             && (candidate_token.starts_with(query_token) || query_token.starts_with(candidate_token))
         {
             return 0.7;
         }
         return 0.0;
     }
-    if candidate_token.contains(query_token) || query_token.contains(candidate_token) {
+    // A token matches another only when it is a real prefix of a clearly longer word;
+    // short tokens like "ori" stay whole-word only ("ori" must not land on victoria/origins/factorio).
+    if shorter >= 4
+        && (candidate_token.starts_with(query_token) || query_token.starts_with(candidate_token))
+    {
         return 0.82;
+    }
+    if shorter >= 5
+        && (candidate_token.contains(query_token) || query_token.contains(candidate_token))
+    {
+        return 0.75;
     }
     let ratio = seq_ratio(query_token, candidate_token);
     if ratio >= 0.8 {
@@ -1025,12 +1037,8 @@ fn similarity_pair(a: &str, b: &str) -> f64 {
     if !digits_a.is_empty() && digits_a != digits_b {
         return 0.0;
     }
-    if flat_a.chars().count() >= 2 && flat_b.contains(&flat_a) {
-        return 0.94;
-    }
-    if flat_b.chars().count() >= 2 && flat_a.contains(&flat_b) {
-        return 0.9;
-    }
+    // No raw substring shortcut here: a fragment inside the query ("Forest" inside
+    // "Ori and the Blind Forest") is not a match. Tokens and coverage decide below.
     let tokens_a: Vec<&str> = a.split_whitespace().collect();
     let tokens_b: Vec<&str> = b.split_whitespace().collect();
     if tokens_a.is_empty() || tokens_b.is_empty() {

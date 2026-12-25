@@ -163,6 +163,7 @@ pub fn title_matches(needle: &str, title: &str, game: &str) -> bool {
         return false;
     }
     let hay_canon = crate::text::canonical_text(&hay);
+    let hay_words: HashSet<&str> = hay_canon.split_whitespace().collect();
     let tokens: Vec<String> = crate::text::canonical_text(needle)
         .split_whitespace()
         .filter(|w| w.chars().count() >= 2)
@@ -171,7 +172,11 @@ pub fn title_matches(needle: &str, title: &str, game: &str) -> bool {
     if tokens.is_empty() {
         return true;
     }
-    let hits = tokens.iter().filter(|t| hay_canon.contains(t.as_str())).count();
+    let hits = tokens.iter().filter(|t| hay_words.contains(t.as_str())).count();
+    let compact_needle = crate::text::compact(&crate::text::canonical_text(needle));
+    if !compact_needle.is_empty() && hay_words.contains(compact_needle.as_str()) {
+        return true;
+    }
     if tokens.len() == 1 {
         return hits == 1 || similarity(needle, &hay) >= 0.75;
     }
@@ -819,6 +824,16 @@ mod tests {
         assert!(!is_noise_post("فارسی ساز Hollow Knight", "برای PC", true));
         assert!(!is_noise_post("فارسی‌ساز فارسی‌ساز کامل Modern Warfare 4 منتشر شد!", "فارسی‌ساز کامل", true));
         assert!(!is_noise_post("فارسی‌ساز ULTRAKILL", "کانال فارسی ساز رایگان لینک دانلود", false));
+    }
+
+    #[test]
+    fn ori_query_is_not_matched_by_other_titles() {
+        assert!(!title_matches("Ori and the Blind Forest", "فارسی ساز Forest", "Forest"));
+        assert!(!title_matches("Ori", "فارسی ساز Victoria 3", "Victoria 3"));
+        assert!(!title_matches("Ori", "فارسی ساز Assassins Creed Origins", "Assassins Creed Origins"));
+        assert!(!title_matches("Ori", "فارسی ساز Factorio", "Factorio"));
+        assert!(title_matches("Ori and the Blind Forest", "فارسی ساز Ori and the Blind Forest", "Ori and the Blind Forest"));
+        assert!(title_matches("Ori", "فارسی ساز Ori and the Blind Forest", "Ori and the Blind Forest"));
     }
 
     #[test]

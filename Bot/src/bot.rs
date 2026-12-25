@@ -5,7 +5,7 @@ use crate::insights::{clean_text, now_secs, Event, Log};
 use crate::telegram::Api;
 use crate::text::{analyse_message, best_score, clip_first, extract_game, fa_digits, has_query_letters, has_topic_mention, is_edition_noise, normalize, parse_command, similarity, small_talk_answer, strip_bot_mention, MATCH_THRESHOLD};
 use serde_json::{json, Value};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -321,7 +321,12 @@ impl App {
     pub fn search_hits_for(&self, q: &str, limit: usize, priority: &[String]) -> Vec<Hit> {
         let needle = normalize(q);
         if needle.is_empty() || !has_query_letters(q) { return Vec::new(); }
-        let tokens: Vec<&str> = needle.split_whitespace().filter(|w| w.chars().count() >= 2).collect();
+        let canonical_needle = crate::text::canonical_text(&needle);
+        let tokens: Vec<String> = canonical_needle
+            .split_whitespace()
+            .filter(|w| w.chars().count() >= 2)
+            .map(|w| w.to_string())
+            .collect();
         let mut scored: Vec<(f64, bool, i64, Hit)> = Vec::new();
         for v in self.synced(false).into_iter() {
             if v.get("is_release").is_some() && !jb(v.get("is_release")) { continue; }
@@ -345,9 +350,13 @@ impl App {
             if ts >= 0.9 { score = score.max(ts); }
             if gs >= 0.9 { score = score.max(gs); }
             if score < MATCH_THRESHOLD { continue; }
-            let hay = normalize(&format!("{} {}", game, title));
-            let token_ok = tokens.is_empty() || tokens.iter().any(|w| hay.contains(w));
-            if !token_ok && score < 0.8 { continue; }
+            let hay_canon = crate::text::canonical_text(&normalize(&format!("{} {}", game, title)));
+            let hay_words: HashSet<&str> = hay_canon.split_whitespace().collect();
+            let token_hits = tokens.iter().filter(|w| hay_words.contains(w.as_str())).count();
+            let compact_needle = crate::text::compact(&canonical_needle);
+            let phrase_hit = !compact_needle.is_empty() && hay_words.contains(compact_needle.as_str());
+            let token_ok = tokens.is_empty() || phrase_hit || token_hits * 2 >= tokens.len();
+            if !token_ok { continue; }
             let has_link = has_link_flag || !post_url_raw.is_empty();
             let has_cracked = jb(v.get("has_cracked"));
             let mut final_score = score;
@@ -1469,6 +1478,47 @@ mod tests {
         assert!(!is_group_finder_request("سلام"));
         assert!(!is_group_finder_request("باشه ممنون"));
         assert!(!is_group_finder_request("عجب بازی خوبی بود"));
+    }
+
+    #[test]
+    fn ori_query_keeps_full_title_and_rejects_partial_matches() {
+        assert_eq!(
+            crate::text::core_text("ori and the blind forest"),
+            "ori and the blind forest"
+        );
+        assert!(crate::text::match_forms("Ori and the Blind Forest")
+            .iter()
+            .any(|f| f == "ori and the blind forest"));
+        assert!(similarity("Ori and the Blind Forest", "Ori and the Blind Forest") >= 0.99);
+        assert!(similarity("Ori", "Ori and the Blind Forest") >= 0.8);
+        assert!(similarity("Ori and the Blind Forest", "Forest") < crate::text::MATCH_THRESHOLD);
+        assert!(similarity("Ori", "Victoria 3") < crate::text::MATCH_THRESHOLD);
+        assert!(similarity("Ori", "Assassins Creed Origins") < crate::text::MATCH_THRESHOLD);
+        assert!(similarity("Ori", "Factorio") < crate::text::MATCH_THRESHOLD);
+        let path = std::env::temp_dir().join(format!("ritro_bot_ori_{}.json", std::process::id()));
+        let data = json!({"items": [
+            {"id": 1, "title": "فارسی‌ساز Victoria 3", "game": "Victoria 3", "post_url": "https://t.me/Archatech_farsisaz/10", "source": "ارچاتک", "has_link": true, "is_release": true},
+            {"id": 2, "title": "فارسی‌ساز Assassins Creed Origins", "game": "Assassins Creed Origins", "post_url": "https://t.me/Archatech_farsisaz/81", "source": "ارچاتک", "has_link": true, "is_release": true},
+            {"id": 3, "title": "فارسی‌ساز Factorio", "game": "Factorio", "post_url": "https://t.me/ParsiQuest/1", "source": "پارسی کوئست", "has_link": true, "is_release": true},
+            {"id": 4, "title": "فارسی‌ساز Forest", "game": "Forest", "post_url": "https://t.me/Archatech_farsisaz/71", "source": "ارچاتک", "has_link": true, "is_release": true}
+        ]});
+        std::fs::write(&path, data.to_string()).unwrap();
+        let app = App::new(test_config(&path));
+        let hits = app.search_hits("Ori and the Blind Forest", 5);
+        assert!(hits.is_empty(), "partial matches must not answer Ori: {:?}", hits.iter().map(|h| h.title.clone()).collect::<Vec<_>>());
+        let hits_short = app.search_hits("Ori", 5);
+        assert!(hits_short.is_empty());
+        let data2 = json!({"items": [
+            {"id": 5, "title": "فارسی‌ساز Ori and the Blind Forest", "game": "Ori and the Blind Forest", "post_url": "https://t.me/SomeChan/5", "source": "کانال", "has_link": true, "is_release": true}
+        ]});
+        std::fs::write(&path, data2.to_string()).unwrap();
+        let app2 = App::new(test_config(&path));
+        let hits2 = app2.search_hits("Ori and the Blind Forest", 5);
+        assert_eq!(hits2.len(), 1);
+        assert_eq!(hits2[0].game, "Ori and the Blind Forest");
+        let hits3 = app2.search_hits("Ori", 5);
+        assert_eq!(hits3.len(), 1);
+        let _ = std::fs::remove_file(&path);
     }
 
     #[test]

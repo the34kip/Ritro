@@ -1,0 +1,54 @@
+name: bg-tile-v9
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: bg-tile-v9
+  cancel-in-progress: false
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restore tile and bump cache query
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, pathlib, sys
+          tile = pathlib.Path('Ritrohub/ritrohub/RitroHUB.ir/frontend/static/assets/brand/bg-tile.jpg')
+          raw = tile.read_bytes()
+          if raw[:3] == b'\xff\xd8\xff':
+              print('already a jpeg', len(raw))
+          else:
+              data = base64.b64decode(b''.join(raw.split()))
+              print('decoded', len(data), hashlib.sha256(data).hexdigest())
+              if hashlib.sha256(data).hexdigest() != '3257f88d527a40b59999d88b352bc9bc0252324962615a219291347c8b6e4cad':
+                  sys.exit('unexpected tile hash')
+              tile.write_bytes(data)
+          root = pathlib.Path('Ritrohub/ritrohub/RitroHUB.ir/frontend/src')
+          changed = []
+          for p in root.rglob('*'):
+              if p.is_file() and p.suffix in {'.svelte', '.css', '.ts', '.js'}:
+                  t = p.read_text(encoding='utf-8', errors='surrogateescape')
+                  if 'bg-tile.jpg?v=8' in t:
+                      p.write_text(t.replace('bg-tile.jpg?v=8', 'bg-tile.jpg?v=9'), encoding='utf-8', errors='surrogateescape')
+                      changed.append(str(p))
+          print('bumped:', changed)
+          if not changed:
+              sys.exit('no v=8 references found')
+          PY
+      - name: Commit
+        run: |
+          if git diff --quiet; then echo "no change"; exit 0; fi
+          git config user.name "pally-bot"
+          git config user.email "pally@ritrohub.ir"
+          git add -A Ritrohub/ritrohub/RitroHUB.ir/frontend
+          git commit -m "fix(site): restore cat bg-tile bytes and bump cache to ?v=9"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          exit 1

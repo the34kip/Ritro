@@ -28,8 +28,8 @@ from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QPushButton, QScrollArea
 from .. import i18n
 from ..models import Card
 from . import theme
-from .cover_loader import CoverLoader, clean_appid, cover_source_rect, steam_art_url, steam_art_urls
-from .widgets import HeroBanner, clear_layout, is_rtl, label, ui_font
+from .cover_loader import CoverLoader, clean_appid, steam_art_url, steam_art_urls
+from .widgets import HeroBanner, clear_layout, cover_source_rect, is_rtl, label, ui_font
 
 STEAM_HOVER_MS = 150
 STEAM_TILE_MS = 300

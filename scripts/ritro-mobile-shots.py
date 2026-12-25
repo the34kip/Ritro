@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture live https://ritrohub.ir/m screenshots at 390x844 into docs/ritro-mobile-shots/."""
+"""Capture live https://ritrohub.ir/m screenshots at 390x844 into docs/ritro-mobile-shots/ (v2)."""
 import asyncio
 import datetime
 import pathlib

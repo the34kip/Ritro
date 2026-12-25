@@ -1,9 +1,12 @@
-2026-12-25T21:02:34.955094+00:00
+2026-12-25T22:59:06.412372+00:00
 ok	01-home.png	ریترو موبایل	https://ritrohub.ir/m
 ok	01b-home-drawer.png	drawer opened
 ok	02-shop.png	ریترو موبایل	https://ritrohub.ir/m/shop
 ok	03-games.png	ریترو موبایل	https://ritrohub.ir/m/games
-ok	04-friends.png	ریترو موبایل	https://ritrohub.ir/m/friends
-ok	05-me.png	ریترو موبایل	https://ritrohub.ir/m/me
+ok	04-friends.png	502 Bad Gateway	https://ritrohub.ir/m/friends
+ok	05-me.png	502 Bad Gateway	https://ritrohub.ir/m/me
 ok	06-minecraft.png	ریترو موبایل	https://ritrohub.ir/m/minecraft
 ok	07-lan.png	ریترو موبایل	https://ritrohub.ir/m/lan
+ok	08-search.png	ریترو موبایل	https://ritrohub.ir/m/search
+ok	09-search-results.png	ریترو موبایل	https://ritrohub.ir/m/search?q=Terraria
+ok	10-game.png	ریترو موبایل	https://ritrohub.ir/m/game/142

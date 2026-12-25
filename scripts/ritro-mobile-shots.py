@@ -20,7 +20,7 @@ PAGES = [
     ("06-minecraft.png", "/m/minecraft"),
     ("07-lan.png", "/m/lan"),
     ("08-search.png", "/m/search"),
-    ("09-search-results.png", "/m/search?q=deadlock"),
+    ("09-search-results.png", "/m/search?q=Terraria"),
     ("10-game.png", "/m/game/142"),
 ]
 

@@ -1,0 +1,130 @@
+name: mobile-m3
+on:
+  push:
+    paths:
+      - ".github/workflows/mobile-m3.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mobile-m3
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Apply scaled /m mobile rebuild
+        run: |
+          python3 scripts/mobile_m3_apply.py
+          git status --short
+
+      - name: Commit and push source
+        run: |
+          git config user.name "pally-bot"
+          git config user.email "pally@ritrohub.ir"
+          git add Ritrohub scripts/ritro-mobile-shots.py
+          if git diff --cached --quiet; then
+            echo "nothing new to commit"
+          else
+            git commit -m "feat(mobile): Steam-mobile /m rebuild scaled up (bigger fonts, covers, buttons, touch targets)"
+            git pull --rebase origin main || true
+            git push origin HEAD:main
+          fi
+
+      - name: Setup SSH
+        env:
+          KEY_B64: ${{ secrets.SSH_PRIVATE_KEY_B64 }}
+          KEY_RAW: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          python3 .github/scripts/setup_ssh.py
+          for i in 1 2 3 4 5 6; do
+            ssh-keyscan -T 10 -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && break || sleep 5
+          done || true
+          touch ~/.ssh/known_hosts
+
+      - name: Self-update server
+        run: |
+          for attempt in 1 2 3; do
+            if timeout 1200 ssh -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=80 -o IdentitiesOnly=yes -i "$HOME/.ssh/id_ed25519" "${SSH_USER}@${SSH_HOST}" '/opt/ritro-deploy/self-update.sh --if-changed </dev/null'; then exit 0; fi
+            echo "self-update attempt $attempt failed"; sleep 15
+          done
+          exit 1
+
+      - name: Verify live /m
+        run: |
+          ok=0
+          for i in $(seq 1 30); do
+            code=$(curl -s -m 15 -o /tmp/m.html -w '%{http_code}' https://ritrohub.ir/m || true)
+            echo "try $i /m http=$code"
+            if [ "$code" = "200" ] && grep -q "m-shell" /tmp/m.html; then ok=1; break; fi
+            sleep 5
+          done
+          echo "M_HTML_BYTES=$(wc -c < /tmp/m.html)"
+          grep -o 'm-tabbar\|m-shell\|m-topbar\|m-tab ' /tmp/m.html | sort | uniq -c || true
+          test "$ok" = "1"
+
+      - name: Diagnose /api/shop/items error
+        run: |
+          cat > /tmp/shopdiag.py <<'PY'
+          import sys, traceback
+          sys.path.insert(0, "/app")
+          try:
+              from sqlalchemy import inspect
+              from app.db.session import engine, SessionLocal
+              from app.api import rp_shop
+              insp = inspect(engine)
+              tables = [t for t in insp.get_table_names() if t.startswith(("shop_", "rp_"))]
+              print("TABLES", tables)
+              for t in tables:
+                  print("COLS", t, [c["name"] for c in insp.get_columns(t)])
+              try:
+                  rp_shop.ensure_tables()
+                  print("ENSURE_OK")
+              except Exception:
+                  print("ENSURE_ERR")
+                  traceback.print_exc()
+              with SessionLocal() as db:
+                  try:
+                      rows = db.query(rp_shop.ShopItem).all()
+                      print("ITEMS", len(rows))
+                  except Exception:
+                      print("QUERY_ERR")
+                      traceback.print_exc()
+          except Exception:
+              print("FATAL")
+              traceback.print_exc()
+          PY
+          ssh -o BatchMode=yes -o ConnectTimeout=20 -o IdentitiesOnly=yes -i "$HOME/.ssh/id_ed25519" "${SSH_USER}@${SSH_HOST}" 'docker exec -i ritro1-api-1 python -' < /tmp/shopdiag.py || true
+
+      - name: Capture live mobile screenshots
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          python scripts/ritro-mobile-shots.py
+          cat docs/ritro-mobile-shots/shots.log || true
+
+      - name: Commit screenshots
+        if: always()
+        run: |
+          git config user.name "pally-bot"
+          git config user.email "pally@ritrohub.ir"
+          git add docs/ritro-mobile-shots || true
+          if git diff --cached --quiet; then
+            echo "no shots"
+          else
+            git commit -m "docs(mobile): live /m screenshots after scaled rebuild" || true
+            git pull --rebase origin main || true
+            git push origin HEAD:main || true
+          fi

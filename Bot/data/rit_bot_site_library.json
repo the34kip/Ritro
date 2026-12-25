@@ -1,9 +1,270 @@
 {
  "version": 3,
- "updated_at": 1798161968,
+ "updated_at": 1798224632,
  "generator": "Bot/scripts/export_site_library.py",
- "count": 377,
+ "count": 386,
  "items": [
+  {
+   "id": 567,
+   "slug": "فارسی-ساز-final-fantasy-x-remaster",
+   "title": "فارسی‌ساز Final Fantasy X Remaster",
+   "kind": "localization",
+   "game": "Final Fantasy X Remaster",
+   "summary": "فارسی ساز بازی Final Fantasy X Remaster پوسط فارسی گیم باز برای Pc منتشر شد! تمامی بخش های زیرنویس و غیرزیرنویس و تمامی نامه ها و تمامی اموزشی ها بازی ترجمه شده! خرید با قیمت 75.000 تومان #farsigamebaz #Pc @Farsibaz",
+   "tags": [
+    "فارسی ساز",
+    "Final Fantasy X Remaster"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Final-Fantasy-X-Remaster/Localization/567",
+   "link": "https://t.me/Farsibaz/16405",
+   "post_url": "https://t.me/Farsibaz/16405",
+   "tme_links": [
+    "https://t.me/Farsibaz/16405"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798224625
+  },
+  {
+   "id": 566,
+   "slug": "فارسی-ساز-crack",
+   "title": "فارسی‌ساز CRACK",
+   "kind": "localization",
+   "game": "CRACK",
+   "summary": "فارسی ساز بازی CRACK توسط تیم افسانه ایی از نبرد های بزرگ ، برای PC و بصورت رایگان منتشر شد . دانلود از کانال سازنده #LegendOfGreat_Battles #PC @Farsibaz",
+   "tags": [
+    "فارسی ساز",
+    "CRACK"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-CRACK/Localization/566",
+   "link": "https://t.me/Farsibaz/16410",
+   "post_url": "https://t.me/Farsibaz/16410",
+   "tme_links": [
+    "https://t.me/Farsibaz/16410"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798224625
+  },
+  {
+   "id": 565,
+   "slug": "فارسی-ساز-موبایل-روی-گوشی-redmi-note-11s-با-رم-۶-گیگابایت-و-تنظیمات-گرافیکی-پایین،-نسبتاً-روون-اجرا-شده",
+   "title": "فارسی‌ساز موبایل روی گوشی Redmi Note 11S با رم ۶ گیگابایت و تنظیمات گرافیکی پایین، نسبتاً روون اجرا شده",
+   "kind": "localization",
+   "game": "روی گوشی Redmi Note 11S با رم ۶ گیگابایت و تنظیمات گرافیکی پایین، نسبتاً روون اج",
+   "summary": "فارسی ساز بازی RESIDENT EVIL 6 برای اندروید توسط کاسپین گیم منتشر شد. سوپرایز ویژه به مناسبت ۳ هزار تایی شدن چنل تلگرام کاسپین گیم! این بار قراره همراه با لیان، کریس و ایدا، ماجراجویی در دنیای وحشت و بقا رو با زبان شیرین پارسی تجربه کنید! ا",
+   "tags": [
+    "فارسی ساز",
+    "موبایل"
+   ],
+   "size": "۶ گیگابایت",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%85%D9%88%D8%A8%D8%A7%DB%8C%D9%84-%D8%B1%D9%88%DB%8C-%DA%AF%D9%88%D8%B4%DB%8C-Redmi-Note-11S-%D8%A8%D8%A7-%D8%B1%D9%85-%DB%B6-%DA%AF%DB%8C%DA%AF%D8%A7%D8%A8%D8%A7%DB%8C%D8%AA-%D9%88-%D8%AA%D9%86%D8%B8%DB%8C%D9%85%D8%A7%D8%AA/Localization/565",
+   "link": "https://t.me/Farsibaz/16416",
+   "post_url": "https://t.me/Farsibaz/16416",
+   "tme_links": [
+    "https://t.me/Farsibaz/16416"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798224624
+  },
+  {
+   "id": 564,
+   "slug": "زیرنویس-فارسی-رستگاری-سرخ",
+   "title": "زیرنویس فارسی رستگاری سرخ",
+   "kind": "localization",
+   "game": "رستگاری سرخ",
+   "summary": "Red Dead Redemption🔥🔥🔥🔥 زیرنویس فارسی رستگاری سرخ برای PS4 و PS5 منتشر شد. این زیرنویس توسط راش تیم با همکاری آراد استور ساخته شده برای خرید فارسی ساز روی متن کلیک کنید ✔️ فایل ها به pkg هستش ✔️ ترجمه بر روی زبان انگیسی ✔️ فونت اختصاصی دانا",
+   "tags": [
+    "فارسی ساز",
+    "رستگاری سرخ"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D8%B2%DB%8C%D8%B1%D9%86%D9%88%DB%8C%D8%B3-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B1%D8%B3%D8%AA%DA%AF%D8%A7%D8%B1%DB%8C-%D8%B3%D8%B1%D8%AE/Localization/564",
+   "link": "https://t.me/Farsibaz/16420",
+   "post_url": "https://t.me/Farsibaz/16420",
+   "tme_links": [
+    "https://t.me/Farsibaz/16420"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798224624
+  },
+  {
+   "id": 563,
+   "slug": "فارسی-ساز-پیش-فروش-فارسی-ساز-بازی-wo-long-fallen-dynasty",
+   "title": "فارسی‌ساز پیش فروش فارسی ساز بازی Wo Long fallen dynasty",
+   "kind": "localization",
+   "game": "پیش فروش فارسی ساز بازی Wo Long fallen dynasty",
+   "summary": "پیش فروش فارسی ساز بازی Wo Long fallen dynasty توسط فارسی گیم باز آغاز شد! تمامی بخش های زیرنویس و غیرزیرنویس و تمامی نامه ها و تمامی اموزشی ها بازی ترجمه شده! پیش خرید با قیمت 75.000 تومان",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%BE%DB%8C%D8%B4-%D9%81%D8%B1%D9%88%D8%B4-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%A8%D8%A7%D8%B2%DB%8C-Wo-Long-fallen-dynasty/Localization/563",
+   "link": "https://t.me/Farsibaz/16372",
+   "post_url": "https://t.me/Farsibaz/16372",
+   "tme_links": [
+    "https://t.me/Farsibaz/16372"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798204000
+  },
+  {
+   "id": 562,
+   "slug": "فارسی-ساز-موبایل-detention",
+   "title": "فارسی‌ساز موبایل Detention",
+   "kind": "localization",
+   "game": "Detention",
+   "summary": "فارسی ساز بازی Detention توسط پرشین ساب برای Pc و بصورت رایگان منتشر شد. این فارسی ساز شامل ترجمه زیرنویس ها، دیالوگ ها، منوها، رابط کاربری و سایر بخش های بازی است. 📥 دانلود رایگان فارسی ساز از ربات سازنده #PersianSub_IR #persiansub #Androi",
+   "tags": [
+    "فارسی ساز",
+    "Detention",
+    "موبایل"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%85%D9%88%D8%A8%D8%A7%DB%8C%D9%84-Detention/Localization/562",
+   "link": "https://t.me/Farsibaz/16396",
+   "post_url": "https://t.me/Farsibaz/16396",
+   "tme_links": [
+    "https://t.me/Farsibaz/16396"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798204000
+  },
+  {
+   "id": 561,
+   "slug": "فارسی-ساز-موبایل-تجربه-ای-متفاوت-و-سرگرم-کننده",
+   "title": "فارسی‌ساز موبایل تجربه ای متفاوت و سرگرم کننده",
+   "kind": "localization",
+   "game": "تجربه ای متفاوت و سرگرم کننده",
+   "summary": "فارسی ساز بازی Papers, Please توسط پارسی باز برای اندروید و بصورت رایگان منتشر شد 🛂 در نقش مأمور کنترل مرز قرار بگیر و با بررسی پاسپورت ها و مدارک، درباره ورود یا عدم ورود مسافران تصمیم بگیر. ✨ ویژگی ها: - 🇮🇷 فارسی سازی بازی - 📖 داستان جذاب",
+   "tags": [
+    "فارسی ساز",
+    "تجربه ای متفاوت و سرگرم کننده",
+    "موبایل"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%85%D9%88%D8%A8%D8%A7%DB%8C%D9%84-%D8%AA%D8%AC%D8%B1%D8%A8%D9%87-%D8%A7%DB%8C-%D9%85%D8%AA%D9%81%D8%A7%D9%88%D8%AA-%D9%88-%D8%B3%D8%B1%DA%AF%D8%B1%D9%85-%DA%A9%D9%86%D9%86%D8%AF%D9%87/Localization/561",
+   "link": "https://t.me/Farsibaz/16403",
+   "post_url": "https://t.me/Farsibaz/16403",
+   "tme_links": [
+    "https://t.me/Farsibaz/16403"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798203999
+  },
+  {
+   "id": 560,
+   "slug": "فارسی-ساز-avatar-frontiers-of-pandora-complete-edition-آواتار-مرزهای-پاندورا",
+   "title": "فارسی‌ساز Avatar_Frontiers_of_Pandora Complete Edition آواتار : مرزهای پاندورا",
+   "kind": "localization",
+   "game": "Avatar_Frontiers_of_Pandora Complete Edition آواتار : مرزهای پاندورا",
+   "summary": "فارسی ساز بازی Avatar_Frontiers_of_Pandora Complete Edition آواتار : مرزهای پاندورا توسط مجید فیضی ( پلی استور یزد ) برای PS5 و بصورت رایگان منتشر شد . پاندورا فقط یه دنیای زیبا نیست؛ پشت هر گوشه ش یه خطر منتظرته! 🌿🔥 در نقش یک ناوی، به سرزم",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Avatar_Frontiers_of_Pandora-Complete-Edition-%D8%A2%D9%88%D8%A7%D8%AA%D8%A7%D8%B1-%D9%85%D8%B1%D8%B2%D9%87%D8%A7%DB%8C/Localization/560",
+   "link": "https://t.me/Farsibaz/16323",
+   "post_url": "https://t.me/Farsibaz/16323",
+   "tme_links": [
+    "https://t.me/Farsibaz/16323"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798195403
+  },
+  {
+   "id": 559,
+   "slug": "فارسی-ساز-موبایل-۱۰۰٪-منوها،-دیالوگ-ها،-دفترچه-خاطرات-و-بیوگرافی-ها",
+   "title": "فارسی‌ساز موبایل ۱۰۰٪ منوها، دیالوگ ها، دفترچه خاطرات و بیوگرافی ها",
+   "kind": "localization",
+   "game": "۱۰۰٪ منوها، دیالوگ ها، دفترچه خاطرات و بیوگرافی ها",
+   "summary": "فارسی ساز بازی This War of Mine: Stories توسط MAMADAI برای اندروید منتشر شد. درباره بازی: در بحبوحه جنگ و محاصره، شما نه در نقش یک سرباز، بلکه به عنوان غیرنظامیانی بازی می کنید که تنها هدفشان زنده ماندن تا فرداست. نسخه «داستان ها» روایتگر ق",
+   "tags": [
+    "فارسی ساز",
+    "موبایل"
+   ],
+   "size": "۱.۵ گیگابایت",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%85%D9%88%D8%A8%D8%A7%DB%8C%D9%84-%DB%B1%DB%B0%DB%B0-%D9%85%D9%86%D9%88%D9%87%D8%A7-%D8%AF%DB%8C%D8%A7%D9%84%D9%88%DA%AF-%D9%87%D8%A7-%D8%AF%D9%81%D8%AA%D8%B1%DA%86%D9%87-%D8%AE%D8%A7%D8%B7%D8%B1%D8%A7%D8%AA-%D9%88-%D8%A8%DB%8C%D9%88%DA%AF%D8%B1%D8%A7%D9%81%DB%8C-%D9%87%D8%A7/Localization/559",
+   "link": "https://t.me/Farsibaz/16364",
+   "post_url": "https://t.me/Farsibaz/16364",
+   "tme_links": [
+    "https://t.me/Farsibaz/16364"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798195403
+  },
   {
    "id": 558,
    "slug": "زیرنویس-فارسی-بر-روی-زبان-عربی",

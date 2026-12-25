@@ -3,6 +3,8 @@
    * /download — Steam-style download page for the Ritro desktop launcher (Windows) and the
    * mobile web app / APK. Versions come from static/launcher/*.json; the recent release list
    * comes from the public GitHub releases API (empty when unreachable).
+   * Owner 2026-12-25: mirrors Steam's Downloads page — a stats strip (version, size, release,
+   * digest), the device/manage row and a queue list.
    */
   import Seo from '$lib/components/Seo.svelte';
   import { onMount } from 'svelte';
@@ -50,6 +52,19 @@
         : 'کتابخانه و بازی هایت را از لانچر ریترو روی ویندوز مدیریت کن یا نسخه موبایل را روی گوشی نصب کن.'}
     </p>
   </header>
+
+  <div class="dl-stats" aria-label="مشخصات آخرین نسخه">
+    <div><span>نسخه</span><strong><bdi dir="ltr">{primary?.version || '-'}</bdi></strong></div>
+    <div><span>حجم</span><strong>{sizeMb || '-'}</strong></div>
+    <div><span>انتشار</span><strong>{primary?.released_at ? faDate(primary.released_at) : '-'}</strong></div>
+    <div><span>SHA-256</span><strong><bdi dir="ltr">{shaShort ? shaShort + '…' : '-'}</bdi></strong></div>
+  </div>
+
+  <div class="dl-manage">
+    <span class="dl-manage-label">مدیریت دانلودها برای</span>
+    <span class="dl-device">این دستگاه<span class="dl-device-sub"> · ویندوز</span></span>
+    <span class="dl-auto">بهروزرسانی خودکار فعال</span>
+  </div>
 
   <div class="dl-cards">
     <article class="dl-card">
@@ -112,7 +127,10 @@
 
   {#if releases.length}
     <section class="dl-releases">
-      <h2>نسخه های تازه</h2>
+      <div class="dl-queue-head">
+        <h2>در صف دانلود <small class="num">({fa(releases.length)})</small></h2>
+        <span class="muted">بهروزرسانی خودکار فعال</span>
+      </div>
       <div class="dl-release-list">
         {#each releases as rel}
           <article class="dl-release">
@@ -138,11 +156,20 @@
 </section>
 
 <style>
-  .dl-page-wrap { display: grid; gap: 24px; }
+  .dl-page-wrap { display: grid; gap: 20px; }
   .dl-hero h1 { margin: 6px 0 8px; font-size: clamp(28px, 4vw, 44px); color: #fff; }
   .dl-hero .lead { color: #c9c9c9; max-width: 720px; line-height: 1.9; margin: 0; }
+  .dl-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: #1a1a1a; border: 1px solid #1a1a1a; }
+  .dl-stats > div { background: #0b0b0b; padding: 12px 14px; display: grid; gap: 3px; min-width: 0; }
+  .dl-stats span { font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: #9a9a9a; }
+  .dl-stats strong { font-size: 15px; color: #fff; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dl-manage { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; background: #0b0b0b; padding: 10px 14px; }
+  .dl-manage-label { font-size: 12px; color: #9a9a9a; }
+  .dl-device { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; background: var(--accent, #eaeaea); color: var(--accent-ink, #000); font-size: 12.5px; font-weight: 700; }
+  .dl-device-sub { opacity: .7; font-weight: 400; }
+  .dl-auto { margin-inline-start: auto; font-size: 11.5px; color: #9a9a9a; }
   .dl-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  @media (max-width: 760px) { .dl-cards { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .dl-cards { grid-template-columns: 1fr; } .dl-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .dl-card { background: #0b0b0b; padding: 18px; display: grid; gap: 14px; align-content: start; }
   .dl-card-head { display: flex; align-items: center; gap: 12px; }
   .dl-card-head img { width: 36px; height: 36px; }
@@ -162,6 +189,9 @@
   .dl-req { margin: 0; padding-inline-start: 18px; color: #c9c9c9; font-size: 13px; line-height: 2; }
   .dl-changes h3 { margin: 0 0 6px; font-size: 14px; color: #fff; }
   .dl-changes ul { margin: 0; padding-inline-start: 18px; color: #c9c9c9; font-size: 13px; line-height: 2; }
+  .dl-queue-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+  .dl-queue-head h2 { margin: 0; font-size: 20px; color: #fff; }
+  .dl-queue-head small { font-size: 12px; color: #9a9a9a; font-weight: 400; }
   .dl-releases h2, .dl-alt h2 { margin: 0 0 10px; font-size: 20px; color: #fff; }
   .dl-release-list { display: grid; gap: 10px; }
   .dl-release { background: #0b0b0b; padding: 14px; display: grid; gap: 6px; }

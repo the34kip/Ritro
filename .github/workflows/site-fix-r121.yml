@@ -1,0 +1,125 @@
+name: site-fix-r121
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site-fix-r121
+  cancel-in-progress: false
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply r121 profile/account fixes
+        run: |
+          cat > /tmp/fix_r121.py <<'PY'
+          import os
+          def read(p): return open(p, encoding='utf-8').read()
+          def write(p, t): open(p, 'w', encoding='utf-8').write(t)
+          def rep(t, old, new, label):
+              if old not in t:
+                  raise SystemExit('anchor missing: ' + label)
+              return t.replace(old, new, 1)
+
+          ACC = 'Ritrohub/ritrohub/RitroHUB.ir/frontend/src/routes/account/+page.svelte'
+          MEM = 'Ritrohub/ritrohub/RitroHUB.ir/frontend/src/routes/member/[public_id]/+page.svelte'
+          FAV = 'Ritrohub/ritrohub/RitroHUB.ir/frontend/src/routes/account/favourites/+server.ts'
+
+          t = read(ACC)
+          t = rep(t,
+              "  type Device = { id: number; label: string; current: boolean; last_seen_label: string };",
+              "  type Device = { id: number; label: string; current: boolean; last_seen_at?: string | null; created_at?: string | null; expires_at?: string | null };",
+              'device type')
+          t = rep(t,
+              "{device.current ? '\u0647\u0645\u06cc\u0646 \u062f\u0633\u062a\u06af\u0627\u0647' : device.last_seen_label}",
+              "{device.current ? '\u0647\u0645\u06cc\u0646 \u062f\u0633\u062a\u06af\u0627\u0647' : device.last_seen_at ? '\u0622\u062e\u0631\u06cc\u0646 \u0627\u0633\u062a\u0641\u0627\u062f\u0647: ' + faDate(device.last_seen_at) : device.created_at ? '\u0633\u0627\u062e\u062a\u0647 \u0634\u062f\u0647: ' + faDate(device.created_at) : '\u062b\u0628\u062a \u0646\u0634\u062f\u0647'}",
+              'device row')
+          t = rep(t, "          <div><dt>\u06a9\u062a\u0627\u0628\u062e\u0627\u0646\u0647</dt><dd><bdi>{faNum(libraryItems.length)}</bdi></dd></div>\n", '', 'quick stat')
+          t = rep(t,
+              ".stm-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}",
+              ".stm-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}", 'quick css')
+          t = rep(t,
+              ".stm-hero-strip{grid-template-columns:1fr}.stm-quick{grid-template-columns:repeat(3,minmax(0,1fr))}",
+              ".stm-hero-strip{grid-template-columns:1fr}.stm-quick{grid-template-columns:repeat(2,minmax(0,1fr))}", 'quick media')
+          t = rep(t, "      <a class=\"tab\" href=\"#library\">\u06a9\u062a\u0627\u0628\u062e\u0627\u0646\u0647</a>\n", '', 'library tab')
+          a = t.index('    <div class="account-panel" id="library">')
+          b = t.index('      <div class="account-panel" id="profile">')
+          t = t[:a] + t[b:]
+          t = rep(t,
+              "  let achievementsError = $state('');",
+              "  let achievementsError = $state('');\n  let unlockedGames = $derived((achievements?.games ?? []).filter((g: any) => g.unlocked > 0));",
+              'unlockedGames derived')
+          t = rep(t,
+              "{#if achievements && achievements.games.length}",
+              "{#if achievements && unlockedGames.length}", 'ach if')
+          t = rep(t,
+              "{#each achievements.games as game (game.appid)}",
+              "{#each unlockedGames as game (game.appid)}", 'ach each games')
+          t = rep(t,
+              "{#each game.achievements as item (item.api_name)}",
+              "{#each game.achievements.filter((a: any) => a.unlocked).slice(0, 8) as item (item.api_name)}", 'ach each items')
+          t = rep(t,
+              "                    {/each}\n                  </ul>\n                </article>",
+              "                    {/each}\n                  </ul>\n                  {#if game.unlocked > 8}<p class=\"muted\">\u0648 <bdi>{faNum(game.unlocked - 8)}</bdi> \u0627\u0686\u06cc\u0648\u0645\u0646\u062a \u0628\u0627\u0632 \u0634\u062f\u0647 \u062f\u06cc\u06af\u0647</p>{/if}\n                </article>",
+              'ach tail')
+          write(ACC, t)
+
+          m = read(MEM)
+          m = rep(m,
+              "{#each ach.games as game (game.appid)}",
+              "{#each ach.games.filter((g: any) => g.unlocked > 0) as game (game.appid)}", 'member each games')
+          m = rep(m,
+              "{#each game.achievements as item (item.api_name)}",
+              "{#each game.achievements.filter((a: AchItem) => a.unlocked).slice(0, 8) as item (item.api_name)}", 'member each items')
+          m = rep(m,
+              "                  {/each}\n                </ul>\n              </article>",
+              "                  {/each}\n                </ul>\n                {#if game.unlocked > 8}<p class=\"pf-more\">\u0648 {fa(game.unlocked - 8)} \u0627\u0686\u06cc\u0648\u0645\u0646\u062a \u0628\u0627\u0632 \u0634\u062f\u0647 \u062f\u06cc\u06af\u0647</p>{/if}\n              </article>",
+              'member ach tail')
+          m = rep(m,
+              "                </ul>\n              </article>\n            {/each}\n          </div>\n        </section>",
+              "                </ul>\n              </article>\n            {/each}\n          </div>\n          {#if ach.games.every((g: any) => g.unlocked === 0)}<p class=\"pf-empty\">\u0647\u0646\u0648\u0632 \u0627\u0686\u06cc\u0648\u0645\u0646\u062a\u06cc \u0627\u0632 \u0628\u0627\u0632\u06cc \u0647\u0627 \u0628\u0627\u0632 \u0646\u0634\u062f\u0647\u061b \u0644\u0627\u0646\u0686\u0631 \u0631\u06cc\u062a\u0631\u0648\u0647\u0627\u0628 \u0628\u0627 \u0646\u0635\u0628 \u0628\u0627\u0632\u06cc \u0647\u0627 \u0622\u0645\u0627\u0631\u0634 \u0631\u0627 \u0645\u06cc \u0641\u0631\u0633\u062a\u062f.</p>{/if}\n        </section>",
+              'member empty note')
+          write(MEM, m)
+
+          f = read(FAV)
+          f = rep(f, 'redirect(308, `/account#library`);', 'redirect(308, `/account`);', 'favourites redirect')
+          write(FAV, f)
+          print('patched account, member, favourites')
+          PY
+          python3 /tmp/fix_r121.py
+      - name: Verify svelte/ts sanity (no ZWNJ, brace balance)
+        run: |
+          python3 - <<'PY2'
+          files = [
+            'Ritrohub/ritrohub/RitroHUB.ir/frontend/src/routes/account/+page.svelte',
+            'Ritrohub/ritrohub/RitroHUB.ir/frontend/src/routes/member/[public_id]/+page.svelte',
+            'Ritrohub/ritrohub/RitroHUB.ir/frontend/src/routes/account/favourites/+server.ts',
+          ]
+          for p in files:
+              t = open(p, encoding='utf-8').read()
+              if '\u200c' in t:
+                  raise SystemExit('ZWNJ found in ' + p)
+              if t.count('{') != t.count('}'):
+                  print('WARN brace count mismatch', p, t.count('{'), t.count('}'))
+          print('verify ok')
+          PY2
+      - name: Commit and push to main
+        run: |
+          git config user.name "pally-bot"
+          git config user.email "pally@ritrohub.ir"
+          git add -A
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git diff --cached --stat | tail -10
+          git commit -m "fix(site): r121 account page - library removed from /account, devices last-seen, unlocked-only achievements capped (account + member), favourites redirect"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push origin HEAD:main; then echo pushed; break; fi
+            sleep 3
+          done

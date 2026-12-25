@@ -1,0 +1,59 @@
+name: steam-mobile-capture
+
+on:
+  push:
+    paths:
+      - "scripts/steam-mobile-capture.py"
+      - ".github/workflows/steam-mobile-capture.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: steam-mobile-capture
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright + Chromium
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Capture Steam mobile references
+        run: python scripts/steam-mobile-capture.py
+
+      - name: Upload artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: steam-mobile-ref
+          path: docs/steam-mobile-ref
+          if-no-files-found: warn
+
+      - name: Commit references to docs/steam-mobile-ref
+        if: always()
+        shell: bash
+        run: |
+          git config user.name "pally-bot"
+          git config user.email "pally@ritrohub.ir"
+          git add docs/steam-mobile-ref
+          if git diff --cached --quiet; then
+            echo "no screenshots to commit"
+          else
+            git commit -m "docs(mobile): Steam mobile reference screenshots"
+            git pull --rebase origin main || true
+            git push || true
+          fi

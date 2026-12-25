@@ -1,6 +1,7 @@
 <script lang="ts">
   /**
-   * /m/friends — friends, requests, presence and invites from GET /api/launcher/social/state.
+   * /m/friends — friends, requests, presence and invites from GET /api/launcher/social/state,
+   * laid out after the Steam mobile friends list (avatar + presence dot + game row).
    * Friends can open chat (/m/chat/{user_id}), accept invites and see the virtual LAN info.
    */
   import { onMount } from 'svelte';
@@ -30,6 +31,12 @@
     return Number(map[String(p.user_id)] || 0);
   }
   const statusFa = (s?: string) => ({ online: 'آنلاین', playing: 'در حال بازی', away: 'غایب', offline: 'آفلاین' } as Record<string, string>)[String(s || 'offline')] || 'آفلاین';
+  function dotClass(s?: string): string {
+    if (s === 'playing') return 'm-dot play';
+    if (s === 'online') return 'm-dot on';
+    if (s === 'away') return 'm-dot away';
+    return 'm-dot';
+  }
 
   async function load() {
     if (!currentUser) { loading = false; return; }
@@ -97,111 +104,135 @@
   }
 </script>
 
-<h1 class="m-title">دوستان</h1>
-<p class="m-sub">دوستانت را ببین، کد دوستی را وارد کن، درخواست ها را جواب بده و با دوستت چت کن.</p>
+<section class="m-header">
+  <span class="m-eyebrow">جامعه</span>
+  <h1 class="m-h1">دوستان</h1>
+  <p class="m-sub">دوستانت را ببین، کد دوستی را وارد کن، درخواست‌ها را جواب بده و با دوستت چت کن.</p>
+</section>
 
 {#if !currentUser}
   <div class="m-login">
     <p class="m-sub">برای دیدن دوستان و چت وارد شو.</p>
     <a class="m-btn" href="/auth">ورود به حساب</a>
   </div>
-{:else if error}
-  <p class="m-error" role="alert">{error}</p>
-{/if}
-{#if ok}<p class="m-ok" role="status">{ok}</p>{/if}
+{:else}
+  {#if error}<p class="m-error" style="padding:12px 14px 0" role="alert">{error}</p>{/if}
+  {#if ok}<p class="m-ok" style="padding:12px 14px 0" role="status">{ok}</p>{/if}
 
-{#if currentUser}
   {#if state?.friend_code}
-    <section class="m-card">
-      <label class="m-muted" for="friend-code">کد دوستی تو</label>
-      <div class="m-row">
-        <bdi dir="ltr" class="m-name">{state.friend_code}</bdi>
-        <button class="m-btn small ghost" onclick={() => navigator.clipboard?.writeText(String(state.friend_code))}>کپی</button>
+    <div class="m-sec">
+      <div class="m-card">
+        <label class="m-muted" for="friend-code">کد دوستی تو</label>
+        <div class="m-row">
+          <bdi dir="ltr" class="m-name">{state.friend_code}</bdi>
+          <button class="m-btn small ghost" type="button" onclick={() => navigator.clipboard?.writeText(String(state.friend_code))}>کپی</button>
+        </div>
       </div>
-    </section>
+    </div>
   {/if}
 
-  <section class="m-card">
-    <label class="m-muted" for="add-code">افزودن دوست با کد</label>
-    <input id="add-code" class="m-input" bind:value={code} placeholder="کد دوستی دوستت را بزن" autocomplete="off" />
-    <button class="m-btn" onclick={addFriend} disabled={busy === 'add' || !code.trim()}>فرستادن درخواست</button>
-  </section>
+  <div class="m-sec">
+    <div class="m-card">
+      <label class="m-muted" for="add-code">افزودن دوست با کد</label>
+      <input id="add-code" class="m-input" bind:value={code} placeholder="کد دوستی دوستت را بزن" autocomplete="off" />
+      <button class="m-btn" type="button" onclick={addFriend} disabled={busy === 'add' || !code.trim()}>فرستادن درخواست</button>
+    </div>
+  </div>
 
   {#if loading}
-    <p class="m-muted">در حال خواندن دوستان...</p>
+    <p class="m-muted" style="padding:0 14px">در حال خواندن دوستان...</p>
   {:else}
     {#if (state?.incoming || []).length}
-      <h2 class="m-section-title">درخواست های رسیده</h2>
-      <div class="m-list">
-        {#each state.incoming as p (p.user_id)}
-          <div class="m-person">
-            <div class="m-person-info">
-              <span class="m-avatar">{#if p.avatar}<img src={p.avatar} alt="" />{:else}{initial(p)}{/if}</span>
-              <div><div class="m-name">{nameOf(p)}</div><div class="m-meta">@{p.username}</div></div>
+      <section class="m-sec flush">
+        <h2 class="m-sec-title" style="padding:0 14px">درخواست‌های رسیده</h2>
+        <div class="m-list">
+          {#each state.incoming as p (p.user_id)}
+            <div class="m-person">
+              <div class="m-person-info">
+                <span class="m-avatar">{#if p.avatar}<img src={p.avatar} alt="" />{:else}{initial(p)}{/if}</span>
+                <div><div class="m-name">{nameOf(p)}</div><div class="m-meta">@{p.username}</div></div>
+              </div>
+              <div class="m-actions">
+                <button class="m-btn small" type="button" onclick={() => respond(p.user_id, true)} disabled={busy === 'r' + p.user_id}>قبول</button>
+                <button class="m-btn small ghost" type="button" onclick={() => respond(p.user_id, false)} disabled={busy === 'r' + p.user_id}>رد</button>
+              </div>
             </div>
-            <div class="m-actions">
-              <button class="m-btn small" onclick={() => respond(p.user_id, true)} disabled={busy === 'r' + p.user_id}>قبول</button>
-              <button class="m-btn small ghost" onclick={() => respond(p.user_id, false)} disabled={busy === 'r' + p.user_id}>رد</button>
-            </div>
-          </div>
-        {/each}
-      </div>
+          {/each}
+        </div>
+      </section>
     {/if}
 
     {#if (state?.invites || []).length}
-      <h2 class="m-section-title">دعوت های بازی</h2>
-      <div class="m-list">
-        {#each state.invites as inv (inv.id)}
-          <div class="m-card">
-            <div class="m-name">{nameOf(inv.from)} — {inv.title || 'دعوت به بازی'}</div>
-            <div class="m-meta">شبکه: <bdi dir="ltr">{inv.network_id || '-'}</bdi> — IP میزبان: <bdi dir="ltr">{inv.host_zt_ip || '-'}</bdi></div>
-            <div class="m-actions">
-              <button class="m-btn small" onclick={() => respondInvite(inv.id, true)} disabled={busy === 'i' + inv.id}>قبول</button>
-              <button class="m-btn small ghost" onclick={() => respondInvite(inv.id, false)} disabled={busy === 'i' + inv.id}>رد</button>
+      <section class="m-sec flush">
+        <h2 class="m-sec-title" style="padding:0 14px">دعوت‌های بازی</h2>
+        <div class="m-list">
+          {#each state.invites as inv (inv.id)}
+            <div class="m-card" style="margin:0">
+              <div class="m-name">{nameOf(inv.from)} — {inv.title || 'دعوت به بازی'}</div>
+              <div class="m-meta">شبکه: <bdi dir="ltr">{inv.network_id || '-'}</bdi> — IP میزبان: <bdi dir="ltr">{inv.host_zt_ip || '-'}</bdi></div>
+              <div class="m-actions">
+                <button class="m-btn small" type="button" onclick={() => respondInvite(inv.id, true)} disabled={busy === 'i' + inv.id}>قبول</button>
+                <button class="m-btn small ghost" type="button" onclick={() => respondInvite(inv.id, false)} disabled={busy === 'i' + inv.id}>رد</button>
+              </div>
             </div>
-          </div>
-        {/each}
-      </div>
+          {/each}
+        </div>
+      </section>
     {/if}
 
     {#if (state?.playing || []).length}
-      <h2 class="m-section-title">در حال بازی</h2>
-      <div class="m-list">
-        {#each state.playing as p (p.user_id)}
-          <div class="m-person">
-            <div class="m-person-info">
-              <span class="m-avatar">{#if p.avatar}<img src={p.avatar} alt="" />{:else}{initial(p)}{/if}</span>
-              <div><div class="m-name">{nameOf(p)}</div><div class="m-meta">{p.game_title || 'در حال بازی'}</div></div>
+      <section class="m-sec flush">
+        <h2 class="m-sec-title" style="padding:0 14px">در حال بازی</h2>
+        <div class="m-list">
+          {#each state.playing as p (p.user_id)}
+            <div class="m-person">
+              <div class="m-person-info">
+                <span class="m-avatar">{#if p.avatar}<img src={p.avatar} alt="" />{:else}{initial(p)}{/if}</span>
+                <div><div class="m-name">{nameOf(p)}</div><div class="m-meta">{p.game_title || 'در حال بازی'}</div></div>
+              </div>
+              <a class="m-btn small" href={`/m/chat/${p.user_id}?name=${encodeURIComponent(nameOf(p))}`}>چت</a>
             </div>
-            <a class="m-btn small" href={`/m/chat/${p.user_id}?name=${encodeURIComponent(nameOf(p))}`}>چت</a>
-          </div>
-        {/each}
-      </div>
+          {/each}
+        </div>
+      </section>
     {/if}
 
-    <h2 class="m-section-title">همه دوستان</h2>
-    {#if !(state?.friends || []).length}
-      <p class="m-empty">هنوز دوستی نداری. کد دوستی ات را برای دوستت بفرست تا تو را اضافه کند.</p>
-    {:else}
-      <div class="m-list">
-        {#each state.friends as p (p.user_id)}
-          <div class="m-person">
-            <div class="m-person-info">
-              <span class="m-avatar">{#if p.avatar}<img src={p.avatar} alt="" />{:else}{initial(p)}{/if}</span>
-              <div>
-                <div class="m-name">{nameOf(p)} {#if unreadOf(p) > 0}<span class="m-badge">{unreadOf(p)}</span>{/if}</div>
-                <div class="m-meta">{statusFa(p.status)}{p.status === 'playing' && p.game_title ? ' — ' + p.game_title : ''}</div>
+    <section class="m-sec flush">
+      <h2 class="m-sec-title" style="padding:0 14px">همه دوستان</h2>
+      {#if !(state?.friends || []).length}
+        <p class="m-empty">هنوز دوستی نداری. کد دوستی‌ات را برای دوستت بفرست تا تو را اضافه کند.</p>
+      {:else}
+        <div class="m-list">
+          {#each state.friends as p (p.user_id)}
+            <div class="m-person">
+              <div class="m-person-info">
+                <span class="m-avatar">
+                  {#if p.avatar}<img src={p.avatar} alt="" />{:else}{initial(p)}{/if}
+                  <span class={dotClass(p.status)} style="position:absolute;bottom:0;left:0"></span>
+                </span>
+                <div>
+                  <div class="m-name-row">
+                    <span class="m-name">{nameOf(p)}</span>
+                    {#if unreadOf(p) > 0}<span class="m-badge">{unreadOf(p)}</span>{/if}
+                  </div>
+                  <div class="m-meta">{statusFa(p.status)}{p.status === 'playing' && p.game_title ? ' — ' + p.game_title : ''}</div>
+                </div>
+              </div>
+              <div class="m-actions">
+                <a class="m-btn small" href={`/m/chat/${p.user_id}?name=${encodeURIComponent(nameOf(p))}`}>چت</a>
+                <button class="m-btn small ghost" type="button" onclick={() => removeFriend(p.user_id)} disabled={busy === 'd' + p.user_id}>حذف</button>
               </div>
             </div>
-            <div class="m-actions">
-              <a class="m-btn small" href={`/m/chat/${p.user_id}?name=${encodeURIComponent(nameOf(p))}`}>چت</a>
-              <button class="m-btn small ghost" onclick={() => removeFriend(p.user_id)} disabled={busy === 'd' + p.user_id}>حذف</button>
-            </div>
-          </div>
-        {/each}
-      </div>
-    {/if}
+          {/each}
+        </div>
+      {/if}
+    </section>
 
-    <a class="m-btn ghost" href="/m/lan">بازی با دوستان روی LAN مجازی</a>
+    <div class="m-sec">
+      <a class="m-btn ghost" href="/m/lan">
+        <img src="/assets/icons/pixel/puzzle.png" width="18" height="18" alt="" />
+        بازی با دوستان روی LAN مجازی
+      </a>
+    </div>
   {/if}
 {/if}

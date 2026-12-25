@@ -94,7 +94,58 @@ jobs:
           $setup = Get-Item "dist\RitroLauncher-Qt-Setup.exe"
           Write-Host ("setup: {0} bytes sha256={1}" -f $setup.Length, (Get-FileHash $setup.FullName -Algorithm SHA256).Hash)
 
+      - name: Test installed exe (silent install, pages self-test, normal launch, uninstall)
+        id: insttest
+        shell: pwsh
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          $setup = (Resolve-Path "dist\RitroLauncher-Qt-Setup.exe").Path
+          $dir = Join-Path $env:RUNNER_TEMP "RitroLauncherQt"
+          if (Test-Path $dir) { Remove-Item -Recurse -Force $dir }
+          $p = Start-Process -FilePath $setup -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=$dir") -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "installer exit code $($p.ExitCode)" }
+          $exe = Join-Path $dir "RitroLauncher-Qt.exe"
+          if (-not (Test-Path $exe)) { throw "installed exe missing: $exe" }
+          Write-Host ("installed exe: {0} bytes" -f (Get-Item $exe).Length)
+
+          # 1) page walk on the installed exe itself (offscreen, screenshots + summary)
+          $shots = Join-Path $env:RUNNER_TEMP "launcher-exe-shots"
+          if (Test-Path $shots) { Remove-Item -Recurse -Force $shots }
+          $env:QT_QPA_PLATFORM = "offscreen"
+          $t = Start-Process -FilePath $exe -ArgumentList @("--self-test", $shots) -PassThru -Wait
+          Remove-Item Env:QT_QPA_PLATFORM
+          $summary = Join-Path $shots "summary.txt"
+          if (Test-Path $summary) { Get-Content $summary | ForEach-Object { Write-Host $_ } }
+          if ($t.ExitCode -ne 0) { throw "exe self-test exit code $($t.ExitCode)" }
+          $json = Get-Content (Join-Path $shots "summary.json") -Raw | ConvertFrom-Json
+          if (-not $json.ok) { throw "self-test reported failures" }
+          if ($json.screenshots.Count -lt 8) { throw "expected at least 8 screenshots, got $($json.screenshots.Count)" }
+
+          # 2) normal GUI launch on the Windows desktop: must stay alive for 10s
+          $gui = Start-Process -FilePath $exe -PassThru
+          Start-Sleep -Seconds 10
+          if ($gui.HasExited) { throw "launcher exited during normal launch (code $($gui.ExitCode))" }
+          Write-Host "normal launch: still running after 10s (pid $($gui.Id))"
+          Stop-Process -Id $gui.Id -Force
+          Start-Sleep -Seconds 2
+
+          # 3) uninstall
+          $unins = Join-Path $dir "unins000.exe"
+          if (Test-Path $unins) { Start-Process -FilePath $unins -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART") -Wait | Out-Null }
+          if (Test-Path $exe) { throw "uninstall did not remove exe" }
+          Write-Host "installed exe test: OK"
+
+      - name: Upload installed-exe self-test shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: launcher-qt-exe-selftest
+          path: ${{ runner.temp }}/launcher-exe-shots
+          if-no-files-found: warn
+
       - name: Upload artifacts
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: RitroLauncherQt-windows
@@ -104,6 +155,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publish release (only when the tag is new)
+        if: success()
         shell: bash
         working-directory: .
         env:

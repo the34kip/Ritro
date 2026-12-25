@@ -6,13 +6,16 @@ from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLineEdit, QMenu, QPushButton, QVBoxLayout, QWidget
 from .. import APP_VERSION, i18n, paths
 from . import theme
+from .steam_ui import STEAM_HOVER_MS, SteamTabButton
 from .widgets import avatar_pixmap, button, icon_button, label
 
 STEAM_TOP_MENU_H = 32
 STEAM_NAV_TAB_H = 64
 STEAM_LIBRARY_SIDEBAR_W = 320
+STEAM_LIBRARY_SIDEBAR_PAD_X = 16
+STEAM_LIBRARY_SIDEBAR_PAD_Y = 32
 STEAM_LIBRARY_GAP = 12
-STEAM_LIBRARY_MIN = 168
+STEAM_LIBRARY_MIN = 220
 STEAM_BOTTOM_BAR_H = 40
 STEAM_FRIENDS_W = 308
 STEAM_CHAT_W = 324
@@ -24,9 +27,8 @@ def extra_qss(p: dict) -> str:
     QFrame#steamNavBar {{ background: {p['surface']}; border-bottom: 1px solid {p['line']}; }}
     QPushButton#steamMenuBtn {{ background: transparent; color: {p['muted']}; border: none; padding: 2px 9px; font-size: 12px; font-weight: 500; }}
     QPushButton#steamMenuBtn:hover {{ background: {p['hover']}; color: {p['title']}; }}
-    QPushButton#navTab {{ background: transparent; color: {p['muted']}; font-size: 20px; font-weight: 700; padding: 0 16px; border: none; border-bottom: 3px solid transparent; }}
-    QPushButton#navTab:hover {{ color: {p['title']}; background: {p['surface2']}; }}
-    QPushButton#navTab[active="true"] {{ color: {p['title']}; border-bottom: 3px solid {p['accent']}; }}
+    QPushButton#navTab {{ background: transparent; border: none; padding: 0; }}
+    QPushButton#steamSide {{ background: transparent; border: none; padding: 0; }}
     QPushButton#account {{ background: {p['surface2']}; color: {p['title']}; border: 1px solid {p['line2']}; border-radius: 0; padding: 3px 10px; font-size: 12px; font-weight: 600; }}
     QPushButton#account:hover {{ background: {p['hover']}; border-color: {p['line2']}; }}
     QFrame#steamBottomBar {{ background: {p['surface']}; border-top: 1px solid {p['line']}; }}
@@ -42,12 +44,12 @@ def extra_qss(p: dict) -> str:
     QPushButton#libraryCollection {{ background: transparent; color: {p['text']}; border: none; text-align: left; padding: 8px 10px; font-size: 13px; }}
     QPushButton#libraryCollection:hover {{ background: {p['hover']}; color: {p['title']}; }}
     QPushButton#libraryCollection[active="true"] {{ background: {p['accent']}; color: {p['accent_ink']}; font-weight: 700; }}
-    QPushButton#libraryGame {{ background: transparent; color: {p['text']}; border: none; text-align: left; padding: 6px 10px; font-size: 13px; }}
-    QPushButton#libraryGame:hover {{ background: {p['hover']}; color: {p['title']}; }}
     QFrame#apphubPlayBar {{ background: {p['surface']}; }}
     QPushButton#playButton {{ background: {p['accent']}; color: {p['accent_ink']}; border: none; font-size: 17px; font-weight: 700; padding: 0 44px; min-height: 52px; }}
     QPushButton#playButton:hover {{ background: #ffffff; color: #000000; }}
     QPushButton#playButton:disabled {{ background: {p['surface2']}; color: {p['faint']}; }}
+    QPushButton#playGear {{ background: transparent; color: {p['muted']}; border: none; padding: 0; }}
+    QPushButton#playGear:hover {{ background: {p['hover']}; }}
     """
 
 
@@ -129,7 +131,7 @@ class TopBar(QFrame):
         self._update_account(self.account_btn.text())
         root.addWidget(menu)
 
-        # Main navigation: one row of big Steam tabs.
+        # Main navigation: one row of big Steam tabs (animated hover/active underline 150ms).
         nav = QFrame()
         nav.setObjectName("steamNavBar")
         nav.setAttribute(Qt.WA_StyledBackground, True)
@@ -148,11 +150,7 @@ class TopBar(QFrame):
         n.addSpacing(10)
         self.tabs: dict[str, QPushButton] = {}
         for key, label_key in self.TABS:
-            b = QPushButton(i18n.t(label_key))
-            b.setObjectName("navTab")
-            b.setProperty("active", "false")
-            b.setCursor(Qt.PointingHandCursor)
-            b.setFixedHeight(STEAM_NAV_TAB_H - 1)
+            b = SteamTabButton(i18n.t(label_key))
             b.clicked.connect(lambda _=False, k=key: self.navigate.emit(k))
             n.addWidget(b)
             self.tabs[key] = b
@@ -183,9 +181,7 @@ class TopBar(QFrame):
 
     def set_active(self, key: str):
         for k, b in self.tabs.items():
-            b.setProperty("active", "true" if k == key else "false")
-            b.style().unpolish(b)
-            b.style().polish(b)
+            b.setActive(k == key)
 
     def retranslate(self):
         for key, label_key in self.TABS:

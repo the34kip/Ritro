@@ -14,6 +14,7 @@ if str(ROOT) not in sys.path:
 UI_MODULES = [
     "ritro_launcher.ui.theme",
     "ritro_launcher.ui.widgets",
+    "ritro_launcher.ui.steam_ui",
     "ritro_launcher.ui.steam_chrome",
     "ritro_launcher.ui.cover_loader",
     "ritro_launcher.ui.context",
@@ -43,7 +44,7 @@ def test_ui_modules_import():
 
 def test_steam_chrome_api_contract():
     pytest.importorskip("PySide6")
-    from ritro_launcher.ui import steam_chrome
+    from ritro_launcher.ui import steam_chrome, steam_ui
 
     for attr in (
         "navigate", "set_active", "retranslate", "set_user", "set_accent",
@@ -53,6 +54,17 @@ def test_steam_chrome_api_contract():
         assert hasattr(steam_chrome.TopBar, attr), f"TopBar.{attr} missing"
     for attr in ("navigate", "set_active", "set_download_status", "retranslate"):
         assert hasattr(steam_chrome.Dock, attr), f"Dock.{attr} missing"
+    # Steam source metrics copied from SteamTracking steamui/css/ui.css
+    assert steam_chrome.STEAM_LIBRARY_SIDEBAR_W == 320
+    assert steam_chrome.STEAM_TOP_MENU_H == 32
+    assert steam_chrome.STEAM_NAV_TAB_H == 64
+    assert steam_chrome.STEAM_BOTTOM_BAR_H == 40
+    assert steam_ui.STEAM_CARD_W == 220 and steam_ui.STEAM_GAP == 12
+    assert steam_ui.STEAM_SHELF_W == 320 and steam_ui.STEAM_SHELF_H == 200
+    assert steam_ui.STEAM_HOVER_MS == 150
+    for cls in ("SteamTabButton", "SteamSideItem", "SteamGameRow", "SteamCapsuleCard", "SteamShelf", "SteamCard", "SteamCardGrid", "SteamHeroBanner"):
+        assert hasattr(steam_ui, cls), f"steam_ui.{cls} missing"
+    assert steam_ui.tr("nav.home")
 
 
 def test_steam_window_navigation_smoke(tmp_path, monkeypatch):
@@ -86,6 +98,9 @@ def test_steam_window_navigation_smoke(tmp_path, monkeypatch):
             refresh = getattr(page, "refresh", None)
             if callable(refresh):
                 refresh()
+        lib = win._pages["library"]
+        for tab in ("home", "installed", "downloading", "favourites", "wishlist"):
+            lib.set_tab(tab)
         win.open_detail(1)
         win.open_game("slug:missing")
         win._go_back()

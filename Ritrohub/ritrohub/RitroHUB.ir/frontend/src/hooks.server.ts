@@ -67,6 +67,7 @@ async function fetchMaintenanceStatus(url: URL, request: Request): Promise<Maint
  * an old share link or a saved tab never lands on an empty page.
  */
 const FIXED: Record<string, string> = {
+  '/account/library': '/account',
   '/search': '/downloads',
   '/games': '/downloads?kind=game',
   '/mods': '/downloads?kind=mod',

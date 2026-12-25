@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * Release 104: one five-tile dock for desktop and phone.
-   * Home, downloads, search, library, more. The more popover holds the sections that do not fit on the dock:
+   * Home, downloads, search and more. The more popover holds the sections that do not fit on the dock:
    * guides, submit, bot, about, rules, support, tags and the panel for staff. Every glyph is a pixel icon.
    * On desktop the dock is the vertical bar on the left; on a phone it is the bottom bar.
    */
@@ -17,8 +17,7 @@
   const TILES: Tile[] = [
     { key: 'home', href: '/', label: 'خانه', labelEn: 'Home', pixel: 'home' },
     { key: 'downloads', href: '/downloads', label: 'دانلود ها', labelEn: 'Downloads', pixel: 'download' },
-    { key: 'search', href: '/downloads?focus=search', label: 'جست وجو', labelEn: 'Search', pixel: 'search' },
-    { key: 'library', href: '/account/library', label: 'کتابخانه', labelEn: 'Library', pixel: 'bookmark' }
+    { key: 'search', href: '/downloads?focus=search', label: 'جست وجو', labelEn: 'Search', pixel: 'search' }
   ];
 
   let isStaff = $derived(Boolean(currentUser && ['content_admin', 'admin', 'owner'].includes(String(currentUser.role || ''))));
@@ -42,7 +41,6 @@
     if (href === '/') return path === '/';
     if (href.startsWith('/downloads?focus=search')) return focusedSearch;
     if (href === '/downloads') return (path === '/downloads' || path.startsWith('/downloads/')) && !focusedSearch;
-    if (href === '/account/library') return path === '/account/library';
     return path === href || path.startsWith(href + '/');
   }
 

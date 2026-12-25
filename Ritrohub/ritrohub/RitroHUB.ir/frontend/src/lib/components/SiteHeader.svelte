@@ -3,7 +3,7 @@
    * Steam-style site chrome (owner 2026-12-25 19:33): two tiers like the real Steam client.
    * Tier 1: 32px menu strip - brand, the small menu links (guides/submit/tags/about/rules/
    * support/bot) and the account chip on the far end.
-   * Tier 2: 64px tab strip - back/forward, big tabs Store / Library / Downloads / App and
+   * Tier 2: 64px tab strip - back/forward, big tabs Store / Downloads / App and
    * the username tab, plus the search field at the far end.
    * On a phone only tier 1 stays (brand + account) and the bottom dock carries navigation.
    */
@@ -26,7 +26,7 @@
     if (typeof window === 'undefined') return;
     const onScroll = () => (scrolled = window.scrollY > 6);
     onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: trug });
     return () => window.removeEventListener('scroll', onScroll);
   });
   let displayName = $derived(currentUser ? String(currentUser.display_name || currentUser.username || '') : '');
@@ -48,7 +48,6 @@
 
   const TABS = [
     { href: '/', fa: 'فروشگاه', en: 'STORE' },
-    { href: '/account/library', fa: 'کتابخانه', en: 'LIBRARY' },
     { href: '/downloads', fa: 'دانلودها', en: 'DOWNLOADS' },
     { href: '/download', fa: 'دانلود اپ', en: 'APP' }
   ];
@@ -186,7 +185,7 @@
           {locale === 'en' ? tab.en : tab.fa}
         </a>
       {/each}
-      <a class="steam-tab steam-tab-user" class:is-active={isAccount && !page.url.pathname.startsWith('/account/library')}
+      <a class="steam-tab steam-tab-user" class:is-active={isAccount}
          href={currentUser ? '/account' : '/auth'} aria-current={isAccount ? 'page' : undefined}>
         <bdi dir="auto">{currentUser ? (displayName || (locale === 'en' ? 'Account' : 'حساب')) : (locale === 'en' ? 'Sign in' : 'ورود')}</bdi>
       </a>
@@ -296,8 +295,4 @@
     .header-tabs{display:none}
     .brand-mark{width:28px;height:28px}
     .brand-wordmark{height:26px;max-width:150px}
-    .header-account{background:var(--surface-2);min-height:40px;padding:0 10px;font-size:var(--fs-meta)}
-    .account-avatar{width:24px;height:24px}
-    .recent-search-panel{display:none}
-  }
-</style>
+    .header-account{background:var(4);	

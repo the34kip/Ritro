@@ -47,10 +47,19 @@
   const statusFa = (s?: string) => ({ online: 'آنلاین', playing: 'در حال بازی', away: 'غایب', offline: 'آفلاین' } as Record<string, string>)[String(s || 'offline')] || 'آفلاین';
 
   let heroItem = $derived(items[0] || null);
-  let onlineFriends: Person[] = $derived([
-    ...((social?.playing || []) as Person[]),
-    ...((social?.friends || []) as Person[]).filter((f) => f.status && f.status !== 'offline')
-  ].slice(0, 4));
+  let onlineFriends: Person[] = $derived.by(() => {
+    const seen = new Set<number>();
+    const out: Person[] = [];
+    const all = [...(social?.playing || []), ...(social?.friends || [])];
+    for (const p of all) {
+      if (!p || seen.has(p.user_id)) continue;
+      if (!(p.status && p.status !== 'offline') && !(social?.playing || []).some((x) => x.user_id === p.user_id)) continue;
+      seen.add(p.user_id);
+      out.push(p);
+      if (out.length >= 4) break;
+    }
+    return out;
+  });
   let friendsCount = $derived((social?.friends || []).length);
 
   onMount(async () => {
@@ -116,7 +125,7 @@
       <p class="m-muted" style="padding:0 14px">در حال خواندن کتابخانه...</p>
     {:else if games.length}
       <div class="m-scroller">
-        {#each games.slice(0, 12) as game (gameKey(game))}
+        {#each games.slice(0, 12) as game, gi (gameKey(game) + ':' + gi)}
           <a class="m-cover-card" href={`/m/game/${encodeURIComponent(gameKey(game))}`}>
             <div class="m-cover">
               {#if game.cover}
@@ -172,7 +181,7 @@
     <p class="m-muted" style="padding:0 14px">در حال خواندن فروشگاه...</p>
   {:else if items.length}
     <div class="m-scroller">
-      {#each items.slice(0, 8) as item (item.key)}
+      {#each items.slice(0, 8) as item, ii (item.key + ':' + ii)}
         <a class="m-cover-card" href="/m/shop">
           <div class="m-item-art">
             <img src={`/assets/icons/pixel/${iconOf(item.kind)}.png`} width="36" height="36" alt="" />

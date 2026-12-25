@@ -26,7 +26,7 @@
   let bgSeed = $derived(Number(data.bgSeed) || 1);
   let locale = $derived(data.locale === 'en' ? 'en' : 'fa');
   // Admin and auth render their own frame (AdminShell / the sign-in card): no site header or footer.
-  let bare = $derived(page.url.pathname.startsWith('/admin') || page.url.pathname.startsWith('/auth'));
+  let bare = $derived(page.url.pathname.startsWith('/admin') || page.url.pathname.startsWith('/auth') || /^\/m(\/|$)/.test(page.url.pathname));
   let sources = $derived(data.sources ?? []);
   // Release 49 (speed): mirror the layout data into the client layout store once per change,
   // so in-site navigation reads the cached site content / sources instead of fetching them.

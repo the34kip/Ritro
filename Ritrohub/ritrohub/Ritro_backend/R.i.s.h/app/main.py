@@ -48,11 +48,13 @@ from app.api import (
     link_import,
     maintenance as maintenance_api,
     media,
+    mobile_app,
     pally_ops,
     phone_auth,
     qr_auth,
     public as public_api,
     reports,
+    rp_shop,
     site_content,
     sources,
     steam,
@@ -405,6 +407,21 @@ try:
     app.include_router(launcher_licenses.router)
 except Exception:  # optional launcher API must never break the site
     pass
+
+# Ritro Point (RP) shop and Ritro Mobile bootstrap (owner 2026-12-24/25).
+# These were written but never mounted, so /api/shop/items and /api/shop/refund-policy
+# answered 404 on the live site. Include them like the launcher routers: a failure in
+# an optional module must never take the whole site down.
+try:
+    app.include_router(rp_shop.router)
+    app.include_router(rp_shop.admin_router)
+except Exception:
+    log.warning("shop API router failed to load", exc_info=True)
+
+try:
+    app.include_router(mobile_app.router)
+except Exception:
+    log.warning("mobile API router failed to load", exc_info=True)
 
 
 @app.get("/api")

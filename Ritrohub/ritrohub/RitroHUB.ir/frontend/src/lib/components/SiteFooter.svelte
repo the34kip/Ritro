@@ -14,10 +14,6 @@
     sources = []
   }: { content: SiteContent; locale?: 'fa' | 'en'; sources?: SourceSite[] } = $props();
 
-  // The launcher has no page of its own on the site; one small footer link goes straight
-  // to the Windows installer of the latest public launcher release.
-  const LAUNCHER_URL = 'https://github.com/the34kip/Ritro-launcher-v2/releases/latest/download/RitroLauncher-Setup.exe';
-
   let active = $derived((sources ?? []).filter((source) => source.name));
   let badge = $derived(trustBadge(content));
   let links = $derived(siteLinks(content));
@@ -45,7 +41,7 @@
         { href: '/rules', fa: 'قوانین', en: 'Rules' },
         { href: '/support', fa: 'پشتیبانی', en: 'Support' },
         { href: '/submit', fa: 'افزودن مود', en: 'Add mod' },
-        { href: LAUNCHER_URL, fa: 'دانلود لانچر', en: 'Launcher download', external: true }
+        { href: '/download', fa: 'دانلود لانچر', en: 'Launcher download' }
       ]
     },
     {

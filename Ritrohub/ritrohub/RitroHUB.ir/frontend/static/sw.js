@@ -14,7 +14,7 @@
  *
  * Bump VERSION to drop every old cache on the next visit.
  */
-const VERSION = 'ritro-v5';
+const VERSION = 'ritro-v6';
 const STATIC_CACHE = `ritro-static-${VERSION}`;
 const PAGE_CACHE = `ritro-pages-${VERSION}`;
 const PAGE_CACHE_LIMIT = 20;
@@ -25,6 +25,7 @@ const SHELL = [
   '/assets/offline-art.webp',
   '/assets/offline-art.png',
   '/manifest.webmanifest',
+  '/manifest-mobile.webmanifest',
   '/assets/brand/website/ritrohub-tile-48.png?v=4',
   '/assets/brand/website/ritrohub-tile-96.png?v=4',
   '/assets/brand/website/ritrohub-tile-180.png?v=4',
@@ -45,7 +46,7 @@ function isNeverCached(url) {
 function isStaticAsset(url, request) {
   if (url.pathname.startsWith('/_app/')) return true;
   if (url.pathname.startsWith('/assets/')) return true;
-  if (url.pathname === '/manifest.webmanifest') return true;
+  if (url.pathname === '/manifest.webmanifest' || url.pathname === '/manifest-mobile.webmanifest') return true;
   return ['style', 'script', 'font', 'image'].includes(request.destination);
 }
 

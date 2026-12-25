@@ -1,7 +1,5 @@
-import { redirect } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
 
-// Owner 2026-12-23: profile and account are one page now; the old library address lands there.
-export const load: PageLoad = async () => {
-  redirect(308, '/account#library');
-};
+// Steam-style library tab (owner 2026-12-25 19:33): /account/library is the real library
+// page again; the profile and security sections stay on /account.
+export const load: PageLoad = async () => ({});

@@ -152,7 +152,7 @@
       {/if}
     </div>
     {#if pageCount > 1}
-      <div class="sstore-dots" role="tablist" aria-label={locale === 'en' ? 'Pages' : 'صفحه‌ها'}>
+      <div class="sstore-dots" role="tablist" aria-label={locale === 'en' ? 'Pages' : 'صفحه ها'}>
         {#each Array(pageCount) as _, i (i)}
           <button type="button" class:is-active={i === page} onclick={() => (page = i)}
                   aria-label={locale === 'en' ? `Page ${i + 1}` : `صفحه ${i + 1}`}></button>

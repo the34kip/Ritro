@@ -12,11 +12,11 @@
 </script>
 
 <Seo
-  title={`${collection.name || 'مجموعه'} | مجموعه‌های ریتروهاب`}
-  description={collection.description || `مجموعهٔ «${collection.name || ''}» با ${fa(Number(collection.items_count || 0))} آیتم تأییدشده در ریتروهاب.`}
+  title={`${collection.name || 'مجموعه'} | مجموعه های ریتروهاب`}
+  description={collection.description || `مجموعهٔ «${collection.name || ''}» با ${fa(Number(collection.items_count || 0))} مطلب تأییدشده در ریتروهاب.`}
   path={`/collections/${collection.slug ?? ''}`}
   jsonld={breadcrumbLd([
-    { name: 'مجموعه‌ها', path: '/collections' },
+    { name: 'مجموعه ها', path: '/collections' },
     { name: collection.name || 'مجموعه', path: `/collections/${collection.slug ?? ''}` }
   ])}
   {locale}
@@ -28,14 +28,14 @@
     <h1><bdi dir="auto">{collection.name}</bdi></h1>
     {#if collection.description}<p class="lead" dir="auto">{collection.description}</p>{/if}
     <p class="col-meta muted">
-      {fa(Number(collection.items_count ?? items.length))} آیتم تأییدشده
+      {fa(Number(collection.items_count ?? items.length))} مطلب تأییدشده
       {#if collection.owner?.username}
         · سازنده:
         <a class="link" href={collection.owner.url || `/creator/${encodeURIComponent(collection.owner.username)}`}>
           <bdi dir="auto">{collection.owner.display_name || collection.owner.username}</bdi>
         </a>
       {/if}
-      {#if collection.is_owner} · <a class="link" href="/collections#create">مدیریت مجموعه‌ها</a>{/if}
+      {#if collection.is_owner} · <a class="link" href="/collections#create">مدیریت مجموعه ها</a>{/if}
     </p>
   </header>
 
@@ -46,10 +46,10 @@
       {/each}
     </div>
   {:else}
-    <p class="muted empty-col">این مجموعه هنوز آیتم تأییدشده‌ای نداره.</p>
+    <p class="muted empty-col">این مجموعه هنوز مطلب تأییدشده ای نداره.</p>
   {/if}
 
-  <p class="col-back"><a class="btn secondary" href="/collections">همهٔ مجموعه‌ها</a></p>
+  <p class="col-back"><a class="btn secondary" href="/collections">همهٔ مجموعه ها</a></p>
 </section>
 
 <style>

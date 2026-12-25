@@ -47,8 +47,8 @@
       );
       phoneChannel = res.channel === 'telegram' ? 'telegram' : 'sms';
       phoneInfo = phoneChannel === 'telegram'
-        ? (en ? `The code was sent in @${botName}. Type it here.` : `کد ورود در @${botName} برات اومد؛ همین‌جا واردش کن`)
-        : (en ? 'Enter the code that was sent to your phone.' : 'کد پیامک‌شده رو همین‌جا وارد کن');
+        ? (en ? `The code was sent in @${botName}. Type it here.` : `کد ورود در @${botName} برات اومد؛ همین جا واردش کن`)
+        : (en ? 'Enter the code that was sent to your phone.' : 'کد پیامک شده رو همین جا وارد کن');
       phoneStep = 'code';
       code = '';
     } catch (e) {
@@ -169,7 +169,7 @@
         <input id="auth-phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" bind:value={phone} placeholder="09123456789" />
       </div>
       <button class="btn block" type="submit" disabled={phoneBusy || phone.trim().length < 7}>
-        {phoneBusy ? (en ? 'Sending…' : 'داره می‌فرسته…') : (en ? 'Send code in Telegram' : 'ارسال کد در تلگرام')}
+        {phoneBusy ? (en ? 'Sending…' : 'داره می فرسته…') : (en ? 'Send code in Telegram' : 'ارسال کد در تلگرام')}
       </button>
     {:else}
       <p class="auth-extras-info" role="status">{phoneInfo}</p>
@@ -208,7 +208,7 @@
         </p>
         <button class="btn secondary block" type="button" onclick={startQr}>{en ? 'Show QR code' : 'نمایش QR'}</button>
       {:else if qrStatus === 'loading'}
-        <p class="auth-extras-hint">{en ? 'Making a one-time QR…' : 'دارم QR یک‌بارمصرف می‌سازم…'}</p>
+        <p class="auth-extras-hint">{en ? 'Making a one-time QR…' : 'دارم QR یک بارمصرف می سازم…'}</p>
       {:else if qr && qrStatus === 'pending'}
         <div class="qr-box" aria-label="QR">{@html qr.qr_svg}</div>
         <p class="auth-extras-info">{en ? `Valid for ${qrLeft}s` : `تا ${qrLeft} ثانیه معتبره`}</p>

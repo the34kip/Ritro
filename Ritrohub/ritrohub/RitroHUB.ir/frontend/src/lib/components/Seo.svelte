@@ -81,7 +81,7 @@
   <link rel="alternate" hreflang="fa-IR" href={altFa} />
   <link rel="alternate" hreflang="en" href={altEn} />
   <link rel="alternate" hreflang="x-default" href={altFa} />
-  <link rel="alternate" type="application/atom+xml" title="تازه‌های ریتروهاب" href={`${SITE_ORIGIN}${FEED_PATH}`} />
+  <link rel="alternate" type="application/atom+xml" title="تازه های ریتروهاب" href={`${SITE_ORIGIN}${FEED_PATH}`} />
   <meta property="og:type" content={type} />
   <meta property="og:site_name" content="Ritrohub" />
   <meta property="og:locale" content={locale === 'en' ? 'en_US' : 'fa_IR'} />

@@ -21,7 +21,7 @@
   let kindFilter = $state('');
 
   const fa = (v: number) => Number(v || 0).toLocaleString(locale === 'en' ? 'en-US' : 'fa-IR');
-  const KIND_FA: Record<string, string> = { game: 'بازی', mod: 'مود', localization: 'فارسی‌ساز', tool: 'ابزار', featured: 'ویژه' };
+  const KIND_FA: Record<string, string> = { game: 'بازی', mod: 'مود', localization: 'فارسی ساز', tool: 'ابزار', featured: 'ویژه' };
   const KIND_EN: Record<string, string> = { game: 'Game', mod: 'Mod', localization: 'Localization', tool: 'Tool', featured: 'Featured' };
   const KIND_ICON: Record<string, string> = { game: 'gamepad', mod: 'puzzle', localization: 'persian-maker', tool: 'tools', featured: 'star' };
   function kindLabel(k: string) { return locale === 'en' ? (KIND_EN[k] ?? k) : (KIND_FA[k] ?? k); }
@@ -52,7 +52,7 @@
       const r = await api<{ items: LibraryItem[] }>('/api/account/library');
       items = r.items ?? [];
     } catch (e) {
-      error = e instanceof Error ? e.message : 'برای دیدن کتابخانه‌ات وارد شو';
+      error = e instanceof Error ? e.message : 'برای دیدن کتابخانه ات وارد شو';
     } finally {
       loading = false;
     }
@@ -77,7 +77,7 @@
 
 <Seo
   title={locale === 'en' ? 'Library | Ritrohub' : 'کتابخانه | ریتروهاب'}
-  description="این صفحه خصوصی است و در نتایج جست وجو نمی‌آید."
+  description="این صفحه خصوصی است و در نتایج جست وجو نمی آید."
   path="/account/library"
   robots={ROBOTS_PRIVATE}
 />
@@ -93,14 +93,14 @@
         <span>{locale === 'en' ? 'Library' : 'کتابخانه'}</span>
         <b class="num">{fa(items.length)}</b>
       </div>
-      <input class="lib-side-search" type="search" bind:value={query} placeholder={locale === 'en' ? 'Search the library' : 'جست‌وجو در کتابخانه'} aria-label={locale === 'en' ? 'Search the library' : 'جست‌وجو در کتابخانه'} />
+      <input class="lib-side-search" type="search" bind:value={query} placeholder={locale === 'en' ? 'Search the library' : 'جست وجو در کتابخانه'} aria-label={locale === 'en' ? 'Search the library' : 'جست وجو در کتابخانه'} />
       <div class="lib-kinds">
         <button type="button" class="lib-kind" class:is-active={!kindFilter} onclick={() => (kindFilter = '')}>{locale === 'en' ? 'All' : 'همه'} <small class="num">{fa(items.length)}</small></button>
         {#each kinds as k (k.kind)}
           <button type="button" class="lib-kind" class:is-active={kindFilter === k.kind} onclick={() => (kindFilter = k.kind)}>{k.label} <small class="num">{fa(k.count)}</small></button>
         {/each}
       </div>
-      <nav class="lib-side-list" aria-label={locale === 'en' ? 'Library items' : 'آیتم‌های کتابخانه'}>
+      <nav class="lib-side-list" aria-label={locale === 'en' ? 'Library items' : 'آیتم های کتابخانه'}>
         {#each shown as it (it.slug)}
           <a class="lib-side-row" href={listingPath(it as any)}>
             <img class="px-icon" src={`/assets/icons/pixel/${iconFor(String((it as any).kind || 'game'))}.png`} width="16" height="16" alt="" aria-hidden="true" />
@@ -118,7 +118,7 @@
 
       {#if error}<p class="error" role="alert">{error} <a class="lib-login-link" href="/auth">ورود</a></p>{/if}
       {#if loading}
-        <p class="muted">{locale === 'en' ? 'Loading…' : 'داره می‌خونه…'}</p>
+        <p class="muted">{locale === 'en' ? 'Loading…' : 'داره می خونه…'}</p>
       {:else if shown.length}
         <div class="lib-grid">
           {#each shown as item (item.slug)}
@@ -148,7 +148,7 @@
         </div>
       {:else if !error && !loading}
         <div class="empty-state ic-bookmark">
-          <p>{locale === 'en' ? 'Nothing saved yet. Open a listing and press the bookmark to keep it in your library.' : 'کتابخانه‌ات خالیه؛ یه مطلب رو باز کن و نشانک بزن تا این‌جا بمونه.'}</p>
+          <p>{locale === 'en' ? 'Nothing saved yet. Open a listing and press the bookmark to keep it in your library.' : 'کتابخانه ات خالیه؛ یه مطلب رو باز کن و نشانک بزن تا این جا بمونه.'}</p>
           <a class="btn" href="/downloads">{locale === 'en' ? 'Browse downloads' : 'دیدن دانلودها'}</a>
         </div>
       {/if}

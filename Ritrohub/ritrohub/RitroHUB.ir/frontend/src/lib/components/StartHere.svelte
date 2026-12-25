@@ -11,9 +11,9 @@
   let { locale = 'fa', compact = false }: { locale?: 'fa' | 'en'; compact?: boolean } = $props();
 
   const STEPS_FA = [
-    { title: 'یه دسته رو انتخاب کن', text: 'بازی، مود، فارسی‌ساز یا ابزار' },
+    { title: 'یه دسته رو انتخاب کن', text: 'بازی، مود، فارسی ساز یا ابزار' },
     { title: 'یه مطلب رو باز کن', text: 'منبع، نسخه، حجم و سیستم مورد نیازش رو ببین' },
-    { title: 'دانلود کن یا لینک خراب رو گزارش بده', text: 'فارسی‌ساز و مود مستقیم از ریترو؛ بازی از سایت منبع' },
+    { title: 'دانلود کن یا لینک خراب رو گزارش بده', text: 'فارسی ساز و مود مستقیم از ریترو؛ بازی از سایت منبع' },
   ];
   const STEPS_EN = [
     { title: 'Pick a category', text: 'Games, mods, Persian localizations or tools' },

@@ -76,7 +76,7 @@
 </script>
 
 <Seo
-  title={`${group.name} | گروه‌های بارگذاری ریتروهاب`}
+  title={`${group.name} | گروه های بارگذاری ریتروهاب`}
   description={group.description || `صفحهٔ گروه بارگذاری ${group.name} در ریتروهاب.`}
   path={`/group/${group.id}`}
 />
@@ -114,7 +114,7 @@
     {#if group.can_edit}
       <section class="g-edit">
         <h2>ویرایش صفحهٔ گروه</h2>
-        <p class="g-hint">فقط سرگروه: توضیح، لوگو، بنر و رنگ‌های صفحهٔ گروه را از اینجا می‌توانی عوض کنی.</p>
+        <p class="g-hint">فقط سرگروه: توضیح، لوگو، بنر و رنگ های صفحهٔ گروه را از اینجا می توانی عوض کنی.</p>
         {#if error}<p class="error" role="alert">{error}</p>{/if}
         {#if notice}<p class="success" role="status">{notice}</p>{/if}
         <div class="g-edit-grid">
@@ -124,7 +124,7 @@
               {#if safeMediaUrl(draft.logo)}<img src={safeMediaUrl(draft.logo)} alt="" />{:else}<span>لوگویی انتخاب نشده</span>{/if}
             </div>
             <label class="btn small secondary g-file">
-              {uploading === 'logo' ? 'داره بارگذاری می‌کنه…' : 'تغییر لوگو'}
+              {uploading === 'logo' ? 'داره بارگذاری می کنه…' : 'تغییر لوگو'}
               <input type="file" accept="image/png,image/jpeg,image/webp" onchange={(e) => uploadImage(e, 'logo')} disabled={uploading !== ''} />
             </label>
           </div>
@@ -134,7 +134,7 @@
               {#if safeMediaUrl(draft.banner)}<img src={safeMediaUrl(draft.banner)} alt="" />{:else}<span>بنری انتخاب نشده</span>{/if}
             </div>
             <label class="btn small secondary g-file">
-              {uploading === 'banner' ? 'داره بارگذاری می‌کنه…' : 'تغییر بنر'}
+              {uploading === 'banner' ? 'داره بارگذاری می کنه…' : 'تغییر بنر'}
               <input type="file" accept="image/png,image/jpeg,image/webp" onchange={(e) => uploadImage(e, 'banner')} disabled={uploading !== ''} />
             </label>
           </div>
@@ -154,7 +154,7 @@
                           style={`background:${color.value}`} title={color.label} aria-label={color.label}
                           onclick={() => pick('accent', color.value)}></button>
                 {/each}
-                <button type="button" class="g-clear" onclick={() => (draft = { ...draft, accent: '' })}>پیش‌فرض</button>
+                <button type="button" class="g-clear" onclick={() => (draft = { ...draft, accent: '' })}>پیش فرض</button>
               </div>
             </div>
             <div class="g-color-group">
@@ -165,13 +165,13 @@
                           style={`background:${color.value}`} title={color.label} aria-label={color.label}
                           onclick={() => pick('background', color.value)}></button>
                 {/each}
-                <button type="button" class="g-clear" onclick={() => (draft = { ...draft, background: '' })}>پیش‌فرض</button>
+                <button type="button" class="g-clear" onclick={() => (draft = { ...draft, background: '' })}>پیش فرض</button>
               </div>
             </div>
           </div>
         {/if}
         <button class="btn" type="button" onclick={saveAppearance} disabled={busy}>
-          {busy ? 'داره ذخیره می‌کنه…' : 'ذخیرهٔ صفحهٔ گروه'}
+          {busy ? 'داره ذخیره می کنه…' : 'ذخیرهٔ صفحهٔ گروه'}
         </button>
       </section>
     {/if}

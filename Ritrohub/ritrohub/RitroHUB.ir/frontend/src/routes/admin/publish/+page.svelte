@@ -2,15 +2,15 @@
   /**
    * /admin/publish — the guided publishing screen.
    *
-   * One page, five numbered steps (مطلب و منبع، نسخه‌ها و پلتفرم‌ها، لینک‌های دانلود،
-   * برچسب‌ها، انتشار) and a summary stuck beside them. The summary counts what the form
+   * One page, five numbered steps (مطلب و منبع، نسخه ها و پلتفرم ها، لینک های دانلود،
+   * برچسب ها، انتشار) and a summary stuck beside them. The summary counts what the form
    * already holds, and its one primary button stays disabled — with the reason written under
    * it — until the same things the server asks for are there: a title, at least one source,
    * at least one download link. Saving as a draft (the panel's «در انتظار بررسی») is always
    * possible, because a half-written listing is still worth keeping.
    *
    * The two buttons sit outside the <form> and reach it with form="publish-form"; their
-   * value is the intent, so «پیش‌نویس» queues the listing whatever the status select says.
+   * value is the intent, so «پیش نویس» queues the listing whatever the status select says.
    */
   import Seo from '$lib/components/Seo.svelte';
   import { ROBOTS_PRIVATE } from '$lib/seo';
@@ -52,9 +52,9 @@
   // `n` is what the eye reads, `id` is what the form's section carries (pub-step-1 …).
   const steps = [
     { id: '1', n: '۱', label: 'مطلب و منبع' },
-    { id: '2', n: '۲', label: 'نسخه‌ها و پلتفرم‌ها' },
-    { id: '3', n: '۳', label: 'لینک‌های دانلود' },
-    { id: '4', n: '۴', label: 'برچسب‌ها' },
+    { id: '2', n: '۲', label: 'نسخه ها و پلتفرم ها' },
+    { id: '3', n: '۳', label: 'لینک های دانلود' },
+    { id: '4', n: '۴', label: 'برچسب ها' },
     { id: '5', n: '۵', label: 'انتشار' }
   ];
 
@@ -122,7 +122,7 @@
         if (written) extra = ` ${fa(written)} تغییر هم ثبت شد`;
       } catch {
         // The listing is published; only its notes failed, and that is said plainly.
-        extra = 'ولی اخبار و تغییرات ثبت نشد؛ از «مطلب‌ها» یه بار دیگه امتحان کن';
+        extra = 'ولی اخبار و تغییرات ثبت نشد؛ از «مطلب ها» یه بار دیگه امتحان کن';
       }
       notice = `${result.message}${extra}`;
       formKey += 1;
@@ -140,17 +140,17 @@
 
 <Seo
   title="انتشار محتوا | ریتروهاب"
-  description="این صفحه خصوصی است و در نتایج جست‌وجو نمی‌آید."
+  description="این صفحه خصوصی است و در نتایج جست وجو نمی آید."
   path="/admin/publish"
   robots={ROBOTS_PRIVATE}
 />
 
-<AdminShell section="publish" title="انتشار مطلب" description="پنج قدم، یک صفحه. هر چی لازمه بنویس؛ جمع‌بندی کنار صفحه می‌گه چی کمه.">
+<AdminShell section="publish" title="انتشار مطلب" description="پنج قدم، یک صفحه. هر چی لازمه بنویس؛ جمع بندی کنار صفحه می گه چی کمه.">
   {#if loading}
-    <div class="empty-state">داره دسترسی رو چک می‌کنه…</div>
+    <div class="empty-state">داره دسترسی رو چک می کنه…</div>
   {:else if !allowed}
     <div class="empty-state" role="alert">
-      این بخش برای مدیر‌ها و کاربر‌های ویژه‌ست.
+      این بخش برای مدیر ها و کاربر های ویژه ست.
       اگه باید دسترسی داشته باشی، از مالک بخواه حسابت رو «کاربر ویژه» کنه.
       <a class="btn" href="/auth">ورود</a>
     </div>
@@ -163,7 +163,7 @@
         <div>
           <strong>{created.title}</strong>
           <p class="row-sub">
-            وضعیت: {created.status === 'approved' ? 'منتشرشده' : 'در انتظار بررسی'} · {created.kind_label} · <bdi dir="auto">{created.source_site_name || 'بی‌منبع'}</bdi>
+            وضعیت: {created.status === 'approved' ? 'منتشرشده' : 'در انتظار بررسی'} · {created.kind_label} · <bdi dir="auto">{created.source_site_name || 'بی منبع'}</bdi>
           </p>
         </div>
         <div class="row-actions">
@@ -177,7 +177,7 @@
       </div>
     {/if}
 
-    <nav class="pub-steps" aria-label="قدم‌های انتشار">
+    <nav class="pub-steps" aria-label="قدم های انتشار">
       {#each steps as step (step.id)}
         <a href={`#pub-step-${step.id}`}><span class="n">{step.n}</span>{step.label}</a>
       {/each}
@@ -191,9 +191,9 @@
                       onstate={onDraft} onsubmit={publish} />
       {/key}
 
-      <aside class="pub-aside" aria-label="جمع‌بندی مطلب">
+      <aside class="pub-aside" aria-label="جمع بندی مطلب">
         <div class="summary">
-          <h2>جمع‌بندی</h2>
+          <h2>جمع بندی</h2>
           <dl>
             <div><dt>عنوان</dt><dd>{draft.title || '—'}</dd></div>
             <div><dt>نوع</dt><dd>{draft.kindLabel}</dd></div>
@@ -205,15 +205,15 @@
 
           <button class="btn block" type="submit" form="publish-form" value="publish"
                   disabled={busy}>
-            {busy ? 'داره ثبت می‌شه…' : 'انتشار'}
+            {busy ? 'داره ثبت می شه…' : 'انتشار'}
           </button>
-          {#if busy}<p class="reason">داره چک می‌کنه و ثبت می‌کنه…</p>
+          {#if busy}<p class="reason">داره چک می کنه و ثبت می کنه…</p>
           {:else if !canPublish}<p class="reason">{blocked}</p>
-          {:else}<p class="reason">همهٔ شرط‌ها هست؛ با این دکمه روی سایت می‌آد</p>{/if}
+          {:else}<p class="reason">همهٔ شرط ها هست؛ با این دکمه روی سایت می آد</p>{/if}
 
           <button class="btn secondary block" type="submit" form="publish-form" value="queue"
-                  disabled={!canDraft || busy}>ذخیره به‌عنوان پیش‌نویس</button>
-          <p class="reason">پیش‌نویس با وضعیت «در انتظار بررسی» ثبت می‌شه و بعد از «مطلب‌ها» تأییدش می‌کنی</p>
+                  disabled={!canDraft || busy}>ذخیره به عنوان پیش نویس</button>
+          <p class="reason">پیش نویس با وضعیت «در انتظار بررسی» ثبت می شه و بعد از «مطلب ها» تأییدش می کنی</p>
         </div>
       </aside>
     </div>

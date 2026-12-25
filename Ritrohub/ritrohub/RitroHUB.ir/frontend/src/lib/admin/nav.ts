@@ -30,23 +30,23 @@ export const NAV: NavGroup[] = [
     key: 'content',
     label: 'محتوا',
     items: [
-      { key: 'home', label: 'داشبورد', href: '/admin', hint: 'کاری که مونده و شمارش‌ها' },
-      { key: 'downloads', label: 'مطلب‌ها', href: '/admin/downloads', count: 'downloads_pending', cap: 'queue', hint: 'صف بررسی، ویرایش و برداشتن از سایت' },
+      { key: 'home', label: 'داشبورد', href: '/admin', hint: 'کاری که مونده و شمارش ها' },
+      { key: 'downloads', label: 'مطلب ها', href: '/admin/downloads', count: 'downloads_pending', cap: 'queue', hint: 'صف بررسی، ویرایش و برداشتن از سایت' },
       { key: 'publish', label: 'انتشار', href: '/admin/publish', cap: 'content', hint: 'ثبت یه مطلب تازه در پنج قدم' },
-      { key: 'tags', label: 'برچسب‌ها', href: '/admin/tags', count: 'tags_pending', cap: 'tags', hint: 'تأیید، تغییر نام و ادغام' },
-      { key: 'bot-files', label: 'فایل‌های ربات', href: '/admin/bot-files', cap: 'content', hint: 'فارسی‌سازهایی که ربات ریت با file_id تلگرام در گروه‌ها می‌فرستد' },
-      { key: 'auto-import', label: 'کراول خودکار بازی‌ها', href: '/admin/auto-import', cap: 'content', hint: 'مچ صفحه‌های فشرده Par30Games با استیم و ساختن پیش‌نویس بازی‌ها' }
+      { key: 'tags', label: 'برچسب ها', href: '/admin/tags', count: 'tags_pending', cap: 'tags', hint: 'تأیید، تغییر نام و ادغام' },
+      { key: 'bot-files', label: 'فایل های ربات', href: '/admin/bot-files', cap: 'content', hint: 'فارسی سازهایی که ربات ریت با file_id تلگرام در گروه ها می فرستد' },
+      { key: 'auto-import', label: 'کراول خودکار بازی ها', href: '/admin/auto-import', cap: 'content', hint: 'مچ صفحه های فشرده Par30Games با استیم و ساختن پیش نویس بازی ها' }
     ]
   },
   {
     key: 'people',
-    label: 'کاربران و پیام‌ها',
+    label: 'کاربران و پیام ها',
     cap: 'users',
     items: [
-      { key: 'submissions', label: 'ارسال‌ها', href: '/admin/submissions', count: 'submissions_pending', cap: 'queue', hint: 'مطالب ارسالی از فرم «ارسال مطلب»؛ تأیید، رد و مبلغ' },
-      { key: 'github-projects', label: 'پروژه‌های گیت‌هاب', href: '/admin/github-projects', count: 'github_projects_pending', cap: 'queue', hint: 'ریپوهایی که کاربرا برای صفحهٔ پروژه‌های گیت‌هاب فرستادن؛ تأیید یا رد' },
-      { key: 'inbox', label: 'صندوق پیام‌ها', href: '/admin/inbox', cap: 'users', hint: 'گزارش لینک خراب، بازخورد و تیکت‌های پشتیبانی' },
-      { key: 'users', label: 'کاربران و گروه‌ها', href: '/admin/users', cap: 'users', hint: 'نقش، وضعیت، نشست‌های ورود و گروه‌های بارگذاری' }
+      { key: 'submissions', label: 'ارسال ها', href: '/admin/submissions', count: 'submissions_pending', cap: 'queue', hint: 'مطالب ارسالی از فرم «ارسال مطلب»؛ تأیید، رد و مبلغ' },
+      { key: 'github-projects', label: 'پروژه های گیت هاب', href: '/admin/github-projects', count: 'github_projects_pending', cap: 'queue', hint: 'ریپوهایی که کاربرا برای صفحهٔ پروژه های گیت هاب فرستادن؛ تأیید یا رد' },
+      { key: 'inbox', label: 'صندوق پیام ها', href: '/admin/inbox', cap: 'users', hint: 'گزارش لینک خراب، بازخورد و تیکت های پشتیبانی' },
+      { key: 'users', label: 'کاربران و گروه ها', href: '/admin/users', cap: 'users', hint: 'نقش، وضعیت، نشست های ورود و گروه های بارگذاری' }
     ]
   },
   {
@@ -54,9 +54,9 @@ export const NAV: NavGroup[] = [
     label: 'سایت',
     cap: 'users',
     items: [
-      { key: 'sources', label: 'منابع و شرکت‌ها', href: '/admin/sources', hint: 'سایت‌های منبع، لوگوی کلاینت‌ها و شرکت‌ها' },
-      { key: 'analytics', label: 'آمار بازدید', href: '/admin/analytics', cap: 'analytics', hint: 'بازدید روزانهٔ سایت، صفحه‌های پربازدید و پربازدیدترین مطلب‌ها' },
-      { key: 'identity', label: 'سایت', href: '/admin/identity', cap: 'ads', hint: 'متن‌های سایت، گالری تصاویر و پیش‌نویس‌ها' }
+      { key: 'sources', label: 'منابع و شرکت ها', href: '/admin/sources', hint: 'سایت های منبع، لوگوی کلاینت ها و شرکت ها' },
+      { key: 'analytics', label: 'آمار بازدید', href: '/admin/analytics', cap: 'analytics', hint: 'بازدید روزانهٔ سایت، صفحه های پربازدید و پربازدیدترین مطلب ها' },
+      { key: 'identity', label: 'سایت', href: '/admin/identity', cap: 'ads', hint: 'متن های سایت، گالری تصاویر و پیش نویس ها' }
     ]
   },
   {
@@ -64,7 +64,7 @@ export const NAV: NavGroup[] = [
     label: 'مالک',
     cap: 'site_content',
     items: [
-      { key: 'owner', label: 'فضای مالک', href: '/admin/owner', hint: 'نقش‌ها، لاگ رویدادها و کارهای حساس' }
+      { key: 'owner', label: 'فضای مالک', href: '/admin/owner', hint: 'نقش ها، لاگ رویدادها و کارهای حساس' }
     ]
   }
 ];

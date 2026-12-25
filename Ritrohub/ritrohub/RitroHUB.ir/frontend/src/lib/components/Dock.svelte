@@ -16,8 +16,8 @@
 
   const TILES: Tile[] = [
     { key: 'home', href: '/', label: 'خانه', labelEn: 'Home', pixel: 'home' },
-    { key: 'downloads', href: '/downloads', label: 'دانلود‌ها', labelEn: 'Downloads', pixel: 'download' },
-    { key: 'search', href: '/downloads?focus=search', label: 'جست‌وجو', labelEn: 'Search', pixel: 'search' },
+    { key: 'downloads', href: '/downloads', label: 'دانلود ها', labelEn: 'Downloads', pixel: 'download' },
+    { key: 'search', href: '/downloads?focus=search', label: 'جست وجو', labelEn: 'Search', pixel: 'search' },
     { key: 'library', href: '/account/library', label: 'کتابخانه', labelEn: 'Library', pixel: 'bookmark' }
   ];
 
@@ -29,7 +29,7 @@
     { key: 'about', href: '/about', label: 'درباره', labelEn: 'About', pixel: 'question' },
     { key: 'rules', href: '/rules', label: 'قوانین', labelEn: 'Rules', pixel: 'flag' },
     { key: 'support', href: '/support', label: 'پشتیبانی', labelEn: 'Support', pixel: 'comment' },
-    { key: 'tags', href: '/tags', label: 'برچسب‌ها', labelEn: 'Tags', pixel: 'tag' },
+    { key: 'tags', href: '/tags', label: 'برچسب ها', labelEn: 'Tags', pixel: 'tag' },
     ...(isStaff ? [{ key: 'admin', href: '/admin', label: 'پنل', labelEn: 'Panel', pixel: 'panel' }] : [])
   ].slice(0, 9));
 
@@ -95,7 +95,7 @@
       </a>
     {/each}
     <button class="dock-tile dock-more" class:is-open={moreOpen} class:is-active={moreOpen} type="button"
-            aria-label={locale === 'en' ? 'More sections' : 'بخش‌های بیشتر'} title={locale === 'en' ? 'More' : 'بیشتر'}
+            aria-label={locale === 'en' ? 'More sections' : 'بخش های بیشتر'} title={locale === 'en' ? 'More' : 'بیشتر'}
             aria-expanded={moreOpen} aria-controls="dock-more" onclick={() => (moreOpen = !moreOpen)}>
       <span class="dock-ico">
         <img decoding="async" class="px-icon" src="/assets/icons/pixel/more.png" width="20" height="20" alt="" aria-hidden="true" />
@@ -105,7 +105,7 @@
   </nav>
 
   {#if moreOpen}
-    <div class="dock-popover" id="dock-more" role="menu" aria-label={locale === 'en' ? 'More sections' : 'بخش‌های بیشتر'}>
+    <div class="dock-popover" id="dock-more" role="menu" aria-label={locale === 'en' ? 'More sections' : 'بخش های بیشتر'}>
       {#each moreItems as item (item.key)}
         <a class="dock-more-row" role="menuitem" href={item.href} class:is-active={isActive(item.href)}
            onclick={() => (moreOpen = false)}>

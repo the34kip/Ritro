@@ -60,16 +60,16 @@
         {/each}
       </div>
       {#if shown.length > 1}
-        <button class="srow-arrow prev" type="button" onclick={() => slide(-1)} aria-label={locale === 'en' ? 'Previous cards' : 'کارت‌های قبلی'}>
+        <button class="srow-arrow prev" type="button" onclick={() => slide(-1)} aria-label={locale === 'en' ? 'Previous cards' : 'کارت های قبلی'}>
           <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/chevron-right.png" width="14" height="14" alt="" aria-hidden="true" />
         </button>
-        <button class="srow-arrow next" type="button" onclick={() => slide(1)} aria-label={locale === 'en' ? 'Next cards' : 'کارت‌های بعدی'}>
+        <button class="srow-arrow next" type="button" onclick={() => slide(1)} aria-label={locale === 'en' ? 'Next cards' : 'کارت های بعدی'}>
           <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/chevron-left.png" width="14" height="14" alt="" aria-hidden="true" />
         </button>
       {/if}
     </div>
   {:else}
-    <p class="muted">{empty || (locale === 'en' ? 'Nothing here yet.' : 'هنوز چیزی این بخش نیست')}</p>
+    <p class="muted">{empty || (locale === 'en' ? 'Nothing here yet.' : 'هنوز چیزی در این بخش نیست')}</p>
   {/if}
 </section>
 
@@ -77,7 +77,7 @@
   .srow{min-width:0}
   .srow-tools{display:flex;align-items:center;gap:var(--s1);flex:none}
   .srow-stage{position:relative;display:block;min-width:0}
-  .srow-stage > .srow-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:6;width:34px;height:60px;display:grid;place-items:center;padding:0;background:rgba(0,0,0,.78);border:1px solid var(--gd-line-2,#2c2c2c);color:#fff;cursor:pointer;transition:background .14s ease,border-color .14s ease}
+  .srow-stage > .srow-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:12;width:34px;height:60px;display:grid;place-items:center;padding:0;background:rgba(0,0,0,.78);border:1px solid var(--gd-line-2,#2c2c2c);color:#fff;cursor:pointer;transition:background .14s ease,border-color .14s ease}
   .srow-stage > .srow-arrow.prev{inset-inline-start:0}
   .srow-stage > .srow-arrow.next{inset-inline-end:0}
   .srow-stage > .srow-arrow:hover{background:#121212;border-color:#4a4a4a}

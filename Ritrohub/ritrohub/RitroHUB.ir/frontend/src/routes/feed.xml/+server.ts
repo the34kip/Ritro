@@ -10,8 +10,8 @@ import { SITE_ORIGIN } from '$lib/seo';
  * feed carries; a note for CHANGES, not a claim.
  */
 const LIMIT = 20;
-const FEED_TITLE = 'تازه‌های ریتروهاب — بازی، مود و فارسی‌ساز';
-const FEED_SUBTITLE = 'هر مطلبی که در دایرکتوری دانلود ریتروهاب منتشر یا به‌روز شده است.';
+const FEED_TITLE = 'تازه های ریتروهاب — بازی، مود و فارسی ساز';
+const FEED_SUBTITLE = 'هر مطلبی که در دایرکتوری دانلود ریتروهاب منتشر یا به روز شده است.';
 
 type Row = {
   slug: string;

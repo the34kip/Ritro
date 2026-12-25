@@ -11,7 +11,7 @@ What it does instead, idempotently on the checked-out repo (so the deploy workfl
 
   * part-size patch (release 118) -> schema size, normalize_parts, download_gate public
                                 part keeps size, api.ts, ListingPage.svelte, DownloadForm.svelte
-  * static/sw.js             -> VERSION 'ritro-v5' and ?v=4 on the precached brand tiles
+  * static/sw.js             -> VERSION 'ritro-v8' and ?v=4 on the precached brand tiles
   * brand URLs (?v=4)        -> app.html, SiteHeader.svelte, SiteFooter.svelte,
                                 manifest.webmanifest, api.ts, seo.ts, site_content.py
   * app.css                  -> object-fit: contain on the header/footer cat mark
@@ -51,7 +51,7 @@ def edit(path, fn):
 
 
 def bump_version(text):
-    return re.sub(r"const VERSION = 'ritro-v\d+';", "const VERSION = 'ritro-v5';", text, count=1)
+    return re.sub(r"const VERSION = 'ritro-v\d+';", "const VERSION = 'ritro-v8';", text, count=1)
 
 
 def core_fit(text):
@@ -338,8 +338,8 @@ def main():
         print("VERIFY_FAIL: SteamHero.svelte missing hero layout", file=sys.stderr)
         sys.exit(1)
     sw = open(targets["sw.js"], encoding="utf-8").read()
-    if "const VERSION = 'ritro-v5';" not in sw:
-        print("VERIFY_FAIL: sw.js VERSION not ritro-v4", file=sys.stderr)
+    if "const VERSION = 'ritro-v8';" not in sw:
+        print("VERIFY_FAIL: sw.js VERSION not ritro-v8", file=sys.stderr)
         sys.exit(1)
     for key in ("SiteHeader.svelte", "SiteFooter.svelte", "app.html", "manifest.webmanifest"):
         body = open(targets[key], encoding="utf-8").read()

@@ -59,7 +59,7 @@
       draftName = Object.fromEntries(rows.map((row) => [row.id, row.name]));
       draftAliases = Object.fromEntries(rows.map((row) => [row.id, (row.aliases ?? []).join(', ')]));
     } catch (cause) {
-      error = cause instanceof Error ? cause.message : 'برچسب‌ها نیامد؛ یه بار دیگه بزن';
+      error = cause instanceof Error ? cause.message : 'برچسب ها نیامد؛ یه بار دیگه بزن';
     } finally {
       loading = false;
     }
@@ -138,11 +138,11 @@
     try {
       const result = await api<{ removed: number }>('/api/admin/tags/purge', { method: 'POST', body: JSON.stringify({}) });
       notice = result.removed
-        ? `${fa(result.removed)} برچسب بی‌استفاده پاک شد`
-        : 'برچسب بی‌استفاده‌ای نبود';
+        ? `${fa(result.removed)} برچسب بی استفاده پاک شد`
+        : 'برچسب بی استفاده ای نبود';
       await load(status, query, 1);
     } catch (cause) {
-      error = cause instanceof Error ? cause.message : 'پاک‌سازی انجام نشد؛ یه بار دیگه بزن';
+      error = cause instanceof Error ? cause.message : 'پاک سازی انجام نشد؛ یه بار دیگه بزن';
     } finally {
       purgeBusy = false;
     }
@@ -154,14 +154,14 @@
 </script>
 
 <Seo
-  title="مدیریت برچسب‌ها | ریتروهاب"
-  description="این صفحه خصوصی است و در نتایج جست‌وجو نمی‌آید."
+  title="مدیریت برچسب ها | ریتروهاب"
+  description="این صفحه خصوصی است و در نتایج جست وجو نمی آید."
   path="/admin/tags"
   robots={ROBOTS_PRIVATE}
 />
 
-<AdminShell section="tags" title="برچسب‌ها"
-  description="برچسبی که یه کاربر می‌سازه «در انتظار» می‌مونه. با تأیید، عمومیه می‌شه؛ تغییر نام روی همهٔ مطلب‌ها بازنویسی می‌شه و ادغام دو املای یه چیز رو یکی می‌کنه.">
+<AdminShell section="tags" title="برچسب ها"
+  description="برچسبی که یه کاربر می سازه «در انتظار» می مونه. با تأیید، عمومیه می شه؛ تغییر نام روی همهٔ مطلب ها بازنویسی می شه و ادغام دو املای یه چیز رو یکی می کنه.">
   <div class="list-head">
     <span class="list-count">{fa(total)} برچسب</span>
     <div class="filters">
@@ -170,13 +170,13 @@
       <button class="chip" class:active={status === 'pending'} type="button" onclick={() => load('pending', query, 1)}>در انتظار <small>{fa(counts.pending)}</small></button>
     </div>
     <button class="btn secondary small" type="button" onclick={purgeUnused} disabled={purgeBusy}>
-      {purgeBusy ? 'داره پاک می‌کنه…' : 'پاک‌کردن برچسب‌های بی‌استفاده'}
+      {purgeBusy ? 'داره پاک می کنه…' : 'پاک کردن برچسب های بی استفاده'}
     </button>
     <form class="list-tools" onsubmit={(event) => { event.preventDefault(); load(status, query, 1); }}>
       <label class="list-search">
-        <input type="search" bind:value={query} maxlength="40" placeholder="دنبال یه برچسب بگرد…" aria-label="جست‌وجوی برچسب" />
+        <input type="search" bind:value={query} maxlength="40" placeholder="دنبال یه برچسب بگرد…" aria-label="جست وجوی برچسب" />
       </label>
-      <button class="btn secondary small" type="submit">جست‌وجو</button>
+      <button class="btn secondary small" type="submit">جست وجو</button>
     </form>
   </div>
 
@@ -185,26 +185,26 @@
 
   {#if picked.length}
     <div class="bulk-bar">
-      <span>{fa(picked.length)} انتخاب‌شده</span>
+      <span>{fa(picked.length)} انتخاب شده</span>
       <span class="spacer"></span>
       <button class="btn small" type="button" onclick={approvePicked} disabled={bulkBusy}>
-        {bulkBusy ? 'داره تأیید می‌کنه…' : 'تأیید همه'}
+        {bulkBusy ? 'داره تأیید می کنه…' : 'تأیید همه'}
       </button>
       <button class="link-btn" type="button" onclick={() => (picked = [])}>انتخاب رو بردار</button>
     </div>
   {/if}
 
   {#if loading && !rows.length}
-    <div class="empty-state">برچسب‌ها دارن میاد…</div>
+    <div class="empty-state">برچسب ها دارن میاد…</div>
   {:else if !rows.length}
     <div class="empty-state">
       {#if query.trim()}
         <p>برچسبی با «{query.trim()}» پیدا نشد.</p>
-        <button class="btn secondary small" type="button" onclick={() => { query = ''; load(status, '', 1); }}>جست‌وجو رو پاک کن</button>
+        <button class="btn secondary small" type="button" onclick={() => { query = ''; load(status, '', 1); }}>جست وجو رو پاک کن</button>
       {:else if status === 'pending'}
-        <p>هیچ برچسبی منتظر تأیید نیست. برچسب تازه وقتی یه کاربر تو فرم انتشار بنویسه ساخته می‌شه</p>
+        <p>هیچ برچسبی منتظر تأیید نیست. برچسب تازه وقتی یه کاربر تو فرم انتشار بنویسه ساخته می شه</p>
       {:else}
-        <p>هنوز برچسبی ثبت نشده. اولین برچسب با ثبت یه مطلب و نوشتن برچسبش ساخته می‌شه</p>
+        <p>هنوز برچسبی ثبت نشده. اولین برچسب با ثبت یه مطلب و نوشتن برچسبش ساخته می شه</p>
         <a class="btn" href="/admin/publish">رفتن به انتشار</a>
       {/if}
     </div>
@@ -214,7 +214,7 @@
         <thead>
           <tr>
             <th class="pick">
-              <input type="checkbox" aria-label="انتخاب همهٔ برچسب‌های در انتظار"
+              <input type="checkbox" aria-label="انتخاب همهٔ برچسب های در انتظار"
                      checked={picked.length > 0 && picked.length === pendingRows.length}
                      onchange={() => (picked = picked.length === pendingRows.length ? [] : pendingRows.map((row) => row.id))}
                      disabled={!pendingRows.length} />
@@ -263,13 +263,13 @@
                         <input bind:value={draftName[row.id]} maxlength="60" dir="auto" />
                       </label>
                       <label class="field">
-                        <span class="label">اسم‌های دیگه (با کاما)</span>
+                        <span class="label">اسم های دیگه (با کاما)</span>
                         <input bind:value={draftAliases[row.id]} maxlength="300" dir="auto" placeholder="مثلاً Deadlock Mod" />
                       </label>
                     </div>
-                    <p class="hint">تغییر نام، برچسب رو روی همهٔ مطلب‌ها بازنویسی می‌کنه</p>
+                    <p class="hint">تغییر نام، برچسب رو روی همهٔ مطلب ها بازنویسی می کنه</p>
                     <div class="row-actions">
-                      <button class="btn small" type="button" onclick={() => save(row)} disabled={busyId === row.id}>ذخیرهٔ نام و اسم‌ها</button>
+                      <button class="btn small" type="button" onclick={() => save(row)} disabled={busyId === row.id}>ذخیرهٔ نام و اسم ها</button>
                       <span class="merge">
                         <select bind:value={mergeTarget[row.id]} aria-label={`ادغام ${row.name} در`}>
                           <option value="">ادغام تو…</option>
@@ -280,7 +280,7 @@
                         <button class="btn secondary small" type="button" onclick={() => merge(row)} disabled={busyId === row.id}>ادغام</button>
                       </span>
                     </div>
-                    <p class="hint">ادغام، این برچسب رو پاک می‌کنه و مطالبش رو به برچسب مقصد می‌بره</p>
+                    <p class="hint">ادغام، این برچسب رو پاک می کنه و مطالبش رو به برچسب مقصد می بره</p>
                   </div>
                 </td>
               </tr>

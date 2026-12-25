@@ -150,14 +150,14 @@
   </div>
   
   {#if loading}
-    <div class="empty-state">داره وضعیت گروه رو می‌گیره…</div>
+    <div class="empty-state">داره وضعیت گروه رو می گیره…</div>
   {:else if !user}
     <div class="empty-state">
       <p>برای ثبت گروه و بارگذاری باید وارد حسابت بشی.</p>
       <a class="btn" href="/auth">ورود به حساب</a>
     </div>
   {:else if me}
-    <nav class="up-steps" aria-label="مرحله‌های بارگذاری">
+    <nav class="up-steps" aria-label="مرحله های بارگذاری">
       {#each me.steps as step (step.n)}
         <div class="up-step" class:done={step.done} class:active={step.active}>
           <span class="up-n">{step.n}</span>
@@ -200,7 +200,7 @@
               <input type="text" bind:value={memberUsername} maxlength="64" dir="ltr"
                      placeholder="نام کاربری عضو جدید" aria-label="نام کاربری عضو جدید" />
               <button class="btn secondary small" type="submit" disabled={memberBusy || !memberUsername.trim()}>
-                {memberBusy ? 'داره اضافه می‌کنه…' : 'افزودن عضو'}
+                {memberBusy ? 'داره اضافه می کنه…' : 'افزودن عضو'}
               </button>
             </form>
           {/if}
@@ -215,7 +215,7 @@
         <form onsubmit={submitGroup}>
           <div class="field">
             <label for="up-name">نام گروه</label>
-            <input id="up-name" bind:value={name} maxlength="80" required placeholder="مثلاً تیم فارسی‌ساز آلفا" />
+            <input id="up-name" bind:value={name} maxlength="80" required placeholder="مثلاً تیم فارسی ساز آلفا" />
           </div>
           <div class="field">
             <label for="up-link">لینک گروه (اختیاری)</label>
@@ -224,21 +224,21 @@
           <div class="field">
             <label for="up-desc">توضیح کوتاه (اختیاری)</label>
             <textarea id="up-desc" bind:value={description} maxlength="500" rows="3"
-                      placeholder="چه کاری انجام می‌دهید؟"></textarea>
+                      placeholder="چه کاری انجام می دهید؟"></textarea>
           </div>
           <div class="row-actions">
             <button class="btn" type="submit" disabled={busy || name.trim().length < 3}>
-              {busy ? 'داره ثبت می‌کنه…' : 'فرستادن برای تأیید مدیر'}
+              {busy ? 'داره ثبت می کنه…' : 'فرستادن برای تأیید مدیر'}
             </button>
           </div>
         </form>
       </section>
     {:else if me.state === 'pending'}
-      <p class="up-wait">گروه‌ت در انتظار تأیید مدیر است؛ تا تأیید بشه امکان بارگذاری نیست. می‌توانی تا آن موقع عضو اضافه کنی.</p>
+      <p class="up-wait">گروه ت در انتظار تأیید مدیر است؛ تا تأیید بشه امکان بارگذاری نیست. می توانی تا آن موقع عضو اضافه کنی.</p>
     {:else if me.can_upload}
       <section class="up-upload">
         <h2>بارگذاری مطلب تازه</h2>
-        <p class="muted">مطلبت با وضعیت «در انتظار بررسی» ثبت می‌شود و بعد از تأیید مدیر روی سایت می‌آید.</p>
+        <p class="muted">مطلبت با وضعیت «در انتظار بررسی» ثبت می شود و بعد از تأیید مدیر روی سایت می آید.</p>
         {#key formKey}
           <DownloadForm mode="publish" {sources} canApprove={false} canApproveTags={false} isPro={false}
                         {busy} steps={true} showSubmit={true} formId="upload-form" onsubmit={publish} />

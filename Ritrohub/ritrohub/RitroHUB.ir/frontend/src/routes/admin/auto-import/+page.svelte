@@ -1,14 +1,14 @@
 <script lang="ts">
   /**
-   * /admin/auto-import — «کراول خودکار بازی‌ها» (release 109).
+   * /admin/auto-import — «کراول خودکار بازی ها» (release 109).
    *
    * Two steps in one panel section:
-   *   1. مچ عنوان‌های صفحه‌های فشرده Par30Games با استیم (همان منطق scripts/match_par30_steam.py)
-   *      و به‌روزرسانی نقشهٔ ذخیره‌شده؛
-   *   2. ساختن پیش‌نویس بازی‌ها از روی همان نقشه با خط لولهٔ کراولر استیم (بدون تکرار App ID/عنوان).
+   *   1. مچ عنوان های صفحه های فشرده Par30Games با استیم (همان منطق scripts/match_par30_steam.py)
+   *      و به روزرسانی نقشهٔ ذخیره شده؛
+   *   2. ساختن پیش نویس بازی ها از روی همان نقشه با خط لولهٔ کراولر استیم (بدون تکرار App ID/عنوان).
    *
-   * «شروع» هر دو مرحله را پشت سر هم اجرا می‌کند و «فقط مچ/به‌روزرسانی نقشه» مرحلهٔ اول را.
-   * اجرا در پس‌زمینه است و این صفحه هر چند ثانیه وضعیت و شمارنده‌ها را می‌خواند.
+   * «شروع» هر دو مرحله را پشت سر هم اجرا می کند و «فقط مچ/به روزرسانی نقشه» مرحلهٔ اول را.
+   * اجرا در پس زمینه است و این صفحه هر چند ثانیه وضعیت و شمارنده ها را می خواند.
    */
   import Seo from '$lib/components/Seo.svelte';
   import { ROBOTS_PRIVATE } from '$lib/seo';
@@ -43,16 +43,16 @@
   };
 
   const MODE_LABEL: Record<string, string> = {
-    full: 'شروع کامل (مچ + پیش‌نویس)',
-    match: 'فقط مچ / به‌روزرسانی نقشه'
+    full: 'شروع کامل (مچ + پیش نویس)',
+    match: 'فقط مچ / به روزرسانی نقشه'
   };
   const STAGE_LABEL: Record<string, string> = {
-    match: 'مرحله ۱: مچ عنوان‌ها با استیم',
-    draft: 'مرحله ۲: ساختن پیش‌نویس‌ها',
+    match: 'مرحله ۱: مچ عنوان ها با استیم',
+    draft: 'مرحله ۲: ساختن پیش نویس ها',
     '': '—'
   };
   const STATUS_LABEL: Record<string, string> = {
-    running: 'در حال اجرا', done: 'تمام‌شده', stopped: 'متوقف‌شده', failed: 'خطا', idle: 'بی‌اجرا'
+    running: 'در حال اجرا', done: 'تمام شده', stopped: 'متوقف شده', failed: 'خطا', idle: 'بی اجرا'
   };
 
   let loading = $state(true);
@@ -197,18 +197,18 @@
 </script>
 
 <Seo
-  title="کراول خودکار بازی‌ها | ریتروهاب"
-  description="این صفحه خصوصی است و در نتایج جست‌وجو نمی‌آید."
+  title="کراول خودکار بازی ها | ریتروهاب"
+  description="این صفحه خصوصی است و در نتایج جست وجو نمی آید."
   path="/admin/auto-import"
   robots={ROBOTS_PRIVATE}
 />
 
-<AdminShell section="auto-import" title="کراول خودکار بازی‌ها"
-  description="صفحه‌های فشرده Par30Games را می‌خواند، عنوان هر بازی را با استیم مچ می‌کند و از روی نقشه برای بازی‌های تازه پیش‌نویس می‌سازد؛ بازی‌هایی که از قبل روی سایت هستند تکرار نمی‌شوند.">
+<AdminShell section="auto-import" title="کراول خودکار بازی ها"
+  description="صفحه های فشرده Par30Games را می خواند، عنوان هر بازی را با استیم مچ می کند و از روی نقشه برای بازی های تازه پیش نویس می سازد؛ بازی هایی که از قبل روی سایت هستند تکرار نمی شوند.">
   <div class="list-head">
     <span class="list-count">
       نقشه: {fa(mapInfo.count)} مچ
-      {#if mapInfo.generated_at}· آخرین به‌روزرسانی {when(mapInfo.generated_at)}{/if}
+      {#if mapInfo.generated_at}· آخرین به روزرسانی {when(mapInfo.generated_at)}{/if}
       {#if mapInfo.unmatched}· {fa(mapInfo.unmatched)} بدون مچ{/if}
     </span>
     <div class="filters">
@@ -243,19 +243,19 @@
         <input type="number" min={limits.page_min || 1} max={limits.page_max || 200} bind:value={pageTo} disabled={running} />
       </label>
       <label class="field">
-        <span class="label">سقف پست‌ها</span>
+        <span class="label">سقف پست ها</span>
         <input type="number" min={limits.limit_min || 1} max={limits.limit_max || 300} bind:value={limit} disabled={running} />
       </label>
       <label class="field">
-        <span class="label">سقف بازی‌های این اجرا</span>
+        <span class="label">سقف بازی های این اجرا</span>
         <input type="number" min={limits.max_games_min || 1} max={limits.max_games_max || 100} bind:value={maxGames} disabled={running} />
       </label>
       <div class="run-actions">
         <button class="btn" type="submit" disabled={Boolean(busy) || running}>
-          {busy === 'start' ? 'داره شروع می‌شه…' : 'شروع'}
+          {busy === 'start' ? 'داره شروع می شه…' : 'شروع'}
         </button>
         <button class="btn secondary" type="button" onclick={() => run('match')} disabled={Boolean(busy) || running}>
-          {busy === 'match' ? 'داره شروع می‌شه…' : 'فقط مچ / به‌روزرسانی نقشه'}
+          {busy === 'match' ? 'داره شروع می شه…' : 'فقط مچ / به روزرسانی نقشه'}
         </button>
       </div>
     </form>
@@ -269,28 +269,28 @@
           <input type="number" min={limits.threshold_min || 50} max={limits.threshold_max || 100} bind:value={threshold} disabled={running} />
         </label>
         <label class="field">
-          <span class="label">فاصله بین درخواست‌ها (ثانیه)</span>
+          <span class="label">فاصله بین درخواست ها (ثانیه)</span>
           <input type="number" min={limits.delay_min ?? 0} max={limits.delay_max || 10} step="0.1" bind:value={delay} disabled={running} />
         </label>
         <label class="check-field">
           <input type="checkbox" bind:checked={details} disabled={running} />
-          <span>بررسی appdetails برای تأیید App ID (کمی کندتر، مطمئن‌تر)</span>
+          <span>بررسی appdetails برای تأیید App ID (کمی کندتر، مطمئن تر)</span>
         </label>
         <label class="check-field">
           <input type="checkbox" bind:checked={rematch} disabled={running} />
-          <span>از نو مچ کن؛ مچ‌های قبلی نقشه برای همین پست‌ها نادیده گرفته شوند</span>
+          <span>از نو مچ کن؛ مچ های قبلی نقشه برای همین پست ها نادیده گرفته شوند</span>
         </label>
       </div>
     {/if}
     <p class="hint">
-      «شروع» اول مچ می‌کند و بعد برای مچ‌های نقشه پیش‌نویس می‌سازد؛ «فقط مچ» نقشه را به‌روز می‌کند و پیش‌نویسی نمی‌سازد.
-      پیش‌نویس‌ها در «مطلب‌ها ← در انتظار بررسی» می‌نشینند. پست‌هایی که در نقشه مچ دارند دوباره از استیم پرسیده نمی‌شوند.
+      «شروع» اول مچ می کند و بعد برای مچ های نقشه پیش نویس می سازد؛ «فقط مچ» نقشه را به روز می کند و پیش نویسی نمی سازد.
+      پیش نویس ها در «مطلب ها ← در انتظار بررسی» می نشینند. پست هایی که در نقشه مچ دارند دوباره از استیم پرسیده نمی شوند.
     </p>
     <div class="run-actions">
       <button class="btn secondary small" type="button" onclick={stopRun} disabled={!running || busy === 'stop'}>
-        {busy === 'stop' ? 'داره متوقف می‌شه…' : 'توقف'}
+        {busy === 'stop' ? 'داره متوقف می شه…' : 'توقف'}
       </button>
-      <button class="btn secondary small" type="button" onclick={refresh} disabled={loading}>به‌روزرسانی وضعیت</button>
+      <button class="btn secondary small" type="button" onclick={refresh} disabled={loading}>به روزرسانی وضعیت</button>
     </div>
   </section>
 
@@ -308,13 +308,13 @@
       {/if}
       {#if state.stage === 'match' || state.counts.posts || state.counts.matched || state.counts.unmatched}
         <p class="counts">
-          <span>پست‌ها: <b>{fa(state.counts.posts)}</b></span>
-          <span>مچ‌شده: <b>{fa(state.counts.matched)}</b></span>
+          <span>پست ها: <b>{fa(state.counts.posts)}</b></span>
+          <span>مچ شده: <b>{fa(state.counts.matched)}</b></span>
           <span>بدون مچ: <b>{fa(state.counts.unmatched)}</b></span>
           {#if state.mode === 'full' && (state.counts.total || state.counts.processed || state.counts.created || state.counts.skipped || state.counts.failed)}
-            <span>هدف پیش‌نویس: <b>{fa(state.counts.total)}</b></span>
-            <span>پردازش‌شده: <b>{fa(state.counts.processed)}</b></span>
-            <span>ساخته‌شده: <b>{fa(state.counts.created)}</b></span>
+            <span>هدف پیش نویس: <b>{fa(state.counts.total)}</b></span>
+            <span>پردازش شده: <b>{fa(state.counts.processed)}</b></span>
+            <span>ساخته شده: <b>{fa(state.counts.created)}</b></span>
             <span>تکراری/ردشده: <b>{fa(state.counts.skipped)}</b></span>
             <span>ناموفق: <b>{fa(state.counts.failed)}</b></span>
           {/if}
@@ -326,7 +326,7 @@
           {#each [...state.items].slice(-15).reverse() as item (String(item.listing_id) + item.appid)}
             <li>
               <span>{item.title}</span>
-              <small>Steam {fa(item.appid)} · {item.site} · اطمینان {fa(item.score)} · پیش‌نویس #{fa(item.listing_id)}</small>
+              <small>Steam {fa(item.appid)} · {item.site} · اطمینان {fa(item.score)} · پیش نویس #{fa(item.listing_id)}</small>
             </li>
           {/each}
         </ul>
@@ -340,7 +340,7 @@
   {:else if loading}
     <p class="row-sub">وضعیت داره میاد…</p>
   {:else}
-    <p class="hint">هنوز اجرایی ثبت نشده. اول بازهٔ صفحه‌ها را انتخاب کن و «شروع» را بزن.</p>
+    <p class="hint">هنوز اجرایی ثبت نشده. اول بازهٔ صفحه ها را انتخاب کن و «شروع» را بزن.</p>
   {/if}
 
   <section class="simple-card">
@@ -369,7 +369,7 @@
                   </span>
                 </td>
                 <td data-label="مچ">{fa(row.counts?.matched || 0)} / {fa(row.counts?.unmatched || 0)}</td>
-                <td data-label="پیش‌نویس">
+                <td data-label="پیش نویس">
                   {fa(row.counts?.created || 0)} / {fa(row.counts?.skipped || 0)} / {fa(row.counts?.failed || 0)}
                 </td>
                 <td data-label="نقشه">{fa(row.map?.count ?? 0)}</td>

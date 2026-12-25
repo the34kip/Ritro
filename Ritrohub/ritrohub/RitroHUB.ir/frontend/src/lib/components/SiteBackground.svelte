@@ -52,6 +52,11 @@
     return '';
   });
   let imageSrc = $derived(cleanPreset === 'image' ? (safeImage || DEFAULT_BACKGROUND_IMAGE) : '');
+  // T4: any query on the default tile (old ?v=6 or none) still counts as the tiled wall.
+  let isDefaultTile = $derived.by(() => {
+    const base = String(safeImage || '').split('?')[0];
+    return !safeImage || base === '/assets/brand/bg-tile.jpg';
+  });
   let patternClass = $derived(CSS_PRESETS.has(cleanPreset) ? cleanPreset : '');
 
   // Small deterministic PRNG (mulberry32): the same server seed always draws the same tile,
@@ -104,7 +109,7 @@
 </script>
 
 <div class="site-bg" class:is-fixed={fixed} data-preset={cleanPreset} aria-hidden="true">
-  {#if imageSrc && imageSrc === DEFAULT_BACKGROUND_IMAGE}
+  {#if isDefaultTile}
     <div class="site-bg-layer site-bg-tile" style={`opacity:${alpha}`}></div>
   {:else if imageSrc}
     <img loading="lazy"
@@ -124,5 +129,5 @@
 </div>
 
 <style>
-  .site-bg-tile{background-image:url('/assets/brand/bg-tile.jpg?v=7');background-repeat:repeat;background-position:0 0;background-size:128px 128px}
+  .site-bg-tile{background-image:url('/assets/brand/bg-tile.jpg?v=8');background-repeat:repeat;background-position:0 0;background-size:128px 128px}
 </style>

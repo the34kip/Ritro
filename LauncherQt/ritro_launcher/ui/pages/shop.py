@@ -72,7 +72,7 @@ class ShopPage(ScrollPage):
             grid.setHorizontalSpacing(14)
             grid.setVerticalSpacing(14)
             cols = 2 if self.width() < 1200 else 3
-            align = Qt.AlignTop | (Qt.AlignRight if i18n.is_rtl() else Qt.AlignLeft)
+            align = Qt.AlignTop | Qt.AlignLeft
             for i, item in enumerate(self.items):
                 grid.addWidget(self._item_card(item), i // cols, i % cols, align)
             for c in range(cols):

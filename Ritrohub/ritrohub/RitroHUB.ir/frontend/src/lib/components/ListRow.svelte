@@ -83,7 +83,7 @@
   let cardLabel = $derived.by(() => {
     const kind = String(item.kind ?? '');
     if (kind === 'mod') return locale === 'en' ? 'Mod' : 'مود';
-    if (kind === 'localization') return locale === 'en' ? 'Persian localization' : 'فارسی‌ساز';
+    if (kind === 'localization') return locale === 'en' ? 'Persian localization' : 'فارسی ساز';
     return '';
   });
   $effect(() => {

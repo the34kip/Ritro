@@ -96,13 +96,13 @@
 
 <Seo
   title="آمار بازدید | ریتروهاب"
-  description="این صفحه خصوصی است و در نتایج جست‌وجو نمی‌آید."
+  description="این صفحه خصوصی است و در نتایج جست وجو نمی آید."
   path="/admin/analytics"
   robots={ROBOTS_PRIVATE}
 />
 
 <AdminShell section="analytics" title="آمار بازدید"
-  description="بازدید صفحه‌های عمومی سایت، به تفکیک روز تهران و بدون کوکی یا شناسهٔ بازدیدکننده. هر بازدید یک بار از مرورگر فرستاده می‌شه؛ ربات‌ها، صفحه‌های پنل و درخواست‌های تکراری یک IP در ۳۰ ثانیه شمرده نمی‌شن.">
+  description="بازدید صفحه های عمومی سایت، به تفکیک روز تهران و بدون کوکی یا شناسهٔ بازدیدکننده. هر بازدید یک بار از مرورگر فرستاده می شه؛ ربات ها، صفحه های پنل و درخواست های تکراری یک IP در ۳۰ ثانیه شمرده نمی شن.">
   <div class="list-head">
     <span class="list-count">
       امروز {fa(report?.totals.today ?? 0)} بازدید
@@ -116,7 +116,7 @@
       {/each}
     </div>
     <button class="btn secondary small" type="button" onclick={() => load(days)} disabled={loading}>
-      {loading ? 'داره…' : 'تازه‌سازی'}
+      {loading ? 'داره…' : 'تازه سازی'}
     </button>
   </div>
 
@@ -134,9 +134,9 @@
     </section>
 
     <section class="simple-card chart-card" aria-labelledby="chart-head">
-      <h2 id="chart-head">بازدید روزبه‌روز ({fa(report.days)} روز)</h2>
+      <h2 id="chart-head">بازدید روز به روز ({fa(report.days)} روز)</h2>
       {#if report.daily.every((point) => point.hits === 0)}
-        <p class="row-sub">هنوز بازدیدی ثبت نشده. از اولین بازدید صفحه‌های عمومی، نوارها این‌جا پر می‌شن.</p>
+        <p class="row-sub">هنوز بازدیدی ثبت نشده. از اولین بازدید صفحه های عمومی، نوارها این جا پر می شن.</p>
       {:else}
         <div class="bars" role="img" aria-label={`نمودار بازدید روزانه، ${fa(report.days)} روز`}>
           {#each report.daily as point, index (point.day)}
@@ -158,12 +158,12 @@
       <section class="simple-card" aria-labelledby="paths-head">
         <h2 id="paths-head">۱۵ صفحهٔ پربازدید</h2>
         {#if !report.top_paths.length}
-          <p class="row-sub">هنوز بازدیدی برای هیچ صفحه‌ای ثبت نشده.</p>
+          <p class="row-sub">هنوز بازدیدی برای هیچ صفحه ای ثبت نشده.</p>
         {:else}
           <div class="table-wrap">
             <table class="dense">
               <thead>
-                <tr><th>صفحه</th><th class="num">بازدید</th><th class="num">تخمین یکتا</th></tr>
+                <tr><th>صفحه</th><th class="num">بازدید</th><th class="num">بازدیدکننده تخمینی</th></tr>
               </thead>
               <tbody>
                 {#each report.top_paths as row (row.path)}
@@ -183,7 +183,7 @@
       </section>
 
       <section class="simple-card" aria-labelledby="listings-head">
-        <h2 id="listings-head">پربازدیدترین مطلب‌ها</h2>
+        <h2 id="listings-head">پربازدیدترین مطلب ها</h2>
         {#if !report.top_listings.length}
           <p class="row-sub">هنوز صفحهٔ مطلبی بازدید نداشته.</p>
         {:else}
@@ -210,8 +210,8 @@
     </div>
 
     <p class="row-sub footnote">
-      «تخمین یکتا» تقریبیه: هر IP که در یک روز برای اولین بار یه صفحه رو باز کنه یه بار شمرده می‌شه؛
-      چون فقط در حافظهٔ سرور نگه داشته می‌شه، با ری‌استارت سرور از صفر شروع می‌شه. جدول بازدید از نصب این نسخه (ریلیز ۵۰) پر می‌شه.
+      «بازدیدکننده تخمینی» تقریبیه: هر IP که در یک روز برای اولین بار یه صفحه رو باز کنه یه بار شمرده می شه؛
+      چون فقط در حافظهٔ سرور نگه داشته می شه، با ری استارت سرور از صفر شروع می شه. جدول بازدید از نصب این نسخه (ریلیز ۵۰) پر می شه.
     </p>
   {/if}
 </AdminShell>

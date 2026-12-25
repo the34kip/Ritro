@@ -43,7 +43,7 @@
     { value: 'pending', label: 'در انتظار' },
     { value: 'approved', label: 'منتشرشده' },
     { value: 'rejected', label: 'ردشده' },
-    { value: 'unpublished', label: 'برداشته‌شده' },
+    { value: 'unpublished', label: 'برداشته شده' },
     { value: 'all', label: 'همه' }
   ];
 
@@ -128,7 +128,7 @@
     refreshGameq();
     refreshSteamSync();
     refreshCrawler();
-    // A deep link from the «پیش‌نویس‌ها» list: /admin/downloads?open=<id> opens that draft in
+    // A deep link from the «پیش نویس ها» list: /admin/downloads?open=<id> opens that draft in
     // the editor right away (any content staff account, not only its author).
     if (typeof location !== 'undefined') {
       const want = Number(new URLSearchParams(location.search).get('open') || 0);
@@ -141,9 +141,9 @@
       const payload = await api<{ items: Row[] }>('/api/admin/downloads/drafts?limit=100');
       const row = (payload.items ?? []).find((item) => Number(item.id) === id);
       if (row) { await openEditor(row); return; }
-      error = 'این پیش‌نویس پیدا نشد؛ شاید منتشر یا حذف شده';
+      error = 'این پیش نویس پیدا نشد؛ شاید منتشر یا حذف شده';
     } catch (cause) {
-      error = cause instanceof Error ? cause.message : 'پیش‌نویس نیامد؛ یه بار دیگه بزن';
+      error = cause instanceof Error ? cause.message : 'پیش نویس نیامد؛ یه بار دیگه بزن';
     }
   }
 
@@ -206,7 +206,7 @@
         await api(`/api/admin/downloads/${id}/moderate`, { method: 'POST', body: JSON.stringify({ action: 'approve', note: '' }) });
         done += 1;
       } catch (cause) {
-        if (!failed) failed = cause instanceof Error ? cause.message : 'یکی از مطلب‌ها تأیید نشد';
+        if (!failed) failed = cause instanceof Error ? cause.message : 'یکی از مطلب ها تأیید نشد';
       }
     }
     await load(filter, page);
@@ -278,7 +278,7 @@
       const result = await api<{ checked: number; flagged: number; images: number; remaining: number }>(
         '/api/admin/downloads/adult-scan', { method: 'POST', body: JSON.stringify({ limit: 100 }) }
       );
-      adultScanNote = `${fa(result.checked)} مطلب و ${fa(result.images)} تصویر بررسی شد · ${fa(result.flagged)} مطلب ۱۸+ علامت خورد · باقی‌مانده: ${fa(result.remaining)}`;
+      adultScanNote = `${fa(result.checked)} مطلب و ${fa(result.images)} تصویر بررسی شد · ${fa(result.flagged)} مطلب ۱۸+ علامت خورد · باقی مانده: ${fa(result.remaining)}`;
       await load(filter, page);
     } catch (cause) {
       error = cause instanceof Error ? cause.message : 'اسکن تصاویر انجام نشد؛ یه بار دیگه بزن';
@@ -335,7 +335,7 @@
       const result = await api<{ checked: number; flagged: number; remaining: number }>(
         '/api/admin/downloads/ai-scan', { method: 'POST', body: JSON.stringify({ limit: 100 }) }
       );
-      aiScanNote = `${fa(result.checked)} مطلب بررسی شد · ${fa(result.flagged)} مطلب علامت هوش مصنوعی خورد · باقی‌مانده: ${fa(result.remaining)}`;
+      aiScanNote = `${fa(result.checked)} مطلب بررسی شد · ${fa(result.flagged)} مطلب علامت هوش مصنوعی خورد · باقی مانده: ${fa(result.remaining)}`;
       await load(filter, page);
     } catch (cause) {
       error = cause instanceof Error ? cause.message : 'بررسی هوش مصنوعی انجام نشد؛ یه بار دیگه بزن';
@@ -536,7 +536,7 @@
       const result = await api<{ listing: any; message: string; unread: string[] }>('/api/admin/games/import-link', {
         method: 'POST', body: JSON.stringify({ url })
       });
-      importNote = result.message || 'پیش‌نویس بازی ساخته شد.';
+      importNote = result.message || 'پیش نویس بازی ساخته شد.';
       importUrl = '';
       await load('pending', 1);
       if (result.listing) {
@@ -553,63 +553,63 @@
 
 {#snippet deleteConfirm(row: Row)}
   <div class="delete-confirm" role="group" aria-label={`تأیید حذف کامل ${row.title}`}>
-    <p class="hint">این کار برگشت‌پذیر نیست و مطلب با همهٔ نسخه‌ها، پارت‌ها و نظر‌هاش پاک می‌شه. اگه فقط می‌خوای از سایت برداشته بشه، «از سایت برش دار» کافیه.</p>
+    <p class="hint">این کار برگشت پذیر نیست و مطلب با همهٔ نسخه ها، پارت ها و نظر هاش پاک می شه. اگه فقط می خوای از سایت برداشته بشه، «از سایت برش دار» کافیه.</p>
     <label for={`delete-${row.id}`}>برای تأیید، عنوان مطلب یا کلمهٔ «حذف» رو بنویس</label>
     <input id={`delete-${row.id}`} bind:value={deleteText} maxlength="120" autocomplete="off"
            placeholder={row.title} />
     <div class="row-actions">
       <button class="btn small" type="button" onclick={() => deleteListing(row)}
               disabled={deleteBusy || !deleteConfirmed(row)}>
-        {deleteBusy ? 'داره حذف می‌کنه…' : 'حذف کامل و برگشت‌ناپذیر'}
+        {deleteBusy ? 'داره حذف می کنه…' : 'حذف کامل و برگشت ناپذیر'}
       </button>
       <button class="btn secondary small" type="button" onclick={() => { deleting = null; deleteText = ''; }}
-              disabled={deleteBusy}>بی‌خیال</button>
+              disabled={deleteBusy}>بی خیال</button>
     </div>
   </div>
 {/snippet}
 
 <Seo
-  title="مدیریت مطلب‌ها | ریتروهاب"
-  description="این صفحه خصوصی است و در نتایج جست‌وجو نمی‌آید."
+  title="مدیریت مطلب ها | ریتروهاب"
+  description="این صفحه خصوصی است و در نتایج جست وجو نمی آید."
   path="/admin/downloads"
   robots={ROBOTS_PRIVATE}
 />
 
-<AdminShell section="downloads" title="مطلب‌ها"
-  description="هر مطلب تازه با وضعیت «در انتظار» می‌آد. روی هر ردیف بزن تا جزئیاتش باز شه؛ اون‌جا یادداشت می‌نویسی و تأیید یا رد می‌کنی.">
-  <nav class="admin-tabs" aria-label="بخش‌های مطلب‌ها">
-    <a class="chip" class:active={!draftTab} href="/admin/downloads">همهٔ مطلب‌ها</a>
-    <a class="chip" class:active={draftTab} href="/admin/downloads?status=draft">پیش‌نویس‌های تیم</a>
+<AdminShell section="downloads" title="مطلب ها"
+  description="هر مطلب تازه با وضعیت «در انتظار» می آد. روی هر ردیف بزن تا جزئیاتش باز شه؛ اون جا یادداشت می نویسی و تأیید یا رد می کنی.">
+  <nav class="admin-tabs" aria-label="بخش های مطلب ها">
+    <a class="chip" class:active={!draftTab} href="/admin/downloads">همهٔ مطلب ها</a>
+    <a class="chip" class:active={draftTab} href="/admin/downloads?status=draft">پیش نویس های تیم</a>
   </nav>
 {#if draftTab}
     <DraftsPanel />
   {:else}
   <details class="link-import">
     <summary>افزودن بازی با لینک</summary>
-    <p class="hint">لینک صفحهٔ بازی (استیم یا سایت دانلود) را بچسبان؛ عنوان، توضیحات، کاور، ژانرها و منبع خوانده می‌شود و یک پیش‌نویس بازی ساخته می‌شود. هیچ فایلی آپلود نمی‌شود و هر بخشی که خوانده نشد جداگانه گفته می‌شود.</p>
+    <p class="hint">لینک صفحهٔ بازی (استیم یا سایت دانلود) را بچسبان؛ عنوان، توضیحات، کاور، ژانرها و منبع خوانده می شود و یک پیش نویس بازی ساخته می شود. هیچ فایلی آپلود نمی شود و هر بخشی که خوانده نشد جداگانه گفته می شود.</p>
     <form class="link-import-form" onsubmit={importByLink}>
       <input type="url" bind:value={importUrl} dir="ltr" maxlength="1024" required
              placeholder="https://store.steampowered.com/app/... یا لینک سایت دانلود" aria-label="لینک بازی" />
-      <button class="btn small" type="submit" disabled={importBusy}>{importBusy ? 'داره می‌خواند…' : 'افزودن بازی با لینک'}</button>
+      <button class="btn small" type="submit" disabled={importBusy}>{importBusy ? 'داره می خواند…' : 'افزودن بازی با لینک'}</button>
     </form>
     {#if importError}<p class="error" role="alert">{importError}</p>{/if}
     {#if importNote}<p class="success" role="status">{importNote}</p>{/if}
     <div class="gameq-crawl">
-      <h3>علامت‌گذاری محتوای +۱۸</h3>
-      <p class="hint">تصاویر مطلب‌هایی که هنوز بررسی نشده‌اند با یک تشخیص محلی نسبت رنگ پوست بررسی می‌شوند و مطلب مشکوک علامت ۱۸+ می‌خورد (کاور تار و نشان «محتوای +۱۸» تا وقتی کاربر از تنظیمات حسابش روشنش کند). علامت دستی هر مطلب هم در جزئیات همان مطلب هست و همیشه بر تشخیص خودکار مقدم است.</p>
+      <h3>علامت گذاری محتوای +۱۸</h3>
+      <p class="hint">تصاویر مطلب هایی که هنوز بررسی نشده اند با یک تشخیص محلی نسبت رنگ پوست بررسی می شوند و مطلب مشکوک علامت ۱۸+ می خورد (کاور تار و نشان «محتوای +۱۸» تا وقتی کاربر از تنظیمات حسابش روشنش کند). علامت دستی هر مطلب هم در جزئیات همان مطلب هست و همیشه بر تشخیص خودکار مقدم است.</p>
       <div class="link-import-form">
         <button class="btn secondary small" type="button" onclick={scanAdult} disabled={adultScanBusy}>
-          {adultScanBusy ? 'داره تصویرها را می‌بیند…' : 'اسکن تصاویر +۱۸'}
+          {adultScanBusy ? 'داره تصویرها را می بیند…' : 'اسکن تصاویر +۱۸'}
         </button>
       </div>
       {#if adultScanNote}<p class="hint gameq-status">{adultScanNote}</p>{/if}
     </div>
     <div class="gameq-crawl">
       <h3>بررسی هوش مصنوعی</h3>
-      <p class="hint">تصاویر مطلب‌های بررسی‌نشده برای نشانه‌های ساخت با هوش مصنوعی (پارامترهای Stable Diffusion و ComfyUI، Midjourney، DALL-E، C2PA، فیلد Software) و متن توضیح برای عبارت‌های صریح بررسی می‌شوند. مطلب علامت‌خورده نشان «ساخته شده با هوش مصنوعی» می‌گیرد و تصمیم انتشار با ادمین است.</p>
+      <p class="hint">تصاویر مطلب های بررسی نشده برای نشانه های ساخت با هوش مصنوعی (پارامترهای Stable Diffusion و ComfyUI، Midjourney، DALL-E، C2PA، فیلد Software) و متن توضیح برای عبارت های صریح بررسی می شوند. مطلب علامت خورده نشان «ساخته شده با هوش مصنوعی» می گیرد و تصمیم انتشار با ادمین است.</p>
       <div class="link-import-form">
         <button class="btn secondary small" type="button" onclick={scanAi} disabled={aiScanBusy}>
-          {aiScanBusy ? 'داره بررسی می‌کنه…' : 'بررسی همه مطلب‌های بررسی‌نشده'}
+          {aiScanBusy ? 'داره بررسی می کنه…' : 'بررسی همه مطلب های بررسی نشده'}
         </button>
       </div>
       {#if aiScanNote}<p class="hint gameq-status">{aiScanNote}</p>{/if}
@@ -647,13 +647,13 @@
       {/if}
     </div>
     <div class="gameq-crawl steam-sync">
-      <h3>سینک محبوب‌ها با استیم</h3>
-      <p class="hint">فهرست پربازی‌شده‌ها و پرفروش‌ها و تازه‌های استیم خوانده می‌شود، رتبهٔ استیم روی بازی‌های ما ثبت می‌شود و بازی‌هایی که شناسهٔ استیم ندارند با جست‌وجوی نام پیدا و پیشنهاد می‌شوند. پیش‌نویس‌ها فقط پیشنهاد می‌گیرند.</p>
+      <h3>سینک محبوب ها با استیم</h3>
+      <p class="hint">فهرست پربازی شده ها و پرفروش ها و تازه های استیم خوانده می شود، رتبهٔ استیم روی بازی های ما ثبت می شود و بازی هایی که شناسهٔ استیم ندارند با جست وجوی نام پیدا و پیشنهاد می شوند. پیش نویس ها فقط پیشنهاد می گیرند.</p>
       <div class="link-import-form">
         <button class="btn secondary small" type="button" onclick={startSteamSync} disabled={steamBusy || steamRunning}>
-          {steamBusy || steamRunning ? 'داره سینک می‌کنه…' : 'سینک محبوب‌ها با استیم'}
+          {steamBusy || steamRunning ? 'داره سینک می کنه…' : 'سینک محبوب ها با استیم'}
         </button>
-        <button class="btn secondary small" type="button" onclick={refreshSteamSync}>به‌روز کردن وضعیت</button>
+        <button class="btn secondary small" type="button" onclick={refreshSteamSync}>به روز کردن وضعیت</button>
       </div>
       {#if steamError}<p class="error" role="alert">{steamError}</p>{/if}
       {#if steamRunning}
@@ -661,10 +661,10 @@
       {:else if steamLast}
         <p class="hint gameq-status">
           آخرین سینک: {steamLast.finished_at || steamLast.started_at || '—'}
-          · رتبه‌خورده: {fa(steamLast.counts?.ranked || 0)}
+          · رتبه خورده: {fa(steamLast.counts?.ranked || 0)}
           · شناسه از لینک: {fa(steamLast.counts?.linked_from_links || 0)}
           · تطبیق خودکار: {fa(steamLast.counts?.matched || 0)}
-          · پیشنهاد پیش‌نویس: {fa(steamLast.counts?.proposed || 0)}
+          · پیشنهاد پیش نویس: {fa(steamLast.counts?.proposed || 0)}
           · منبع ناموفق: {fa(steamLast.counts?.sources_failed || 0)}
         </p>
         {#if steamLast.errors?.length}
@@ -682,10 +682,10 @@
       {/if}
     </div>
     <div class="gameq-crawl steam-crawler">
-      <h3>کراولر محبوب‌های استیم در سایت‌های ایرانی</h3>
-      <p class="hint">از فهرست محبوب استیم (پربازی‌شده‌ها و پرفروش‌ها) عنوان هر بازی را در سایت‌های ایرانی (اول GameQ) جست‌وجو می‌کند و برای تطبیق مطمئن یک پیش‌نویس با لینک منبع، ژانرهای استیم و کاور و بنر و لوگوی استیم می‌سازد؛ بازی‌هایی که از قبل در سایت هستند رد می‌شوند. پیش‌فرض خاموش است، فقط با روشن کردن یا اجرای یک‌بار شروع می‌شود و در پایان فهرست خودش می‌ایستد.</p>
+      <h3>کراولر محبوب های استیم در سایت های ایرانی</h3>
+      <p class="hint">از فهرست محبوب استیم (پربازی شده ها و پرفروش ها) عنوان هر بازی را در سایت های ایرانی (اول GameQ) جست وجو می کند و برای تطبیق مطمئن یک پیش نویس با لینک منبع، ژانرهای استیم و کاور و بنر و لوگوی استیم می سازد؛ بازی هایی که از قبل در سایت هستند رد می شوند. پیش فرض خاموش است، فقط با روشن کردن یا اجرای یک بار شروع می شود و در پایان فهرست خودش می ایستد.</p>
       <div class="crawler-toggle">
-        <Switch checked={Boolean(crawlerSettings.enabled)} label="روشن بودن کراولر (پیش‌فرض خاموش)"
+        <Switch checked={Boolean(crawlerSettings.enabled)} label="روشن بودن کراولر (پیش فرض خاموش)"
                 onchange={(value) => saveCrawler({ enabled: value })} />
         {#if crawlerRunning}<span class="crawler-pill">در حال اجرا</span>{/if}
       </div>
@@ -706,22 +706,22 @@
       </div>
       <div class="link-import-form">
         <button class="btn secondary small" type="button" onclick={runCrawlerOnce} disabled={crawlerBusy || crawlerRunning}>
-          {crawlerBusy || crawlerRunning ? 'داره می‌گرده…' : 'اجرای یک‌بار روی فهرست'}
+          {crawlerBusy || crawlerRunning ? 'داره می گرده…' : 'اجرای یک بار روی فهرست'}
         </button>
         <button class="btn secondary small" type="button" onclick={stopCrawler} disabled={!crawlerRunning}>توقف</button>
-        <button class="btn secondary small" type="button" onclick={refreshCrawler}>به‌روز کردن وضعیت</button>
+        <button class="btn secondary small" type="button" onclick={refreshCrawler}>به روز کردن وضعیت</button>
       </div>
       {#if crawlerError}<p class="error" role="alert">{crawlerError}</p>{/if}
       {#if crawlerNotice}<p class="success" role="status">{crawlerNotice}</p>{/if}
       {#if crawlerSites.length}
-        <p class="hint crawler-sites">سایت‌های جست‌وجو: {crawlerSites.map((site) => site.name).join('، ')}{crawlerSettings.window_start ? ` · بازهٔ روزانه ${crawlerSettings.window_start} تا ${crawlerSettings.window_end} به وقت تهران` : ' · بدون بازهٔ زمانی؛ فقط وقتی روشن است'} · فاصلهٔ بین اجراها {Number(crawlerOptions.cooldown_minutes) || 60} دقیقه</p>
+        <p class="hint crawler-sites">سایت های جست وجو: {crawlerSites.map((site) => site.name).join('، ')}{crawlerSettings.window_start ? ` · بازهٔ روزانه ${crawlerSettings.window_start} تا ${crawlerSettings.window_end} به وقت تهران` : ' · بدون بازهٔ زمانی؛ فقط وقتی روشن است'} · فاصلهٔ بین اجراها {Number(crawlerOptions.cooldown_minutes) || 60} دقیقه</p>
       {/if}
       {#if crawlerLast}
         <p class="hint gameq-status">
-          وضعیت: {crawlerLast.status === 'running' ? 'در حال اجرا' : crawlerLast.status === 'stopped' ? 'متوقف‌شده' : crawlerLast.status === 'failed' ? 'خطا' : 'تمام‌شده'}
-          · پردازش‌شده: {fa(crawlerLast.counts?.processed || 0)}
-          · ساخته‌شده: {fa(crawlerLast.counts?.created || 0)}
-          · رد‌شده: {fa(crawlerLast.counts?.skipped || 0)}
+          وضعیت: {crawlerLast.status === 'running' ? 'در حال اجرا' : crawlerLast.status === 'stopped' ? 'متوقف شده' : crawlerLast.status === 'failed' ? 'خطا' : 'تمام شده'}
+          · پردازش شده: {fa(crawlerLast.counts?.processed || 0)}
+          · ساخته شده: {fa(crawlerLast.counts?.created || 0)}
+          · رد شده: {fa(crawlerLast.counts?.skipped || 0)}
           · بدون تطبیق: {fa(crawlerLast.counts?.no_match || 0)}
           · ناموفق: {fa(crawlerLast.counts?.failed || 0)}
         </p>
@@ -753,10 +753,10 @@
     </div>
     <form class="list-tools" onsubmit={(event) => { event.preventDefault(); load(filter, 1); }}>
       <label class="list-search">
-        <input type="search" bind:value={query} maxlength="80" placeholder="عنوان، نشانی یا سازنده…" aria-label="جست‌وجو در مطلب‌ها" />
+        <input type="search" bind:value={query} maxlength="80" placeholder="عنوان، نشانی یا سازنده…" aria-label="جست وجو در مطلب ها" />
       </label>
       <button class="btn secondary small" type="submit" disabled={loading}>
-        {loading ? 'داره میاد…' : 'جست‌وجو'}
+        {loading ? 'داره میاد…' : 'جست وجو'}
       </button>
     </form>
   </div>
@@ -773,7 +773,7 @@
             {editing.is_adult ? 'برداشتن علامت ۱۸+' : 'علامت ۱۸+'}
           </button>
           <button class="btn secondary small" type="button" onclick={() => checkAi(editing)} disabled={aiBusy === editing.id}>
-            {aiBusy === editing.id ? 'داره بررسی می‌کنه…' : 'بررسی هوش مصنوعی'}
+            {aiBusy === editing.id ? 'داره بررسی می کنه…' : 'بررسی هوش مصنوعی'}
           </button>
           <button class="btn secondary small" type="button" onclick={() => (editing = null)}>بستن ویرایش</button>
         </div>
@@ -797,10 +797,10 @@
 
   {#if picked.length}
     <div class="bulk-bar">
-      <span>{fa(picked.length)} انتخاب‌شده</span>
+      <span>{fa(picked.length)} انتخاب شده</span>
       <span class="spacer"></span>
       <button class="btn small" type="button" onclick={approvePicked} disabled={bulkBusy}>
-        {bulkBusy ? 'داره تأیید می‌کنه…' : 'تأیید و انتشار همه'}
+        {bulkBusy ? 'داره تأیید می کنه…' : 'تأیید و انتشار همه'}
       </button>
       <button class="link-btn" type="button" onclick={() => (picked = [])}>انتخاب رو بردار</button>
     </div>
@@ -812,7 +812,7 @@
     <div class="empty-state">
       {#if query.trim()}
         <p>با «{query.trim()}» چیزی تو این فهرست پیدا نشد.</p>
-        <button class="btn secondary small" type="button" onclick={() => { query = ''; load(filter, 1); }}>جست‌وجو رو پاک کن</button>
+        <button class="btn secondary small" type="button" onclick={() => { query = ''; load(filter, 1); }}>جست وجو رو پاک کن</button>
       {:else}
         <p>هیچ مطلبی با وضعیت «{statusLabel(filter)}» نیست.</p>
         <a class="btn" href="/admin/publish">مطلب تازه بساز</a>
@@ -824,7 +824,7 @@
         <thead>
           <tr>
             <th class="pick">
-              <input type="checkbox" aria-label="انتخاب همهٔ مطلب‌های در انتظار"
+              <input type="checkbox" aria-label="انتخاب همهٔ مطلب های در انتظار"
                      checked={picked.length > 0 && picked.length === pickable.length}
                      onchange={() => (picked.length === pickable.length ? (picked = []) : pickAll())}
                      disabled={!pickable.length} />
@@ -854,7 +854,7 @@
                   {#if row.tags?.length} · {row.tags.slice(0, 3).join('، ')}{/if}
                 </div>
                 {#if row.is_adult}<span class="tag-video">محتوای +۱۸{row.adult_source === 'manual' ? ' · دستی' : ''}</span>{/if}
-                {#if row.ai_made}<span class="tag-video">ساخته شده با هوش مصنوعی{row.ai_declared ? ' · اعلام‌شده' : ''}{row.ai_detected ? ' · تشخیص خودکار' : ''}</span>{/if}
+                {#if row.ai_made}<span class="tag-video">ساخته شده با هوش مصنوعی{row.ai_declared ? ' · اعلام شده' : ''}{row.ai_detected ? ' · تشخیص خودکار' : ''}</span>{/if}
                 {#if row.video_url}
                   <span class="tag-video"><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/video.png" width="11" height="11" alt="" aria-hidden="true" style="image-rendering:pixelated" /> ویدیو · {row.video_provider_label || row.video_provider}</span>
                 {/if}
@@ -864,7 +864,7 @@
                 {#if row.platforms?.length}{row.platforms.length} پلتفرم{/if}
                 {#if row.editions_count} · {fa(row.editions_count)} نسخه{/if}
                 {#if row.parts_count} · {fa(row.parts_count)} پارت{/if}
-                {#if !row.platforms?.length && !row.editions_count && !row.parts_count}<span class="muted">بی‌لینک</span>{/if}
+                {#if !row.platforms?.length && !row.editions_count && !row.parts_count}<span class="muted">بی لینک</span>{/if}
               </td>
               <td class="row-sub" data-label="تاریخ">{row.created_at ? faDate(row.created_at) : '—'}</td>
               <td>
@@ -875,7 +875,7 @@
                   <button class="link-btn" type="button" onclick={() => (openId = openId === row.id ? null : row.id)}>
                     {openId === row.id ? 'بستن' : 'جزئیات'}
                   </button>
-                  <a class="link-btn" href={row.url || `/downloads/${row.slug}`} target="_blank" rel="noopener">پیش‌نمایش</a>
+                  <a class="link-btn" href={row.url || `/downloads/${row.slug}`} target="_blank" rel="noopener">پیش نمایش</a>
                 </div>
               </td>
             </tr>
@@ -902,7 +902,7 @@
                         {/if}
                         {#if row.ai_made}
                           <p class="row-sub">
-                            هوش مصنوعی: {row.ai_declared ? 'اعلام‌شده' : 'تشخیص خودکار'}{#if row.ai_reasons?.length} — {row.ai_reasons.map((item: any) => item.label || item.code).join('، ')}{/if}
+                            هوش مصنوعی: {row.ai_declared ? 'اعلام شده' : 'تشخیص خودکار'}{#if row.ai_reasons?.length} — {row.ai_reasons.map((item: any) => item.label || item.code).join('، ')}{/if}
                           </p>
                         {/if}
                       </div>
@@ -921,7 +921,7 @@
                         {row.is_adult ? 'برداشتن علامت ۱۸+' : 'علامت ۱۸+'}
                       </button>
                       <button class="btn secondary small" type="button" onclick={() => checkAi(row)} disabled={aiBusy === row.id}>
-                        {aiBusy === row.id ? 'داره بررسی می‌کنه…' : 'بررسی هوش مصنوعی'}
+                        {aiBusy === row.id ? 'داره بررسی می کنه…' : 'بررسی هوش مصنوعی'}
                       </button>
                       <button class="btn secondary small" type="button" onclick={() => toggleAi(row)} disabled={aiBusy === row.id}>
                         {row.ai_declared ? 'برداشتن نشان هوش مصنوعی' : 'علامت ساخته شده با هوش مصنوعی'}

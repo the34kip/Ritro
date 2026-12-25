@@ -25,7 +25,7 @@
 </script>
 
 {#if total > 0 || safePages > 1}
-  <nav class="pager" aria-label="صفحه‌بندی">
+  <nav class="pager" aria-label="صفحه بندی">
     <button class="btn secondary small" type="button" disabled={safePage <= 1}
             onclick={() => onpage(safePage - 1)}>قبلی</button>
     <span class="pager-state" aria-live="polite">

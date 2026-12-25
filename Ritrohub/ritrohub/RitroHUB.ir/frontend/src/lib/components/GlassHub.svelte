@@ -141,8 +141,8 @@
       <h1 class="gd-hero-title" id="gd-home-title"><bdi dir="auto">{title}</bdi></h1>
       {#if lead}<p class="gd-hero-lead">{lead}</p>{/if}
       <div class="gd-hero-actions">
-        <a class="gd-btn gd-btn-accent" href="/downloads">{locale === 'en' ? 'Browse all downloads' : 'دیدن همهٔ دانلود‌ها'}</a>
-        <a class="gd-btn gd-btn-line" href="/downloads?kind=localization">{locale === 'en' ? 'Persian localizations' : 'فارسی‌سازها'}</a>
+        <a class="gd-btn gd-btn-accent" href="/downloads">{locale === 'en' ? 'Browse all downloads' : 'دیدن همهٔ دانلود ها'}</a>
+        <a class="gd-btn gd-btn-line" href="/downloads?kind=localization">{locale === 'en' ? 'Persian localizations' : 'فارسی سازها'}</a>
       </div>
       {#if stats.length}
         <ul class="gd-hero-stats">
@@ -210,7 +210,7 @@
         maxlength="80"
         autocomplete="off"
         placeholder={locale === 'en' ? 'Filter covers by title…' : 'فیلتر کاورها با عنوان…'}
-        aria-label={locale === 'en' ? 'Search covers' : 'جست‌وجو در کاورها'}
+        aria-label={locale === 'en' ? 'Search covers' : 'جست وجو در کاورها'}
       />
     </form>
   </header>

@@ -13,18 +13,17 @@
 <Seo {title} description="این نشانی در ریتروهاب وجود ندارد یا بارگذاری آن ناموفق بود." path={page.url.pathname} robots={ROBOTS_NOINDEX} />
 
 <section class="page-wrap error-page">
-  <span class="eyebrow">RITRO / ERROR</span>
   {#if missing}
     <h1 class="visually-hidden">این صفحه پیدا نشد</h1>
     <!-- the owner's artwork: white ink on the page's own black, so it sits on it, not in it; cropped to the drawing, ?v=3 busts the old cached copy -->
     <img class="art" src="/assets/404-art.png?v=3" alt="صفحه پیدا نشد" width="689" height="740" loading="eager" decoding="async" />
-    <p class="muted">این صفحه نیست، شاید آدرس عوض شده. میتونی برگردی به خونه یا فهرست دانلودها رو ببینی</p>
+    <p class="muted">این صفحه نیست، شاید آدرس عوض شده. میتونی برگردی به خانه یا فهرست دانلودها رو ببینی</p>
   {:else}
     <h1>{status ?? 'خطا'}</h1>
-    <p class="muted">موقع باز کردن این صفحه یه مشکلی پیش اومد؛ یه بار دیگه بزن. اگه بازم همین شد، از <a href="/support">پشتیبانی</a> بگو</p>
+    <p class="muted">موقع باز کردن این صفحه یه مشکلی پیش اومد؛ دوباره امتحان کن. اگه باز هم همین شد، از <a href="/support">پشتیبانی</a> بگو</p>
   {/if}
   <div class="actions">
-    <a class="btn" href="/">برگرد به خونه</a>
+    <a class="btn" href="/">برگرد به خانه</a>
     <a class="btn secondary" href="/downloads">دیدن دانلودها</a>
     <a class="about-link" href="/about">ریتروهاب چیه؟</a>
   </div>

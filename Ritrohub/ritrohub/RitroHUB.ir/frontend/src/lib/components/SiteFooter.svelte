@@ -25,10 +25,10 @@
       fa: 'کاوش',
       en: 'Explore',
       items: [
-        { href: '/downloads', fa: 'دانلود‌ها', en: 'Downloads' },
-        { href: '/github', fa: 'پروژه‌های گیت‌هاب', en: 'GitHub projects' },
-        { href: '/collections', fa: 'مجموعه‌ها', en: 'Collections' },
-        { href: '/tags', fa: 'برچسب‌ها', en: 'Tags' },
+        { href: '/downloads', fa: 'دانلود ها', en: 'Downloads' },
+        { href: '/github', fa: 'پروژه های گیت هاب', en: 'GitHub projects' },
+        { href: '/collections', fa: 'مجموعه ها', en: 'Collections' },
+        { href: '/tags', fa: 'برچسب ها', en: 'Tags' },
         { href: '/guides', fa: 'راهنما', en: 'Guides' },
         { href: '/bot', fa: 'ربات', en: 'Bot' }
       ]
@@ -45,7 +45,7 @@
       ]
     },
     {
-      fa: 'شبکه‌ها',
+      fa: 'شبکه ها',
       en: 'Networks',
       items: [
         { href: telegram, fa: 'تلگرام', en: 'Telegram', external: true },
@@ -97,7 +97,7 @@
 
 <footer class="site-footer">
   <div class="ft-wrap">
-    <nav class="ft-groups" aria-label={locale === 'en' ? 'Footer links' : 'لینک‌های پایین صفحه'}>
+    <nav class="ft-groups" aria-label={locale === 'en' ? 'Footer links' : 'لینک های پایین صفحه'}>
       {#each GROUPS as g (g.en)}
         <div class="ft-group">
           <h2>{locale === 'en' ? g.en : g.fa}</h2>
@@ -130,7 +130,7 @@
         </a>
         <a class="powered-by" href="https://tcnl.ir/" target="_blank" rel="noopener">
           <img src="/assets/brand/powered-by-technologist.png" alt="" width="22" height="26" loading="lazy" decoding="async" />
-          <span>{locale === 'en' ? 'Powered by Technologist' : 'قدرت‌گرفته از تکنولوژیست'}</span>
+          <span>{locale === 'en' ? 'Powered by Technologist' : 'قدرت گرفته از تکنولوژیست'}</span>
         </a>
       </div>
       {#if content.donation?.enabled && content.donation.url}
@@ -140,7 +140,7 @@
 
     <div class="ft-legal">
       <p class="copyright">{locale === 'en' ? '© 2026 RitroHub. All rights reserved.' : '© 2026 ریتروهاب. تمام حقوق محفوظ است.'}</p>
-      <p>{locale === 'en' ? 'All names and trademarks belong to their owners.' : 'همهٔ نام‌ها و نشان‌های تجاری متعلق به صاحبانشان است.'}</p>
+      <p>{locale === 'en' ? 'All names and trademarks belong to their owners.' : 'همهٔ نام ها و نشان های تجاری متعلق به صاحبانشان است.'}</p>
     </div>
 
     <div class="ft-social">
@@ -177,7 +177,7 @@
     <div class="footer-sources">
       <div class="sources-head">
         <h2>{locale === 'en' ? 'Sources' : 'منابع'}</h2>
-        <p>{locale === 'en' ? 'Links and mods come from these sites, and every post shows its own source' : 'لینک‌ها و مودها از این سایت‌ها میاد و هر مطلب هم منبع خودش رو نشون می‌ده'}</p>
+        <p>{locale === 'en' ? 'Links and mods come from these sites, and every post shows its own source' : 'لینک ها و مودها از این سایت ها میاد و هر مطلب هم منبع خودش رو نشون می ده'}</p>
       </div>
       {#if active.length}
         <ul class="sources-list">

@@ -112,7 +112,7 @@
     document.documentElement.classList.toggle('pro-hide-brand', hideBrand);
     return () => document.documentElement.classList.remove('pro-hide-brand');
   });
-  // Editions and DLCs («نسخه‌ها و DLCها»): one listing may offer several builds, each with
+  // Editions and DLCs («نسخه ها و DLCها»): one listing may offer several builds, each with
   // its own parts and archive password. Choosing one changes what the download block draws;
   // the page itself never reloads, and ?platform=pc or #edition-<id> chooses one on arrival.
   let editions = $derived<any[]>(listing.editions ?? []);
@@ -128,7 +128,7 @@
       ? [{ id: 0, name: listing.source_site_name, url: listing.source_site_url, logo: listing.source_site_logo }]
       : [];
   });
-  // Release 117: a paid listing (a فارسی‌ساز sold on its source site) keeps its page, shows
+  // Release 117: a paid listing (a فارسی ساز sold on its source site) keeps its page, shows
   // a «پولی — N تومان» badge and sends every buy button to the source product page.
   let isPaid = $derived(Boolean(listing?.is_paid || Number(listing?.price_toman || 0) > 0));
   let priceLabel = $derived(Number(listing?.price_toman || 0).toLocaleString('en-US'));
@@ -160,7 +160,7 @@
     if (edition && defaultEdition && edition.id === defaultEdition.id) return listing.download_parts ?? [];
     return [];
   }
-  // What «کپی همهٔ لینک‌ها» copies: the open build's own parts, never another build's.
+  // What «کپی همهٔ لینک ها» copies: the open build's own parts, never another build's.
   let copyParts = $derived<any[]>(editions.length ? editionParts(openEdition) : (listing.download_parts ?? []));
   // Downloads grouped per crack/edition name (FitGirl, ElAmigos, DODI, RUNE ...): each crack
   // its own section with part count and total size, and the raw link hidden behind copy.
@@ -266,7 +266,7 @@
   let heroKindLabel = $derived.by(() => {
     const kind = String(listing?.kind ?? '');
     if (kind === 'mod') return locale === 'en' ? 'Mod' : 'مود';
-    if (kind === 'localization') return locale === 'en' ? 'Persian localization' : 'فارسی‌ساز';
+    if (kind === 'localization') return locale === 'en' ? 'Persian localization' : 'فارسی ساز';
     return '';
   });
   // The cover is its own slot; the gallery shows the rest (no duplicate first image).
@@ -314,13 +314,13 @@
   let relatedMods = $derived(data.related_mods ?? []);
   let relatedGames = $derived(data.related_games ?? []);
   let similarListings = $derived<any[]>(data.similar ?? listing.similar ?? []);
-  // The game this mod/فارسی‌ساز/ابزار is for (API: related_game), and on a game page the
+  // The game this mod/فارسی ساز/ابزار is for (API: related_game), and on a game page the
   // mods attached to it (API: mods: name, version, one line, link).
   let relatedGame = $derived(data.related_game ?? listing.related_game ?? null);
   let gameMods = $derived<any[]>(data.mods ?? []);
   // Release 107: related mods and games as the homepage's vertical 2:3 tiles in one row.
   const KIND_FA: Record<string, string> = {
-    game: 'بازی', mod: 'مود', localization: 'فارسی‌ساز', tool: 'ابزار', featured: 'پیشنهادی'
+    game: 'بازی', mod: 'مود', localization: 'فارسی ساز', tool: 'ابزار', featured: 'پیشنهادی'
   };
   let relatedRows = $derived<any[]>([
     ...gameMods.map((mod: any) => ({
@@ -386,7 +386,7 @@
   let openCommentVideo = $state<Record<string | number, boolean>>({});
   let failedCommentImages = $state<Record<string, boolean>>({});
   let busy = $state(false);
-  // Saving (کتابخانه) and rating (امتیاز ستاره‌ای) are two separate controls:
+  // Saving (کتابخانه) and rating (امتیاز ستاره ای) are two separate controls:
   // the bookmark belongs to this account, the stars are a 1–5 vote.
   let savedState = $state(Boolean(listing.favourite ?? listing.in_library));
   let savedCount = $state(Number(data.favourites_count ?? 0));
@@ -431,7 +431,7 @@
     } catch (cause) {
       savedState = before;
       savedCount = beforeCount;
-      saveError = cause instanceof Error ? cause.message : 'ذخیره‌اش نکردم؛ یه بار دیگه بزن';
+      saveError = cause instanceof Error ? cause.message : 'ذخیره اش نکردم؛ یه بار دیگه بزن';
     }
   }
 
@@ -456,16 +456,16 @@
   }
 
   const kindTone: Record<string, string> = {
-    mod: 'مود', game: 'بازی', localization: 'فارسی‌ساز', tool: 'ابزار', featured: 'پیشنهادی'
+    mod: 'مود', game: 'بازی', localization: 'فارسی ساز', tool: 'ابزار', featured: 'پیشنهادی'
   };
 
   // The page head and its markup: the title says what the thing is, the description is the
   // listing's own words, and the trail is the one the back-link follows.
   const kindCrumbs: Record<string, { name: string; path: string }> = {
-    game: { name: 'بازی‌ها', path: '/downloads?kind=game' },
-    mod: { name: 'مود‌ها', path: '/downloads?kind=mod' },
-    localization: { name: 'فارسی‌سازها', path: '/downloads?kind=localization' },
-    tool: { name: 'ابزار‌ها', path: '/downloads?kind=tool' }
+    game: { name: 'بازی ها', path: '/downloads?kind=game' },
+    mod: { name: 'مود ها', path: '/downloads?kind=mod' },
+    localization: { name: 'فارسی سازها', path: '/downloads?kind=localization' },
+    tool: { name: 'ابزار ها', path: '/downloads?kind=tool' }
   };
   // The address this listing really lives at: /<title-slug>/<Kind>/<id>, built by the API so
   // the site never has to re-implement the slug rule. The old /downloads/<slug> 301s here.
@@ -484,7 +484,7 @@
   });
   let ogImageSize = $derived.by(() => (steamAppid || coverIsJsd) ? { width: 600, height: 900 } : { width: 1200, height: 630 });
   // Release 102: the head now carries the Persian search phrase («دانلود بازی … نسخه
-  // کامپیوتر»، «دانلود ماد …»، «دانلود فارسی‌ساز …»), the real version/size/tags, and a
+  // کامپیوتر»، «دانلود ماد …»، «دانلود فارسی ساز …»), the real version/size/tags, and a
   // keywords line; all from the listing payload itself (see $lib/seo).
   let headTitle = $derived(listingHeadTitle(listing));
   let headDescription = $derived(listingHeadDescription(listing));
@@ -492,7 +492,7 @@
   let headLead = $derived.by(() => {
     const phrases: Record<string, string> = {
       game: 'دانلود بازی', featured: 'دانلود بازی ویژه', mod: 'دانلود ماد',
-      localization: 'دانلود فارسی‌ساز', tool: 'دانلود ابزار'
+      localization: 'دانلود فارسی ساز', tool: 'دانلود ابزار'
     };
     const phrase = phrases[String(listing.kind ?? '')] ?? 'دانلود';
     const tags = tagLinks.slice(0, 4).map((tag: any) => String(tag.name ?? '')).filter(Boolean);
@@ -502,7 +502,7 @@
     return bits.join(' · ');
   });
   let crumbs = $derived([
-    { name: 'دانلود‌ها', path: '/downloads' },
+    { name: 'دانلود ها', path: '/downloads' },
     ...(kindCrumbs[listing.kind] ? [kindCrumbs[listing.kind]] : []),
     { name: listing.title, path: listingPath }
   ]);
@@ -537,10 +537,10 @@
   const copyAllLinks = () => {
     const links = copyParts.map((p: any) => String(p?.url ?? '').trim()).filter(Boolean);
     if (!links.length) {
-      copyNote = 'لینک‌های این مطلب از دکمهٔ دانلود باز می‌شوند';
+      copyNote = 'لینک های این مطلب از دکمهٔ دانلود باز می شوند';
       return;
     }
-    copyText(links.join('\n'), 'همهٔ لینک‌های دانلود کپی شد');
+    copyText(links.join('\n'), 'همهٔ لینک های دانلود کپی شد');
   };
 
   /** One download press: hosted files ask the backend for a short-lived signed link;
@@ -668,7 +668,7 @@
       if (typeof payload.count === 'number') commentCount = payload.count;
       formToken = String(payload.form_token ?? formToken);
     } catch (cause) {
-      commentsError = cause instanceof Error ? cause.message : 'نظر‌ها نیامد؛ صفحه رو یه بار دیگه باز کن';
+      commentsError = cause instanceof Error ? cause.message : 'نظر ها نیامد؛ صفحه رو یه بار دیگه باز کن';
     } finally {
       commentsLoading = false;
     }
@@ -841,7 +841,7 @@
     <span class="crumb-sep" aria-hidden="true">/</span>
     <a href="/">خانه</a>
     <span class="crumb-sep" aria-hidden="true">/</span>
-    <a href="/downloads">دانلود‌ها</a>
+    <a href="/downloads">دانلود ها</a>
     {#if kindCrumbs[listing.kind]}
       <span class="crumb-sep" aria-hidden="true">/</span>
       <a href={kindCrumbs[listing.kind].path}>{kindCrumbs[listing.kind].name}</a>
@@ -851,7 +851,7 @@
   </nav>
 
   {#if listing.status !== 'approved'}
-    <p class="notice" role="status">این مطلب هنوز منتشر نشده؛ فقط خودت و ادمین‌ها می‌بینیدش</p>
+    <p class="notice" role="status">این مطلب هنوز منتشر نشده؛ فقط خودت و ادمین ها می بینیدش</p>
   {/if}
 
   <!-- 2) hero: cover, title, one-line intro, meta, kind chip, rating summary and save in one card -->
@@ -876,12 +876,12 @@
       </span>
       {#if clients.length}
         <!-- the platform logos sit under the cover, never on it; pressing one opens its builds -->
-        <div class="dl-plat" aria-label="کلاینت‌ها و پلتفرم‌های این مطلب">
+        <div class="dl-plat" aria-label="کلاینت ها و پلتفرم های این مطلب">
           {#each clients as client (client.id)}
             {#if client.platform && platformsWithEditions.includes(client.platform)}
               <button type="button" class="plat" class:is-active={activeEdition?.platform === client.platform}
                       onclick={() => selectPlatform(client.platform)} title={client.name}
-                      aria-label={`${client.name} — دانلود‌های این پلتفرم`}
+                      aria-label={`${client.name} — دانلود های این پلتفرم`}
                       aria-pressed={activeEdition?.platform === client.platform}>
                 {#if client.logo}
                   <img src={client.logo} alt={client.name} width="22" height="22" loading="lazy" decoding="async" />
@@ -891,7 +891,7 @@
               </button>
             {:else}
               <span class="plat is-inert" aria-disabled="true"
-                    title={`${client.name} — هنوز نسخه‌ای برای این پلتفرم ثبت نشده`}>
+                    title={`${client.name} — هنوز نسخه ای برای این پلتفرم ثبت نشده`}>
                 {#if client.logo}
                   <img src={client.logo} alt={client.name} width="22" height="22" loading="lazy" decoding="async" />
                 {:else}
@@ -956,7 +956,7 @@
   {#if saveError}<p class="muted small" role="alert">{saveError}</p>{/if}
 
   <!-- 3) action bar: the one primary download press, Telegram share and the page link -->
-  <div class="dl-actions share-row dsk-share-row" aria-label="اقدام‌های این مطلب">
+  <div class="dl-actions share-row dsk-share-row" aria-label="اقدام های این مطلب">
     {#if isPaid && buyUrl}
       <a class="btn dl-action-download" href={buyUrl} target="_blank" rel="noopener noreferrer nofollow">
         <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/download.png" width="15" height="15" alt="" aria-hidden="true" />خرید از {buySourceName}
@@ -967,7 +967,7 @@
       </a>
     {/if}
     <a class="btn secondary share-btn" href={telegramShareHref} target="_blank" rel="noopener noreferrer">
-      <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/send.png" width="15" height="15" alt="" aria-hidden="true" />اشتراک‌گذاری
+      <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/send.png" width="15" height="15" alt="" aria-hidden="true" />اشتراک گذاری
     </a>
     <button class="btn secondary" type="button" onclick={copyPageLink}><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/link.png" width="15" height="15" alt="" aria-hidden="true" />کپی لینک</button>
     {#if copyNote}<span class="muted small" role="status">{copyNote}</span>{/if}
@@ -985,7 +985,7 @@
 
   <!-- 4) the source sites: one small logo + name pair each, every one a direct link -->
   {#if sources.length}
-    <div class="dl-sources" aria-label="سایت‌های منبع">
+    <div class="dl-sources" aria-label="سایت های منبع">
       <span class="dl-sources-label">از</span>
       {#each sources as source, index (source.id ?? index)}
         {#if source.url}
@@ -1079,7 +1079,7 @@
     <span class="anchor" id="editions" aria-hidden="true"></span>
     <header class="downloads-head editions-head">
       <span class="eyebrow dsk-eyebrow dsk-ed-eyebrow">DOWNLOADS</span>
-      <h2 id="downloads-title">{isPaid ? 'خرید' : (editions.length ? 'نسخه‌ها و DLCها' : 'لینک‌های دانلود')}</h2>
+      <h2 id="downloads-title">{isPaid ? 'خرید' : (editions.length ? 'نسخه ها و DLCها' : 'لینک های دانلود')}</h2>
       {#if isPaid}
         <span class="dl-paid-badge">پولی — {priceLabel} تومان</span>
       {:else if editions.length}
@@ -1168,7 +1168,7 @@
     {:else}
       {#if activeEdition}
         <p class="dl-active">
-          نسخهٔ انتخاب‌شده: <strong><bdi dir="auto">{activeEdition.title}</bdi></strong>
+          نسخهٔ انتخاب شده: <strong><bdi dir="auto">{activeEdition.title}</bdi></strong>
           {#if activeEdition.version}<span class="dl-active-meta"> · {activeEdition.version}</span>{/if}
           {#if activeEdition.size_label}<span class="dl-active-meta"> · {activeEdition.size_label}</span>{/if}
         </p>
@@ -1178,10 +1178,10 @@
         {#each flatGroups as group (group.name || 'all')}
           <section class="crack-group">
             <header class="crack-head">
-              <span class="crack-title" dir="auto">{group.name || 'لینک‌های دانلود'}</span>
+              <span class="crack-title" dir="auto">{group.name || 'لینک های دانلود'}</span>
               <span class="crack-meta">{fa(group.items.length)} پارت{#if group.sizeMb} · {sizeText(group.sizeMb)}{/if}</span>
               {#if group.items.length > 1}
-                <button class="part-copy crack-copy" type="button" onclick={() => copyText(group.items.map((x) => String(x.part?.url || '')).filter(Boolean).join('\n'), 'لینک‌های این بخش کپی شد')}>
+                <button class="part-copy crack-copy" type="button" onclick={() => copyText(group.items.map((x) => String(x.part?.url || '')).filter(Boolean).join('\n'), 'لینک های این بخش کپی شد')}>
                   <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/copy.png" width="13" height="13" alt="" aria-hidden="true" />کپی همه</button>
               {/if}
             </header>
@@ -1228,7 +1228,7 @@
 
     {#if !isPaid && (editions.length || parts.length || ownHosted || archivePassword)}
       <div class="copy-row">
-        <button class="btn secondary" type="button" onclick={copyAllLinks}><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/copy.png" width="15" height="15" alt="" aria-hidden="true" />کپی همهٔ لینک‌ها</button>
+        <button class="btn secondary" type="button" onclick={copyAllLinks}><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/copy.png" width="15" height="15" alt="" aria-hidden="true" />کپی همهٔ لینک ها</button>
         <button class="btn secondary" type="button" onclick={copyPageLink}><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/link.png" width="15" height="15" alt="" aria-hidden="true" />کپی لینک صفحه</button>
         {#if archivePassword}
           <button class="btn secondary" type="button" onclick={() => copyText(archivePassword, 'رمز فایل کپی شد')}><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/key.png" width="15" height="15" alt="" aria-hidden="true" />کپی رمز</button>
@@ -1246,7 +1246,7 @@
   <section class="info dsk-box" aria-labelledby="info-title">
     <header class="dsk-box-head"><span class="eyebrow dsk-eyebrow">INFO</span><h2 id="info-title">اطلاعات</h2></header>
     <div class="req-grid dsk-req">
-      <h3 class="info-sub">نیازمندی‌ها</h3>
+      <h3 class="info-sub">نیازمندی ها</h3>
       <div class="req-block">
         <strong class="req-label">سیستم مورد نیاز</strong>
         <p class="pre">{listing.requirements_min || 'ثبت نشده'}</p>
@@ -1278,7 +1278,7 @@
               <div><dt>ژانرها</dt><dd><bdi dir="auto">{joinNames(steam.genres)}</bdi></dd></div>
             {/if}
             {#if joinNames(steam.categories)}
-              <div><dt>دسته‌بندی‌ها</dt><dd><bdi dir="auto">{joinNames(steam.categories)}</bdi></dd></div>
+              <div><dt>دسته بندی ها</dt><dd><bdi dir="auto">{joinNames(steam.categories)}</bdi></dd></div>
             {/if}
             {#if steam.metacritic?.score}
               <div><dt>متاکریتیک</dt><dd class="steam-score">{fa(Number(steam.metacritic.score))} از ۱۰۰</dd></div>
@@ -1303,8 +1303,8 @@
     {#if gameAch.length}
       <div class="steam-facts game-achievements" aria-labelledby="game-ach-title">
         <header class="steam-facts-head">
-          <span class="eyebrow dsk-eyebrow">ACHIEVEMENTS</span>
-          <h3 id="game-ach-title">اچیومنت‌های بازی <span class="game-ach-count">{fa(gameAch.length)} مورد</span></h3>
+          <h3 id="game-ach-title">اچیومنت های بازی <span class="game-ach-count">{fa(gameAch.length)} مورد</span></h3>
+              <p class="muted game-ach-note">عنوان ها از استیم به انگلیسی است.</p>
         </header>
         <ul class="game-ach-list">
           {#each gameAch as ach (ach.name)}
@@ -1328,7 +1328,7 @@
         {#each companies as company (company.name)}
           {@const companySlug = listing.company?.name === company.name ? listing.company?.slug : ''}
           {#if companySlug}
-            <a class="company" href={`/downloads?company=${encodeURIComponent(String(companySlug))}`} title={`همهٔ مطلب‌های ${company.name}`}>
+            <a class="company" href={`/downloads?company=${encodeURIComponent(String(companySlug))}`} title={`همهٔ مطلب های ${company.name}`}>
               {#if company.logo}
                 <img decoding="async" src={company.logo} alt="" loading="lazy" />
               {:else}
@@ -1352,12 +1352,12 @@
 
     {#if tagLinks.length || pendingTags.length}
       <div class="tags">
-        <h3 class="info-sub">برچسب‌ها</h3>
+        <h3 class="info-sub">برچسب ها</h3>
         {#each tagLinks as tag (tag.slug)}
           <a class="tag" href={`/tags/${encodeURIComponent(tag.slug)}`}><bdi dir="auto">{tag.name}</bdi></a>
         {/each}
         {#each pendingTags as tag (tag)}
-          <span class="tag tag-pending" title="این برچسب تازه‌ست؛ بعد از تأیید مدیر می‌آد تو فهرست برچسب‌ها">
+          <span class="tag tag-pending" title="این برچسب تازه ست؛ بعد از تأیید مدیر می آد تو فهرست برچسب ها">
             <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/clock.png" width="11" height="11" alt="" aria-hidden="true" /><bdi dir="auto">{tag}</bdi>
           </span>
         {/each}
@@ -1401,7 +1401,7 @@
   <!-- 9) related mods and games, homepage-style 2:3 tiles in a row, max 6 -->
   {#if relatedRows.length}
     <section class="related dsk-box" aria-labelledby="related-title">
-      <header class="dsk-box-head"><span class="eyebrow dsk-eyebrow">RELATED</span><h2 id="related-title">مرتبط‌ها</h2></header>
+      <header class="dsk-box-head"><span class="eyebrow dsk-eyebrow">RELATED</span><h2 id="related-title">مرتبط ها</h2></header>
       <div class="tile-track related-track">
         {#each relatedRows as item, index (item.id ?? index)}
           <PortraitTile card={item} index={index} signedIn={false} {locale} />
@@ -1423,14 +1423,14 @@
   {/if}
 
   <!-- 10) author -->
-  <p class="muted author">معرفی‌کننده: {#if listing.contributor_username}<a class="link contributor-link" href={listing.contributor_url || `/creator/${encodeURIComponent(listing.contributor_username)}`}><strong><bdi dir="auto">{listing.contributor_name}</bdi></strong></a>{:else}<strong><bdi dir="auto">{listing.contributor_name}</bdi></strong>{/if}<RoleStar role={listing.contributor_role ?? ''} pro={Boolean(listing.contributor_pro)} size={14} />{#if listing.contributor_pro}<ProBadge />{/if} · {fa(shownViews)} بازدید · {fa(listing.download_count)} دانلود{#if listing.published_at} · منتشر شد: {faDate(listing.published_at)}{/if}</p>
+  <p class="muted author">معرفی کننده: {#if listing.contributor_username}<a class="link contributor-link" href={listing.contributor_url || `/creator/${encodeURIComponent(listing.contributor_username)}`}><strong><bdi dir="auto">{listing.contributor_name}</bdi></strong></a>{:else}<strong><bdi dir="auto">{listing.contributor_name}</bdi></strong>{/if}<RoleStar role={listing.contributor_role ?? ''} pro={Boolean(listing.contributor_pro)} size={14} />{#if listing.contributor_pro}<ProBadge />{/if} · {fa(shownViews)} بازدید · {fa(listing.download_count)} دانلود{#if listing.published_at} · منتشر شد: {faDate(listing.published_at)}{/if}</p>
 
   <!-- 13) comments -->
   <section class="comments dsk-box">
     <span class="eyebrow dsk-eyebrow">COMMENTS</span>
-    <h2><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/comment.png" width="16" height="16" alt="" aria-hidden="true" />نظر‌ها <small class="muted">({commentCount.toLocaleString('fa-IR')})</small></h2>
+    <h2><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/comment.png" width="16" height="16" alt="" aria-hidden="true" />نظر ها <small class="muted">({commentCount.toLocaleString('fa-IR')})</small></h2>
     {#if commentsError}<p class="error">{commentsError}</p>{/if}
-    <p class="comment-rule">نظرها دیگه خودکار پاک نمی‌شن. هر متنی قبوله (تا ۳۰۰ کلمه)؛ لینک عکس یا گیف (png/jpg/webp/gif) زیر نظر نمایش داده می‌شه</p>
+    <p class="comment-rule">نظرها دیگه خودکار پاک نمی شن. هر متنی قبوله (تا ۳۰۰ کلمه)؛ لینک عکس یا گیف (png/jpg/webp/gif) زیر نظر نمایش داده می شه</p>
 
     {#snippet authorName(comment: any)}
       <span class="comment-avatar" aria-hidden="true">
@@ -1467,10 +1467,10 @@
     {#snippet commentCard(comment: any)}
       <p class="comment-head">{@render authorName(comment)}
         {#if comment.rating}<span class="comment-rating" title="امتیاز این کاربر به همین مطلب">{fa(comment.rating)} از ۵</span>{/if}
-        {#if comment.pinned}<span class="pin-state" title="سنجاق‌شده به بالای نظر‌ها">سنجاق‌شده</span>{/if}
+        {#if comment.pinned}<span class="pin-state" title="سنجاق شده به بالای نظر ها">سنجاق شده</span>{/if}
         {#if comment.private}
           <span class="private-state"
-                title={comment.visible_to ? `این نظر فقط برای ${comment.visible_to} دیده می‌شه` : 'این نظر خصوصیه'}>خصوصی</span>
+                title={comment.visible_to ? `این نظر فقط برای ${comment.visible_to} دیده می شه` : 'این نظر خصوصیه'}>خصوصی</span>
         {/if}
         <small class="muted">{faDate(comment.created_at)}</small>
         <CommentStar count={comment.star_count ?? 0} active={Boolean(comment.starred_by_me)}
@@ -1499,7 +1499,7 @@
       {/if}
       {#if comment.replies?.length}
         <button class="link-btn" type="button" onclick={() => (openReplies[comment.id] = !openReplies[comment.id])}>
-          دیدن نظر‌ها ({comment.replies.length.toLocaleString('fa-IR')})
+          دیدن نظر ها ({comment.replies.length.toLocaleString('fa-IR')})
         </button>
         {#if openReplies[comment.id]}
           <ul class="replies">
@@ -1570,8 +1570,8 @@
       </div>
     {:else if comments.length}
       {#if pinnedComments.length}
-        <div class="pinned-block" aria-label="نظر‌های سنجاق‌شده">
-          <p class="pinned-title">نظر سنجاق‌شده</p>
+        <div class="pinned-block" aria-label="نظر های سنجاق شده">
+          <p class="pinned-title">نظر سنجاق شده</p>
           <ul class="comment-list pinned-list">
             {#each pinnedComments as comment (comment.id)}
               <li>{@render commentCard(comment)}</li>
@@ -1595,7 +1595,7 @@
       <form class="comment-form" onsubmit={(event) => { event.preventDefault(); sendComment(null); }}>
         <!-- Honeypot: a real visitor never sees or fills this. -->
         <div class="hp" aria-hidden="true">
-          <label for="dl-website">وب‌سایت</label>
+          <label for="dl-website">وب سایت</label>
           <input id="dl-website" bind:value={honeypot} tabindex="-1" autocomplete="off" maxlength="200" />
         </div>
         <input type="hidden" name="form_token" value={formToken} />
@@ -1610,19 +1610,19 @@
                 onchange={() => { if (!privateMode) resetPrivate(); }} />
         {#if privateMode}
           <input class="private-input" bind:value={privateUsername} oninput={onTargetInput}
-                 maxlength="32" placeholder="اسم کاربری، مثل the34kip" aria-label="اسم کاربریِ کسی که این نظر رو می‌بینه"
+                 maxlength="32" placeholder="اسم کاربری، مثل the34kip" aria-label="اسم کاربریِ کسی که این نظر رو می بینه"
                  dir="ltr" autocomplete="off" spellcheck="false" />
           <span class="private-verdict" aria-live="polite">
-            {#if targetState === 'checking'}داره می‌گرده…
+            {#if targetState === 'checking'}داره می گرده…
             {:else if targetState === 'found'}✓ <bdi dir="auto">{targetName}</bdi>
             {:else if targetState === 'missing'}کاربری با این اسم پیدا نشد
             {:else if targetState === 'error'}اسم رو نشد چک کرد؛ یه بار دیگه بزن
-            {:else}فقط همین یک نفر این نظر رو می‌بینه.{/if}
+            {:else}فقط همین یک نفر این نظر رو می بینه.{/if}
           </span>
         {/if}
       </div>
       <p class="word-count" aria-live="polite">{fa(commentWords)} از ۱۲۰ کلمه{#if !wordsOk(commentWords)} · {wordReason(commentWords)}{/if}</p>
-      <p class="muted small comment-hint">لینک عکس یا گیف زیر نظر نمایش داده می‌شه؛ لینک آپارات یا یوتیوب پخش می‌شه و بقیهٔ لینک‌های ویدیویی برداشته می‌شن</p>
+      <p class="muted small comment-hint">لینک عکس یا گیف زیر نظر نمایش داده می شه؛ لینک آپارات یا یوتیوب پخش می شه و بقیهٔ لینک های ویدیویی برداشته می شن</p>
     {:else}
       <p class="muted">برای ستاره دادن و نظر نوشتن یه ورود کوچیک لازمه؛ <a class="link" href="/auth">وارد شو</a>.</p>
     {/if}
@@ -1637,11 +1637,12 @@
   /* Release 78: Pro-only look. Square, no borders or shadows; the background sits behind
      all content with a plain dark overlay so text stays readable. */
   .dl-page{position:relative}
-  .dl-page.has-pro-look{background-color:var(--paper)}
-  .pro-page-bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:var(--paper)}
+  .dl-page.has-pro-look{background-color:transparent}
+  .game-ach-note{margin:0 0 var(--s2);font-size:var(--fs-cap)}
+  .pro-page-bg{position:absolute;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);z-index:0;overflow:hidden;pointer-events:none;background:var(--paper)}
   .pro-page-bg img{width:100%;height:100%;object-fit:cover;display:block;opacity:.55}
   .pro-page-overlay{position:absolute;inset:0;background:var(--k-56)}
-  .dl-page.has-pro-look > :not(.pro-page-bg){position:relative;z-index:1}
+  .dl-page.has-pro-look > :not(.pro-page-bg):not(.dl-pin){position:relative;z-index:1}
   .dl-page.has-pro-look .dl-kind{background:var(--accent);color:var(--accent-ink)}
   .dl-page.has-pro-look .dl-cover-rating{background:var(--accent);color:var(--accent-ink)}
   .dl-page.has-pro-look .btn:not(.secondary){background:var(--accent);color:var(--accent-ink)}
@@ -1669,7 +1670,7 @@
   .private-row.is-on .private-verdict{color:var(--w-72)}
   .crumb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:var(--fs-cap);color:var(--w-56);margin:0 0 16px}
   .crumb a{color:var(--w-56);text-decoration:none}
-  .crumb a:hover{color:var(--ink);font-weight:700}
+  .crumb a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px;font-weight:inherit}
   .crumb-sep{color:var(--w-56)}
   .crumb-here{color:var(--w-56);max-width:46ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .crumb-back{display:inline-flex;align-items:center;gap:4px;color:var(--ink)}

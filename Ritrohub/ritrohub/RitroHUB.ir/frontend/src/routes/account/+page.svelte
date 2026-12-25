@@ -79,6 +79,8 @@
   let levelError = $state('');
   let savingLevelVisibility = $state(false);
   const faNum = (value: number) => Number(value || 0).toLocaleString('fa-IR');
+  const ROLE_FA: Record<string, string> = { owner: 'مالک', admin: 'مدیر', content_admin: 'مدیر محتوا', moderator: 'ناظر', user: 'کاربر' };
+  const roleFa = (role: string) => ROLE_FA[String(role || '').toLowerCase()] || role || 'کاربر';
   let levelProgress = $derived.by(() => {
     if (!level || !level.xp) return 0;
     const start = Number(level.level_start_xp ?? 0);
@@ -91,7 +93,7 @@
     try {
       level = await api<LevelBlock>('/api/account/level');
     } catch (e) {
-      levelError = e instanceof Error ? e.message : 'اطلاعات لول نیومد';
+      levelError = e instanceof Error ? e.message : 'اطلاعات سطح نیومد';
     }
   }
 
@@ -121,7 +123,7 @@
         body: JSON.stringify({ show_level: next })
       });
     } catch (e) {
-      levelError = e instanceof Error ? e.message : 'تنظیم نمایش لول ذخیره نشد';
+      levelError = e instanceof Error ? e.message : 'تنظیم نمایش سطح ذخیره نشد';
     } finally {
       savingLevelVisibility = false;
     }
@@ -136,7 +138,7 @@
       const r = await api<{ items: Device[] }>('/api/account/devices');
       devices = r.items ?? [];
     } catch (e) {
-      devicesError = e instanceof Error ? e.message : 'فهرست دستگاه‌ها نیومد';
+      devicesError = e instanceof Error ? e.message : 'فهرست دستگاه ها نیومد';
     }
   }
 
@@ -176,14 +178,14 @@
       const r = await api<{ items: ApiToken[] }>('/api/account/tokens');
       tokens = r.items ?? [];
     } catch (e) {
-      tokensError = e instanceof Error ? e.message : 'فهرست توکن‌ها نیومد';
+      tokensError = e instanceof Error ? e.message : 'فهرست توکن ها نیومد';
     }
   }
 
   async function createToken() {
     const name = tokenName.trim();
     if (!name) {
-      tokensError = 'اسم دستگاه رو بنویس؛ مثلاً «لپ‌تاپ ویندوز».';
+      tokensError = 'اسم دستگاه رو بنویس؛ مثلاً «لپ تاپ ویندوز».';
       return;
     }
     creatingToken = true;
@@ -320,7 +322,7 @@
 
 <Seo
   title="پروفایل و حساب من در ریتروهاب"
-  description="پروفایل، سطح و تنظیمات حساب کاربری من در ریترو؛ این صفحه خصوصی است و در نتایج جست‌وجو نمی‌آید."
+  description="پروفایل، سطح و تنظیمات حساب کاربری من در ریترو؛ این صفحه خصوصی است و در نتایج جست وجو نمی آید."
   path="/account"
   robots={ROBOTS_PRIVATE}
 />
@@ -354,13 +356,13 @@
               <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/user.png" width="34" height="34" alt="" aria-hidden="true" />
             {/if}
           </span>
-          {#if level}<span class="stm-ava-level" title={`لول ${faNum(level.level)}`}><b>{faNum(level.level)}</b></span>{/if}
+          {#if level}<span class="stm-ava-level" title={`سطح ${faNum(level.level)}`}><b>{faNum(level.level)}</b></span>{/if}
         </div>
         <div class="stm-hero-who">
           <span class="stm-kicker">پروفایل من</span>
-          <h1><bdi dir="auto">{user.display_name || user.username}</bdi></h1>
+          <h2><bdi dir="auto">{user.display_name || user.username}</bdi></h2>
           <p class="stm-hero-meta">
-            <span>نقش: <bdi dir="ltr">{user.role}</bdi></span>
+            <span>نقش: {roleFa(user.role)}</span>
             {#if user.is_trusted}<span>· کاربر ویژه</span>{/if}
             {#if user.public_id}<a href={`/member/${user.public_id}`}>دیدن پروفایل عمومی</a>{/if}
           </p>
@@ -374,19 +376,19 @@
         {#if level}
           <div class="stm-xp">
             <div class="stm-xp-row">
-              <strong>لول <bdi>{faNum(level.level)}</bdi></strong>
+              <strong>سطح <bdi>{faNum(level.level)}</bdi></strong>
               <span class="stm-xp-pts"><bdi>{faNum(level.xp)}</bdi> امتیاز</span>
-              <span class="stm-xp-next">تا لول <bdi>{faNum(level.level + 1)}</bdi>، <bdi>{faNum(Math.max(0, (level.next_level_xp ?? 0) - level.xp))}</bdi> امتیاز دیگه</span>
+              <span class="stm-xp-next">تا سطح <bdi>{faNum(level.level + 1)}</bdi>، <bdi>{faNum(Math.max(0, (level.next_level_xp ?? 0) - level.xp))}</bdi> امتیاز دیگه</span>
             </div>
-            <div class="stm-xp-bar" role="progressbar" aria-label="پیشرفت تا لول بعد" aria-valuemin="0" aria-valuemax="100" aria-valuenow={levelProgress}>
+            <div class="stm-xp-bar" role="progressbar" aria-label="پیشرفت تا سطح بعد" aria-valuemin="0" aria-valuemax="100" aria-valuenow={levelProgress}>
               <span style={`width:${levelProgress}%`}></span>
             </div>
           </div>
         {/if}
         <dl class="stm-quick">
           <div><dt>کتابخانه</dt><dd><bdi>{faNum(libraryItems.length)}</bdi></dd></div>
-          <div><dt>اچیومنت باز</dt><dd>{#if achievements}<bdi dir="ltr">{faNum(achievements.unlocked)} / {faNum(achievements.total)}</bdi>{:else}—{/if}</dd></div>
-          <div><dt>بازی‌های اچیومنت‌دار</dt><dd>{#if achievements}<bdi>{faNum(achievements.games_count)}</bdi>{:else}—{/if}</dd></div>
+          <div><dt>اچیومنت باز شده</dt><dd>{#if achievements}<bdi dir="ltr">{faNum(achievements.unlocked)} از {faNum(achievements.total)}</bdi>{:else}—{/if}</dd></div>
+          <div><dt>بازی های اچیومنت دار</dt><dd>{#if achievements}<bdi>{faNum(achievements.games_count)}</bdi>{:else}—{/if}</dd></div>
         </dl>
       </div>
     </header>
@@ -396,7 +398,7 @@
       </div>
       <div class="who">
         <h2><bdi dir="auto">{user.display_name || user.username}</bdi></h2>
-        <p class="muted">نقش: {user.role}{#if user.is_trusted} · کاربر ویژه{/if}</p>
+        <p class="muted">نقش: {roleFa(user.role)}{#if user.is_trusted} · کاربر ویژه{/if}</p>
         {#if user.public_id}<a class="link-btn" href={`/member/${user.public_id}`}>پروفایل من</a>{/if}
       </div>
       <div class="account-actions">
@@ -405,9 +407,9 @@
       </div>
     </div>
 
-    <nav class="tabs account-jump" aria-label="بخش‌های حساب">
+    <nav class="tabs account-jump" aria-label="بخش های حساب">
       <a class="tab" href="#library">کتابخانه</a>
-      <a class="tab" href="#profile">پروفایل و اچیومنت‌ها</a>
+      <a class="tab" href="#profile">پروفایل و اچیومنت ها</a>
       <a class="tab" href="#security">امنیت</a>
     </nav>
 
@@ -419,7 +421,7 @@
         {#if libraryItems.length}
           <SteamList items={libraryItems as any} {locale} signedIn onToggle={removeFromLibrary} />
         {:else}
-          <div class="empty-state ic-bookmark"><span>هنوز چیزی ذخیره نکردی؛ از دایرکتوری نشانک بزن.</span><a class="btn" href="/downloads">دیدن دانلود‌ها</a></div>
+          <div class="empty-state ic-bookmark"><span>هنوز چیزی ذخیره نکردی؛ از دایرکتوری نشانک بزن.</span><a class="btn" href="/downloads">دیدن دانلود ها</a></div>
         {/if}
       </div>
       <div class="account-panel" id="profile">
@@ -428,18 +430,18 @@
             <h2 class="profile-title">پروفایل</h2>
             {#if level.xp > 0}
               <div class="level-line">
-                <strong>لول <bdi>{faNum(level.level)}</bdi></strong>
+                <strong>سطح <bdi>{faNum(level.level)}</bdi></strong>
                 <span class="level-xp"><bdi>{faNum(level.xp)}</bdi> امتیاز</span>
               </div>
-              <div class="level-bar" role="progressbar" aria-label="پیشرفت تا لول بعد" aria-valuemin="0" aria-valuemax="100" aria-valuenow={levelProgress}>
+              <div class="level-bar" role="progressbar" aria-label="پیشرفت تا سطح بعد" aria-valuemin="0" aria-valuemax="100" aria-valuenow={levelProgress}>
                 <span style={`width:${levelProgress}%`}></span>
               </div>
-              <p class="level-hint">تا لول <bdi>{faNum(level.level + 1)}</bdi>، <bdi>{faNum(Math.max(0, (level.next_level_xp ?? 0) - level.xp))}</bdi> امتیاز دیگه</p>
+              <p class="level-hint">تا سطح <bdi>{faNum(level.level + 1)}</bdi>، <bdi>{faNum(Math.max(0, (level.next_level_xp ?? 0) - level.xp))}</bdi> امتیاز دیگه</p>
             {:else}
               <p class="level-empty">هنوز امتیازی ثبت نشده</p>
             {/if}
             <div class="level-toggle">
-              <Switch checked={level.show_level} disabled={savingLevelVisibility} label="نمایش لول در صفحهٔ عمومی"
+              <Switch checked={level.show_level} disabled={savingLevelVisibility} label="نمایش سطح در صفحهٔ عمومی"
                       onchange={(value) => saveLevelVisibility(value)} />
             </div>
             {#if levelError}<p class="error">{levelError}</p>{/if}
@@ -472,7 +474,7 @@
 
         <div class="achievements-block simple-card" id="achievements">
           <div class="section-head">
-            <div class="titles"><h2>اچیومنت‌ها</h2></div>
+            <div class="titles"><h2>اچیومنت ها</h2></div>
             {#if achievements && achievements.total > 0}
               <span class="ach-total"><bdi>{faNum(achievements.unlocked)}</bdi> از <bdi>{faNum(achievements.total)}</bdi> باز شده</span>
             {/if}
@@ -484,9 +486,9 @@
                 <article class="ach-game">
                   <header class="ach-game-head">
                     <h3><bdi dir="auto">{game.game_title}</bdi></h3>
-                    <span class="ach-count"><bdi dir="ltr">{faNum(game.unlocked)} / {faNum(game.total)}</bdi> · <bdi>{faNum(game.percent)}٪</bdi></span>
+                    <span class="ach-count"><bdi dir="ltr">{faNum(game.unlocked)} از {faNum(game.total)}</bdi> · <bdi>{faNum(game.percent)}٪</bdi></span>
                   </header>
-                  <div class="ach-bar" role="progressbar" aria-label={`پیشرفت اچیومنت‌های ${game.game_title}`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={game.percent}>
+                  <div class="ach-bar" role="progressbar" aria-label={`پیشرفت اچیومنت های ${game.game_title}`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={game.percent}>
                     <span style={`width:${game.percent}%`}></span>
                   </div>
                   <ul class="ach-list">
@@ -505,14 +507,14 @@
               {/each}
             </div>
           {:else if !achievementsError}
-            <p class="muted">هنوز اچیومنتی ثبت نشده؛ لانچر ریتروهاب اچیومنت‌های بازی‌های نصب‌شده را از حساب می‌فرستد.</p>
+            <p class="muted">هنوز اچیومنتی ثبت نشده؛ لانچر ریتروهاب اچیومنت های بازی های نصب شده را از حساب می فرستد.</p>
           {/if}
         </div>
 
         {#if appearanceData}
           <div class="appearance-editor simple-card">
             <h2>ظاهر پروفایل</h2>
-            <p class="muted">آواتار، بیو و بازی‌های پین‌شده برای همه حساب‌هاست؛ بنر و رنگ‌ها برای حساب پرو.</p>
+            <p class="muted">آواتار، بیو و بازی های پین شده برای همه حساب هاست؛ بنر و رنگ ها برای حساب پرو.</p>
             {#if appearanceError}<p class="error" role="alert">{appearanceError}</p>{/if}
             {#if appearanceNotice}<p class="success" role="status">{appearanceNotice}</p>{/if}
 
@@ -524,7 +526,7 @@
                 </div>
                 <div class="ap-row">
                   <label class="btn small secondary ap-file">
-                    {appearanceUploading === 'avatar' ? 'داره بارگذاری می‌کنه…' : 'تغییر آواتار'}
+                    {appearanceUploading === 'avatar' ? 'داره بارگذاری می کنه…' : 'تغییر آواتار'}
                     <input type="file" accept="image/png,image/jpeg,image/webp,image/gif"
                            onchange={(e) => uploadAppearanceImage(e, 'avatar')} disabled={appearanceUploading !== ''} />
                   </label>
@@ -542,7 +544,7 @@
                   </div>
                   <div class="ap-row">
                     <label class="btn small secondary ap-file">
-                      {appearanceUploading === 'banner' ? 'داره بارگذاری می‌کنه…' : 'تغییر بنر'}
+                      {appearanceUploading === 'banner' ? 'داره بارگذاری می کنه…' : 'تغییر بنر'}
                       <input type="file" accept="image/png,image/jpeg,image/webp,image/gif"
                              onchange={(e) => uploadAppearanceImage(e, 'banner')} disabled={appearanceUploading !== ''} />
                     </label>
@@ -551,7 +553,7 @@
                     {/if}
                   </div>
                 {:else}
-                  <p class="ap-lock">{appearanceData.options.pro_message || 'بنر و رنگ‌های پروفایل فقط برای حساب پرو بازه.'}</p>
+                  <p class="ap-lock">{appearanceData.options.pro_message || 'بنر و رنگ های پروفایل فقط برای حساب پرو بازه.'}</p>
                 {/if}
               </div>
             </div>
@@ -573,7 +575,7 @@
                               style={`background:${color.value}`} title={color.label} aria-label={color.label}
                               onclick={() => pickColor('accent', color.value)}></button>
                     {/each}
-                    <button type="button" class="ap-clear" onclick={() => (appearanceDraft = { ...appearanceDraft, accent: '' })}>پیش‌فرض</button>
+                    <button type="button" class="ap-clear" onclick={() => (appearanceDraft = { ...appearanceDraft, accent: '' })}>پیش فرض</button>
                   </div>
                 </div>
                 <div class="ap-color-group">
@@ -584,15 +586,15 @@
                               style={`background:${color.value}`} title={color.label} aria-label={color.label}
                               onclick={() => pickColor('background', color.value)}></button>
                     {/each}
-                    <button type="button" class="ap-clear" onclick={() => (appearanceDraft = { ...appearanceDraft, background: '' })}>پیش‌فرض</button>
+                    <button type="button" class="ap-clear" onclick={() => (appearanceDraft = { ...appearanceDraft, background: '' })}>پیش فرض</button>
                   </div>
                 </div>
               </div>
             {/if}
 
             <div class="ap-pinned">
-              <h3>بازی‌های محبوب پین‌شده</h3>
-              <p class="muted">تا <bdi>{faNum(appearanceData.options.pinned_max)}</bdi> بازی از کتابخانه‌ات را انتخاب کن تا در صفحهٔ عمومی پروفایل نمایش داده شود.</p>
+              <h3>بازی های محبوب پین شده</h3>
+              <p class="muted">تا <bdi>{faNum(appearanceData.options.pinned_max)}</bdi> بازی از کتابخانه ات را انتخاب کن تا در صفحهٔ عمومی پروفایل نمایش داده شود.</p>
               {#if libraryGames.length}
                 <div class="ap-games">
                   {#each libraryGames as game (game.id)}
@@ -601,20 +603,20 @@
                             onclick={() => togglePinned(game.id)} title={game.title}>
                       <span class="ap-game-cover" class:adult-host={gameHidden}>
                         {#if safeMediaUrl(game.cover)}<img class:adult-blur={gameHidden} src={safeMediaUrl(game.cover)} alt="" loading="lazy" />{/if}
-                        {#if gameHidden}<span class="adult-badge">محتوای +۱۸</span>{/if}
+                        {#if gameHidden}<span class="adult-badge">محتوای ۱۸+</span>{/if}
                       </span>
                       <span class="ap-game-name">{game.title}</span>
                     </button>
                   {/each}
                 </div>
               {:else}
-                <p class="muted">هنوز بازی‌ای در کتابخانه‌ات نیست؛ اول یک بازی را با نشانک ذخیره کن.</p>
+                <p class="muted">هنوز بازی ای در کتابخانه ات نیست؛ اول یک بازی را با نشانک ذخیره کن.</p>
               {/if}
             </div>
 
             <div class="ap-actions">
               <button class="btn" type="button" onclick={saveAppearance} disabled={appearanceSaving}>
-                {appearanceSaving ? 'داره ذخیره می‌کنه…' : 'ذخیرهٔ ظاهر پروفایل'}
+                {appearanceSaving ? 'داره ذخیره می کنه…' : 'ذخیرهٔ ظاهر پروفایل'}
               </button>
             </div>
           </div>
@@ -622,8 +624,8 @@
       </div>
       <div class="account-panel" id="security">
         <div class="devices simple-card">
-          <h2>دستگاه‌های فعال</h2>
-          <p class="muted">تا یک سال می‌مونی، مگه اینکه خودت از این‌جا خارج بشی. اگه دستگاه‌ی رو نمی‌شناسی، همین‌جا بندازش بیرون</p>
+          <h2>دستگاه های فعال</h2>
+          <p class="muted">تا یک سال می مونی، مگه اینکه خودت از این جا خارج بشی. اگه دستگاه ی رو نمی شناسی، همین جا بندازش بیرون</p>
           {#if devicesError}<p class="error">{devicesError}</p>{/if}
           <ul>
             {#each devices as device (device.id)}
@@ -638,11 +640,11 @@
         </div>
 
         <div class="tokens simple-card">
-          <h2>اتصال به لانچر و برنامه‌ها</h2>
-          <p class="muted">برای ورود لانچر ریتروهاب به حسابت یک توکن بساز و در بخش حساب لانچر بچسبان. هر توکن ۱۸۰ روز اعتبار داره و هر وقت بخوای می‌تونی لغوش کنی.</p>
+          <h2>اتصال به لانچر و برنامه ها</h2>
+          <p class="muted">برای ورود لانچر ریتروهاب به حسابت یک توکن بساز و در بخش حساب لانچر بچسبان. هر توکن ۱۸۰ روز اعتبار داره و هر وقت بخوای می تونی لغوش کنی.</p>
           {#if newToken}
             <div class="token-once">
-              <p>این توکن فقط همین یک بار نمایش داده می‌شه؛ جای امن نگهش دار. اگه گم شد، لغوش کن و یکی تازه بساز.</p>
+              <p>این توکن فقط همین یک بار نمایش داده می شه؛ جای امن نگهش دار. اگه گم شد، لغوش کن و یکی تازه بساز.</p>
               <div class="token-box" dir="ltr">
                 <code>{newToken}</code>
                 <button class="btn small" type="button" onclick={copyToken}>
@@ -654,9 +656,9 @@
           <form class="token-form" onsubmit={(e) => { e.preventDefault(); createToken(); }}>
             <label for="token-name">اسم دستگاه</label>
             <div class="token-form-row">
-              <input id="token-name" type="text" maxlength="40" placeholder="مثلاً لپ‌تاپ ویندوز" bind:value={tokenName} />
+              <input id="token-name" type="text" maxlength="40" placeholder="مثلاً لپ تاپ ویندوز" bind:value={tokenName} />
               <button class="btn" type="submit" disabled={creatingToken}>
-                {creatingToken ? 'داره ساخته می‌شه…' : 'ساخت توکن تازه'}
+                {creatingToken ? 'داره ساخته می شه…' : 'ساخت توکن تازه'}
               </button>
             </div>
           </form>
@@ -665,8 +667,8 @@
             {#each tokens as token (token.id)}
               <li>
                 <div>
-                  <strong>{token.name || 'دستگاه بی‌نام'}</strong>
-                  <span class="token-meta">پیشوند: <code dir="ltr">{token.prefix}…</code> · ساخته‌شده: {faDate(token.created_at)} · آخرین استفاده: {token.last_used_at ? faDate(token.last_used_at) : 'هنوز استفاده نشده'}</span>
+                  <strong>{token.name || 'دستگاه بی نام'}</strong>
+                  <span class="token-meta">پیشوند: <code dir="ltr">{token.prefix}…</code> · ساخته شده: {faDate(token.created_at)} · آخرین استفاده: {token.last_used_at ? faDate(token.last_used_at) : 'هنوز استفاده نشده'}</span>
                   <span class="token-meta">
                     {#if token.status === 'active'}فعال تا <bdi>{faDate(token.expires_at)}</bdi>{:else if token.status === 'revoked'}لغو شده{:else}منقضی شده{/if}
                   </span>
@@ -766,7 +768,7 @@
   .stm-ava-level{position:absolute;inset-inline-end:-8px;inset-block-end:-8px;min-width:34px;height:34px;display:grid;place-items:center;padding:0 6px;background:var(--accent);color:var(--accent-ink);font-family:var(--face-display);font-weight:800;border:3px solid #0d0d0d}
   .stm-hero-who{flex:1;min-width:180px;display:grid;gap:2px}
   .stm-kicker{font-size:11px;letter-spacing:.14em;color:var(--w-56);text-transform:uppercase}
-  .stm-hero-who h1{margin:0;font-family:var(--face-display);font-size:var(--fs-h2);line-height:1.25;color:#fff}
+  .stm-hero-who h1,.stm-hero-who h2{margin:0;font-family:var(--face-display);font-size:var(--fs-h2);line-height:1.25;color:#fff}
   .stm-hero-meta{margin:0;display:flex;flex-wrap:wrap;gap:6px;font-size:var(--fs-cap);color:#bdbdbd}
   .stm-hero-meta a{color:var(--accent)}
   .stm-hero-actions{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center}

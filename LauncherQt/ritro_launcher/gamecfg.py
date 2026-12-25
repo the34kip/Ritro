@@ -131,7 +131,7 @@ def apply_emulator_account(game_dir: Path, account: str) -> str:
         if not found:
             out.append(f"AccountName={name}")
         ini.write_text("\n".join(out), encoding="utf-8")
-    return f"نام حساب «{name}» برای شبیه‌ساز استیم نوشته شد."
+    return f"نام حساب «{name}» برای شبیه ساز استیم نوشته شد."
 
 
 def apply_goldberg_identity(
@@ -158,7 +158,7 @@ def apply_goldberg_identity(
         except OSError:
             pass
     apply_emulator_account(game_dir, display)
-    return f"نام «{display}»{' و آواتار' if wrote_avatar else ''} برای شبیه‌ساز بازی نوشته شد."
+    return f"نام «{display}»{' و آواتار' if wrote_avatar else ''} برای شبیه ساز بازی نوشته شد."
 
 
 def auto_apply_crack(game_dir: Path) -> int:
@@ -227,7 +227,7 @@ def zip_dir(directory: Path) -> bytes:
 def _parse_repo(repo: str) -> str:
     r = (repo or "").strip().removeprefix("https://github.com/").strip("/")
     if not r or "/" not in r:
-        raise ApiError("مخزن گیت‌هاب را به شکل owner/repo بنویس.")
+        raise ApiError("مخزن گیت هاب را به شکل owner/repo بنویس.")
     return r
 
 
@@ -235,7 +235,7 @@ def github_upload_saves(directory: Path, repo: str, token: str, path_in_repo: st
     repo = _parse_repo(repo)
     token = (token or "").strip()
     if not token:
-        raise ApiError("توکن گیت‌هاب در تنظیمات ثبت نشده.")
+        raise ApiError("توکن گیت هاب در تنظیمات ثبت نشده.")
     data = zip_dir(directory)
     b64 = base64.b64encode(data).decode("ascii")
     path = (path_in_repo or "").strip().strip("/") or "saves"
@@ -255,9 +255,9 @@ def github_upload_saves(directory: Path, repo: str, token: str, path_in_repo: st
     try:
         r = requests.put(url, headers=headers, json=body, timeout=30)
     except requests.RequestException as exc:
-        raise ApiError(f"اتصال به گیت‌هاب برقرار نشد: {exc}") from exc
+        raise ApiError(f"اتصال به گیت هاب برقرار نشد: {exc}") from exc
     if not r.ok:
-        raise ApiError(f"گیت‌هاب قبول نکرد ({r.status_code}): {r.text[:120]}")
+        raise ApiError(f"گیت هاب قبول نکرد ({r.status_code}): {r.text[:120]}")
     return f"سیوها به {repo}/{file_path} فرستاده شد."
 
 
@@ -265,16 +265,16 @@ def github_restore_saves(directory: Path, repo: str, token: str, path_in_repo: s
     repo = _parse_repo(repo)
     token = (token or "").strip()
     if not token:
-        raise ApiError("توکن گیت‌هاب در تنظیمات ثبت نشده.")
+        raise ApiError("توکن گیت هاب در تنظیمات ثبت نشده.")
     path = (path_in_repo or "").strip().strip("/") or "saves"
     url = f"https://api.github.com/repos/{repo}/contents/{path}/saves.zip"
     headers = {"Authorization": f"Bearer {token}", "User-Agent": USER_AGENT}
     try:
         r = requests.get(url, headers=headers, timeout=30)
     except requests.RequestException as exc:
-        raise ApiError(f"اتصال به گیت‌هاب برقرار نشد: {exc}") from exc
+        raise ApiError(f"اتصال به گیت هاب برقرار نشد: {exc}") from exc
     if not r.ok:
-        raise ApiError(f"فایل سیو روی گیت‌هاب پیدا نشد ({r.status_code})")
+        raise ApiError(f"فایل سیو روی گیت هاب پیدا نشد ({r.status_code})")
     content = str(r.json().get("content") or "")
     try:
         data = base64.b64decode("".join(content.split()))
@@ -296,4 +296,4 @@ def github_restore_saves(directory: Path, repo: str, token: str, path_in_repo: s
         with zf.open(info) as src, open(out, "wb") as dst:
             shutil.copyfileobj(src, dst)
         count += 1
-    return f"{count} فایل سیو از گیت‌هاب برگردانده شد."
+    return f"{count} فایل سیو از گیت هاب برگردانده شد."

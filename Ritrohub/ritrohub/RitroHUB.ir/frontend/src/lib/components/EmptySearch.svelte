@@ -24,7 +24,7 @@
   } = $props();
 
   const KINDS_FA: [string, string][] = [
-    ['game', 'بازی‌ها'], ['mod', 'مود‌ها'], ['localization', 'فارسی‌سازها'], ['tool', 'ابزارها']
+    ['game', 'بازی ها'], ['mod', 'مود ها'], ['localization', 'فارسی سازها'], ['tool', 'ابزارها']
   ];
   const KINDS_EN: [string, string][] = [
     ['game', 'Games'], ['mod', 'Mods'], ['localization', 'Localizations'], ['tool', 'Tools']
@@ -33,11 +33,11 @@
   let heading = $derived(
     q
       ? (locale === 'en' ? `Nothing matched “${q}”` : `چیزی با «${q}» پیدا نشد`)
-      : (locale === 'en' ? 'Nothing published here yet' : 'هنوز چیزی این‌جا منتشر نشده')
+      : (locale === 'en' ? 'Nothing published here yet' : 'هنوز چیزی این جا منتشر نشده')
   );
   let sub = $derived(
     q
-      ? (locale === 'en' ? 'Try another word, or start from one of these' : 'یه عبارت دیگه رو امتحان کن یا از این‌ها شروع کن')
+      ? (locale === 'en' ? 'Try another word, or start from one of these' : 'یه عبارت دیگه رو امتحان کن یا از این ها شروع کن')
       : (locale === 'en' ? 'Pick a category or a tag, or see every download' : 'یه دسته یا برچسب رو انتخاب کن یا همهٔ دانلودها رو ببین')
   );
 

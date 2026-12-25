@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The one place the rating star artwork lives (امتیاز ستاره‌ای).
+   * The one place the rating star artwork lives (امتیاز ستاره ای).
    *
    * A rating is a number from 1 to 5, and the number is what the site shows: the average
    * as a Persian decimal («۴٫۲ از ۵ · ۱۲۳ رأی») next to the stars. The star shape is the
@@ -113,7 +113,7 @@
     {#if signedIn && mine > 0}
       <span class="rating-mine">امتیاز تو: {whole(mine)} از ۵</span>
     {:else if signedIn}
-      <span class="rating-mine muted">برای امتیاز دادن، ستاره‌ها رو بزن</span>
+      <span class="rating-mine muted">برای امتیاز دادن، ستاره ها رو بزن</span>
     {:else}
       <a class="rating-signin" href="/auth">برای امتیاز دادن وارد شو</a>
     {/if}

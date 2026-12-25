@@ -16,8 +16,8 @@
   let githubReady = $state(true);
 
   onMount(() => {
-    if (steamError) error = ({ expired: 'مهلت ورود Steam تموم شد؛ یه بار دیگه بزن', invalid: 'Steam تأییدت نکرد؛ یه بار دیگه بزن', cancelled: 'ورود با Steam لغو شد', disabled: 'این حسابت تو Ritro غیرفعاله', in_use: 'این حساب Steam به یه حساب دیگه وصله', failed: 'با Steam وارد نشدی؛ یه بار دیگه بزن' } as Record<string, string>)[steamError] || 'با Steam وارد نشدی؛ یه بار دیگه بزن';
-    if (authError) error = ({ expired: 'مهلت ورود GitHub تموم شد؛ یه بار دیگه بزن', state: 'درخواست ورود درست نبود؛ یه بار دیگه بزن', cancelled: 'ورود با GitHub لغو شد', token: 'GitHub نتونست ورودت رو تأیید کنه', profile: 'پروفایل GitHub نیامد؛ یه بار دیگه بزن', disabled: 'این حسابت تو Ritro غیرفعاله', account_exists: 'برای وصل کردن GitHub، اول با روش قبلی وارد شو', conflict: 'این حساب GitHub قبلاً به یه حساب دیگه وصل شده' } as Record<string, string>)[authError] || 'با GitHub وارد نشدی؛ یه بار دیگه بزن';
+    if (steamError) error = ({ expired: 'مهلت ورود استیم تموم شد؛ دوباره امتحان کن', invalid: 'استیم تأییدت نکرد؛ دوباره امتحان کن', cancelled: 'ورود با استیم لغو شد', disabled: 'این حساب در ریتروهاب غیرفعال است', in_use: 'این حساب Steam به یه حساب دیگه وصله', failed: 'با استیم وارد نشدی؛ دوباره امتحان کن' } as Record<string, string>)[steamError] || 'با استیم وارد نشدی؛ دوباره امتحان کن';
+    if (authError) error = ({ expired: 'مهلت ورود GitHub تموم شد؛ دوباره امتحان کن', state: 'درخواست ورود درست نبود؛ دوباره امتحان کن', cancelled: 'ورود با GitHub لغو شد', token: 'GitHub نتونست ورودت رو تأیید کنه', profile: 'پروفایل GitHub نیامد؛ دوباره امتحان کن', disabled: 'این حساب در ریتروهاب غیرفعال است', account_exists: 'برای وصل کردن GitHub، اول با روش قبلی وارد شو', conflict: 'این حساب GitHub قبلاً به یه حساب دیگه وصل شده' } as Record<string, string>)[authError] || 'با GitHub وارد نشدی؛ دوباره امتحان کن';
     api<Options>('/api/auth/options')
       .then((options) => {
         steamReady = Boolean(options.steam);
@@ -31,7 +31,7 @@
 
 <Seo
   title="ورود به ریتروهاب | ریتروهاب"
-  description="این صفحه خصوصی است و در نتایج جست‌وجو نمی‌آید."
+  description="این صفحه خصوصی است و در نتایج جست وجو نمی آید."
   path="/auth"
   robots={ROBOTS_PRIVATE}
 />
@@ -40,27 +40,27 @@
 <section class="page-wrap auth-page">
   <div class="form-card auth-card">
     <span class="eyebrow">RITRO ACCOUNT</span>
-    <h1>{locale === 'en' ? 'Sign in to Ritro' : 'وارد شو به Ritro'}</h1>
+    <h1>{locale === 'en' ? 'Sign in to Ritro' : 'وارد ریتروهاب شو'}</h1>
     <p class="auth-intro">
       {locale === 'en'
         ? 'Ritro signs you in with a verified GitHub or Steam account. No email or password is asked for.'
-        : 'برای اومدن به Ritro فقط یه حساب تأییدشدهٔ GitHub یا Steam لازمه؛ ایمیل و رمز نمی‌خوایم'}
+        : 'برای ورود به ریتروهاب فقط یک حساب تأییدشده گیتهاب یا استیم لازم است؛ ایمیل و رمز نمی خواهیم'}
     </p>
     <div class="auth-provider-list">
       <a class="auth-provider github" href={loginHref('github')} rel="nofollow">
         <span>GitHub</span>
-        <small>{locale === 'en' ? 'Continue with GitHub' : 'با GitHub وارد شو'}</small>
+        <small>{locale === 'en' ? 'Continue with GitHub' : 'ورود با گیتهاب'}</small>
       </a>
       <a class="auth-provider steam" href={loginHref('steam')} rel="nofollow">
         <span>Steam</span>
-        <small>{locale === 'en' ? 'Continue with Steam' : 'با Steam وارد شو'}</small>
+        <small>{locale === 'en' ? 'Continue with Steam' : 'ورود با استیم'}</small>
       </a>
     </div>
     {#if !githubReady && !steamReady}
       <p class="notice" role="status">
         {locale === 'en'
           ? 'Sign-in is not configured on the server yet. The site owner must set the GitHub OAuth and Steam keys in the server environment.'
-          : 'ورود هنوز روی سرور تنظیم نشده. مدیر سایت باید کلید‌های OAuth گیت‌هاب و Steam رو تو محیط سرور بذاره'}
+          : 'ورود هنوز روی سرور تنظیم نشده. مدیر سایت باید کلید های OAuth گیت هاب و Steam رو تو محیط سرور بذاره'}
       </p>
     {/if}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
@@ -68,7 +68,7 @@
     <div class="notice auth-security-note">
       {locale === 'en'
         ? 'Ritro never receives your GitHub or Steam password. Steam identity is verified with OpenID and GitHub with the official OAuth flow, on the server side.'
-        : 'Ritro رمز GitHub یا Steam رو نمی‌گیره. هویت Steam با OpenID و هویت GitHub با همون OAuth رسمی، سمت سرور چک می‌شه'}
+        : 'ریتروهاب رمز گیتهاب یا استیم رو نمی گیرد. هویت Steam با OpenID و هویت GitHub با همون OAuth رسمی، سمت سرور چک می شه'}
     </div>
   </div>
 </section>

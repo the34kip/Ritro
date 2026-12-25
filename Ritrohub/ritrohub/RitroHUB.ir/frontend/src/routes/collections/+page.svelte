@@ -73,18 +73,18 @@
 </script>
 
 <Seo
-  title="مجموعه‌های کاربران | ریتروهاب"
-  description="مجموعه‌های عمومی بازی، مود و فارسی‌ساز که کاربران ریتروهاب ساخته‌اند؛ هر مجموعه چند آیتم تأییدشده را یک‌جا نشان می‌دهد."
+  title="مجموعه های کاربران | ریتروهاب"
+  description="مجموعه های عمومی بازی، مود و فارسی ساز که کاربران ریتروهاب ساخته اند؛ هر مجموعه چند آیتم تأییدشده را یک جا نشان می دهد."
   path="/collections"
-  jsonld={breadcrumbLd([{ name: 'مجموعه‌ها', path: '/collections' }])}
+  jsonld={breadcrumbLd([{ name: 'مجموعه ها', path: '/collections' }])}
   {locale}
 />
 
 <section class="page-wrap collections-page">
   <header class="page-head">
     <span class="eyebrow">RITRO / COLLECTIONS</span>
-    <h1>مجموعه‌های کاربران</h1>
-    <p class="lead">چند بازی، مود یا فارسی‌ساز تأییدشده رو مشتی کن و یه مجموعهٔ عمومی بساز؛ بقیه هم می‌تونن ببیننش.</p>
+    <h1>مجموعه های کاربران</h1>
+    <p class="lead">چند بازی، مود یا فارسی ساز تأییدشده رو مشتی کن و یه مجموعهٔ عمومی بساز؛ بقیه هم می تونن ببیننش.</p>
   </header>
 
   {#if signedIn}
@@ -93,13 +93,13 @@
       <form class="col-form" onsubmit={createCollection}>
         <div class="field" class:has-error={Boolean(fieldError.name)}>
           <label for="col-name">اسم مجموعه</label>
-          <input id="col-name" bind:value={name} maxlength="80" placeholder="مثلاً: فارسی‌سازهای رایگان" />
+          <input id="col-name" bind:value={name} maxlength="80" placeholder="مثلاً: فارسی سازهای رایگان" />
           {#if fieldError.name}<p class="field-error" role="alert">{fieldError.name}</p>{/if}
         </div>
         <div class="field" class:has-error={Boolean(fieldError.slug)}>
           <label for="col-slug">آدرس یکتا (اختیاری)</label>
           <input id="col-slug" bind:value={slug} maxlength="60" dir="ltr" placeholder="free-localizations" />
-          {#if fieldError.slug}<p class="field-error" role="alert">{fieldError.slug}</p>{:else}<span class="hint">خالی بذاری، از روی اسم ساخته می‌شه</span>{/if}
+          {#if fieldError.slug}<p class="field-error" role="alert">{fieldError.slug}</p>{:else}<span class="hint">خالی بذاری، از روی اسم ساخته می شه</span>{/if}
         </div>
         <div class="field" class:has-error={Boolean(fieldError.description)}>
           <label for="col-desc">توضیح کوتاه (اختیاری)</label>
@@ -107,7 +107,7 @@
           {#if fieldError.description}<p class="field-error" role="alert">{fieldError.description}</p>{/if}
         </div>
         <div class="field">
-          <span class="pick-label">آیتم‌های مجموعه <small class="muted">({selected.length} انتخاب‌شده، حداکثر ۵۰)</small></span>
+          <span class="pick-label">آیتم های مجموعه <small class="muted">({selected.length} انتخاب شده، حداکثر ۵۰)</small></span>
           {#if picker.length}
             <div class="pick-grid">
               {#each picker as item (item.id)}
@@ -125,21 +125,21 @@
               {/each}
             </div>
           {:else}
-            <p class="muted">هیچ آیتم تأییدشده‌ای برای انتخاب نیست.</p>
+            <p class="muted">هیچ آیتم تأییدشده ای برای انتخاب نیست.</p>
           {/if}
           {#if fieldError.listing_ids}<p class="field-error" role="alert">{fieldError.listing_ids}</p>{/if}
         </div>
         {#if formError}<p class="error" role="alert">{formError}</p>{/if}
         {#if notice}<p class="success" role="status">{notice}</p>{/if}
         <div class="send-row">
-          <button class="btn" type="submit" disabled={busy}>{busy ? 'داره ساخته می‌شه…' : 'ساختن مجموعه'}</button>
+          <button class="btn" type="submit" disabled={busy}>{busy ? 'داره ساخته می شه…' : 'ساختن مجموعه'}</button>
         </div>
       </form>
     </section>
 
     {#if mine.length}
       <section class="col-mine">
-        <h2>مجموعه‌های خودم</h2>
+        <h2>مجموعه های خودم</h2>
         <ul class="col-rows">
           {#each mine as row (row.slug)}
             <li class="col-row">
@@ -153,7 +153,7 @@
     {/if}
   {:else}
     <section class="col-create col-signin">
-      <h2>مجموعه می‌خوای بسازی؟</h2>
+      <h2>مجموعه می خوای بسازی؟</h2>
       <p class="muted">برای ساختن مجموعهٔ عمومی باید وارد حسابت بشی.</p>
       <a class="btn" href="/auth">ورود به حساب</a>
     </section>
@@ -161,7 +161,7 @@
 
   <section class="col-list" aria-labelledby="all-collections-title">
     <header class="section-head">
-      <div class="titles"><span class="eyebrow">PUBLIC</span><h2 id="all-collections-title">همهٔ مجموعه‌ها</h2></div>
+      <div class="titles"><span class="eyebrow">PUBLIC</span><h2 id="all-collections-title">همهٔ مجموعه ها</h2></div>
     </header>
     {#if collections.length}
       <div class="col-grid">
@@ -190,7 +190,7 @@
         {/each}
       </div>
     {:else}
-      <p class="muted empty-col">هنوز مجموعه‌ای ساخته نشده. اولین نفر باش!</p>
+      <p class="muted empty-col">هنوز مجموعه ای ساخته نشده. اولین نفر باش!</p>
     {/if}
   </section>
 </section>

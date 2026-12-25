@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * Live cover-collage backdrop for category tiles (owner 22:17-22:19).
-   * Takes the current covers of the tile's own content (a genre's games, mods, فارسی‌سازها…)
+   * Takes the current covers of the tile's own content (a genre's games, mods, فارسی سازها…)
    * and lays them as slanted strips over the tile, tinted dark so the label stays readable.
    * Nothing is a static image: the arrangement comes from the covers list itself, so it
    * rearranges whenever the site's content changes.

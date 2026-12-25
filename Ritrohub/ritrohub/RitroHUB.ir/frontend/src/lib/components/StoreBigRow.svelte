@@ -2,7 +2,7 @@
   /**
    * (g)/(i) Big 16:9 row: a heading with an optional chip (a month for the new releases,
    * a genre name for genre rows) and 2–3 big wide tiles (one per column, up to 3 on
-   * desktop). Used for «تازه‌ترین‌ها» and the genre rows.
+   * desktop). Used for «تازه ترین ها» and the genre rows.
    */
   import StoreWideTile from '$lib/components/StoreWideTile.svelte';
   import type { FeedCard } from '$lib/api';

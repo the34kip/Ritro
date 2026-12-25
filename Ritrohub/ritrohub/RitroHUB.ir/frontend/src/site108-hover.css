@@ -58,12 +58,15 @@
   .site-shell .related-track,
   .site-shell .scat-track {
     padding-block: 10px;
+    padding-bottom: 10px !important;
     margin-block: -10px;
     padding-inline: 6px;
     margin-inline: -6px;
     overflow-anchor: none;
     scrollbar-gutter: stable;
   }
+  .site-shell .list-grid .lrow[class]:hover,
+  .site-shell .lrow[class]:hover { background: var(--surface-3); }
   .site-shell .swgrid-grid,
   .site-shell .sbigrow-grid {
     padding: 6px;

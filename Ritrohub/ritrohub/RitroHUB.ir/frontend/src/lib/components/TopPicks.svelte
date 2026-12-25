@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * Release 104: «بازی‌های برتر» — up to 8 top picks in the shared PortraitTile grid:
+   * Release 104: «بازی های برتر» — up to 8 top picks in the shared PortraitTile grid:
    * four across on desktop, two across on a phone. The section header is the site's
    * one section pattern (eyebrow + h2 + a «همه» link).
    */

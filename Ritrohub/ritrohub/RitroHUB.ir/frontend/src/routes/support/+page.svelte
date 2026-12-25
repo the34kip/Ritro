@@ -23,7 +23,7 @@
   const TOPICS: Topic[] = [
     { value: 'broken_link', label: 'لینک خراب', kind: 'broken_link' },
     { value: 'wrong_info', label: 'اطلاعات یا فایل اشتباه', kind: 'wrong_info' },
-    { value: 'content', label: 'محتوا و کپی‌رایت', kind: 'other', ticket: 'copyright' },
+    { value: 'content', label: 'محتوا و کپی رایت', kind: 'other', ticket: 'copyright' },
     { value: 'account', label: 'حساب کاربری', kind: 'other', ticket: 'account' },
     { value: 'ads', label: 'تبلیغات', kind: 'other', ticket: 'advertising' },
     { value: 'suggestion', label: 'پیشنهاد', kind: 'request', ticket: 'suggestion' }
@@ -73,7 +73,7 @@
           method: 'POST',
           body: JSON.stringify({ subject: title, message: message.trim(), topic: selected.ticket })
         });
-        sent = { ok: true, text: 'تیکتت ثبت شد؛ توی صندوق پشتیبانی جوابش رو می‌دیم.' };
+        sent = { ok: true, text: 'تیکتت ثبت شد؛ توی صندوق پشتیبانی جوابش رو می دیم.' };
       } else {
         const result = await api<{ ok: boolean; duplicate: boolean; message: string }>('/api/feedback', {
           method: 'POST',
@@ -109,7 +109,7 @@
   title={locale === 'en' ? 'Support and feedback | Ritrohub' : 'پشتیبانی و بازخورد | ریتروهاب'}
   description={locale === 'en'
     ? 'The private form for a broken link, wrong information, an account question, a copyright request, advertising or a suggestion.'
-    : 'فرم خصوصی ریتروهاب برای گزارش لینک خراب، اطلاعات اشتباه، حساب کاربری، درخواست کپی‌رایت، تبلیغات و پیشنهاد.'}
+    : 'فرم خصوصی ریتروهاب برای گزارش لینک خراب، اطلاعات اشتباه، حساب کاربری، درخواست کپی رایت، تبلیغات و پیشنهاد.'}
   path="/support"
   robots={ROBOTS_PRIVATE}
   {locale}
@@ -122,7 +122,7 @@
     <p class="lead">
       {locale === 'en'
         ? 'Pick a topic and write it down. A guest can send feedback without an account; a signed-in account can open a support ticket too.'
-        : 'موضوع رو انتخاب کن و برامون بنویس. برای گزارش و پیشنهاد لازم نیست حساب بسازی؛ اگه وارد شده باشی تیکت پشتیبانی هم برات باز می‌شه.'}
+        : 'موضوع رو انتخاب کن و برامون بنویس. برای گزارش و پیشنهاد لازم نیست حساب بسازی؛ اگه وارد شده باشی تیکت پشتیبانی هم برات باز می شه.'}
     </p>
   </header>
 
@@ -134,7 +134,7 @@
           <p class="muted">{sent.text}</p>
           <div class="sent-actions">
             <button class="btn secondary" type="button" onclick={() => (sent = null)}>یکی دیگه بفرست</button>
-            <a class="btn secondary" href="/downloads">برگرد به دانلود‌ها</a>
+            <a class="btn secondary" href="/downloads">برگرد به دانلود ها</a>
           </div>
         </div>
       {:else}
@@ -174,8 +174,8 @@
           <div class="field">
             <label for="sp-message">پیام</label>
             <textarea id="sp-message" bind:value={message} rows="6" maxlength={MAX_LENGTH}
-                      placeholder="دقیق بنویس چی دیدی یا چی می‌خوای"></textarea>
-            <span class="muted small">{fa(trimmed)} از {fa(MAX_LENGTH)} حرف{#if trimmed > 0 && trimmed < MIN_LENGTH} · دست‌کم {fa(MIN_LENGTH)} حرف{/if}</span>
+                      placeholder="دقیق بنویس چی دیدی یا چی می خوای"></textarea>
+            <span class="muted small">{fa(trimmed)} از {fa(MAX_LENGTH)} حرف{#if trimmed > 0 && trimmed < MIN_LENGTH} · دست کم {fa(MIN_LENGTH)} حرف{/if}</span>
           </div>
 
           {#if !(signedIn && selected.ticket)}
@@ -188,14 +188,14 @@
           <label class="sr-label" aria-hidden="true">این فیلد را خالی بگذار<input name="hp" bind:value={trap} tabindex="-1" autocomplete="off" /></label>
 
           {#if error}<p class="error" role="alert">{error}</p>{/if}
-          <button class="btn" type="submit" disabled={!canSend}>{busy ? 'داره می‌ره…' : 'بفرست'}</button>
+          <button class="btn" type="submit" disabled={!canSend}>{busy ? 'داره می ره…' : 'بفرست'}</button>
         </form>
       {/if}
     </div>
 
     <aside class="support-side">
       <div class="simple-card">
-        <h2>راه‌های ارتباطی</h2>
+        <h2>راه های ارتباطی</h2>
         <ul>
           {#if handle}<li><a href={links.telegram} target="_blank" rel="noopener">{locale === 'en' ? 'Telegram' : 'تلگرام'}: {handle}</a></li>{/if}
           <li><a href={BALE_CHANNEL_URL} target="_blank" rel="noopener" title={BALE_CHANNEL_TITLE}>{locale === 'en' ? 'Bale channel' : 'کانال بله'}</a></li>

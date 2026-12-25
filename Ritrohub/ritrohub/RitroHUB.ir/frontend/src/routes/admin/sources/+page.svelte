@@ -8,7 +8,7 @@
    *     sits under a listing's cover, so it carries the platform whose editions it opens.
    *
    * The platform field only means something on a client row, so it is only drawn there.
-   * «ساختن کلاینت‌های پایه» adds the eight well-known platform rows by name only —
+   * «ساختن کلاینت های پایه» adds the eight well-known platform rows by name only —
    * idempotent, and a name that already exists is never touched. No logo or link is invented
    * anywhere here; the owner adds those.
    *
@@ -117,7 +117,7 @@
       const result = await api<{ created: number }>('/api/admin/sources/seed-clients', { method: 'POST' });
       notice = result.created
         ? `${fa(result.created)} کلاینت پایه ساخته شد؛ حالا لوگو و لینکشون رو بذار`
-        : 'همهٔ کلاینت‌های پایه از قبل هستن؛ چیزی ساخته نشد';
+        : 'همهٔ کلاینت های پایه از قبل هستن؛ چیزی ساخته نشد';
       await load();
     } catch (cause) {
       error = cause instanceof Error ? cause.message : 'ساخته نشد؛ یه بار دیگه بزن';
@@ -152,7 +152,7 @@
     notice = '';
     try {
       await api(`/api/admin/sources/${row.id}`, { method: 'PATCH', body: JSON.stringify({ is_active: !row.is_active }) });
-      notice = row.is_active ? 'غیرفعال شد؛ از فرم انتشار و فوتر برداشته شد' : 'فعال شد؛ دوباره تو فرم و فوتر می‌آد';
+      notice = row.is_active ? 'غیرفعال شد؛ از فرم انتشار و فوتر برداشته شد' : 'فعال شد؛ دوباره تو فرم و فوتر می آد';
       await load();
     } catch (cause) {
       error = cause instanceof Error ? cause.message : 'وضعیت عوض نشد؛ یه بار دیگه بزن';
@@ -186,7 +186,7 @@
       await api('/api/admin/sources/reorder', { method: 'POST', body: JSON.stringify({ ids: full }) });
       await load(tab, query, page);
     } catch (cause) {
-      error = cause instanceof Error ? cause.message : 'جابه‌جا نشد؛ یه بار دیگه بزن';
+      error = cause instanceof Error ? cause.message : 'جابه جا نشد؛ یه بار دیگه بزن';
       await load(tab, query, page);
     } finally {
       busyId = null;
@@ -195,13 +195,13 @@
 
   async function remove(row: Row) {
     const label = row.kind === 'client' ? 'کلاینت' : 'منبع';
-    if (!window.confirm(`${label} «${row.name}» از فهرست حذف بشه؟ مطلب‌هایی که بهش وصل بودن خودشون می‌مونن`)) return;
+    if (!window.confirm(`${label} «${row.name}» از فهرست حذف بشه؟ مطلب هایی که بهش وصل بودن خودشون می مونن`)) return;
     busyId = row.id;
     error = '';
     notice = '';
     try {
       const result = await api<{ detached_listings: number }>(`/api/admin/sources/${row.id}`, { method: 'DELETE' });
-      notice = `حذف شد؛ ${fa(result.detached_listings)} مطلب با مقدار‌های ذخیره‌شدهٔ خودش موند`;
+      notice = `حذف شد؛ ${fa(result.detached_listings)} مطلب با مقدار های ذخیره شدهٔ خودش موند`;
       await load();
     } catch (cause) {
       error = cause instanceof Error ? cause.message : 'حذف نشد؛ یه بار دیگه بزن';
@@ -214,16 +214,16 @@
 
 <Seo
   title="مدیریت منابع | ریتروهاب"
-  description="این صفحه خصوصی است و در نتایج جست‌وجو نمی‌آید."
+  description="این صفحه خصوصی است و در نتایج جست وجو نمی آید."
   path="/admin/sources"
   robots={ROBOTS_PRIVATE}
 />
 
-<AdminShell section="sources" title="منابع و کلاینت‌ها"
-  description="منبع همون سایتیه که فایل ازش می‌آد و تو فوتر دیده می‌شه؛ کلاینت لانچر یا پلتفرمه و لوگوش گوشهٔ کاور می‌شینه. ترتیب با بالا/پایین و «غیرفعال» یعنی از فرم و فوتر بره ولی سابقه‌اش بمونه.">
-  <nav class="admin-tabs" aria-label="بخش‌های منابع">
-    <a class="chip" class:active={!companiesTab} href="/admin/sources">منابع و کلاینت‌ها</a>
-    <a class="chip" class:active={companiesTab} href="/admin/sources?tab=companies">شرکت‌ها</a>
+<AdminShell section="sources" title="منابع و کلاینت ها"
+  description="منبع همون سایتیه که فایل ازش می آد و تو فوتر دیده می شه؛ کلاینت لانچر یا پلتفرمه و لوگوش گوشهٔ کاور می شینه. ترتیب با بالا/پایین و «غیرفعال» یعنی از فرم و فوتر بره ولی سابقه اش بمونه.">
+  <nav class="admin-tabs" aria-label="بخش های منابع">
+    <a class="chip" class:active={!companiesTab} href="/admin/sources">منابع و کلاینت ها</a>
+    <a class="chip" class:active={companiesTab} href="/admin/sources?tab=companies">شرکت ها</a>
   </nav>
 {#if companiesTab}
     <CompaniesPanel />
@@ -235,19 +235,19 @@
         منابع <small>{fa(kindCounts.source ?? 0)}</small>
       </button>
       <button class="chip" class:active={tab === 'client'} type="button" onclick={() => changeTab('client')}>
-        کلاینت‌ها <small>{fa(kindCounts.client ?? 0)}</small>
+        کلاینت ها <small>{fa(kindCounts.client ?? 0)}</small>
       </button>
       <button class="chip" class:active={tab === ''} type="button" onclick={() => changeTab('')}>همه <small>{fa(kindCounts.all ?? 0)}</small></button>
     </div>
     <div class="list-tools">
       <form class="search-form" onsubmit={(event) => { event.preventDefault(); load(tab, query, 1); }}>
         <label class="list-search">
-          <input type="search" bind:value={query} maxlength="60" placeholder="اسم یا آدرس…" aria-label="جست‌وجوی منبع" />
+          <input type="search" bind:value={query} maxlength="60" placeholder="اسم یا آدرس…" aria-label="جست وجوی منبع" />
         </label>
-        <button class="btn secondary small" type="submit">جست‌وجو</button>
+        <button class="btn secondary small" type="submit">جست وجو</button>
       </form>
       <button class="btn secondary small" type="button" onclick={seed} disabled={seeding}>
-        {seeding ? 'داره می‌سازه…' : 'ساختن کلاینت‌های پایه'}
+        {seeding ? 'داره می سازه…' : 'ساختن کلاینت های پایه'}
       </button>
     </div>
   </div>
@@ -284,9 +284,9 @@
         </select>
       </label>
     {/if}
-    <button class="btn" type="submit" disabled={creating}>{creating ? 'داره ثبت می‌شه…' : 'اضافه کن'}</button>
+    <button class="btn" type="submit" disabled={creating}>{creating ? 'داره ثبت می شه…' : 'اضافه کن'}</button>
   </form>
-  <p class="hint add-hint">اسم و آدرس رو همین‌جا بذار؛ لوگو هم آدرس تصویره. کلاینت بدون پلتفرم هم ثبت می‌شه، ولی لوگوش چیزی رو باز نمی‌کنه</p>
+  <p class="hint add-hint">اسم و آدرس رو همین جا بذار؛ لوگو هم آدرس تصویره. کلاینت بدون پلتفرم هم ثبت می شه، ولی لوگوش چیزی رو باز نمی کنه</p>
 
   {#if loading && !rows.length}
     <div class="empty-state">فهرست داره میاد…</div>
@@ -294,11 +294,11 @@
     <div class="empty-state">
       {#if query.trim()}
         <p>چیزی با «{query.trim()}» پیدا نشد.</p>
-        <button class="btn secondary small" type="button" onclick={() => { query = ''; load(tab, '', 1); }}>جست‌وجو رو پاک کن</button>
+        <button class="btn secondary small" type="button" onclick={() => { query = ''; load(tab, '', 1); }}>جست وجو رو پاک کن</button>
       {:else if tab === 'client'}
-        <p>هنوز کلاینتی نیست. «ساختن کلاینت‌های پایه» هشت پلتفرم شناخته‌شده رو با اسم می‌سازه؛ بعد فقط لوگو رو بذار</p>
+        <p>هنوز کلاینتی نیست. «ساختن کلاینت های پایه» هشت پلتفرم شناخته شده رو با اسم می سازه؛ بعد فقط لوگو رو بذار</p>
       {:else}
-        <p>هنوز منبعی نیست. اولین منبع رو با فرم بالا اضافه کن؛ بعد از اون تو فرم انتشار انتخابش می‌کنی</p>
+        <p>هنوز منبعی نیست. اولین منبع رو با فرم بالا اضافه کن؛ بعد از اون تو فرم انتشار انتخابش می کنی</p>
       {/if}
     </div>
   {:else}
@@ -332,7 +332,7 @@
                     <button class="row-title as-link" type="button" onclick={() => (openId = openId === row.id ? null : row.id)} aria-expanded={openId === row.id}>
                       {row.name}
                     </button>
-                    <div class="row-sub" dir="ltr">{row.url || 'بی‌آدرس'}</div>
+                    <div class="row-sub" dir="ltr">{row.url || 'بی آدرس'}</div>
                   </div>
                 </div>
               </td>

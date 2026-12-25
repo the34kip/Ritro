@@ -16,8 +16,8 @@
   });
 </script>
 
-<AdminShell section="inbox" title="صندوق پیام‌ها" description="گزارش لینک خراب، بازخورد و تیکت‌های پشتیبانی در یک صفحه؛ با تب بالا جابه‌جا شو.">
-  <nav class="admin-tabs" aria-label="بخش‌های صندوق پیام‌ها">
+<AdminShell section="inbox" title="صندوق پیام ها" description="گزارش لینک خراب، بازخورد و تیکت های پشتیبانی در یک صفحه؛ با تب بالا جابه جا شو.">
+  <nav class="admin-tabs" aria-label="بخش های صندوق پیام ها">
     <a class="chip" class:active={tab === 'reports'} href="/admin/inbox?tab=reports">گزارش لینک خراب</a>
     <a class="chip" class:active={tab === 'feedback'} href="/admin/inbox?tab=feedback">بازخورد</a>
     <a class="chip" class:active={tab === 'support'} href="/admin/inbox?tab=support">پشتیبانی</a>

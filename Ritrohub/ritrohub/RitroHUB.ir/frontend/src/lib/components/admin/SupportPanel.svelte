@@ -11,7 +11,7 @@
     user_email: string; user_name: string; created_at: string | null; updated_at: string | null;
     messages?: { id: number; author: string; author_role: string; is_staff: boolean; body: string; created_at: string }[];
   };
-  const STATUS_LABELS: Record<string, string> = { open: 'باز', reviewing: 'در حال بررسی', resolved: 'حل‌شده', closed: 'بسته' };
+  const STATUS_LABELS: Record<string, string> = { open: 'باز', reviewing: 'در حال بررسی', resolved: 'حل شده', closed: 'بسته' };
   const TOPIC_LABELS: Record<string, string> = { general: 'عمومی', account: 'حساب', download: 'دانلود', copyright: 'حذف محتوا', security: 'امنیت', suggestion: 'پیشنهاد', advertising: 'تبلیغات' };
 
   let rows = $state<Ticket[]>([]);
@@ -32,7 +32,7 @@
       const payload = await api<{ items: Ticket[] }>('/api/support/tickets');
       rows = payload.items ?? [];
     } catch (cause) {
-      error = cause instanceof Error ? cause.message : 'فهرست تیکت‌ها نیامد؛ یه بار دیگه بزن';
+      error = cause instanceof Error ? cause.message : 'فهرست تیکت ها نیامد؛ یه بار دیگه بزن';
     } finally { loading = false; }
   }
 
@@ -83,7 +83,7 @@
   <div class="list-head">
     <span class="list-count">{fa(filtered.length)} تیکت</span>
     <div class="filters">
-      {#each [['all', 'همه'], ['open', 'باز'], ['reviewing', 'در حال بررسی'], ['resolved', 'حل‌شده'], ['closed', 'بسته']] as [value, label] (value)}
+      {#each [['all', 'همه'], ['open', 'باز'], ['reviewing', 'در حال بررسی'], ['resolved', 'حل شده'], ['closed', 'بسته']] as [value, label] (value)}
         <button class="chip" class:active={statusFilter === value} type="button" onclick={() => (statusFilter = value)}>{label}</button>
       {/each}
     </div>
@@ -95,7 +95,7 @@
   {:else}
     <div class="table-wrap">
       <table class="dense">
-        <thead><tr><th>موضوع</th><th>کاربر</th><th>نوع</th><th>وضعیت</th><th>آخرین به‌روزرسانی</th><th></th></tr></thead>
+        <thead><tr><th>موضوع</th><th>کاربر</th><th>نوع</th><th>وضعیت</th><th>آخرین به روزرسانی</th><th></th></tr></thead>
         <tbody>
           {#each filtered as row (row.id)}
             <tr>
@@ -103,7 +103,7 @@
               <td data-label="کاربر" class="row-sub">{row.user_name || '—'}<div dir="ltr">{row.user_email || ''}</div></td>
               <td data-label="نوع">{TOPIC_LABELS[row.topic] || row.topic}</td>
               <td data-label="وضعیت"><span class="state-pill" class:on={row.status === 'open' || row.status === 'resolved'}>{STATUS_LABELS[row.status] || row.status}</span></td>
-              <td data-label="آخرین به‌روزرسانی" class="row-sub">{row.updated_at ? faDate(row.updated_at) : '—'}</td>
+              <td data-label="آخرین به روزرسانی" class="row-sub">{row.updated_at ? faDate(row.updated_at) : '—'}</td>
               <td><button class="btn secondary small" type="button" onclick={() => openTicket(row.id)}>{openId === row.id ? 'بستن' : 'باز کردن'}</button></td>
             </tr>
             {#if openId === row.id}
@@ -126,7 +126,7 @@
                     </div>
                     <div class="row-actions">
                       <button class="btn small" type="button" onclick={reply} disabled={busy || !replyBody.trim()}>ارسال پاسخ</button>
-                      {#each [['open', 'باز'], ['reviewing', 'در حال بررسی'], ['resolved', 'حل‌شده'], ['closed', 'بسته']] as [value, label] (value)}
+                      {#each [['open', 'باز'], ['reviewing', 'در حال بررسی'], ['resolved', 'حل شده'], ['closed', 'بسته']] as [value, label] (value)}
                         <button class="btn secondary small" type="button" onclick={() => setStatus(value)} disabled={busy || current.status === value}>{label}</button>
                       {/each}
                     </div>

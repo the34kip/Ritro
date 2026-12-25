@@ -22,9 +22,9 @@
   let joined = $derived(
     creator.joined_at ? new Date(creator.joined_at).toLocaleDateString('fa-IR', { year: 'numeric', month: 'long', timeZone: 'Asia/Tehran' }) : ''
   );
-  let title = $derived(`${creator.display_name || creator.username || 'سازنده'} | سازنده‌های ریتروهاب`);
+  let title = $derived(`${creator.display_name || creator.username || 'سازنده'} | سازنده های ریتروهاب`);
   let description = $derived(
-    `صفحهٔ ${creator.display_name || creator.username || 'سازنده'} در ریتروهاب؛ ${fa(Number(creator.listings_count || 0))} مطلب تأییدشده، ${fa(Number(creator.github_projects_count || 0))} پروژهٔ گیت‌هاب و ${fa(Number(creator.submissions_count || 0))} ارسال مطلب.`
+    `صفحهٔ ${creator.display_name || creator.username || 'سازنده'} در ریتروهاب؛ ${fa(Number(creator.listings_count || 0))} مطلب تأییدشده، ${fa(Number(creator.github_projects_count || 0))} پروژهٔ گیت هاب و ${fa(Number(creator.submissions_count || 0))} ارسال مطلب.`
   );
 </script>
 
@@ -33,7 +33,7 @@
   {description}
   path={`/creator/${creator.username ?? ''}`}
   jsonld={breadcrumbLd([
-    { name: 'سازنده‌ها', path: '/collections' },
+    { name: 'سازنده ها', path: '/collections' },
     { name: creator.display_name || creator.username || 'سازنده', path: `/creator/${creator.username ?? ''}` }
   ])}
   {locale}
@@ -58,7 +58,7 @@
     </div>
     <dl class="creator-stats">
       <div><dt>مطلب تأییدشده</dt><dd>{fa(Number(creator.listings_count || 0))}</dd></div>
-      <div><dt>پروژهٔ گیت‌هاب</dt><dd>{fa(Number(creator.github_projects_count || 0))}</dd></div>
+      <div><dt>پروژهٔ گیت هاب</dt><dd>{fa(Number(creator.github_projects_count || 0))}</dd></div>
       <div><dt>ارسال مطلب</dt><dd>{fa(Number(creator.submissions_count || 0))}</dd></div>
     </dl>
   </header>
@@ -79,7 +79,7 @@
   {#if projects.length}
     <section class="creator-section" aria-labelledby="creator-projects-title">
       <header class="section-head">
-        <div class="titles"><span class="eyebrow">GITHUB</span><h2 id="creator-projects-title">پروژه‌های گیت‌هاب</h2></div>
+        <div class="titles"><span class="eyebrow">GITHUB</span><h2 id="creator-projects-title">پروژه های گیت هاب</h2></div>
       </header>
       <div class="gh-grid">
         {#each projects as project (project.id)}
@@ -106,7 +106,7 @@
   {#if submissions.length}
     <section class="creator-section" aria-labelledby="creator-subs-title">
       <header class="section-head">
-        <div class="titles"><span class="eyebrow">SUBMISSIONS</span><h2 id="creator-subs-title">ارسال‌های تأییدشده</h2></div>
+        <div class="titles"><span class="eyebrow">SUBMISSIONS</span><h2 id="creator-subs-title">ارسال های تأییدشده</h2></div>
       </header>
       <ul class="sub-list">
         {#each submissions as sub (sub.id)}
@@ -125,7 +125,7 @@
   {/if}
 
   {#if !listings.length && !projects.length && !submissions.length}
-    <p class="muted empty-creator">هنوز مطلب تأییدشده‌ای برای این حساب ثبت نشده.</p>
+    <p class="muted empty-creator">هنوز مطلب تأییدشده ای برای این حساب ثبت نشده.</p>
   {/if}
 </section>
 

@@ -49,9 +49,9 @@
 
 <div class="admin-shell">
   <div class="admin-layout">
-    <nav class="admin-side" aria-label="بخش‌های پنل">
+    <nav class="admin-side" aria-label="بخش های پنل">
       {#if !panel.data && panel.loading}
-        <p class="row-sub">داره پنل رو باز می‌کنه…</p>
+        <p class="row-sub">داره پنل رو باز می کنه…</p>
       {:else if !panel.data && panel.error}
         <p class="row-sub">{panel.error}</p>
       {:else}
@@ -95,7 +95,7 @@
         {#if panel.data}
           {@render children?.()}
         {:else if panel.loading}
-          <p class="row-sub">داره پنل رو باز می‌کنه…</p>
+          <p class="row-sub">داره پنل رو باز می کنه…</p>
         {:else if panel.error}
           <div class="simple-card">
             {#if signedIn}

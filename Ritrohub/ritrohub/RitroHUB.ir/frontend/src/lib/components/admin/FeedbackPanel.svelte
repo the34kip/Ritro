@@ -25,8 +25,8 @@
 
   const TABS: { value: string; label: string }[] = [
     { value: 'open', label: 'باز' },
-    { value: 'read', label: 'خونده‌شده' },
-    { value: 'resolved', label: 'حل‌شده' },
+    { value: 'read', label: 'خونده شده' },
+    { value: 'resolved', label: 'حل شده' },
     { value: 'all', label: 'همه' }
   ];
 
@@ -49,7 +49,7 @@
   let picked = $state<number[]>([]);
 
   const statusLabel = (value: string) =>
-    ({ open: 'باز', read: 'خونده‌شده', resolved: 'حل‌شده' } as Record<string, string>)[value] ?? value;
+    ({ open: 'باز', read: 'خونده شده', resolved: 'حل شده' } as Record<string, string>)[value] ?? value;
 
   const pickable = $derived(rows.filter((row) => row.status !== 'resolved'));
   const excerpt = (text: string) => (text.length > 84 ? `${text.slice(0, 84)}…` : text);
@@ -83,7 +83,7 @@
       picked = [];
       notes = Object.fromEntries(rows.map((row) => [row.id, row.note ?? '']));
     } catch (cause) {
-      error = cause instanceof Error ? cause.message : 'پیام‌ها نیامد؛ یه بار دیگه بزن';
+      error = cause instanceof Error ? cause.message : 'پیام ها نیامد؛ یه بار دیگه بزن';
     } finally {
       loading = false;
     }
@@ -97,7 +97,7 @@
         method: 'PATCH',
         body: JSON.stringify({ status: next, note: (notes[row.id] ?? '').trim() })
       });
-      notice = next === 'resolved' ? 'حل‌شده علامت خورد' : next === 'read' ? 'خونده‌شده علامت خورد' : 'برگشت به صف باز';
+      notice = next === 'resolved' ? 'حل شده علامت خورد' : next === 'read' ? 'خونده شده علامت خورد' : 'برگشت به صف باز';
       await load(status, kind, page);
       loadPanel(true);
     } catch (cause) {
@@ -123,7 +123,7 @@
     await load(status, kind, page);
     loadPanel(true);
     bulkBusy = false;
-    notice = done ? `${fa(done)} پیام حل‌شده علامت خورد` : 'هیچ پیامی بسته نشد؛ یه بار دیگه بزن';
+    notice = done ? `${fa(done)} پیام حل شده علامت خورد` : 'هیچ پیامی بسته نشد؛ یه بار دیگه بزن';
   }
 
   function togglePick(id: number) {
@@ -152,9 +152,9 @@
         </select>
       </label>
       <label class="list-search">
-        <input type="search" bind:value={query} maxlength="80" placeholder="متن، فرستنده یا مطلب…" aria-label="جست‌وجو در پیام‌ها" />
+        <input type="search" bind:value={query} maxlength="80" placeholder="متن، فرستنده یا مطلب…" aria-label="جست وجو در پیام ها" />
       </label>
-      <button class="btn secondary small" type="submit">جست‌وجو</button>
+      <button class="btn secondary small" type="submit">جست وجو</button>
     </form>
   </div>
 
@@ -163,25 +163,25 @@
 
   {#if picked.length}
     <div class="bulk-bar">
-      <span>{fa(picked.length)} انتخاب‌شده</span>
+      <span>{fa(picked.length)} انتخاب شده</span>
       <span class="spacer"></span>
       <button class="btn small" type="button" onclick={resolvePicked} disabled={bulkBusy}>
-        {bulkBusy ? 'داره می‌بنده…' : 'حل‌شده علامت بزن'}
+        {bulkBusy ? 'داره می بنده…' : 'حل شده علامت بزن'}
       </button>
       <button class="link-btn" type="button" onclick={() => (picked = [])}>انتخاب رو بردار</button>
     </div>
   {/if}
 
   {#if loading && !rows.length}
-    <div class="empty-state">پیام‌ها دارن میاد…</div>
+    <div class="empty-state">پیام ها دارن میاد…</div>
   {:else if !rows.length}
     <div class="empty-state">
       {#if query.trim()}
         <p>پیامی با «{query.trim()}» پیدا نشد.</p>
-        <button class="btn secondary small" type="button" onclick={() => { query = ''; load(status, kind, 1); }}>جست‌وجو رو پاک کن</button>
+        <button class="btn secondary small" type="button" onclick={() => { query = ''; load(status, kind, 1); }}>جست وجو رو پاک کن</button>
       {:else}
-        <p>پیامی با این فیلتر نیست. فرم بازخورد تو <a href="/support">/feedback</a> برای همه بازه؛ هر چی بیاد همین‌جا می‌نشینه</p>
-        <button class="btn secondary small" type="button" onclick={() => { kind = ''; query = ''; load('all', '', 1); }}>همهٔ پیام‌ها</button>
+        <p>پیامی با این فیلتر نیست. فرم بازخورد تو <a href="/support">/feedback</a> برای همه بازه؛ هر چی بیاد همین جا می نشینه</p>
+        <button class="btn secondary small" type="button" onclick={() => { kind = ''; query = ''; load('all', '', 1); }}>همهٔ پیام ها</button>
       {/if}
     </div>
   {:else}
@@ -190,7 +190,7 @@
         <thead>
           <tr>
             <th class="pick">
-              <input type="checkbox" aria-label="انتخاب همهٔ پیام‌های باز"
+              <input type="checkbox" aria-label="انتخاب همهٔ پیام های باز"
                      checked={picked.length > 0 && picked.length === pickable.length}
                      onchange={() => (picked = picked.length === pickable.length ? [] : pickable.map((row) => row.id))}
                      disabled={!pickable.length} />

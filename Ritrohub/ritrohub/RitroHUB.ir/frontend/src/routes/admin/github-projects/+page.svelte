@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * /admin/github-projects — the «پروژه‌های گیت‌هاب» queue (release 108).
+   * /admin/github-projects — the «پروژه های گیت هاب» queue (release 108).
    *
    * Repositories users submitted at /github wait here. Staff approve (the card appears on
    * /github) or reject with a Persian note. Same capability as the listing review queue
@@ -74,7 +74,7 @@
       total = payload.total ?? rows.length;
       status = next;
     } catch (cause) {
-      error = cause instanceof Error ? cause.message : 'فهرست پروژه‌ها نیومد؛ یه بار دیگه بزن';
+      error = cause instanceof Error ? cause.message : 'فهرست پروژه ها نیومد؛ یه بار دیگه بزن';
     } finally {
       loading = false;
     }
@@ -125,14 +125,14 @@
 </script>
 
 <Seo
-  title="پروژه‌های گیت‌هاب | ریتروهاب"
-  description="این صفحه خصوصی است و در نتایج جست‌وجو نمی‌آید."
+  title="پروژه های گیت هاب | ریتروهاب"
+  description="این صفحه خصوصی است و در نتایج جست وجو نمی آید."
   path="/admin/github-projects"
   robots={ROBOTS_PRIVATE}
 />
 
-<AdminShell section="github-projects" title="پروژه‌های گیت‌هاب"
-  description="ریپوهایی که کاربرا از صفحهٔ «پروژه‌های گیت‌هاب» فرستادن. تأیید یعنی کارتش روی /github می‌شینه؛ هیچ فایلی از ریپو روی سرور کپی نمی‌شه.">
+<AdminShell section="github-projects" title="پروژه های گیت هاب"
+  description="پروژه هایی که کاربرا از صفحهٔ «پروژه های گیت هاب» فرستادن. تأیید یعنی کارتش روی /github می شینه؛ هیچ فایلی از پروژه روی سرور کپی نمی شه.">
   <div class="list-head">
     <span class="list-count">{fa(total)} پروژه</span>
     <div class="filters">
@@ -144,9 +144,9 @@
     </div>
     <form class="list-tools" onsubmit={(event) => { event.preventDefault(); load(status, 1); }}>
       <label class="list-search">
-        <input type="search" bind:value={query} maxlength="80" placeholder="نام ریپو، توضیح یا زبان…" aria-label="جست‌وجو در پروژه‌ها" />
+        <input type="search" bind:value={query} maxlength="80" placeholder="نام پروژه، توضیح یا زبان…" aria-label="جست وجو در پروژه ها" />
       </label>
-      <button class="btn secondary small" type="submit">جست‌وجو</button>
+      <button class="btn secondary small" type="submit">جست وجو</button>
     </form>
   </div>
 
@@ -154,17 +154,17 @@
   {#if notice}<p class="success" role="status">{notice}</p>{/if}
 
   {#if loading && !rows.length}
-    <div class="empty-state">پروژه‌ها دارن میاد…</div>
+    <div class="empty-state">پروژه ها دارن میاد…</div>
   {:else if !rows.length}
     <div class="empty-state">
       {#if query.trim()}
-        <p>پروژه‌ای با «{query.trim()}» پیدا نشد.</p>
-        <button class="btn secondary small" type="button" onclick={() => { query = ''; load(status, 1); }}>جست‌وجو رو پاک کن</button>
+        <p>پروژه ای با «{query.trim()}» پیدا نشد.</p>
+        <button class="btn secondary small" type="button" onclick={() => { query = ''; load(status, 1); }}>جست وجو رو پاک کن</button>
       {:else if status === 'pending'}
-        <p>پروژه‌ای در انتظار بررسی نیست. کاربرا از صفحهٔ /github می‌تونن ریپو بفرستن</p>
+        <p>پروژه ای در انتظار بررسی نیست. کاربرا از صفحهٔ «پروژه های گیت هاب» می تونن پروژه بفرستن</p>
       {:else}
-        <p>پروژه‌ای با وضعیت «{statusLabel(status)}» نیست.</p>
-        <button class="btn secondary small" type="button" onclick={() => load('pending', 1)}>برگرد به در انتظارها</button>
+        <p>پروژه ای با وضعیت «{statusLabel(status)}» نیست.</p>
+        <button class="btn secondary small" type="button" onclick={() => load('pending', 1)}>برگرد به «در انتظار بررسی»</button>
       {/if}
     </div>
   {:else}
@@ -212,7 +212,7 @@
                 <td colspan="4">
                   <div class="detail-grid">
                     <div class="detail-block">
-                      <h3>لینک‌ها</h3>
+                      <h3>لینک ها</h3>
                       <p><a href={row.url} target="_blank" rel="noopener noreferrer" dir="ltr">{row.url}</a></p>
                       <p><a href={row.last_release_url || row.releases_url} target="_blank" rel="noopener noreferrer" dir="ltr">Releases</a></p>
                     </div>
@@ -221,7 +221,7 @@
                       <p class="note">{row.description || 'توضیحی ثبت نشده'}</p>
                     </div>
                     <div class="detail-block">
-                      <h3>اطلاعات گیت‌هاب</h3>
+                      <h3>اطلاعات گیت هاب</h3>
                       <p>ستاره: {fa(row.stars)}</p>
                       <p>زبان: <span dir="ltr">{row.language || '—'}</span></p>
                       {#if row.last_release_tag}<p>آخرین نسخه: <span dir="ltr">{row.last_release_tag}</span></p>{/if}
@@ -249,7 +249,7 @@
                         <h3>نتیجهٔ بررسی</h3>
                         {#if row.admin_note}<p class="note">{row.admin_note}</p>{/if}
                         <p class="row-sub">
-                          {row.reviewed_by ? `بررسی‌کننده: ${row.reviewed_by}` : ''}
+                          {row.reviewed_by ? `بررسی کننده: ${row.reviewed_by}` : ''}
                           {#if row.reviewed_at} · {faDate(row.reviewed_at)}{/if}
                         </p>
                       </div>

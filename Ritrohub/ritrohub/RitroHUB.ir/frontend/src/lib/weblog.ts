@@ -23,27 +23,27 @@ export const notes: Note[] = [
   {
     slug: 'ritro-website-only',
     tag: 'RITRO / PRODUCT',
-    titleFa: 'Ritro از اینجا به بعد؛ همه‌چیز روی وب',
+    titleFa: 'Ritro از اینجا به بعد؛ همه چیز روی وب',
     titleEn: 'Ritro from here on: a web-first platform',
     textFa:
-      'از این به بعد Ritro روی وب تمرکز می‌کنه: حساب کاربری، دایرکتوری دانلود مود و فارسی‌ساز و مدیریت محتوا.',
+      'از این به بعد Ritro روی وب تمرکز می کنه: حساب کاربری، دایرکتوری دانلود مود و فارسی ساز و مدیریت محتوا.',
     textEn:
       'Ritro focuses on the web: accounts, the downloads directory for mods and localizations, and content management.',
     href: '/downloads?kind=game',
-    linkFa: 'بازی‌های ثبت‌شده رو ببین',
+    linkFa: 'بازی های ثبت شده رو ببین',
     linkEn: 'See the recorded games'
   },
   {
     slug: 'mods-and-localizations',
     tag: 'RITRO / GUIDES',
-    titleFa: 'مود و فارسی‌ساز رو از یه کاتالوگ پیدا کن',
+    titleFa: 'مود و فارسی ساز رو از یه کاتالوگ پیدا کن',
     titleEn: 'Find mods and localizations from one catalog',
     textFa:
-      'صفحهٔ مود‌ها و فارسی‌سازها برای پیدا کردن پروژه‌ها و نسخه‌هاست؛ منابع بیرونی هم جدا از کاتالوگ اصلی نشون داده می‌شن.',
+      'صفحهٔ مود ها و فارسی سازها برای پیدا کردن پروژه ها و نسخه هاست؛ منابع بیرونی هم جدا از کاتالوگ اصلی نشون داده می شن.',
     textEn:
       'Ritro keeps its own catalog distinct while surfacing supported external mod sources in the same discovery flow.',
     href: '/downloads?kind=mod',
-    linkFa: 'برو سراغ مود‌ها',
+    linkFa: 'برو سراغ مود ها',
     linkEn: 'Go to the mods'
   },
   {
@@ -52,7 +52,7 @@ export const notes: Note[] = [
     titleFa: 'هر مطلب، یک صفحهٔ کامل',
     titleEn: 'Every listing gets its own page',
     textFa:
-      'هر بازی، مود یا فارسی‌ساز صفحهٔ خودش رو داره: منبع، تصاویر، سیستم مورد نیاز و پیشنهادی، پارت‌های دانلود و مطالب مرتبط.',
+      'هر بازی، مود یا فارسی ساز صفحهٔ خودش رو داره: منبع، تصاویر، سیستم مورد نیاز و پیشنهادی، پارت های دانلود و مطالب مرتبط.',
     textEn:
       'Every game, mod or localization has its own page: source, gallery, requirements, download parts and related items.',
     href: '/downloads',
@@ -62,14 +62,14 @@ export const notes: Note[] = [
   {
     slug: 'support-ritro',
     tag: 'RITRO / SUPPORT',
-    titleFa: 'اگه Ritro به کارت می‌آد، حمایتش کن',
+    titleFa: 'اگه Ritro به کارت می آد، حمایتش کن',
     titleEn: 'If Ritro helps you, support it',
     textFa:
       'نگهداری سایت و توسعهٔ پروژه هزینه داره. اگه خواستی، از راه حمایت رسمی Ritro استفاده کن.',
     textEn:
       'Hosting and development have real costs. If you want to help, use Ritro’s configured support link.',
     href: '/about',
-    linkFa: 'دربارهٔ ریتروهاب و راه‌های تماس',
+    linkFa: 'دربارهٔ ریتروهاب و راه های تماس',
     linkEn: 'Read about Ritro and how to reach it'
   }
 ];

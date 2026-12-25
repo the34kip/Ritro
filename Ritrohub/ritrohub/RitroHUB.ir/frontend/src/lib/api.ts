@@ -30,12 +30,12 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     const bag = (payload as any)?.detail;
     const labels: Record<string, string> = {
       title: 'عنوان', kind: 'نوع', summary: 'خلاصه', description: 'توضیح', body: 'متن',
-      companies: 'شرکت', company_name: 'شرکت', company_id: 'شرکت', download_parts: 'لینک‌های دانلود',
-      editions: 'نسخه‌ها', images: 'تصاویر', tags: 'برچسب‌ها', version: 'نسخه', video_url: 'ویدیو',
-      source_ids: 'سایت منبع', client_ids: 'کلاینت‌ها', game_listing_id: 'بازی', pinned_related: 'آیتم‌های پین‌شده',
+      companies: 'شرکت', company_name: 'شرکت', company_id: 'شرکت', download_parts: 'لینک های دانلود',
+      editions: 'نسخه ها', images: 'تصاویر', tags: 'برچسب ها', version: 'نسخه', video_url: 'ویدیو',
+      source_ids: 'سایت منبع', client_ids: 'کلاینت ها', game_listing_id: 'بازی', pinned_related: 'آیتم های پین شده',
       status: 'وضعیت', moderation_note: 'یادداشت', file_format: 'فرمت', file_size_label: 'حجم',
       archive_password: 'رمز فایل', requirements_min: 'سیستم مورد نیاز', requirements_recommended: 'سیستم پیشنهادی',
-      url: 'لینک', name: 'نام', logo: 'لوگو', platform: 'پلتفرم', aliases: 'نام‌های دیگر',
+      url: 'لینک', name: 'نام', logo: 'لوگو', platform: 'پلتفرم', aliases: 'نام های دیگر',
       note: 'یادداشت', released_at: 'تاریخ انتشار', token: 'توکن', channel: 'کانال', proxy: 'پروکسی',
       template: 'قالب', enabled: 'فعال بودن', content: 'محتوا', nav: 'منو', ids: 'ترتیب',
       value: 'مقدار', label: 'عنوان', email: 'ایمیل', username: 'نام کاربری', role: 'نقش',
@@ -75,7 +75,7 @@ export type ListingRef = {
   platform?: string;
 };
 
-/** One edition or DLC of a listing («نسخه‌ها و DLCها»). */
+/** One edition or DLC of a listing («نسخه ها و DLCها»). */
 export type Edition = {
   id: number; listing_id?: number;
   kind: 'edition' | 'dlc'; kind_label?: string;
@@ -125,7 +125,7 @@ export type DownloadItem = {
   rating_avg?: number; rating_count?: number;
   /** This account's own 1–5 vote, 0 when it has not rated the listing. */
   my_rating?: number;
-  /** Saved to the library (محبوب‌ها); a separate action from the rating. */
+  /** Saved to the library (محبوب ها); a separate action from the rating. */
   in_library?: boolean; favourite?: boolean;
   /** Release 102: 18+ flag — the cover stays blurred behind a «محتوای +۱۸» badge. */
   is_adult?: boolean;
@@ -278,7 +278,7 @@ export function accentIconFilter(ink: string): string {
 
 export type ResolvedBackground = { preset: BackgroundPreset; image: string; opacity: number; pixelated: boolean };
 /** The owner-approved pixel image that stands in while the background setting is empty. */
-export const DEFAULT_BACKGROUND_IMAGE = '/assets/brand/bg-tile.jpg?v=7';
+export const DEFAULT_BACKGROUND_IMAGE = '/assets/brand/bg-tile.jpg?v=8';
 export const DEFAULT_BACKGROUND: ResolvedBackground = { preset: 'image', image: '', opacity: 40, pixelated: true };
 export function resolveBackground(appearance?: SiteAppearance | null): ResolvedBackground {
   const raw = appearance ?? {};
@@ -397,15 +397,15 @@ export function trustBadge(content: SiteContent | null | undefined): { image: st
 }
 
 export const defaultSiteContent: SiteContent = {
-  brand: { name: 'Ritrohub', tagline: 'دنیای مود و فارسی‌ساز', description: 'یه جای مستقل برای پیدا کردن و دانلود بازی، مود و فارسی‌ساز.', logo: '/assets/brand/website/ritrohub-tile-512.webp?v=4' },
+  brand: { name: 'Ritrohub', tagline: 'دنیای مود و فارسی ساز', description: 'یه جای مستقل برای پیدا کردن و دانلود بازی، مود و فارسی ساز.', logo: '/assets/brand/website/ritrohub-tile-512.webp?v=4' },
   navigation: [
-    { label: 'خانه', href: '/' }, { label: 'دانلود‌ها', href: '/downloads' }, { label: 'برچسب‌ها', href: '/tags' },
+    { label: 'خانه', href: '/' }, { label: 'دانلود ها', href: '/downloads' }, { label: 'برچسب ها', href: '/tags' },
     { label: 'راهنما', href: '/guides' }, { label: 'ربات', href: '/bot' }, { label: 'پشتیبانی', href: '/support' },
     { label: 'دربارهٔ ریتروهاب', href: '/about' }, { label: 'قوانین', href: '/rules' }, { label: 'افزودن مود', href: '/submit' }
   ],
-  home: { eyebrow: 'RITRO / GAMING ECOSYSTEM', title: 'دنیای بازی‌هات رو\nبه زبون خودت ببین.', description: 'بازی، مود و فارسی‌ساز از سایت‌های مختلف، همه یه جا؛ پیدا کن و دانلود کن.', primaryCta: 'دیدن دانلود‌ها', secondaryCta: 'Ritro چیه؟' },
-  footer: { description: 'یه جای مستقل برای پیدا کردن و دانلود بازی، مود و فارسی‌ساز.', motto: 'منبع هر مطلب رو نشون بده؛ قبل از انتشار بررسی‌اش کن.' },
-  labels: { downloads: 'دانلود‌ها', featured: 'پیشنهادی', games: 'بازی‌ها', mods: 'مود‌ها' },
+  home: { eyebrow: 'RITRO / GAMING ECOSYSTEM', title: 'دنیای بازی هات رو\nبه زبون خودت ببین.', description: 'بازی، مود و فارسی ساز از سایت های مختلف، همه یه جا؛ پیدا کن و دانلود کن.', primaryCta: 'دیدن دانلود ها', secondaryCta: 'Ritro چیه؟' },
+  footer: { description: 'یه جای مستقل برای پیدا کردن و دانلود بازی، مود و فارسی ساز.', motto: 'منبع هر مطلب رو نشون بده؛ قبل از انتشار بررسی اش کن.' },
+  labels: { downloads: 'دانلود ها', featured: 'پیشنهادی', games: 'بازی ها', mods: 'مود ها' },
   donation: { url: 'https://donito.me/ritro', label: 'حمایت از ریترو', enabled: true },
   links: { telegram: 'https://t.me/ritro_peak', support: '', contactEmail: '' },
   trust_badge_image: '',
@@ -419,7 +419,7 @@ export type FeedCard = {
   cover: string; tags: string[]; view_count: number; download_count: number;
   /** The star rating: average 0–5 and how many votes it is made of. */
   rating_avg: number; rating_count: number;
-  /** Saved to the library (محبوب‌ها). */
+  /** Saved to the library (محبوب ها). */
   in_library: boolean; favourite: boolean; published_at: string | null;
   /** Release 102: 18+ flag — the cover stays blurred behind a «محتوای +۱۸» badge. */
   is_adult?: boolean;
@@ -435,7 +435,7 @@ export type FeedCard = {
   version?: string; latest_version?: string;
   patch_count?: number; last_update_at?: string | null;
   file_format?: string; file_size_label?: string;
-  /** The game this mod/فارسی‌ساز/ابزار is for (small card block), or null. */
+  /** The game this mod/فارسی ساز/ابزار is for (small card block), or null. */
   related_game?: GameRef | null; game_listing_id?: number | null;
   steam_rank?: number | null;
 };
@@ -462,7 +462,7 @@ export type Feed = {
   kinds?: { kind: string; label: string; count: number }[];
   genres?: { tag: string; count: number }[];
   total?: number;
-  /** Release 101: «بازی‌های برتر» - up to 8 ranked top picks across kinds (replaces hero). */
+  /** Release 101: «بازی های برتر» - up to 8 ranked top picks across kinds (replaces hero). */
   top_picks?: (FeedCard & { rank?: number })[];
   tags: { tag: string; slug?: string; count: number }[];
   personalised: boolean;

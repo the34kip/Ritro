@@ -38,16 +38,16 @@
       rows.push({ key: 'downloads', count: data.downloads_pending, label: 'مطلب منتظر بررسی', action: 'بررسی کن', href: '/admin/downloads', why: 'تا تأیید نشن روی سایت نمیان' });
     }
     if (Number(data.submissions_pending || 0) > 0) {
-      rows.push({ key: 'submissions', count: Number(data.submissions_pending || 0), label: 'ارسال کاربر منتظر بررسی', action: 'بررسی کن', href: '/admin/submissions', why: 'با تأییدش پیش‌نویس مطلب ساخته می‌شه و ۲۵ امتیاز به فرستنده می‌رسه' });
+      rows.push({ key: 'submissions', count: Number(data.submissions_pending || 0), label: 'ارسال کاربر منتظر بررسی', action: 'بررسی کن', href: '/admin/submissions', why: 'با تأییدش پیش نویس مطلب ساخته می شه و ۲۵ امتیاز به فرستنده می رسه' });
     }
     if (Number(data.github_projects_pending || 0) > 0) {
-      rows.push({ key: 'github-projects', count: Number(data.github_projects_pending || 0), label: 'پروژهٔ گیت‌هاب منتظر بررسی', action: 'بررسی کن', href: '/admin/github-projects', why: 'با تأییدش کارتش روی صفحهٔ پروژه‌های گیت‌هاب می‌آد' });
+      rows.push({ key: 'github-projects', count: Number(data.github_projects_pending || 0), label: 'پروژهٔ گیت هاب منتظر بررسی', action: 'بررسی کن', href: '/admin/github-projects', why: 'با تأییدش کارتش روی صفحهٔ پروژه های گیت هاب می آد' });
     }
     if (data.reports_open > 0) {
-      rows.push({ key: 'reports', count: data.reports_open, label: 'گزارش لینک خراب', action: 'گزارش‌ها رو ببین', href: '/admin/reports', why: 'یکی داره دنبال فایلی می‌گرده که باز نمی‌شه' });
+      rows.push({ key: 'reports', count: data.reports_open, label: 'گزارش لینک خراب', action: 'گزارش ها رو ببین', href: '/admin/reports', why: 'یکی داره دنبال فایلی می گرده که باز نمی شه' });
     }
     if (data.feedback_open > 0) {
-      rows.push({ key: 'feedback', count: data.feedback_open, label: 'بازخورد تازه', action: 'بازخورد‌ها رو بخون', href: '/admin/feedback', why: 'از فرم بازخورد اومده و جوابی نگرفته' });
+      rows.push({ key: 'feedback', count: data.feedback_open, label: 'بازخورد تازه', action: 'بازخورد ها رو بخون', href: '/admin/feedback', why: 'از فرم بازخورد اومده و جوابی نگرفته' });
     }
     if (data.tags_pending > 0) {
       rows.push({ key: 'tags', count: data.tags_pending, label: 'برچسب منتظر تأیید', action: 'تأییدشون کن', href: '/admin/tags', why: 'تا تأیید نشن تو فهرست عمومی نمیان' });
@@ -61,7 +61,7 @@
   const first = $derived(tasks[0] ?? null);
   const rest = $derived(tasks.slice(1));
 
-  // «نگه‌دار»: keep one of the quiet comments out of the two-week sweep for good.
+  // «نگه دار»: keep one of the quiet comments out of the two-week sweep for good.
   let keepingId = $state<number | null>(null);
   let keepError = $state('');
   async function keepComment(comment: { id: number }) {
@@ -73,7 +73,7 @@
       });
       await loadPanel(true);
     } catch (cause) {
-      keepError = cause instanceof Error ? cause.message : 'نگه‌داشتن نظر نشد؛ یه بار دیگه بزن';
+      keepError = cause instanceof Error ? cause.message : 'نگه داشتن نظر نشد؛ یه بار دیگه بزن';
     } finally {
       keepingId = null;
     }
@@ -82,14 +82,14 @@
 
 <Seo
   title="پنل مدیریت | ریتروهاب"
-  description="این صفحه خصوصی است و در نتایج جست‌وجو نمی‌آید."
+  description="این صفحه خصوصی است و در نتایج جست وجو نمی آید."
   path="/admin"
   robots={ROBOTS_PRIVATE}
 />
 
 <AdminShell section="home" title="پنل" description="اینجا معلومه چی مونده، چی منتظره و از کجا باید بنویسی.">
   {#if !data && !panel.error}
-    <div class="empty-state">داره پنل رو باز می‌کنه…</div>
+    <div class="empty-state">داره پنل رو باز می کنه…</div>
   {:else if !data && panel.error}
     <div class="empty-state" role="alert">
       {panel.error}
@@ -99,11 +99,11 @@
     <details class="quick-guide">
       <summary>راهنمای سریع: از نصب خالی تا اولین مطلب منتشرشده</summary>
       <ol>
-        <li><strong>کلید‌ها رو بذار</strong> تو فایل <span dir="ltr">.env</span> سرور: آدرس سایت، کلید دیتابیس، شناسهٔ عددی گیت‌هابِ مالک. بعد سرویس رو بالا بیار</li>
-        <li><strong>با حساب مالک وارد شو</strong> نقش مالک از همون شناسهٔ گیت‌هاب می‌آد، نه از ایمیل؛ بقیه از پنل «کاربران» نقش می‌گیرن</li>
-        <li><strong>منابع و کلاینت‌ها رو بساز</strong> تو «منابع» سایت‌هایی که فایل ازشون می‌آد، تو تب «کلاینت‌ها» لوگوی استیم و ویندوز و اندروید و بقیه</li>
-        <li><strong>یه مطلب بساز</strong> از «انتشار»: عنوان، منبع، نسخه، لینک دانلود. جمع‌بندی کنار صفحه می‌گه چی کمه</li>
-        <li><strong>منتشرش کن</strong> اگه با وضعیت «در انتظار بررسی» ثبت شد، تو «مطلب‌ها» تأییدش کن؛ از اون لحظه روی سایت دیده می‌شه</li>
+        <li><strong>کلید ها رو بذار</strong> تو فایل <span dir="ltr">.env</span> سرور: آدرس سایت، کلید دیتابیس، شناسهٔ عددی گیت هابِ مالک. بعد سرویس رو بالا بیار</li>
+        <li><strong>با حساب مالک وارد شو</strong> نقش مالک از همون شناسهٔ گیت هاب می آد، نه از ایمیل؛ بقیه از پنل «کاربران» نقش می گیرن</li>
+        <li><strong>منابع و کلاینت ها رو بساز</strong> تو «منابع» سایت هایی که فایل ازشون می آد، تو تب «کلاینت ها» لوگوی استیم و ویندوز و اندروید و بقیه</li>
+        <li><strong>یه مطلب بساز</strong> از «انتشار»: عنوان، منبع، نسخه، لینک دانلود. جمع بندی کنار صفحه می گه چی کمه</li>
+        <li><strong>منتشرش کن</strong> اگه با وضعیت «در انتظار بررسی» ثبت شد، تو «مطلب ها» تأییدش کن؛ از اون لحظه روی سایت دیده می شه</li>
       </ol>
     </details>
 
@@ -133,23 +133,23 @@
             <strong>کاری نمونده</strong>
             <span>صف بررسی خالیه و هیچ گزارشی باز نیست</span>
           </div>
-          <a class="btn secondary" href="/admin/downloads?status=approved">مطلب‌های منتشرشده</a>
+          <a class="btn secondary" href="/admin/downloads?status=approved">مطلب های منتشرشده</a>
         </div>
       {/if}
     </section>
 
     <p class="row-sub gb-line" dir="auto">
-      <strong>وضعیت آخرین اجرای گیم‌بانانا:</strong>
+      <strong>وضعیت آخرین اجرای گیم بانانا:</strong>
       {#if data.gamebanana_last?.ran_at}
         {faDate(data.gamebanana_last.ran_at, { hour: '2-digit', minute: '2-digit' })} —
         {fa(data.gamebanana_last.total)} مورد
-        ({fa(data.gamebanana_last.created)} تازه، {fa(data.gamebanana_last.updated)} به‌روزرسانی{#if data.gamebanana_last.failed}، {fa(data.gamebanana_last.failed)} خطا{/if})
+        ({fa(data.gamebanana_last.created)} تازه، {fa(data.gamebanana_last.updated)} به روزرسانی{#if data.gamebanana_last.failed}، {fa(data.gamebanana_last.failed)} خطا{/if})
       {:else}
         هنوز اجرا نشده
       {/if}
     </p>
 
-    <section class="overview" aria-label="شمارش‌ها">
+    <section class="overview" aria-label="شمارش ها">
       <div><strong>{fa(data.downloads_approved)}</strong><span>منتشرشده</span></div>
       <div><strong>{fa(data.downloads_pending)}</strong><span>در انتظار بررسی</span></div>
       <div><strong>{fa(data.tags_total)}<small> / {fa(data.tags_pending)}</small></strong><span>برچسب، در انتظار تأیید</span></div>
@@ -167,8 +167,8 @@
 
     {#if data.comments_expiring?.length}
       <section class="expiring" aria-labelledby="expiring-head">
-        <h2 id="expiring-head">نظر‌های در معرض حذف</h2>
-        <p class="expiring-hint">این‌ها تا ۴۸ ساعت آینده بی‌ستاره می‌مونن و پاک می‌شن؛ «نگه‌دار» برای همیشه نگهشون می‌داره</p>
+        <h2 id="expiring-head">نظر های در معرض حذف</h2>
+        <p class="expiring-hint">این ها تا ۴۸ ساعت آینده بی ستاره می مونن و پاک می شن؛ «نگه دار» برای همیشه نگهشون می داره</p>
         {#if keepError}<p class="error">{keepError}</p>{/if}
         <ul>
           {#each data.comments_expiring as comment (comment.id)}
@@ -179,7 +179,7 @@
                 <small class="muted">تا {faDate(comment.expires_at)}</small>
                 <button class="btn small secondary" type="button" disabled={keepingId === comment.id}
                         onclick={() => keepComment(comment)}>
-                  {keepingId === comment.id ? '…' : 'نگه‌دار'}
+                  {keepingId === comment.id ? '…' : 'نگه دار'}
                 </button>
               </div>
               <p class="muted small">{comment.excerpt}</p>
@@ -189,7 +189,7 @@
       </section>
     {/if}
 
-    <section class="section-links" aria-label="بخش‌های پنل">
+    <section class="section-links" aria-label="بخش های پنل">
       {#each [...groups, ...(ownerGroup ? [ownerGroup] : [])] as group (group.key)}
         <div>
           <h2>{group.label}</h2>

@@ -564,7 +564,7 @@ class GameCard(QWidget):
             p.setFont(ui_font(10, True))
             p.drawText(cover_rect, Qt.AlignCenter, "RITRO")
 
-        align = (Qt.AlignRight if rtl else Qt.AlignLeft) | Qt.AlignVCenter
+        align = lead_align(rtl)
 
         if self.badge:
             f = ui_font(8, True)
@@ -1022,7 +1022,7 @@ class DockItem(QWidget):
         tw = max(20, r.width() - pad * 2 - icon_size - 10)
         tx = pad if rtl else (pad + icon_size + 10)
         text = fm.elidedText(self._text, Qt.ElideRight, tw)
-        align = (Qt.AlignRight if rtl else Qt.AlignLeft) | Qt.AlignVCenter
+        align = lead_align(rtl)
         p.drawText(QRect(tx, 0, tw, r.height()), align, text)
         p.end()
 

@@ -26,7 +26,7 @@
       const payload = await api<{ items: CompanyRow[] }>(`/api/admin/companies?${params.toString()}`);
       rows = payload.items ?? [];
     } catch (cause) {
-      error = cause instanceof Error ? cause.message : 'فهرست شرکت‌ها نیامد؛ یه بار دیگه بزن';
+      error = cause instanceof Error ? cause.message : 'فهرست شرکت ها نیامد؛ یه بار دیگه بزن';
     } finally { loading = false; }
   }
 
@@ -85,19 +85,19 @@
   <section class="simple-card add-card">
     <h2>شرکت تازه</h2>
     <div class="form-grid">
-      <div class="field"><label for="co-name">نام</label><input id="co-name" bind:value={newName} maxlength="80" placeholder="مثلاً Valve یا یوبی‌سافت" /></div>
+      <div class="field"><label for="co-name">نام</label><input id="co-name" bind:value={newName} maxlength="80" placeholder="مثلاً Valve یا یوبی سافت" /></div>
       <div class="field"><label for="co-name-en">نام انگلیسی (اختیاری)</label><input id="co-name-en" dir="ltr" bind:value={newNameEn} maxlength="80" placeholder="Valve" /></div>
       <div class="field"><label for="co-logo">آدرس لوگو (اختیاری)</label><input id="co-logo" dir="ltr" bind:value={newLogo} maxlength="1024" placeholder="https://… یا /assets/…" /></div>
       <div class="field"><label for="co-url">آدرس سایت (اختیاری)</label><input id="co-url" dir="ltr" bind:value={newUrl} maxlength="1024" placeholder="https://…" /></div>
     </div>
-    <button class="btn small" type="button" onclick={create} disabled={busy || !newName.trim()}>{busy ? 'داره ثبت می‌کنه…' : 'ثبت شرکت'}</button>
+    <button class="btn small" type="button" onclick={create} disabled={busy || !newName.trim()}>{busy ? 'داره ثبت می کنه…' : 'ثبت شرکت'}</button>
   </section>
 
   <div class="list-head">
     <span class="list-count">{fa(rows.length)} شرکت</span>
     <form class="list-tools" onsubmit={(event) => { event.preventDefault(); load(); }}>
-      <label class="list-search"><input type="search" bind:value={query} maxlength="80" placeholder="اسم شرکت…" aria-label="جست‌وجوی شرکت" /></label>
-      <button class="btn secondary small" type="submit" disabled={loading}>جست‌وجو</button>
+      <label class="list-search"><input type="search" bind:value={query} maxlength="80" placeholder="اسم شرکت…" aria-label="جست وجوی شرکت" /></label>
+      <button class="btn secondary small" type="submit" disabled={loading}>جست وجو</button>
     </form>
   </div>
 
@@ -108,7 +108,7 @@
   {:else}
     <div class="table-wrap">
       <table class="dense company-table">
-        <thead><tr><th>نام</th><th>نام انگلیسی</th><th>اسلاگ</th><th>مطلب‌ها</th><th>لوگو و سایت</th><th></th></tr></thead>
+        <thead><tr><th>نام</th><th>نام انگلیسی</th><th>اسلاگ</th><th>مطلب ها</th><th>لوگو و سایت</th><th></th></tr></thead>
         <tbody>
           {#each rows as row (row.id)}
             <tr>
@@ -117,7 +117,7 @@
               <td data-label="اسلاگ" class="row-sub">
                 {#if row.slug}<a href={`/downloads?company=${encodeURIComponent(row.slug)}`} target="_blank" rel="noopener" dir="ltr">/{row.slug}</a>{/if}
               </td>
-              <td data-label="مطلب‌ها" class="num">{fa(row.listings_count ?? 0)}</td>
+              <td data-label="مطلب ها" class="num">{fa(row.listings_count ?? 0)}</td>
               <td data-label="لوگو و سایت" class="stack">
                 {#if row.logo}<img class="logo-prev" src={row.logo} alt="" loading="lazy" decoding="async" />{/if}
                 <input class="cell-input" dir="ltr" bind:value={row.logo} maxlength="1024" placeholder="لوگو" aria-label="لوگو" />
@@ -127,7 +127,7 @@
                 <div class="row-actions">
                   <button class="btn small" type="button" onclick={() => save(row)} disabled={busy}>ذخیره</button>
                   <button class="btn secondary small" type="button" onclick={() => remove(row)} disabled={busy || Number(row.listings_count ?? 0) > 0}
-                          title={Number(row.listings_count ?? 0) > 0 ? 'اول از مطلب‌ها برش دار' : 'حذف'}>حذف</button>
+                          title={Number(row.listings_count ?? 0) > 0 ? 'اول از مطلب ها برش دار' : 'حذف'}>حذف</button>
                 </div>
               </td>
             </tr>

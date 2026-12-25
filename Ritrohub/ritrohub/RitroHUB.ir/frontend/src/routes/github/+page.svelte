@@ -33,8 +33,8 @@
   let notice = $state('');
 
   const fa = (value: number) => Number(value || 0).toLocaleString('fa-IR');
-  const TITLE = 'پروژه‌های گیت‌هاب | ریتروهاب';
-  const DESC = 'پروژه‌های گیت‌هابی که کاربرای ریتروهاب ساختن یا معرفی کردن: ابزارها، ربات‌ها، فارسی‌سازها و پروژه‌های متن‌باز. هر پروژه با ستاره، زبان و آخرین نسخه‌اش.';
+  const TITLE = 'پروژه های گیت هاب | ریتروهاب';
+  const DESC = 'پروژه های گیت هابی که کاربرای ریتروهاب ساختن یا معرفی کردن: ابزارها، ربات ها، فارسی سازها و پروژه های متن باز. هر پروژه با ستاره، زبان و آخرین نسخه اش.';
 
   onMount(async () => {
     loadProjects();
@@ -53,7 +53,7 @@
       const result = await api<{ items: Project[]; total: number }>('/api/github-projects');
       projects = result.items ?? [];
     } catch (cause) {
-      listError = cause instanceof Error ? cause.message : 'فهرست پروژه‌ها نیومد؛ یه بار دیگه امتحان کن';
+      listError = cause instanceof Error ? cause.message : 'فهرست پروژه ها نیومد؛ یه بار دیگه امتحان کن';
     } finally {
       loading = false;
     }
@@ -67,7 +67,7 @@
     notice = '';
     const raw = url.trim();
     if (!raw) {
-      fieldError = 'لینک پروژهٔ گیت‌هاب رو وارد کن';
+      fieldError = 'لینک پروژهٔ گیت هاب رو وارد کن';
       return;
     }
     busy = true;
@@ -97,15 +97,15 @@
   title={TITLE}
   description={DESC}
   path="/github"
-  jsonld={breadcrumbLd([{ name: 'پروژه‌های گیت‌هاب', path: '/github' }])}
+  jsonld={breadcrumbLd([{ name: 'پروژه های گیت هاب', path: '/github' }])}
 />
 
 <section class="page-wrap github-page">
   <header class="page-head">
     <span class="eyebrow">RITRO / GITHUB</span>
-    <h1>پروژه‌های گیت‌هاب</h1>
+    <h1>پروژه های گیت هاب</h1>
     <p class="lead">
-      پروژه‌های متن‌باز کاربرای ریتروهاب: ابزار، ربات، فارسی‌ساز و هر چیزی که به ریترو مربوطه. هر کارت به خود ریپو و صفحهٔ Releases لینک می‌ده؛ هیچ فایلی از ریپو روی سرور سایت نگه داشته نمی‌شه.
+      پروژه های متن باز کاربرای ریتروهاب: ابزار، ربات، فارسی ساز و هر چیزی که به ریترو مربوطه. هر کارت به خود ریپو و صفحهٔ Releases لینک می ده؛ هیچ فایلی از ریپو روی سرور سایت نگه داشته نمی شه.
     </p>
   </header>
 
@@ -117,7 +117,7 @@
     {:else}
       <form class="gh-form" onsubmit={submit}>
         <div class="field" class:has-error={Boolean(fieldError)}>
-          <label for="gh-url">لینک ریپو در گیت‌هاب</label>
+          <label for="gh-url">لینک ریپو در گیت هاب</label>
           <input id="gh-url" bind:value={url} dir="ltr" maxlength="512" autocomplete="off"
                  class:invalid={Boolean(fieldError)}
                  aria-invalid={Boolean(fieldError)}
@@ -126,7 +126,7 @@
           {#if fieldError}
             <p class="field-error" role="alert">{fieldError}</p>
           {:else}
-            <span class="hint">فقط آدرس github.com؛ ریپوهای عمومی بدون توکن هم بررسی می‌شن</span>
+            <span class="hint">فقط آدرس github.com؛ ریپوهای عمومی بدون توکن هم بررسی می شن</span>
           {/if}
         </div>
         <div class="field">
@@ -138,7 +138,7 @@
         {#if notice}<p class="success" role="status">{notice}</p>{/if}
         <div class="send-row">
           <button class="btn" type="submit" disabled={busy}>
-            {busy ? 'داره می‌فرسته…' : 'فرستادن برای بررسی'}
+            {busy ? 'داره می فرسته…' : 'فرستادن برای بررسی'}
           </button>
         </div>
       </form>
@@ -146,7 +146,7 @@
   </section>
 
   {#if loading}
-    <div class="empty-state">پروژه‌ها دارن میاد…</div>
+    <div class="empty-state">پروژه ها دارن میاد…</div>
   {:else if listError}
     <div class="empty-state">
       <p>{listError}</p>
@@ -154,7 +154,7 @@
     </div>
   {:else if !projects.length}
     <div class="empty-state">
-      <p>هنوز پروژه‌ای تأیید نشده. اولین پروژه رو تو فرم بالا بفرست تا بعد از بررسی همین‌جا بیاد.</p>
+      <p>هنوز پروژه ای تأیید نشده. اولین پروژه رو تو فرم بالا بفرست تا بعد از بررسی همین جا بیاد.</p>
     </div>
   {:else}
     <div class="gh-grid">
@@ -164,7 +164,7 @@
             <a class="gh-name" href={project.url} target="_blank" rel="noopener noreferrer" dir="ltr">
               {project.full_name}
             </a>
-            <span class="gh-stars" title="ستاره‌های گیت‌هاب">
+            <span class="gh-stars" title="ستاره های گیت هاب">
               <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/star.png" width="13" height="13" alt="" aria-hidden="true" style="image-rendering:pixelated" />
               {fa(project.stars)}
             </span>

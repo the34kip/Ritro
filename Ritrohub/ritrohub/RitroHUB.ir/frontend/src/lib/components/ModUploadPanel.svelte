@@ -140,10 +140,10 @@
         slug: row.slug,
         cover: String(row.cover || (Array.isArray(row.images) ? row.images[0] : '') || '')
       }));
-      if (!gameHits.length) gameNote = 'بازی‌ای با این اسم پیدا نشد';
+      if (!gameHits.length) gameNote = 'بازی ای با این اسم پیدا نشد';
     } catch (cause) {
       gameHits = [];
-      gameNote = cause instanceof Error ? cause.message : 'فهرست بازی‌ها نیامد';
+      gameNote = cause instanceof Error ? cause.message : 'فهرست بازی ها نیامد';
     } finally {
       gameBusy = false;
     }
@@ -181,7 +181,7 @@
         const params = new URLSearchParams({ q: needle, limit: '8' });
         const payload = await api<{ items: { name: string; count?: number }[] }>(`/api/tags?${params.toString()}`);
         tagHits = (payload.items ?? []).filter((item) => !tags.some((t) => t.toLowerCase() === item.name.toLowerCase()));
-        tagNote = tagHits.length ? '' : 'برچسب تازه‌ست؛ با Enter اضافه‌اش کن';
+        tagNote = tagHits.length ? '' : 'برچسب تازه ست؛ با Enter اضافه اش کن';
       } catch {
         tagHits = [];
         tagNote = '';
@@ -220,7 +220,7 @@
     }
     const diff = Math.abs((w / h) / (tw / th) - 1);
     if (diff > 0.12) {
-      return `نسبت این عکس با ${label} نمی‌خواند: عکس ${w}×${h} است ولی ${label} باید ${guide} باشد. عکسی با همان نسبت بفرست تا وسطش بریده شود.`;
+      return `نسبت این عکس با ${label} نمی خواند: عکس ${w}×${h} است ولی ${label} باید ${guide} باشد. عکسی با همان نسبت بفرست تا وسطش بریده شود.`;
     }
     return '';
   }
@@ -276,7 +276,7 @@
         if (blob.size <= MAX_IMAGE_BYTES) break;
       }
     }
-    if (blob.size > MAX_IMAGE_BYTES) throw new Error('حجم عکس هنوز بیشتر از ۱ مگابایت است؛ عکس ساده‌تری بفرست');
+    if (blob.size > MAX_IMAGE_BYTES) throw new Error('حجم عکس هنوز بیشتر از ۱ مگابایت است؛ عکس ساده تری بفرست');
     const form = new FormData();
     form.append('file', blob, `${kind}.webp`);
     form.append('kind', kind);
@@ -520,7 +520,7 @@
 
 <div class="modup">
   {#if loading}
-    <div class="modup-state">داره حسابت را می‌بیند…</div>
+    <div class="modup-state">داره حسابت را می بیند…</div>
   {:else if !user}
     <div class="modup-card modup-signin">
       <h2>برای افزودن مود وارد حسابت شو</h2>
@@ -557,10 +557,10 @@
           </div>
           <div class="modup-field">
             <label for="modup-gdesc">توضیح کوتاه (اختیاری)</label>
-            <textarea id="modup-gdesc" bind:value={groupDesc} maxlength="500" rows="3" placeholder="چه مودها یا پروژه‌هایی می‌سازید؟"></textarea>
+            <textarea id="modup-gdesc" bind:value={groupDesc} maxlength="500" rows="3" placeholder="چه مودها یا پروژه هایی می سازید؟"></textarea>
           </div>
           <button class="modup-btn" type="submit" disabled={gateBusy || groupName.trim().length < 3}>
-            {gateBusy ? 'داره ثبت می‌کند…' : 'فرستادن برای تأیید مدیر'}
+            {gateBusy ? 'داره ثبت می کند…' : 'فرستادن برای تأیید مدیر'}
           </button>
         </form>
       {:else if gate.state === 'pending'}
@@ -584,7 +584,7 @@
       <header class="modup-intro">
         <p class="modup-eyebrow">MOD UPLOAD</p>
         <h2>مشخصات مود</h2>
-        <p class="modup-muted">مود را با بازی مربوطه، کاور و لینک‌های دانلود ثبت کن؛ همان اطلاعاتی که سایت و لانچر نشان می‌دهند.</p>
+        <p class="modup-muted">مود را با بازی مربوطه، کاور و لینک های دانلود ثبت کن؛ همان اطلاعاتی که سایت و لانچر نشان می دهند.</p>
       </header>
 
       <section class="modup-card">
@@ -604,9 +604,9 @@
             {#if shownErrors.game}<p class="modup-ferr" role="alert">{shownErrors.game}</p>{/if}
           </div>
           {#if gameBusy}
-            <p class="modup-muted small">داره بازی‌ها را می‌گیرد…</p>
+            <p class="modup-muted small">داره بازی ها را می گیرد…</p>
           {:else if gameHits.length}
-            <ul class="modup-games" role="listbox" aria-label="بازی‌ها">
+            <ul class="modup-games" role="listbox" aria-label="بازی ها">
               {#each gameHits as hit (hit.id)}
                 <li>
                   <button type="button" class="modup-game-row" onclick={() => pickGame(hit)}>
@@ -627,9 +627,9 @@
         <div class="modup-field" class:has-error={Boolean(shownErrors.title)}>
           <label for="modup-title">اسم مود</label>
           <input id="modup-title" bind:value={title} maxlength="120" oninput={() => clearError('title')}
-                 placeholder="مثلاً فارسی‌ساز Hollow Knight" autocomplete="off" />
+                 placeholder="مثلاً فارسی ساز Hollow Knight" autocomplete="off" />
           {#if shownErrors.title}<p class="modup-ferr" role="alert">{shownErrors.title}</p>
-          {:else}<span class="modup-hint">همان اسمی که کاربر در سایت و لانچر می‌بیند؛ ۳ تا ۱۲۰ حرف</span>{/if}
+          {:else}<span class="modup-hint">همان اسمی که کاربر در سایت و لانچر می بیند؛ ۳ تا ۱۲۰ حرف</span>{/if}
         </div>
         <div class="modup-field">
           <label for="modup-version">نسخه (اختیاری)</label>
@@ -638,15 +638,15 @@
       </section>
 
       <section class="modup-card">
-        <h3><span class="modup-n">۳</span> دسته‌بندی</h3>
+        <h3><span class="modup-n">۳</span> دسته بندی</h3>
         <div class="modup-field">
-          <label for="modup-tag">برچسب‌ها (دسته‌بندی و ژانر)</label>
+          <label for="modup-tag">برچسب ها (دسته بندی و ژانر)</label>
           <div class="modup-tags">
             {#each tags as tag, i (tag)}
               <span class="modup-tag">{tag}<button type="button" aria-label={`حذف ${tag}`} onclick={() => removeTag(i)}>×</button></span>
             {/each}
             <input id="modup-tag" value={tagInput} oninput={onTagInput} onkeydown={onTagKey}
-                   placeholder={tags.length ? 'برچسب بعدی…' : 'مثلاً ترجمه، مود گرافیکی، فارسی‌ساز'} maxlength="30" />
+                   placeholder={tags.length ? 'برچسب بعدی…' : 'مثلاً ترجمه، مود گرافیکی، فارسی ساز'} maxlength="30" />
           </div>
           {#if tagHits.length}
             <div class="modup-suggest">
@@ -659,13 +659,13 @@
           {:else if tagNote}
             <span class="modup-hint">{tagNote}</span>
           {/if}
-          <span class="modup-hint">حداکثر ۸ برچسب؛ با Enter یا ویرگول اضافه می‌شوند</span>
+          <span class="modup-hint">حداکثر ۸ برچسب؛ با Enter یا ویرگول اضافه می شوند</span>
         </div>
       </section>
 
       <section class="modup-card">
         <h3><span class="modup-n">۴</span> تصاویر</h3>
-        <p class="modup-muted small">عکس‌ها در مرورگر بررسی و وسطشان برش می‌خورد؛ عکس با نسبت درست بفرست تا کیفیتش حفظ شود.</p>
+        <p class="modup-muted small">عکس ها در مرورگر بررسی و وسطشان برش می خورد؛ عکس با نسبت درست بفرست تا کیفیتش حفظ شود.</p>
 
         <div class="modup-img-grid">
           <div class="modup-img-slot">
@@ -682,7 +682,7 @@
             {:else}
               <label class="modup-drop">
                 <input type="file" accept="image/*" onchange={onCoverPick} disabled={imgBusy === 'cover'} />
-                <span>{imgBusy === 'cover' ? 'داره برش می‌خورد و بارگذاری می‌شود…' : 'انتخاب عکس کاور'}</span>
+                <span>{imgBusy === 'cover' ? 'داره برش می خورد و بارگذاری می شود…' : 'انتخاب عکس کاور'}</span>
               </label>
               <span class="modup-hint">عکس عمودی ۶۰۰×۹۰۰ (نسبت ۲:۳)</span>
             {/if}
@@ -702,7 +702,7 @@
             {:else}
               <label class="modup-drop">
                 <input type="file" accept="image/*" onchange={onBannerPick} disabled={imgBusy === 'banner'} />
-                <span>{imgBusy === 'banner' ? 'داره برش می‌خورد و بارگذاری می‌شود…' : 'انتخاب عکس بنر'}</span>
+                <span>{imgBusy === 'banner' ? 'داره برش می خورد و بارگذاری می شود…' : 'انتخاب عکس بنر'}</span>
               </label>
               <span class="modup-hint">عکس افقی ۱۲۸۰×۷۲۰ (نسبت ۱۶:۹)؛ اختیاری</span>
             {/if}
@@ -711,14 +711,14 @@
 
         <div class="modup-img-slot modup-gallery">
           <div class="modup-img-head">
-            <strong>اسکرین‌شات‌ها</strong>
+            <strong>اسکرین شات ها</strong>
             <span class="modup-size">۱۲۸۰×۷۲۰ · نسبت ۱۶:۹ · تا ۵ عکس</span>
           </div>
           {#if shots.length}
             <div class="modup-shots">
               {#each shots as shot, index (shot.url)}
                 <div class="modup-thumb wide">
-                  <img src={shot.url} alt={`اسکرین‌شات ${index + 1}`} loading="lazy" decoding="async" />
+                  <img src={shot.url} alt={`اسکرین شات ${index + 1}`} loading="lazy" decoding="async" />
                   <button type="button" class="modup-shot-x" aria-label="حذف عکس" onclick={() => removeShot(index)}>×</button>
                 </div>
               {/each}
@@ -727,10 +727,10 @@
           {#if shots.length < MAX_SHOTS}
             <label class="modup-drop">
               <input type="file" accept="image/*" multiple onchange={onShotsPick} disabled={imgBusy === 'gallery'} />
-              <span>{imgBusy === 'gallery' ? 'داره برش می‌خورد و بارگذاری می‌شود…' : 'انتخاب عکس‌های گالری'}</span>
+              <span>{imgBusy === 'gallery' ? 'داره برش می خورد و بارگذاری می شود…' : 'انتخاب عکس های گالری'}</span>
             </label>
           {/if}
-          <span class="modup-hint">هر عکس افقی ۱۲۸۰×۷۲۰ (نسبت ۱۶:۹)؛ می‌توانی چند تا را با هم انتخاب کنی</span>
+          <span class="modup-hint">هر عکس افقی ۱۲۸۰×۷۲۰ (نسبت ۱۶:۹)؛ می توانی چند تا را با هم انتخاب کنی</span>
         </div>
 
         {#if imgError}<p class="modup-ferr" role="alert">{imgError}</p>{/if}
@@ -739,7 +739,7 @@
       </section>
 
       <section class="modup-card">
-        <h3><span class="modup-n">۵</span> فایل‌ها و لینک‌ها</h3>
+        <h3><span class="modup-n">۵</span> فایل ها و لینک ها</h3>
         <div class="modup-field" class:has-error={Boolean(shownErrors.size)}>
           <label for="modup-size">حجم کل (اختیاری)</label>
           <input id="modup-size" bind:value={sizeLabel} maxlength="40" placeholder="مثلاً ۱.۲ گیگابایت" />
@@ -798,13 +798,13 @@
         <div class="modup-field" class:has-error={Boolean(shownErrors.body)}>
           <label for="modup-body">توضیحات مود</label>
           <textarea id="modup-body" bind:value={body} rows="8" maxlength="20000" oninput={() => clearError('body')}
-                    placeholder="مود چه کاری می‌کند، چطور نصب می‌شود و برای چه نسخه‌ای از بازی است…"></textarea>
+                    placeholder="مود چه کاری می کند، چطور نصب می شود و برای چه نسخه ای از بازی است…"></textarea>
           {#if shownErrors.body}<p class="modup-ferr" role="alert">{shownErrors.body}</p>
-          {:else}<span class="modup-hint">حداقل ۲۰ کاراکتر؛ همین متن در صفحهٔ مود و لانچر نشان داده می‌شود</span>{/if}
+          {:else}<span class="modup-hint">حداقل ۲۰ کاراکتر؛ همین متن در صفحهٔ مود و لانچر نشان داده می شود</span>{/if}
         </div>
         <div class="modup-field">
-          <label for="modup-summary">خلاصهٔ یک‌خطی (اختیاری)</label>
-          <input id="modup-summary" bind:value={summary} maxlength="240" placeholder="در نوار کارت و جستجو دیده می‌شود" />
+          <label for="modup-summary">خلاصهٔ یک خطی (اختیاری)</label>
+          <input id="modup-summary" bind:value={summary} maxlength="240" placeholder="در نوار کارت و جستجو دیده می شود" />
         </div>
       </section>
 
@@ -816,10 +816,10 @@
         {#if error}<p class="modup-err" role="alert">{error}</p>{/if}
         <div class="modup-actions">
           <button class="modup-btn" type="submit" disabled={busy}>
-            {busy ? 'داره ثبت می‌کند…' : gate.is_staff ? 'منتشر کردن مود' : 'فرستادن مود برای بررسی'}
+            {busy ? 'داره ثبت می کند…' : gate.is_staff ? 'منتشر کردن مود' : 'فرستادن مود برای بررسی'}
           </button>
           <span class="modup-hint">
-            {gate.is_staff ? 'به عنوان حساب تیم سایت، مود مستقیم منتشر می‌شود.' : 'مود با وضعیت «در انتظار بررسی» ثبت می‌شود و بعد از تأیید مدیر روی سایت و لانچر می‌آید.'}
+            {gate.is_staff ? 'به عنوان حساب تیم سایت، مود مستقیم منتشر می شود.' : 'مود با وضعیت «در انتظار بررسی» ثبت می شود و بعد از تأیید مدیر روی سایت و لانچر می آید.'}
           </span>
         </div>
       </section>

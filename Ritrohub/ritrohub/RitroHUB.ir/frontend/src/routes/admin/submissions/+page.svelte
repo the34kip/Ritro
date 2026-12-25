@@ -99,7 +99,7 @@
       total = payload.total ?? rows.length;
       status = next;
     } catch (cause) {
-      error = cause instanceof Error ? cause.message : 'فهرست ارسال‌ها نیومد؛ یه بار دیگه بزن';
+      error = cause instanceof Error ? cause.message : 'فهرست ارسال ها نیومد؛ یه بار دیگه بزن';
     } finally {
       loading = false;
     }
@@ -173,14 +173,14 @@
 </script>
 
 <Seo
-  title="ارسال‌های کاربران | ریتروهاب"
-  description="این صفحه خصوصی است و در نتایج جست‌وجو نمی‌آید."
+  title="ارسال های کاربران | ریتروهاب"
+  description="این صفحه خصوصی است و در نتایج جست وجو نمی آید."
   path="/admin/submissions"
   robots={ROBOTS_PRIVATE}
 />
 
 <AdminShell section="submissions" title="ارسال محتوای کاربران"
-  description="مطالبی که کاربرا از صفحهٔ «ارسال مطلب» فرستادن. روی ردیف بزن تا همهٔ فیلدها و لینک‌ها رو ببینی؛ با تأیید، یه پیش‌نویس مطلب ساخته می‌شه و ۲۵ امتیاز به لول فرستنده می‌خوره.">
+  description="مطالبی که کاربرا از صفحهٔ «ارسال مطلب» فرستادن. روی ردیف بزن تا همهٔ فیلدها و لینک ها رو ببینی؛ با تأیید، یه پیش نویس مطلب ساخته می شه و ۲۵ امتیاز به لول فرستنده می خوره.">
   <div class="list-head">
     <span class="list-count">{fa(total)} ارسال</span>
     <div class="filters">
@@ -192,9 +192,9 @@
     </div>
     <form class="list-tools" onsubmit={(event) => { event.preventDefault(); load(status, 1); }}>
       <label class="list-search">
-        <input type="search" bind:value={query} maxlength="80" placeholder="عنوان، منبع یا اسم فرستنده…" aria-label="جست‌وجو در ارسال‌ها" />
+        <input type="search" bind:value={query} maxlength="80" placeholder="عنوان، منبع یا اسم فرستنده…" aria-label="جست وجو در ارسال ها" />
       </label>
-      <button class="btn secondary small" type="submit">جست‌وجو</button>
+      <button class="btn secondary small" type="submit">جست وجو</button>
     </form>
   </div>
 
@@ -202,14 +202,14 @@
   {#if notice}<p class="success" role="status">{notice}</p>{/if}
 
   {#if loading && !rows.length}
-    <div class="empty-state">ارسال‌ها دارن میاد…</div>
+    <div class="empty-state">ارسال ها دارن میاد…</div>
   {:else if !rows.length}
     <div class="empty-state">
       {#if query.trim()}
         <p>ارسالی با «{query.trim()}» پیدا نشد.</p>
-        <button class="btn secondary small" type="button" onclick={() => { query = ''; load(status, 1); }}>جست‌وجو رو پاک کن</button>
+        <button class="btn secondary small" type="button" onclick={() => { query = ''; load(status, 1); }}>جست وجو رو پاک کن</button>
       {:else if status === 'pending'}
-        <p>ارسالی در انتظار بررسی نیست. کاربرا از صفحهٔ «ارسال مطلب» می‌تونن محتوا بفرستن</p>
+        <p>ارسالی در انتظار بررسی نیست. کاربرا از صفحهٔ «ارسال مطلب» می تونن محتوا بفرستن</p>
       {:else}
         <p>ارسالی با وضعیت «{statusLabel(status)}» نیست.</p>
         <button class="btn secondary small" type="button" onclick={() => load('pending', 1)}>برگرد به در انتظارها</button>
@@ -234,7 +234,7 @@
                   {row.title}
                 </button>
                 <div class="row-sub">{row.kind_label} · {faDate(row.created_at)}</div>
-                {#if row.ai_made}<span class="ai-flag">ساخته شده با هوش مصنوعی{#if row.ai_declared} · اعلام‌شده{/if}{#if row.ai_detected} · تشخیص خودکار{/if}</span>{/if}
+                {#if row.ai_made}<span class="ai-flag">ساخته شده با هوش مصنوعی{#if row.ai_declared} · اعلام شده{/if}{#if row.ai_detected} · تشخیص خودکار{/if}</span>{/if}
               </td>
               <td data-label="فرستنده">
                 {row.submitter_name || 'کاربر'}
@@ -267,7 +267,7 @@
                     </div>
 
                     <div class="detail-block">
-                      <h3>لینک‌های دانلود</h3>
+                      <h3>لینک های دانلود</h3>
                       {#if row.download_parts.length}
                         <ol class="link-list">
                           {#each row.download_parts as part}
@@ -339,11 +339,11 @@
                           {/each}
                         </ul>
                       {:else}
-                        <p class="row-sub">بررسی خودکار نشانه‌ای پیدا نکرد.</p>
+                        <p class="row-sub">بررسی خودکار نشانه ای پیدا نکرد.</p>
                       {/if}
                       <div class="row-actions">
                         <button class="btn secondary small" type="button" onclick={() => checkAi(row)} disabled={aiBusy === row.id}>
-                          {aiBusy === row.id ? 'داره بررسی می‌کنه…' : 'بررسی هوش مصنوعی'}
+                          {aiBusy === row.id ? 'داره بررسی می کنه…' : 'بررسی هوش مصنوعی'}
                         </button>
                       </div>
                     </div>
@@ -366,7 +366,7 @@
                                   value={noteOf(row)}
                                   oninput={(event) => (noteById[row.id] = (event.currentTarget as HTMLTextAreaElement).value)}></textarea>
                         <div class="row-actions">
-                          <button class="btn small" type="button" onclick={() => approve(row)} disabled={busyId === row.id}>تأیید و ساخت پیش‌نویس</button>
+                          <button class="btn small" type="button" onclick={() => approve(row)} disabled={busyId === row.id}>تأیید و ساخت پیش نویس</button>
                           <button class="btn secondary small" type="button" onclick={() => reject(row)} disabled={busyId === row.id}>رد کردن</button>
                         </div>
                       </div>
@@ -375,11 +375,11 @@
                         <h3>نتیجهٔ بررسی</h3>
                         {#if row.admin_note}<p class="note">{row.admin_note}</p>{/if}
                         <p class="row-sub">
-                          {row.reviewed_by ? `بررسی‌کننده: ${row.reviewed_by}` : ''}
+                          {row.reviewed_by ? `بررسی کننده: ${row.reviewed_by}` : ''}
                           {#if row.reviewed_at} · {faDate(row.reviewed_at)}{/if}
                         </p>
                         {#if row.listing_id}
-                          <a class="btn secondary small" href={`/admin/downloads?status=all`}>رفتن به صف مطلب‌ها</a>
+                          <a class="btn secondary small" href={`/admin/downloads?status=all`}>رفتن به صف مطلب ها</a>
                         {/if}
                       </div>
                     {/if}

@@ -19,7 +19,7 @@
     onToggle = null as ((slug: string) => void) | null,
     downloadHref = null as ((item: RowItem) => string) | null,
     onDownload = null as ((item: RowItem) => void) | null,
-    empty = 'هنوز چیزی این بخش منتشر نشده',
+    empty = 'هنوز چیزی در این بخش منتشر نشده',
     locale = 'fa'
   } = $props();
 

@@ -33,7 +33,7 @@
   const TAB_DEFS = [
     { key: 'all', fa: 'همه', en: 'All' },
     { key: 'game', fa: 'بازی', en: 'Games' },
-    { key: 'localization', fa: 'فارسی‌ساز', en: 'Localizations' },
+    { key: 'localization', fa: 'فارسی ساز', en: 'Localizations' },
     { key: 'mod', fa: 'مود', en: 'Mods' },
     { key: 'tool', fa: 'ابزار', en: 'Tools' }
   ];

@@ -14,7 +14,7 @@
  *
  * Bump VERSION to drop every old cache on the next visit.
  */
-const VERSION = 'ritro-v5';
+const VERSION = 'ritro-v8';
 const STATIC_CACHE = `ritro-static-${VERSION}`;
 const PAGE_CACHE = `ritro-pages-${VERSION}`;
 const PAGE_CACHE_LIMIT = 20;
@@ -24,6 +24,7 @@ const SHELL = [
   '/assets/404-art.png?v=3',
   '/assets/offline-art.webp',
   '/assets/offline-art.png',
+  '/assets/brand/bg-tile.jpg?v=8',
   '/manifest.webmanifest',
   '/manifest-mobile.webmanifest',
   '/assets/brand/website/ritrohub-tile-48.png?v=4',

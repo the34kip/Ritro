@@ -38,7 +38,7 @@
         {#if eyebrow}<span class="eyebrow">{eyebrow}</span>{/if}
         <h2 id="scat-title">{title}</h2>
       </div>
-      <a class="sbox-more" href="/tags">{locale === 'en' ? 'All categories' : 'همه دسته‌بندی‌ها'}</a>
+      <a class="sbox-more" href="/tags">{locale === 'en' ? 'All categories' : 'همه دسته بندی ها'}</a>
     </header>
     <div class="scat-stage">
       <div class="scat-track" bind:this={track}>
@@ -61,12 +61,12 @@
       </div>
       {#if list.length > 4}
         <button class="sstore-arrow prev" type="button" onclick={() => slide(-1)}
-                aria-label={locale === 'en' ? 'Previous categories' : 'دسته‌های قبلی'}>
+                aria-label={locale === 'en' ? 'Previous categories' : 'دسته های قبلی'}>
           <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/chevron-right.png"
                width="14" height="14" alt="" aria-hidden="true" style="image-rendering:pixelated" />
         </button>
         <button class="sstore-arrow next" type="button" onclick={() => slide(1)}
-                aria-label={locale === 'en' ? 'Next categories' : 'دسته‌های بعدی'}>
+                aria-label={locale === 'en' ? 'Next categories' : 'دسته های بعدی'}>
           <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/chevron-left.png"
                width="14" height="14" alt="" aria-hidden="true" style="image-rendering:pixelated" />
         </button>

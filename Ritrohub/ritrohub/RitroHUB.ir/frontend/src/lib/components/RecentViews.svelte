@@ -55,7 +55,7 @@
       {locale}
     />
     <button class="recent-clear" type="button" onclick={clearAll}>
-      {locale === 'en' ? 'Clear history' : 'پاک‌کردن تاریخچه'}
+      {locale === 'en' ? 'Clear history' : 'پاک کردن تاریخچه'}
     </button>
   </div>
 {/if}

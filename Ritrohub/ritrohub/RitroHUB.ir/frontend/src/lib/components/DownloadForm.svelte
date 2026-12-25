@@ -5,7 +5,7 @@
    * and its mode are gone with the review queue for contributors.
    *
    * Three lists, all ordered, all picked from the owner's registry instead of typed:
-   *   • source sites (1..6) — «از P30Day، گیم‌بانانا»,
+   *   • source sites (1..6) — «از P30Day، گیم بانانا»,
    *   • client/platform logos (0..6) — the row under the cover,
    *   • editions (0..10) — each with its title, platform, version, size, numbered parts and
    *     password; the versions list is the top level of the downloads (release 29).
@@ -132,7 +132,7 @@
   let proUploading = $state(false);
   let proUploadNote = $state('');
   const PRO_ACCENTS = [
-    { value: '', label: 'پیش‌فرض (اکسنت سایت)' },
+    { value: '', label: 'پیش فرض (اکسنت سایت)' },
     { value: '#ABAB7C', label: 'زیتونی #ABAB7C' },
     { value: '#C9A227', label: 'طلایی #C9A227' },
     { value: '#8FA3AD', label: 'فولادی #8FA3AD' },
@@ -140,12 +140,12 @@
     { value: '#8E7CC3', label: 'بنفش #8E7CC3' }
   ];
   const PRO_BACKGROUNDS = [
-    { value: '', label: 'پیش‌فرض (مشکی #000)' },
+    { value: '', label: 'پیش فرض (مشکی #000)' },
     { value: '#000000', label: 'مشکی #000000' },
     { value: '#0b0b0b', label: 'ذغالی #0b0b0b' },
     { value: '#121212', label: 'گرافیتی #121212' },
     { value: '#151515', label: 'خاکستری تیره #151515' },
-    { value: '#0b1014', label: 'سرمه‌ای تیره #0b1014' }
+    { value: '#0b1014', label: 'سرمه ای تیره #0b1014' }
   ];
   async function uploadProBackground(event: Event) {
     const input = event.currentTarget as HTMLInputElement;
@@ -195,7 +195,7 @@
     for (const row of editionRows) {
       if (!row.is_default) continue;
       const key = `${row.platform}:${row.kind}`;
-      if (seen.has(key)) return 'برای هر پلتفرم فقط یک نسخه می‌تواند پیش‌فرض باشد؛ تیک پیش‌فرض یکی را بردار.';
+      if (seen.has(key)) return 'برای هر پلتفرم فقط یک نسخه می تواند پیش فرض باشد؛ تیک پیش فرض یکی را بردار.';
       seen.add(key);
     }
     return '';
@@ -217,9 +217,9 @@
       const result = await api<{ items: { id: number; title: string; slug: string }[] }>(
         `/api/downloads?kind=game&limit=20&q=${encodeURIComponent(text.trim())}`);
       gameResults = result.items ?? [];
-      gameSearchNote = gameResults.length ? '' : 'بازی‌ای با این اسم پیدا نشد';
+      gameSearchNote = gameResults.length ? '' : 'بازی ای با این اسم پیدا نشد';
     } catch (cause) {
-      gameSearchNote = cause instanceof Error ? cause.message : 'فهرست بازی‌ها نیومد';
+      gameSearchNote = cause instanceof Error ? cause.message : 'فهرست بازی ها نیومد';
     }
   }
   function onGameSearch(event: Event) {
@@ -264,7 +264,7 @@
 
   const kindList = $derived(kinds.length ? kinds : [
     { value: 'mod', label: 'مود' }, { value: 'game', label: 'بازی' },
-    { value: 'localization', label: 'فارسی‌ساز' }, { value: 'featured', label: 'پیشنهادی' },
+    { value: 'localization', label: 'فارسی ساز' }, { value: 'featured', label: 'پیشنهادی' },
     { value: 'tool', label: 'ابزار' }
   ]);
   // One registry, two kinds: the source picker never offers a Steam logo, and the client
@@ -312,7 +312,7 @@
     }
     if (value.startsWith('/')) return 'لینک باید با http:// یا https:// شروع شود.';
     if (/^[a-z][a-z0-9+.-]*:/i.test(value)) {
-      return /^https?:\/\//i.test(value) ? '' : 'فقط لینک‌های http یا https پذیرفته می‌شوند.';
+      return /^https?:\/\//i.test(value) ? '' : 'فقط لینک های http یا https پذیرفته می شوند.';
     }
     const host = value.split('/')[0];
     if (!host.includes('.')) return 'لینک باید با http:// یا https:// شروع شود.';
@@ -368,7 +368,7 @@
   }
   /** The same default title the server derives when an edition title is left empty. */
   const PLATFORM_TITLES: Record<string, string> = {
-    pc: 'کامپیوتر', android: 'اندروید', ios: 'آی‌او‌اس', console: 'کنسول',
+    pc: 'کامپیوتر', android: 'اندروید', ios: 'آی او اس', console: 'کنسول',
     mac: 'مک', linux: 'لینوکس', other: 'دیگر'
   };
   function editionTitle(row: EditionDraft): string {
@@ -387,7 +387,7 @@
   function addTag(raw: string) {
     const value = raw.trim().replace(/\s+/g, ' ').slice(0, 30);
     if (!value) return;
-    if (tags.length >= 8) { uploadNote = 'بیشتر از ۸ برچسب نمی‌شه زد'; return; }
+    if (tags.length >= 8) { uploadNote = 'بیشتر از ۸ برچسب نمی شه زد'; return; }
     if (tags.some((tag) => tag.toLowerCase() === value.toLowerCase())) { tagInput = ''; return; }
     tags = [...tags, value];
     tagInput = '';
@@ -492,8 +492,8 @@
         suggestNote = suggestions.length
           ? ''
           : canApproveTags
-            ? 'برچسب تازه‌ست و همین حالا تأییدشده ثبت می‌شه'
-            : 'برچسب تازه‌ست؛ روی مطلب می‌مونه و بعد از تأیید مدیر می‌آد تو فهرست عمومی';
+            ? 'برچسب تازه ست و همین حالا تأییدشده ثبت می شه'
+            : 'برچسب تازه ست؛ روی مطلب می مونه و بعد از تأیید مدیر می آد تو فهرست عمومی';
       } catch {
         suggestions = [];
         suggestNote = '';
@@ -681,13 +681,13 @@
     suggest((event.currentTarget as HTMLInputElement).value);
   }
 
-  const submitLabel = $derived(busy ? 'داره ذخیره می‌شه…' : mode === 'admin' ? 'ذخیرهٔ تغییرات' : 'منتشرش کن');
+  const submitLabel = $derived(busy ? 'داره ذخیره می شه…' : mode === 'admin' ? 'ذخیرهٔ تغییرات' : 'منتشرش کن');
   // Inline feedback while typing: the same whitelist the server applies on save.
   const videoNote = $derived.by(() => {
     const text = videoUrl.trim();
     if (!text) return '';
     const found = resolveVideo(text);
-    if (found) return `ویدیوی ${PROVIDER_LABELS[found.provider]} شناخته شد؛ روی صفحه پخش می‌شه`;
+    if (found) return `ویدیوی ${PROVIDER_LABELS[found.provider]} شناخته شد؛ روی صفحه پخش می شه`;
     return REFUSED_MESSAGE;
   });
   const videoOk = $derived(!videoUrl.trim() || Boolean(resolveVideo(videoUrl.trim())));
@@ -784,7 +784,7 @@
       <span class="step-n">۱</span>
       <div>
         <h2>مطلب و منبع</h2>
-        <p>عنوان، متن، تصویر‌ها و اینکه فایل از کجا اومده</p>
+        <p>عنوان، متن، تصویر ها و اینکه فایل از کجا اومده</p>
       </div>
     </div>
   {/if}
@@ -804,7 +804,7 @@
       </select>
     </div>
     <div class="field">
-      <label for="dl-version">نسخهٔ پیش‌فرض</label>
+      <label for="dl-version">نسخهٔ پیش فرض</label>
       <input id="dl-version" bind:value={version} maxlength="40" dir="ltr" placeholder="v1.2.3" />
     </div>
   </div>
@@ -817,21 +817,21 @@
              aria-label="شناسه یا لینک استیم"
              oninput={() => { steamError = ''; steamNote = ''; }} />
       <button type="button" class="btn secondary small" onclick={fetchSteam} disabled={Boolean(steamBusy)}>
-        {steamBusy === 'lookup' ? 'داره از استیم می‌گیره…' : 'دریافت از استیم'}
+        {steamBusy === 'lookup' ? 'داره از استیم می گیره…' : 'دریافت از استیم'}
       </button>
       {#if listingId}
         <button type="button" class="btn secondary small" onclick={applySteam} disabled={Boolean(steamBusy)}>
-          {steamBusy === 'apply' ? 'داره ذخیره می‌کنه…' : 'ذخیرهٔ اطلاعات استیم'}
+          {steamBusy === 'apply' ? 'داره ذخیره می کنه…' : 'ذخیرهٔ اطلاعات استیم'}
         </button>
       {/if}
     </div>
     {#if listingId}
       <label class="steam-force">
-        <input type="checkbox" bind:checked={steamForce} /> بازنویسی خلاصه و توضیح‌ها با متن استیم
+        <input type="checkbox" bind:checked={steamForce} /> بازنویسی خلاصه و توضیح ها با متن استیم
       </label>
     {/if}
     {#if !listingId}
-      <p class="hint">فیلدهای خالی از استیم پر می‌شن. برای اینکه کاور مربع و شناسهٔ استیم هم روی مطلب ذخیره بشه، اول مطلب رو ذخیره کن و بعد از «مطلب‌ها» بازش کن.</p>
+      <p class="hint">فیلدهای خالی از استیم پر می شن. برای اینکه کاور مربع و شناسهٔ استیم هم روی مطلب ذخیره بشه، اول مطلب رو ذخیره کن و بعد از «مطلب ها» بازش کن.</p>
     {/if}
     {#if steamError}<p class="hint field-error" role="alert">{steamError}</p>{/if}
     {#if steamNote}<p class="hint steam-note">{steamNote}</p>{/if}
@@ -848,7 +848,7 @@
       {/if}
       <input id="dl-game" type="search" value={gameQuery} oninput={onGameSearch}
              onfocus={() => { if (!gameResults.length) loadGames(gameQuery); }}
-             placeholder="اسم بازی رو بنویس تا از بازی‌های منتشرشده پیدا بشه" autocomplete="off" />
+             placeholder="اسم بازی رو بنویس تا از بازی های منتشرشده پیدا بشه" autocomplete="off" />
       {#if gameResults.length}
         <ul class="game-results">
           {#each gameResults as game (game.id)}
@@ -857,7 +857,7 @@
         </ul>
       {/if}
       {#if gameSearchNote}<p class="hint">{gameSearchNote}</p>{/if}
-      <p class="hint">اسم و کاور همین بازی زیر عکس ماد توی فهرست‌ها میاد و ماد در بخش «ماد‌های این بازی» صفحهٔ بازی هم نشون داده می‌شه.</p>
+      <p class="hint">اسم و کاور همین بازی زیر عکس ماد توی فهرست ها میاد و ماد در بخش «ماد های این بازی» صفحهٔ بازی هم نشون داده می شه.</p>
     </div>
   {/if}
 
@@ -888,10 +888,10 @@
 
   <!-- the source sites: several of them, in this order -->
   <fieldset class="group" id="sources-fieldset" tabindex="-1">
-    <legend>سایت‌های منبع (۱ تا ۶)</legend>
+    <legend>سایت های منبع (۱ تا ۶)</legend>
     {#if shownErrors['source']}<p class="hint field-error" role="alert">{shownErrors['source']}</p>{/if}
     <p class="hint">
-      منبع هر مطلب از فهرست منابع انتخاب می‌شه و کارت با یک خط کوچیک نشونش می‌ده: «از P30Day، گیم‌بانانا».
+      منبع هر مطلب از فهرست منابع انتخاب می شه و کارت با یک خط کوچیک نشونش می ده: «از P30Day، گیم بانانا».
       اگه اسمی تو فهرست نیست، از <a href="/admin/sources">پنل منابع</a> بسازش.
     </p>
     {#if pickedSources.length}
@@ -926,7 +926,7 @@
       </label>
     {/if}
     <details class="legacy-source">
-      <summary>مقدار‌های ذخیره‌شده روی همین مطلب (برای مطالب قدیمی)</summary>
+      <summary>مقدار های ذخیره شده روی همین مطلب (برای مطالب قدیمی)</summary>
       <div class="split">
         <div class="field"><label for="dl-site">اسم سایت</label><input id="dl-site" bind:value={sourceSiteName} maxlength="120" placeholder="مثلاً GameBanana" /></div>
         <div class="field"><label for="dl-site-url">آدرس سایت</label><input id="dl-site-url" bind:value={sourceSiteUrl} maxlength="1024" dir="ltr" placeholder="https:// یا example.com" /></div>
@@ -937,7 +937,7 @@
 
   <fieldset class="group">
     <legend>گالری تصاویر (اولی کاوره)</legend>
-    <p class="hint">آدرس تصویر رو از هر جایی بچسبون؛ همون لحظه پیش‌نمایشش رو می‌بینی و همون آدرس ذخیره می‌شه</p>
+    <p class="hint">آدرس تصویر رو از هر جایی بچسبون؛ همون لحظه پیش نمایشش رو می بینی و همون آدرس ذخیره می شه</p>
     {#each images as _image, index}
       <div class="img-row">
         <span class="img-thumb">
@@ -959,7 +959,7 @@
     <div class="img-actions">
       <button type="button" class="btn secondary small" onclick={addImage} disabled={images.length >= 6}>آدرس تصویر تازه</button>
       <label class="upload-btn">
-        <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/upload.png" width="13" height="13" alt="" aria-hidden="true" />{uploading ? 'داره بارگذاری می‌شه…' : 'فایل تصویر رو بارگذاری کن'}
+        <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/upload.png" width="13" height="13" alt="" aria-hidden="true" />{uploading ? 'داره بارگذاری می شه…' : 'فایل تصویر رو بارگذاری کن'}
         <input type="file" accept="image/jpeg,image/png,image/webp" onchange={uploadImage} disabled={uploading} />
       </label>
     </div>
@@ -976,7 +976,7 @@
              aria-invalid={!videoOk || Boolean(shownErrors['video'])}
              oninput={() => clearServer('video')} />
       <p id="dl-video-note" class="hint" class:field-error={!videoOk || Boolean(shownErrors['video'])}>
-        {#if shownErrors['video']}{shownErrors['video']}{:else if videoNote}{videoNote}{:else}خالی بذاری، صفحه فقط تصویر‌ها رو نشون می‌ده. فقط آپارات و یوتیوب قبول می‌شه.{/if}
+        {#if shownErrors['video']}{shownErrors['video']}{:else if videoNote}{videoNote}{:else}خالی بذاری، صفحه فقط تصویر ها رو نشون می ده. فقط آپارات و یوتیوب قبول می شه.{/if}
       </p>
     </div>
   </fieldset>
@@ -984,7 +984,7 @@
   {#if isPro}
     <fieldset class="group pro-look" id="dl-pro-look">
       <legend>ظاهر خاص</legend>
-      <p class="hint">فقط برای حساب‌های پرو. خالی گذاشتن همه گزینه‌ها صفحه را به ظاهر معمولی برمی گرداند.</p>
+      <p class="hint">فقط برای حساب های پرو. خالی گذاشتن همه گزینه ها صفحه را به ظاهر معمولی برمی گرداند.</p>
       <label class="pro-check">
         <input type="checkbox" bind:checked={hideProLogo} /> نشان ریتروهاب در سربرگ، پابرگ و پایین این صفحه پنهان شود
       </label>
@@ -1008,7 +1008,7 @@
           <input id="dl-pro-bg-image" bind:value={proBackgroundImage} maxlength="1024" dir="ltr"
                  placeholder="/data/uploads/listings/… یا آدرس تصویر" />
           <label class="upload-btn">
-            <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/upload.png" width="13" height="13" alt="" aria-hidden="true" />{proUploading ? 'داره بارگذاری می‌شه…' : 'بارگذاری تصویر'}
+            <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/upload.png" width="13" height="13" alt="" aria-hidden="true" />{proUploading ? 'داره بارگذاری می شه…' : 'بارگذاری تصویر'}
             <input type="file" accept="image/jpeg,image/png,image/webp" onchange={uploadProBackground} disabled={proUploading} />
           </label>
           {#if proBackgroundImage.trim()}
@@ -1017,13 +1017,13 @@
         </div>
         {#if proBackgroundImage.trim()}<span class="pro-bg-thumb"><img src={proBackgroundImage} alt="" loading="lazy" decoding="async" /></span>{/if}
         {#if proUploadNote}<p class="hint">{proUploadNote}</p>{/if}
-        <p class="hint">تصویر پشت محتوای صفحه با یک لایه تاریک نمایش داده می‌شود تا متن خوانا بماند.</p>
+        <p class="hint">تصویر پشت محتوای صفحه با یک لایه تاریک نمایش داده می شود تا متن خوانا بماند.</p>
       </div>
     </fieldset>
   {/if}
 
   <div class="field">
-    <label for="dl-contributor">نام معرفی‌کننده (اعتبار نویسنده)</label>
+    <label for="dl-contributor">نام معرفی کننده (اعتبار نویسنده)</label>
     <input id="dl-contributor" bind:value={contributor} maxlength="80" />
   </div>
 
@@ -1031,19 +1031,19 @@
     <div class="step-head" id="pub-step-2">
       <span class="step-n">۲</span>
       <div>
-        <h2>نسخه‌ها و پلتفرم‌ها</h2>
-        <p>نسخه‌ها (تا ۱۰): هر نسخه عنوان، پلتفرم، نسخه، حجم و پارت‌های شماره‌دار خودش رو داره</p>
+        <h2>نسخه ها و پلتفرم ها</h2>
+        <p>نسخه ها (تا ۱۰): هر نسخه عنوان، پلتفرم، نسخه، حجم و پارت های شماره دار خودش رو داره</p>
       </div>
     </div>
   {/if}
   <!-- editions (versions): the top level of the downloads, up to 10, each with its own numbered parts -->
   <fieldset class="group" id="editions-fieldset">
-    <legend>نسخه‌ها (تا ۱۰)</legend>
+    <legend>نسخه ها (تا ۱۰)</legend>
     <p class="hint">
-      هر نسخه عنوان، پلتفرم، نسخه، حجم و پارت‌های شماره‌دار خودش رو داره؛ مثل GOG، FitGirl، ElAmigos یا اندروید.
-      کاربر از کشوی «نسخه‌ها» روی صفحهٔ مطلب انتخابش می‌کنه و فقط پارت‌های همون نسخه رو می‌بینه.
-      برای هر پلتفرم فقط یکی پیش‌فرض. اگه نسخه نداری، همون «لینک‌های دانلود» پایین صفحه پیش‌فرض می‌مونه.
-      عنوان خالی خودکار «نسخهٔ (پلتفرم)» ثبت می‌شه.
+      هر نسخه عنوان، پلتفرم، نسخه، حجم و پارت های شماره دار خودش رو داره؛ مثل GOG، FitGirl، ElAmigos یا اندروید.
+      کاربر از کشوی «نسخه ها» روی صفحهٔ مطلب انتخابش می کنه و فقط پارت های همون نسخه رو می بینه.
+      برای هر پلتفرم فقط یکی پیش فرض. اگه نسخه نداری، همون «لینک های دانلود» پایین صفحه پیش فرض می مونه.
+      عنوان خالی خودکار «نسخهٔ (پلتفرم)» ثبت می شه.
     </p>
     {#if shownErrors['editions']}<p class="hint field-error" role="alert">{shownErrors['editions']}</p>{/if}
     {#each editionRows as row, index (`ed-${index}`)}
@@ -1061,7 +1061,7 @@
             {#each PLATFORMS as platform (platform.value)}<option value={platform.value}>{platform.label}</option>{/each}
           </select>
           <label class="default-toggle">
-            <input type="checkbox" bind:checked={row.is_default} /> پیش‌فرض
+            <input type="checkbox" bind:checked={row.is_default} /> پیش فرض
           </label>
           <span class="spacer"></span>
           <button type="button" class="icon-btn" onclick={() => moveEdition(index, -1)} disabled={index === 0} aria-label="برو بالا"><ArrowUp size={13} /></button>
@@ -1086,7 +1086,7 @@
           <div class="field"><label for={`ed-pass-${index}`}>رمز فایل فشرده</label><input id={`ed-pass-${index}`} bind:value={row.archive_password} maxlength="40" dir="ltr" /></div>
           <div class="field"><label for={`ed-notes-${index}`}>یادداشت</label><input id={`ed-notes-${index}`} bind:value={row.notes} maxlength="4000" placeholder="مثلاً: فقط برای اندروید ۱۰ به بالا" /></div>
         </div>
-        <div class="edition-parts-head">پارت‌های این نسخه</div>
+        <div class="edition-parts-head">پارت های این نسخه</div>
         {#each row.parts as part, partIndex}
           <div class="row part-row">
             <input bind:value={row.parts[partIndex].label} maxlength="60" placeholder={`پارت ${partIndex + 1}`} aria-label={`اسم پارت ${partIndex + 1} نسخه ${index + 1}`} />
@@ -1115,8 +1115,8 @@
   <fieldset class="group">
     <legend>کلاینت و پلتفرم (۰ تا ۶)</legend>
     <p class="hint">
-      لوگو‌ها زیر کاور می‌نشینن. هر کلاینت یه پلتفرم داره و با زدنش، دانلود‌های همون پلتفرم باز می‌شه؛
-      پس کلاینتی رو بذار که نسخه‌ای برای پلتفرمش ساخته‌ای.
+      لوگو ها زیر کاور می نشینن. هر کلاینت یه پلتفرم داره و با زدنش، دانلود های همون پلتفرم باز می شه؛
+      پس کلاینتی رو بذار که نسخه ای برای پلتفرمش ساخته ای.
     </p>
     {#if pickedClients.length}
       <ol class="pick-list">
@@ -1136,7 +1136,7 @@
         {/each}
       </ol>
     {:else}
-      <p class="hint">کلاینتی انتخاب نشده؛ پس ردیفی زیر کاور نمی‌آد</p>
+      <p class="hint">کلاینتی انتخاب نشده؛ پس ردیفی زیر کاور نمی آد</p>
     {/if}
     {#if clientOptions.length && clientIds.length < 6}
       <label class="pick-add">
@@ -1149,7 +1149,7 @@
         </select>
       </label>
     {:else if !clientOptions.length}
-      <p class="hint">هنوز کلاینتی تو فهرست نیست؛ از <a href="/admin/sources">پنل منابع</a> تب «کلاینت‌ها» اضافه کن</p>
+      <p class="hint">هنوز کلاینتی تو فهرست نیست؛ از <a href="/admin/sources">پنل منابع</a> تب «کلاینت ها» اضافه کن</p>
     {/if}
   </fieldset>
 
@@ -1157,14 +1157,14 @@
     <div class="step-head" id="pub-step-3">
       <span class="step-n">۳</span>
       <div>
-        <h2>لینک‌های دانلود</h2>
-        <p>پارت‌ها و رمز فایل نسخهٔ پیش‌فرض. هر نسخه هم لینک‌های خودش رو داره</p>
+        <h2>لینک های دانلود</h2>
+        <p>پارت ها و رمز فایل نسخهٔ پیش فرض. هر نسخه هم لینک های خودش رو داره</p>
       </div>
     </div>
   {/if}
   <fieldset class="group">
-    <legend>لینک‌های دانلود پیش‌فرض (پارت‌بندی)</legend>
-    <p class="hint">این‌ها لینک‌های نسخهٔ پیش‌فرضن. هر نسخه یا DLC لینک‌های خودش رو بالا دارد. فایل روی سرور خود سایت را به شکل /data/downloads/اسم-فایل بگذارید تا فقط با لینک امضاشده دانلود شود</p>
+    <legend>لینک های دانلود پیش فرض (پارت بندی)</legend>
+    <p class="hint">این ها لینک های نسخهٔ پیش فرضن. هر نسخه یا DLC لینک های خودش رو بالا دارد. فایل روی سرور خود سایت را به شکل /data/downloads/اسم-فایل بگذارید تا فقط با لینک امضاشده دانلود شود</p>
     {#each parts as part, index}
       <div class="row part-row">
         <input bind:value={parts[index].label} maxlength="60" placeholder={`پارت ${index + 1}`} aria-label={`اسم پارت ${index + 1}`} />
@@ -1201,14 +1201,14 @@
     <div class="step-head" id="pub-step-4">
       <span class="step-n">۴</span>
       <div>
-        <h2>برچسب‌ها</h2>
-        <p>هر برچسب با Enter یه چیپ می‌شه؛ نهایتش ۱۲ تا</p>
+        <h2>برچسب ها</h2>
+        <p>هر برچسب با Enter یه چیپ می شه؛ نهایتش ۱۲ تا</p>
       </div>
     </div>
   {/if}
   <fieldset class="group">
-    <legend>برچسب‌ها</legend>
-    <p class="hint">برچسب رو بنویس و Enter بزن؛ هر کدوم یه چیپ می‌شه. نهایتش ۱۲ تا</p>
+    <legend>برچسب ها</legend>
+    <p class="hint">برچسب رو بنویس و Enter بزن؛ هر کدوم یه چیپ می شه. نهایتش ۱۲ تا</p>
     <div class="chips">
       {#each tags as tag, index (index)}
         <span class="chip">
@@ -1245,14 +1245,14 @@
       <span class="step-n">۵</span>
       <div>
         <h2>انتشار</h2>
-        <p>سیستم مورد نیاز، سازنده‌ها، اخبار نسخه‌ها و وضعیت انتشار</p>
+        <p>سیستم مورد نیاز، سازنده ها، اخبار نسخه ها و وضعیت انتشار</p>
       </div>
     </div>
   {/if}
   {#if patchEditor}
     <fieldset class="group">
-      <legend>اخبار و تغییرات (پچ‌نوت)</legend>
-      <p class="hint">هر نسخه یه ردیف: نسخه، عنوان، تاریخ و متن. تازه‌ترین (بیشترین تاریخ) بالای صفحهٔ مطلب نشون داده می‌شه. متن ساده‌ست؛ خط جدید می‌مونه و Markdown خونده نمی‌شه</p>
+      <legend>اخبار و تغییرات (پچ نوت)</legend>
+      <p class="hint">هر نسخه یه ردیف: نسخه، عنوان، تاریخ و متن. تازه ترین (بیشترین تاریخ) بالای صفحهٔ مطلب نشون داده می شه. متن ساده ست؛ خط جدید می مونه و Markdown خونده نمی شه</p>
       {#each patchRows as row, index (row.id ?? `new-${index}`)}
         <div class="patch-row">
           <div class="split three">
@@ -1284,7 +1284,7 @@
     <div class="field">
       <label for="dl-company">اسم شرکت یا ناشر</label>
       <input id="dl-company" list="dl-company-list" bind:value={companyName} maxlength="80"
-             placeholder="مثلاً Valve یا یوبی‌سافت" autocomplete="off"
+             placeholder="مثلاً Valve یا یوبی سافت" autocomplete="off"
              class:invalid={Boolean(shownErrors['company'])}
              aria-invalid={Boolean(shownErrors['company'])}
              oninput={() => clearServer('company')} />
@@ -1292,7 +1292,7 @@
       <datalist id="dl-company-list">
         {#each companyOptions as option (option)}<option value={option}></option>{/each}
       </datalist>
-      <p class="hint">از فهرست انتخاب کن یا اسم تازه بنویس؛ ذخیره که کنی شرکت خودش ساخته می‌شه و صفحهٔ «/company/…» هم می‌گیره.</p>
+      <p class="hint">از فهرست انتخاب کن یا اسم تازه بنویس؛ ذخیره که کنی شرکت خودش ساخته می شه و صفحهٔ «/company/…» هم می گیره.</p>
     </div>
   </fieldset>
 
@@ -1302,7 +1302,7 @@
       <span>قیمت به تومان</span>
       <input type="number" min="0" step="1000" placeholder="خالی یعنی رایگان" bind:value={priceToman} />
     </label>
-    <p class="hint">اگر قیمت بگذاری، نشان «پولی — قیمت تومان» روی مطلب می‌آید و دکمه دانلود به صفحه محصول در سایت منبع می‌رود تا کاربر همان‌جا بخرد. برای فارسی‌سازهای رایگان خالی بگذار.</p>
+    <p class="hint">اگر قیمت بگذاری، نشان «پولی — قیمت تومان» روی مطلب می آید و دکمه دانلود به صفحه محصول در سایت منبع می رود تا کاربر همان جا بخرد. برای فارسی سازهای رایگان خالی بگذار.</p>
   </fieldset>
 
   <fieldset class="group ai-fieldset" id="dl-ai-fieldset">
@@ -1329,7 +1329,7 @@
           </select>
         </div>
       {:else}
-        <p class="hint">مطلبت با وضعیت «در انتظار بررسی» ثبت می‌شه و بعد از تأیید تیم منتشر می‌شه</p>
+        <p class="hint">مطلبت با وضعیت «در انتظار بررسی» ثبت می شه و بعد از تأیید تیم منتشر می شه</p>
       {/if}
     </fieldset>
   {/if}
@@ -1341,13 +1341,13 @@
         <div class="field">
           <label for="dl-status">وضعیت</label>
           <select id="dl-status" bind:value={status}>
-            {#each (statusOptions ?? [{ value: 'pending', label: 'در انتظار بررسی' }, { value: 'approved', label: 'منتشرشده' }, { value: 'rejected', label: 'ردشده' }, { value: 'unpublished', label: 'برداشته‌شده' }]) as option (option.value)}
+            {#each (statusOptions ?? [{ value: 'pending', label: 'در انتظار بررسی' }, { value: 'approved', label: 'منتشرشده' }, { value: 'rejected', label: 'ردشده' }, { value: 'unpublished', label: 'برداشته شده' }]) as option (option.value)}
               <option value={option.value}>{option.label}</option>
             {/each}
           </select>
         </div>
         <div class="field">
-          <label for="dl-pinned">آیتم‌های مرتبط پین‌شده (شناسه، با کاما)</label>
+          <label for="dl-pinned">آیتم های مرتبط پین شده (شناسه، با کاما)</label>
           <input id="dl-pinned" bind:value={pinned} dir="ltr" placeholder="12, 34"
                  class:invalid={Boolean(shownErrors['pinned'])}
                  aria-invalid={Boolean(shownErrors['pinned'])}
@@ -1366,7 +1366,7 @@
 
   {#if showSubmit}
     <div class="form-save-bar">
-      <span class="hint save-hint">ذخیره که کنی، تغییرات همون لحظه روی سایت اعمال می‌شه.</span>
+      <span class="hint save-hint">ذخیره که کنی، تغییرات همون لحظه روی سایت اعمال می شه.</span>
       <button class="btn submit" type="submit" disabled={busy}>{submitLabel}</button>
     </div>
   {/if}

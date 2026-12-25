@@ -14,9 +14,9 @@
   let locale = $derived(data.locale === 'en' ? 'en' : 'fa');
   let type = $derived((page.url.searchParams.get('type') ?? '').trim());
 
-  const TITLE_FA = 'راهنمای ریتروهاب: راهنما و یادداشت بازی، مود، فارسی‌ساز و دانلود';
+  const TITLE_FA = 'راهنمای ریتروهاب: راهنما و یادداشت بازی، مود، فارسی ساز و دانلود';
   const DESC_FA =
-    'راهنماهای کاربردی ریتروهاب دربارهٔ بازی، مود، فارسی‌ساز، نصب روی اندروید و کامپیوتر و امکانات سایت؛ همراه یادداشت‌های محصول.';
+    'راهنماهای کاربردی ریتروهاب دربارهٔ بازی، مود، فارسی ساز، نصب روی اندروید و کامپیوتر و امکانات سایت؛ همراه یادداشت های محصول.';
 
   type Card = { slug: string; title: string; summary: string; topic: string; minutes: number; isNote: boolean };
 
@@ -51,7 +51,7 @@
     <p class="lead">
       {locale === 'en'
         ? 'Short, practical guides about games, mods, localizations and everything around them, beside the product notes.'
-        : 'این‌جا هر چیزی که برای پیدا کردن، دانلود و نصب بازی، مود و فارسی‌ساز لازمه رو ساده توضیح دادیم؛ یادداشت‌های محصول هم همین‌جاست.'}
+        : 'این جا هر چیزی که برای پیدا کردن، دانلود و نصب بازی، مود و فارسی ساز لازمه رو ساده توضیح دادیم؛ یادداشت های محصول هم همین جاست.'}
     </p>
   </header>
 
@@ -86,7 +86,7 @@
   {/if}
 
   <p class="muted small">
-    اگه سؤالی داشتی که جوابش این‌جا نبود، از <a href="/support">صفحهٔ پشتیبانی</a> بپرس.
+    اگه سؤالی داشتی که جوابش این جا نبود، از <a href="/support">صفحهٔ پشتیبانی</a> بپرس.
   </p>
 </section>
 

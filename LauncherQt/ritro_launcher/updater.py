@@ -103,6 +103,6 @@ def download_and_run(asset_url: str) -> str:
     args = ["/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS"]
     if sys.platform == "win32":
         subprocess.Popen([str(tmp), *args])
-        return "به‌روزرسانی شروع شد؛ برنامه دوباره باز می‌شود."
+        return "به روزرسانی شروع شد؛ برنامه دوباره باز می شود."
     os.chmod(tmp, 0o755)
-    return f"فایل به‌روزرسانی ذخیره شد: {tmp}"
+    return f"فایل به روزرسانی ذخیره شد: {tmp}"

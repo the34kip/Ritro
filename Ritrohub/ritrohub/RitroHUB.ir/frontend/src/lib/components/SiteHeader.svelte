@@ -38,7 +38,7 @@
   let menuItems = $derived([
     { href: '/guides', fa: 'راهنما', en: 'Guides' },
     { href: '/submit', fa: 'افزودن مود', en: 'Add mod' },
-    { href: '/tags', fa: 'برچسب‌ها', en: 'Tags' },
+    { href: '/tags', fa: 'برچسب ها', en: 'Tags' },
     { href: '/about', fa: 'درباره', en: 'About' },
     { href: '/rules', fa: 'قوانین', en: 'Rules' },
     { href: '/support', fa: 'پشتیبانی', en: 'Support' },
@@ -74,7 +74,7 @@
   let suggestTotal = $state(0);
   let suggestBusy = $state(false);
   let suggestSeq = 0;
-  const KIND_FA: Record<string, string> = { game: 'بازی', mod: 'مود', localization: 'فارسی‌ساز', tool: 'ابزار', featured: 'ویژه' };
+  const KIND_FA: Record<string, string> = { game: 'بازی', mod: 'مود', localization: 'فارسی ساز', tool: 'ابزار', featured: 'ویژه' };
   function kindLabel(kind: string): string {
     if (locale === 'en') return ({ game: 'Game', mod: 'Mod', localization: 'Localization', tool: 'Tool', featured: 'Featured' } as Record<string, string>)[kind] ?? kind;
     return KIND_FA[kind] ?? kind;
@@ -195,10 +195,10 @@
       <div class="header-search-wrap" bind:this={searchWrap}>
         <form class="header-search" method="GET" action="/downloads" role="search" onsubmit={submitSearch}>
           <span class="search-glyph"><img decoding="async" class="px-icon" src="/assets/icons/pixel/search.png" width="16" height="16" alt="" aria-hidden="true" /></span>
-          <input type="search" name="q" maxlength="80" bind:value={qValue} onfocus={() => (searchFocused = true)} placeholder={locale === 'en' ? 'Search a game, mod or localization' : 'دنبال بازی، مود یا فارسی‌ساز بگرد'} aria-label={locale === 'en' ? 'Search Ritro' : 'جست‌وجو در ریتروهاب'} autocomplete="off" />
+          <input type="search" name="q" maxlength="80" bind:value={qValue} onfocus={() => (searchFocused = true)} placeholder={locale === 'en' ? 'Search a game, mod or localization' : 'دنبال بازی، مود یا فارسی ساز بگرد'} aria-label={locale === 'en' ? 'Search Ritro' : 'جست وجو در ریتروهاب'} autocomplete="off" />
         </form>
         {#if searchFocused && qValue.trim().length >= 2}
-          <div class="recent-search-panel live-search-panel" role="listbox" aria-label={locale === 'en' ? 'Search suggestions' : 'پیشنهاد جست‌وجو'}>
+          <div class="recent-search-panel live-search-panel" role="listbox" aria-label={locale === 'en' ? 'Search suggestions' : 'پیشنهاد جست وجو'}>
             {#if suggestions.length}
               {#each suggestions as item (item.slug)}
                 <a class="live-search-item" href={`/downloads/${item.slug}`} role="option" aria-selected="false" onclick={() => (searchFocused = false)}>
@@ -217,7 +217,7 @@
             {:else if !suggestBusy}
               <div class="live-search-empty">{locale === 'en' ? 'Nothing matched — try another word' : 'چیزی پیدا نشد، یه عبارت دیگه امتحان کن'}</div>
             {:else}
-              <div class="live-search-empty">{locale === 'en' ? 'Searching…' : 'داره می‌گرده…'}</div>
+              <div class="live-search-empty">{locale === 'en' ? 'Searching…' : 'داره می گرده…'}</div>
             {/if}
           </div>
         {:else if searchFocused && !qValue.trim() && recentSearches.length}

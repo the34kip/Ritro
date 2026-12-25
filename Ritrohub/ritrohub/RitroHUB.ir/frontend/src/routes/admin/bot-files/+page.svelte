@@ -2,8 +2,8 @@
   /**
    * /admin/bot-files — the ریت bot's file table (release 74).
    *
-   * One row per فارسی‌ساز file the bot hands out inside Telegram: the game name and its
-   * aliases (a group question «کسی فارسی‌ساز X رو داره؟» is matched against them), the
+   * One row per فارسی ساز file the bot hands out inside Telegram: the game name and its
+   * aliases (a group question «کسی فارسی ساز X رو داره؟» is matched against them), the
    * Telegram document file_id (the bot sends the file by this id — nothing is uploaded or
    * stored), an optional caption and the link back to the chat or post the file came from.
    * The bot reads this table first and falls back to site/archive links when no row matches.
@@ -40,7 +40,7 @@
       const payload = await api<{ items: BotFileRow[] }>('/api/admin/bot-files');
       rows = payload.items ?? [];
     } catch (cause) {
-      error = cause instanceof Error ? cause.message : 'فهرست فایل‌های ربات نیامد؛ یه بار دیگه بزن';
+      error = cause instanceof Error ? cause.message : 'فهرست فایل های ربات نیامد؛ یه بار دیگه بزن';
     } finally { loading = false; }
   }
 
@@ -104,27 +104,27 @@
   }
 </script>
 
-<Seo title="فایل‌های ربات | ریتروهاب" description="فارسی‌سازهایی که ربات ریت با file_id تلگرام در گروه‌ها می‌فرستد."
+<Seo title="فایل های ربات | ریتروهاب" description="فارسی سازهایی که ربات ریت با file_id تلگرام در گروه ها می فرستد."
      path="/admin/bot-files" robots={ROBOTS_PRIVATE} />
 
-<AdminShell section="bot-files" title="فایل‌های ربات"
-  description="هر فارسی‌سازی که ربات ریت در گروه‌ها می‌فرسته این‌جا نگهداری می‌شه: اسم بازی و نام‌های دیگرش، file_id فایل تلگرام و کپشن. ربات اول از همین جدول می‌فرسته و اگه ردیفی نبود، لینک سایت و آرشیو رو می‌ده.">
+<AdminShell section="bot-files" title="فایل های ربات"
+  description="هر فارسی ساز که ربات ریت در گروه ها می فرسته این جا نگهداری می شه: نام بازی و نام های دیگرش، file_id فایل تلگرام و کپشن. ربات اول از همین جدول می فرسته و اگه ردیفی نبود، لینک سایت و آرشیو رو می ده.">
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#if notice}<p class="success" role="status">{notice}</p>{/if}
 
   <section class="simple-card add-card">
-    <h2>فارسی‌ساز تازه</h2>
-    <p class="hint">file_id رو از خود تلگرام بردار: پیام فایل رو برای ربات فوروارد کن یا از لاگ ربات بخون؛ ربات همون file_id رو در هر گروه و چت خصوصی می‌فرسته و چیزی روی سرور ذخیره نمی‌شه.</p>
+    <h2>فارسی ساز تازه</h2>
+    <p class="hint">file_id رو از خود تلگرام بردار: پیام فایل رو برای ربات فوروارد کن یا از لاگ ربات بخون؛ ربات همون file_id رو در هر گروه و چت خصوصی می فرسته و چیزی روی سرور ذخیره نمی شه.</p>
     <div class="form-grid">
-      <div class="field"><label for="bf-game">اسم بازی</label><input id="bf-game" bind:value={newGame} maxlength="120" placeholder="مثلاً Deadlock" /></div>
-      <div class="field"><label for="bf-title">عنوان (اختیاری)</label><input id="bf-title" bind:value={newTitle} maxlength="160" placeholder="فارسی‌ساز Deadlock" /></div>
-      <div class="field"><label for="bf-aliases">نام‌های دیگر (با ویرگول)</label><input id="bf-aliases" bind:value={newAliases} maxlength="600" placeholder="دلاک‌لاک، deadlock persian" /></div>
+      <div class="field"><label for="bf-game">نام بازی</label><input id="bf-game" bind:value={newGame} maxlength="120" placeholder="مثلاً Deadlock" /></div>
+      <div class="field"><label for="bf-title">عنوان (اختیاری)</label><input id="bf-title" bind:value={newTitle} maxlength="160" placeholder="فارسی ساز Deadlock" /></div>
+      <div class="field"><label for="bf-aliases">نام های دیگر (با ویرگول)</label><input id="bf-aliases" bind:value={newAliases} maxlength="600" placeholder="دلاک لاک، deadlock persian" /></div>
       <div class="field"><label for="bf-file">file_id تلگرام</label><input id="bf-file" dir="ltr" bind:value={newFileId} maxlength="512" placeholder="BQACAgQAAx…" /></div>
-      <div class="field"><label for="bf-caption">کپشن فایل (اختیاری)</label><input id="bf-caption" bind:value={newCaption} maxlength="1000" placeholder="فارسی‌ساز Deadlock — نسخهٔ آخر" /></div>
+      <div class="field"><label for="bf-caption">کپشن فایل (اختیاری)</label><input id="bf-caption" bind:value={newCaption} maxlength="1000" placeholder="فارسی ساز Deadlock — نسخهٔ آخر" /></div>
       <div class="field"><label for="bf-source">لینک منبع (اختیاری)</label><input id="bf-source" dir="ltr" bind:value={newSource} maxlength="1024" placeholder="https://t.me/Ritro_peak/…" /></div>
     </div>
     <button class="btn small" type="button" onclick={create} disabled={busy || !newGame.trim() || !newFileId.trim()}>
-      {busy ? 'داره ثبت می‌کنه…' : 'ثبت در فهرست ربات'}
+      {busy ? 'داره ثبت می کنه…' : 'ثبت در فهرست ربات'}
     </button>
   </section>
 
@@ -137,22 +137,22 @@
   {:else if !rows.length}
     <div class="empty-state">
       <p>هنوز فایلی برای ربات ثبت نشده.</p>
-      <p class="hint">ربات تا وقتی ردیفی نباشه فقط لینک سایت و آرشیو رو می‌فرسته.</p>
+      <p class="hint">ربات تا وقتی ردیفی نباشه فقط لینک سایت و آرشیو رو می فرسته.</p>
     </div>
   {:else}
     <div class="table-wrap">
       <table class="dense bot-file-table">
-        <thead><tr><th>بازی و عنوان</th><th>نام‌های دیگر</th><th>file_id و کپشن</th><th>وضعیت</th><th></th></tr></thead>
+        <thead><tr><th>بازی و عنوان</th><th>نام های دیگر</th><th>file_id و کپشن</th><th>وضعیت</th><th></th></tr></thead>
         <tbody>
           {#each rows as row (row.id)}
             <tr>
               <td data-label="بازی و عنوان" class="stack">
-                <input class="cell-input" bind:value={row.game} maxlength="120" aria-label="اسم بازی" />
+                <input class="cell-input" bind:value={row.game} maxlength="120" aria-label="نام بازی" />
                 <input class="cell-input" bind:value={row.title} maxlength="160" placeholder="عنوان" aria-label="عنوان" />
                 <input class="cell-input" dir="ltr" bind:value={row.source_url} maxlength="1024" placeholder="لینک منبع" aria-label="لینک منبع" />
               </td>
-              <td data-label="نام‌های دیگر">
-                <input class="cell-input" value={aliasText(row)} maxlength="600" aria-label="نام‌های دیگر"
+              <td data-label="نام های دیگر">
+                <input class="cell-input" value={aliasText(row)} maxlength="600" aria-label="نام های دیگر"
                        oninput={(event) => (row.aliases = splitAliases(event.currentTarget.value))} />
               </td>
               <td data-label="file_id و کپشن" class="stack">

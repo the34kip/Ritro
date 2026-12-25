@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * Release 107: the listing kind («بازی»، «مود»، «فارسی‌ساز»، «ابزار»، «پیشنهادی») as a
+   * Release 107: the listing kind («بازی»، «مود»، «فارسی ساز»، «ابزار»، «پیشنهادی») as a
    * pixel word. The site has no Persian pixel font, so each word is a small white-on-
    * transparent PNG under /assets/icons/pixel/words/ drawn from the display font and
    * thresholded on a coarse grid (16px tall), shown 1:1 with image-rendering:pixelated.
@@ -21,7 +21,7 @@
   const WORDS: Record<string, { src: string; fa: string }> = {
     game: { src: '/assets/icons/pixel/words/bazi.png', fa: 'بازی' },
     mod: { src: '/assets/icons/pixel/words/mod.png', fa: 'مود' },
-    localization: { src: '/assets/icons/pixel/words/farsisaz.png', fa: 'فارسی‌ساز' },
+    localization: { src: '/assets/icons/pixel/words/farsisaz.png', fa: 'فارسی ساز' },
     tool: { src: '/assets/icons/pixel/words/abzar.png', fa: 'ابزار' },
     featured: { src: '/assets/icons/pixel/words/pishnahadi.png', fa: 'پیشنهادی' }
   };

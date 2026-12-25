@@ -244,7 +244,7 @@ def status(nwid: str) -> LanStatus:
 
 def install_service() -> str:
     if sys.platform != "win32":
-        raise ApiError("نصب خودکار ZeroTier فقط روی ویندوز انجام می‌شود؛ ZeroTier را نصب و اجرا کن.")
+        raise ApiError("نصب خودکار ZeroTier فقط روی ویندوز انجام می شود؛ ZeroTier را نصب و اجرا کن.")
     target = paths.app_data_dir() / "zerotier" / "ZeroTierOne.msi"
     target.parent.mkdir(parents=True, exist_ok=True)
     try:
@@ -366,7 +366,7 @@ def apply_game_lan(
     if added > 0 and merged:
         cb.write_text(merged, encoding="utf-8")
         peer_n = max(0, len(adds) - 1)
-        notes.append(f"broadcast {adds[0]}" + (f" + {peer_n} آی‌پی همتاسه" if peer_n else ""))
+        notes.append(f"broadcast {adds[0]}" + (f" + {peer_n} آی پی همتاسه" if peer_n else ""))
     if not notes:
         return "تنظیمات LAN گلدبرگ از قبل آماده بود."
     return f"تنظیمات LAN گلدبرگ نوشته شد ({'، '.join(notes)})"

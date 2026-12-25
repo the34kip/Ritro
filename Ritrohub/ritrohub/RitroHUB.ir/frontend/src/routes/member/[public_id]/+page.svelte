@@ -31,12 +31,12 @@
     `${accent ? `--profile-accent:${accent};` : ''}${background ? `--profile-bg:${background};` : ''}`
   );
   let showcaseGames = $derived(pinned.length ? pinned : favourites.slice(0, 6));
-  let showcaseTitle = $derived(pinned.length ? 'ویترین بازی‌های محبوب' : 'بازی‌های محبوب');
+  let showcaseTitle = $derived('بازی های محبوب');
 </script>
 
 <Seo
   title={`${member.display_name || member.username || 'کاربر'} | ریتروهاب`}
-  description={`پروفایل ${member.display_name || member.username || 'کاربر'} در ریترو؛ بازی‌ها، اچیومنت‌ها، دوستان و فعالیت.`}
+  description={`پروفایل ${member.display_name || member.username || 'کاربر'} در ریتروهاب؛ بازی ها، اچیومنت ها، دوستان و فعالیت.`}
   path={`/member/${member.public_id ?? ''}`}
 />
 
@@ -50,7 +50,6 @@
     <div class="pf-hero-bar">
       <span class="pf-hero-name" dir="auto">{member.display_name || member.username}</span>
       {#if member.is_pro}<ProBadge size="sm" />{/if}
-      <a class="pf-hero-public" href={`/member/${member.public_id ?? ''}`}>پروفایل عمومی</a>
     </div>
   </div>
 
@@ -61,7 +60,7 @@
           <span class="pf-avatar" class:is-pro={member.is_pro}>
             {#if avatar}<img decoding="async" src={avatar} alt="" loading="lazy" width="120" height="120" />{:else}{(member.display_name || member.username || 'R').slice(0, 1)}{/if}
           </span>
-          {#if level > 1}<span class="pf-level-badge" title={`لول ${fa(level)}`}><b>{fa(level)}</b></span>{/if}
+          {#if level > 1}<span class="pf-level-badge" title={`سطح ${fa(level)}`}><b>{fa(level)}</b></span>{/if}
         </div>
         <div class="pf-idtext">
           <h1><bdi dir="auto">{member.display_name || member.username}</bdi><RoleStar role={member.role ?? ''} pro={Boolean(member.is_pro)} size={18} /></h1>
@@ -71,9 +70,9 @@
       </div>
 
       <div class="pf-block">
-        <h2 class="pf-block-title">نشان‌ها</h2>
+        <h2 class="pf-block-title">نشان ها</h2>
         <ul class="pf-badges">
-          <li><span class="pf-badge-ico">★</span><span>لول {fa(Math.max(1, level))}</span></li>
+          <li><span class="pf-badge-ico">★</span><span>سطح {fa(Math.max(1, level))}</span></li>
           {#if member.is_pro}<li><span class="pf-badge-ico">◈</span><span>حساب پرو</span></li>{/if}
           {#if member.role}<li><span class="pf-badge-ico">✦</span><span>عضو تیم ریترو</span></li>{/if}
           {#if ach && ach.total > 0}<li><span class="pf-badge-ico">✓</span><span>{fa(ach.unlocked)} اچیومنت</span></li>{/if}
@@ -97,7 +96,7 @@
           </ul>
           {#if friendsTotal > friends.length}<p class="pf-more">{fa(friendsTotal - friends.length)} دوست دیگه</p>{/if}
         {:else}
-          <p class="pf-empty">هنوز دوستی اضافه نشده</p>
+          <p class="pf-empty">هنوز دوستی نداری</p>
         {/if}
       </div>
 
@@ -107,8 +106,8 @@
           <div><dt>نظر</dt><dd>{fa(member.comments)}</dd></div>
           <div><dt>ستارهٔ گرفته</dt><dd>{fa(member.stars_received)}</dd></div>
           {#if member.listings_published}<div><dt>مطلب منتشرشده</dt><dd>{fa(member.listings_published)}</dd></div>{/if}
-          {#if pinned.length}<div><dt>پین‌شده</dt><dd>{fa(pinned.length)}</dd></div>{/if}
-          <div><dt>کتابخانه</dt><dd>{fa(favouritesTotal)}</dd></div>
+          {#if pinned.length}<div><dt>پین شده</dt><dd>{fa(pinned.length)}</dd></div>{/if}
+          <div><dt>محبوب ها</dt><dd>{fa(favouritesTotal)}</dd></div>
         </dl>
       </div>
     </aside>
@@ -127,7 +126,7 @@
                  onclick={(event) => adultClickReveal(game.is_adult, game.cover, event)}>
                 <span class="pf-game-cover" class:adult-host={gameHidden}>
                   {#if safeMediaUrl(game.cover)}<img class:adult-blur={gameHidden} decoding="async" src={safeMediaUrl(game.cover)} alt="" loading="lazy" />{/if}
-                  {#if gameHidden}<span class="adult-badge">محتوای +۱۸</span>{/if}
+                  {#if gameHidden}<span class="adult-badge">محتوای ۱۸+</span>{/if}
                 </span>
                 <span class="pf-game-name">{game.title}</span>
               </a>
@@ -139,7 +138,7 @@
       {#if ach && ach.games.length}
         <section class="pf-block pf-ach">
           <header class="pf-block-head">
-            <h2 class="pf-block-title">اچیومنت‌ها</h2>
+            <h2 class="pf-block-title">اچیومنت ها</h2>
             <span class="pf-ach-total">{fa(ach.unlocked)} از {fa(ach.total)} · {fa(ach.percent)}٪</span>
           </header>
           <div class="pf-ach-bar pf-ach-bar--all" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={ach.percent}>
@@ -150,9 +149,9 @@
               <article class="pf-ach-game">
                 <header class="pf-ach-game-head">
                   <h3><bdi dir="auto">{game.game_title}</bdi></h3>
-                  <span class="pf-ach-count">{fa(game.unlocked)} / {fa(game.total)} · {fa(game.percent)}٪</span>
+                  <span class="pf-ach-count">{fa(game.unlocked)} از {fa(game.total)} · {fa(game.percent)}٪</span>
                 </header>
-                <div class="pf-ach-bar" role="progressbar" aria-label={`پیشرفت اچیومنت‌های ${game.game_title}`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={game.percent}>
+                <div class="pf-ach-bar" role="progressbar" aria-label={`پیشرفت اچیومنت های ${game.game_title}`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={game.percent}>
                   <span style={`width:${game.percent}%`}></span>
                 </div>
                 <ul class="pf-ach-list">
@@ -183,12 +182,12 @@
           </header>
           {#if steamStats && steamStats.status === 'ok'}
             <dl class="pf-stats pf-stats--wide">
-              <div><dt>بازی‌ها</dt><dd>{fa(steamStats.games_count)}</dd></div>
-              <div><dt>اچیومنت‌ها</dt><dd>{fa(steamStats.achievements ?? 0)}</dd></div>
-              <div><dt>پلی‌تایم</dt><dd>{faHours(steamStats.playtime_hours)} ساعت</dd></div>
+              <div><dt>بازی ها</dt><dd>{fa(steamStats.games_count)}</dd></div>
+              <div><dt>اچیومنت ها</dt><dd>{fa(steamStats.achievements ?? 0)}</dd></div>
+              <div><dt>زمان بازی</dt><dd>{faHours(steamStats.playtime_hours)} ساعت</dd></div>
             </dl>
           {:else if steamStats && steamStats.status === 'private'}
-            <p class="pf-empty">پروفایل استیم این حساب خصوصیه؛ آمار بازی‌ها و اچیومنت‌ها در دسترس نیست</p>
+            <p class="pf-empty">پروفایل استیم این حساب خصوصیه؛ آمار بازی ها و اچیومنت ها در دسترس نیست</p>
           {:else}
             <p class="pf-empty">آمار استیم الان در دسترس نیست</p>
           {/if}

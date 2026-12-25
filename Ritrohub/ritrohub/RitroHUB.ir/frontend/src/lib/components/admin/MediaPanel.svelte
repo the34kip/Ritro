@@ -64,7 +64,7 @@
     const added: string[] = [];
     for (const file of files) {
       if (file.size > maxBytes) {
-        error = `«${file.name}» از ${faNum(Math.round(maxBytes / (1024 * 1024)))} مگابایت بزرگ‌تره`;
+        error = `«${file.name}» از ${faNum(Math.round(maxBytes / (1024 * 1024)))} مگابایت بزرگ تره`;
         continue;
       }
       uploading += 1;
@@ -110,7 +110,7 @@
       copiedName = item.name;
       if (copyTimer) clearTimeout(copyTimer);
       copyTimer = setTimeout(() => (copiedName = ''), 2400);
-      notice = 'لینک کپی شد؛ همون‌جا که می‌خوای بچسبونش';
+      notice = 'لینک کپی شد؛ همون جا که می خوای بچسبونش';
     } catch {
       error = 'کپی خودکار نشد؛ متن رو از کادر پایین خودت کپی کن';
     }
@@ -128,22 +128,22 @@
 
   /** Release 101: first a dry-run preview, then (after confirm) delete the orphan files. */
   async function orphanSweep(dry: boolean) {
-    if (!dry && orphanPreview && !confirm(`${faNum(orphanPreview.orphan_count)} فایل بی‌استفاده حذف بشن؟ این کار برگشت‌پذیر نیست.`)) return;
+    if (!dry && orphanPreview && !confirm(`${faNum(orphanPreview.orphan_count)} فایل بی استفاده حذف بشن؟ این کار برگشت پذیر نیست.`)) return;
     orphanBusy = true; error = ''; orphanNotice = '';
     try {
       const stats = await api<OrphanStats>(`/api/admin/media/orphans/cleanup?dry_run=${dry ? 'true' : 'false'}`, { method: 'POST' });
       if (dry) {
         orphanPreview = stats;
         orphanNotice = stats.orphan_count
-          ? `${faNum(stats.orphan_count)} فایل بی‌استفاده پیدا شد (${mbLabel(stats.orphan_bytes)}).`
-          : 'فایل بی‌استفاده‌ای پیدا نشد.';
+          ? `${faNum(stats.orphan_count)} فایل بی استفاده پیدا شد (${mbLabel(stats.orphan_bytes)}).`
+          : 'فایل بی استفاده ای پیدا نشد.';
       } else {
         orphanNotice = `${faNum(stats.deleted_count)} فایل حذف شد (${mbLabel(stats.deleted_bytes)}).`;
         orphanPreview = { ...stats, orphan_count: 0, orphan_bytes: 0 };
         await load();
       }
     } catch (cause) {
-      error = cause instanceof Error ? cause.message : 'پاک‌سازی انجام نشد؛ یه بار دیگه بزن';
+      error = cause instanceof Error ? cause.message : 'پاک سازی انجام نشد؛ یه بار دیگه بزن';
     } finally {
       orphanBusy = false;
     }
@@ -151,7 +151,7 @@
 
   async function remove(item: MediaItem) {
     if (busyName) return;
-    if (!confirm(`تصویر «${item.name}» از گالری حذف بشه؟ لینکی که جای دیگه گذاشتی هم خراب می‌شه.`)) return;
+    if (!confirm(`تصویر «${item.name}» از گالری حذف بشه؟ لینکی که جای دیگه گذاشتی هم خراب می شه.`)) return;
     busyName = item.name; error = ''; notice = '';
     try {
       await api(`/api/admin/media/${encodeURIComponent(item.name)}`, { method: 'DELETE' });
@@ -176,7 +176,7 @@
              ondragleave={() => (dragOn = false)}
              ondrop={onDrop}>
         <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/upload.png" width="18" height="18" alt="" aria-hidden="true" style="image-rendering:pixelated" />
-        <span>{uploading ? `داره بارگذاری می‌شه… (${faNum(uploading)})` : 'انتخاب تصویر یا کشیدن و رها کردن'}</span>
+        <span>{uploading ? `داره بارگذاری می شه… (${faNum(uploading)})` : 'انتخاب تصویر یا کشیدن و رها کردن'}</span>
         <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple onchange={onPick}
                disabled={uploading > 0} />
       </label>
@@ -185,12 +185,12 @@
 
     <div class="orphan-bar dl-card">
       <div>
-        <strong>پاک‌سازی فایل‌های بی‌استفاده</strong>
-        <p class="hint">فایل‌های قدیمی‌تر از ۲۴ ساعت که هیچ مطلبی به آن‌ها لینک نیست (آپلودهای اضافه و پوشه‌های موقت). هر فایلی که جایی استفاده شده باشد دست نمی‌خورد.</p>
+        <strong>پاک سازی فایل های بی استفاده</strong>
+        <p class="hint">فایل های قدیمی تر از ۲۴ ساعت که هیچ مطلبی به آن ها لینک نیست (آپلودهای اضافه و پوشه های موقت). هر فایلی که جایی استفاده شده باشد دست نمی خورد.</p>
       </div>
       <div class="acts">
         <button class="btn secondary small" type="button" onclick={() => orphanSweep(true)} disabled={orphanBusy}>
-          {orphanBusy ? 'داره بررسی می‌کنه…' : 'بررسی فایل‌های اضافه'}
+          {orphanBusy ? 'داره بررسی می کنه…' : 'بررسی فایل های اضافه'}
         </button>
         {#if orphanPreview && orphanPreview.orphan_count > 0}
           <button class="btn small" type="button" onclick={() => orphanSweep(false)} disabled={orphanBusy}>
@@ -206,11 +206,11 @@
 
     <div class="list-head">
       <span class="list-count">{faNum(items.length)} تصویر در گالری</span>
-      <button class="btn secondary small" type="button" onclick={load} disabled={loading}>به‌روزرسانی</button>
+      <button class="btn secondary small" type="button" onclick={load} disabled={loading}>به روزرسانی</button>
     </div>
 
     {#if loading && !items.length}
-      <p class="row-sub">داره گالری رو می‌خونه…</p>
+      <p class="row-sub">داره گالری رو می خونه…</p>
     {:else if items.length}
       <ul class="media-grid">
         {#each items as item (item.name)}

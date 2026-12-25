@@ -309,7 +309,7 @@
 
 /* similar / related rows: 2:3 tiles with square matte frames, cover accent on hover */
 .site-shell .dl-page .related-track {
-  padding-bottom: 4px;
+  padding-bottom: 10px;
 }
 .site-shell .dl-page .related-track > * {
   flex: 0 0 clamp(118px, 13vw, 156px);
@@ -702,7 +702,7 @@
     padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px));
   }
   .site-shell > .to-top {
-    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   }
 
   /* phone account / library: single column handled at 900px above; tighter cards */

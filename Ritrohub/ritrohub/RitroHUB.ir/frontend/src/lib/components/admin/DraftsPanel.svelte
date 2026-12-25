@@ -5,7 +5,7 @@
    * Someone saves a listing as «در انتظار بررسی» and leaves it half finished. It belongs to
    * the team: every content admin, admin and owner sees every draft here and can open its
    * editor (the deep link /admin/downloads?open=<id>) or look at the draft page itself. It is
-   * never public — the draft page is noindex with a «پیش‌نویس» notice and a member gets 404.
+   * never public — the draft page is noindex with a «پیش نویس» notice and a member gets 404.
    */
   import { onMount } from 'svelte';
   import { api } from '$lib/api';
@@ -32,7 +32,7 @@
       const payload = await api<{ items: Draft[] }>(`/api/admin/downloads/drafts?limit=100${qs}`);
       rows = payload.items ?? [];
     } catch (cause) {
-      error = cause instanceof Error ? cause.message : 'پیش‌نویس‌ها نیامد؛ یه بار دیگه بزن';
+      error = cause instanceof Error ? cause.message : 'پیش نویس ها نیامد؛ یه بار دیگه بزن';
     } finally {
       loading = false;
     }
@@ -44,13 +44,13 @@
 <div class="admin-panel">
 
   {#if !allowed && panel.data}
-    <p class="notice">دیدن پیش‌نویس‌ها برای حساب تو باز نیست؛ از مالک بخواه روشنش کند.</p>
+    <p class="notice">دیدن پیش نویس ها برای حساب تو باز نیست؛ از مالک بخواه روشنش کند.</p>
   {:else}
     <form class="list-tools" onsubmit={(event) => { event.preventDefault(); load(); }}>
       <label class="list-search">
-        <input type="search" bind:value={query} maxlength="80" placeholder="عنوان یا سازنده…" aria-label="جست‌وجو در پیش‌نویس‌ها" />
+        <input type="search" bind:value={query} maxlength="80" placeholder="عنوان یا سازنده…" aria-label="جست وجو در پیش نویس ها" />
       </label>
-      <button class="btn secondary small" type="submit" disabled={loading}>{loading ? 'داره میاد…' : 'جست‌وجو'}</button>
+      <button class="btn secondary small" type="submit" disabled={loading}>{loading ? 'داره میاد…' : 'جست وجو'}</button>
     </form>
 
     {#if error}<p class="error" role="alert">{error}</p>{/if}
@@ -59,16 +59,16 @@
       <div class="empty-state"><p>داره میاد…</p></div>
     {:else if !rows.length}
       <div class="empty-state">
-        <p>پیش‌نویسی نیست. هر مطلبی که از «انتشار» یا ویرایش صف، پیش‌نویس ذخیره شود این‌جا می‌آید.</p>
+        <p>پیش نویسی نیست. هر مطلبی که از «انتشار» یا ویرایش صف، پیش نویس ذخیره شود این جا می آید.</p>
         <a class="btn" href="/admin/publish">مطلب تازه بساز</a>
       </div>
     {:else}
-      <p class="muted small">{fa(rows.length)} پیش‌نویس</p>
+      <p class="muted small">{fa(rows.length)} پیش نویس</p>
       <ul class="draft-list">
         {#each rows as row (row.id)}
           <li class="dl-card">
             <div class="draft-main">
-              <span class="dl-plate">پیش‌نویس</span>
+              <span class="dl-plate">پیش نویس</span>
               <a class="draft-title" href={`/admin/downloads?open=${row.id}`}>{row.title}</a>
               <span class="muted small">
                 {row.kind_label || row.kind}

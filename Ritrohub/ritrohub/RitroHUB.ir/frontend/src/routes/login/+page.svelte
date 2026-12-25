@@ -12,13 +12,13 @@
   onMount(() => {
     const params = new URLSearchParams(window.location.search);
     const reason = params.get('auth_error') || params.get('github_error') || params.get('steam_error');
-    if (reason) error = locale === 'en' ? 'Sign-in did not finish; try again.' : 'ورود کامل نشد؛ یه بار دیگه بزن';
+    if (reason) error = locale === 'en' ? 'Sign-in did not finish; try again.' : 'ورود کامل نشد؛ دوباره امتحان کن';
   });
 </script>
 
 <Seo
   title="ورود به حساب | ریتروهاب"
-  description="این صفحه خصوصی است و در نتایج جست‌وجو نمی‌آید."
+  description="این صفحه خصوصی است و در نتایج جست وجو نمی آید."
   path="/login"
   robots={ROBOTS_PRIVATE}
 />
@@ -26,11 +26,11 @@
 <section class="page-wrap auth-page">
   <div class="form-card auth-card">
     <span class="eyebrow">RITRO ACCOUNT</span>
-    <h1>{locale === 'en' ? 'Sign in to Ritro' : 'وارد شو به Ritro'}</h1>
+    <h1>{locale === 'en' ? 'Sign in to Ritro' : 'وارد ریتروهاب شو'}</h1>
     <p class="auth-intro">
       {locale === 'en'
         ? 'Sign in with your GitHub or Steam account. When you are done you go straight back to the launcher.'
-        : 'با حساب GitHub یا Steam وارد شو؛ تموم شد خودکار برمیگردی به لانچر'}
+        : 'با حساب گیتهاب یا استیم وارد شو؛ بعد از ورود خودکار برمیگردی به لانچر'}
     </p>
     {#if data.next}
       <p class="notice" role="status">
@@ -42,18 +42,18 @@
     <div class="auth-provider-list">
       <a class="auth-provider github" href="/api/auth/github/login" rel="nofollow">
         <span>GitHub</span>
-        <small>{locale === 'en' ? 'Continue with GitHub' : 'با GitHub وارد شو'}</small>
+        <small>{locale === 'en' ? 'Continue with GitHub' : 'ورود با گیتهاب'}</small>
       </a>
       <a class="auth-provider steam" href="/api/auth/steam/login" rel="nofollow">
         <span>Steam</span>
-        <small>{locale === 'en' ? 'Continue with Steam' : 'با Steam وارد شو'}</small>
+        <small>{locale === 'en' ? 'Continue with Steam' : 'ورود با استیم'}</small>
       </a>
     </div>
     {#if !data.githubReady && !data.steamReady}
       <p class="notice" role="status">
         {locale === 'en'
           ? 'Sign-in is not configured on the server yet.'
-          : 'ورود هنوز روی سرور تنظیم نشده'}
+          : 'ورود هنوز روی سرور تنظیم نشده است'}
       </p>
     {/if}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
@@ -61,7 +61,7 @@
     <div class="notice auth-security-note">
       {locale === 'en'
         ? 'Ritro never sees your GitHub or Steam password.'
-        : 'ریتروهاب رمز GitHub یا Steam رو نمیگیره'}
+        : 'ریتروهاب رمز گیتهاب یا استیم رو نمی گیرد'}
     </div>
   </div>
 </section>

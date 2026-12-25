@@ -34,8 +34,8 @@
   const BG_PRESETS: { id: BackgroundPreset; label: string }[] = [
     { id: 'plain', label: 'ساده' },
     { id: 'checker', label: 'شطرنجی' },
-    { id: 'dots', label: 'نقطه‌چین' },
-    { id: 'scanlines', label: 'خط‌اسکن' },
+    { id: 'dots', label: 'نقطه چین' },
+    { id: 'scanlines', label: 'خط اسکن' },
     { id: 'grid', label: 'شبکهٔ پیکسلی' },
     { id: 'glow', label: 'مه پیکسلی' },
     { id: 'image', label: 'تصویر' },
@@ -45,7 +45,7 @@
   let bgSeed = $derived(Number((page.data as { bgSeed?: number } | undefined)?.bgSeed) || 1);
   // Release 80: site accent colour.
   const ACCENT_PALETTE = [
-    { value: '#d64545', label: 'قرمز (پیش‌فرض)' }, { value: '#e0e0e0', label: 'سفید گرم' },
+    { value: '#d64545', label: 'قرمز (پیش فرض)' }, { value: '#e0e0e0', label: 'سفید گرم' },
     { value: '#C9A227', label: 'طلایی' },
     { value: '#8FA3AD', label: 'فولادی' },
     { value: '#A85D5D', label: 'آجری' },
@@ -121,7 +121,7 @@
         body: JSON.stringify({ content, note })
       });
       draftId = result.id;
-      message = 'پیش‌نویس ذخیره شد';
+      message = 'پیش نویس ذخیره شد';
       return true;
     } catch (cause) {
       error = cause instanceof Error ? cause.message : 'ذخیره نشد؛ یه بار دیگه بزن';
@@ -156,7 +156,7 @@
       content = normalizeContent(result.content);
       navText = JSON.stringify(content.navigation, null, 2);
       draftId = result.id;
-      message = `نسخهٔ ${id} برگشت به پیش‌نویس؛ برای اعمالش انتشار رو بزن`;
+      message = `نسخهٔ ${id} برگشت به پیش نویس؛ برای اعمالش انتشار رو بزن`;
     } catch (cause) {
       error = cause instanceof Error ? cause.message : 'برنگشت؛ یه بار دیگه بزن';
     } finally {
@@ -215,9 +215,9 @@
       form.append('file', file);
       const result = await api<any>('/api/admin/site-content/bg-image', { method: 'POST', body: form });
       updateAppearance({ background_image: result.image_url, background_preset: 'image' });
-      message = 'تصویر پس‌زمینه ذخیره شد؛ برای اعمال روی سایت «انتشار تغییرات» رو بزن';
+      message = 'تصویر پس زمینه ذخیره شد؛ برای اعمال روی سایت «انتشار تغییرات» رو بزن';
     } catch (cause) {
-      error = cause instanceof Error ? cause.message : 'تصویر پس‌زمینه بارگذاری نشد؛ PNG، JPG یا WebP تا ۵ مگابایت';
+      error = cause instanceof Error ? cause.message : 'تصویر پس زمینه بارگذاری نشد؛ PNG، JPG یا WebP تا ۵ مگابایت';
     } finally { input.value = ''; }
   }
 
@@ -242,14 +242,14 @@
 
 <Seo
   title="انتشار هویت سایت | ریتروهاب"
-  description="این صفحه خصوصی است و در نتایج جست‌وجو نمی‌آید."
+  description="این صفحه خصوصی است و در نتایج جست وجو نمی آید."
   path="/admin/identity"
   robots={ROBOTS_PRIVATE}
 />
 
 <AdminShell section="identity" title="سایت"
-  description="متن‌ها و تنظیمات این بخش نسخه‌به‌نسخه ذخیره می‌شن. ذخیرهٔ پیش‌نویس سایت زنده رو تغییر نمی‌ده؛ با انتشار، نسخهٔ انتخاب‌شده عمومیه می‌شه.">
-  <nav class="admin-tabs" aria-label="بخش‌های سایت">
+  description="متن ها و تنظیمات این بخش نسخه به نسخه ذخیره می شن. ذخیرهٔ پیش نویس سایت زنده رو تغییر نمی ده؛ با انتشار، نسخهٔ انتخاب شده عمومیه می شه.">
+  <nav class="admin-tabs" aria-label="بخش های سایت">
     <a class="chip" class:active={!mediaTab} href="/admin/identity">سایت</a>
     <a class="chip" class:active={mediaTab} href="/admin/identity?tab=media">گالری تصاویر</a>
   </nav>
@@ -263,16 +263,16 @@
   <div class="split">
     <div class="simple-card">
       <h2>لوگو و نام سایت</h2>
-      <p class="muted small">اسم سایت و لوگوی بالای صفحه؛ خالی بمونه همون قبلی می‌مونه. لوگو PNG یا SVG تا ۵۱۲ کیلوبایت.</p>
+      <p class="muted small">اسم سایت و لوگوی بالای صفحه؛ خالی بمونه همون قبلی می مونه. لوگو PNG یا SVG تا ۵۱۲ کیلوبایت.</p>
       <div class="field"><label for="brand-name">نام سایت</label><input id="brand-name" value={content.brand.name} maxlength="80" placeholder="Ritrohub" oninput={(event) => updateBrand('name', event.currentTarget.value)} /></div>
       <div class="field">
         <label for="brand-logo-upload">بارگذاری لوگو (PNG / SVG)</label>
         <input id="brand-logo-upload" type="file" accept="image/png,image/svg+xml,.png,.svg" onchange={uploadBrandLogo} />
         <input id="brand-logo" dir="ltr" value={content.brand.logo} maxlength="500" placeholder="/data/uploads/brand/… یا https://…" oninput={(event) => updateBrand('logo', event.currentTarget.value)} aria-label="آدرس لوگو" />
         {#if content.brand.logo}
-          <div class="brand-preview"><img decoding="async" src={content.brand.logo} alt="پیش‌نمایش لوگو" loading="lazy" /></div>
+          <div class="brand-preview"><img decoding="async" src={content.brand.logo} alt="پیش نمایش لوگو" loading="lazy" /></div>
         {:else}
-          <p class="muted small">لوگویی انتخاب نشده؛ همان نشان فعلی نشان داده می‌شه.</p>
+          <p class="muted small">لوگویی انتخاب نشده؛ همان نشان فعلی نشان داده می شه.</p>
         {/if}
       </div>
       <div class="field"><label for="brand-tagline">شعار</label><input id="brand-tagline" value={content.brand.tagline} oninput={(event) => updateBrand('tagline', event.currentTarget.value)} /></div>
@@ -290,9 +290,9 @@
   </div>
 
   <div class="simple-card bg-card">
-    <h2>پس‌زمینهٔ سایت</h2>
-    <p class="muted small">یکی از مدل‌های زیر رو انتخاب کن یا تصویر خودت رو بذار. همین پس‌زمینه به‌صورت لایهٔ ثابت پشت محتوای همهٔ صفحه‌های سایت می‌شینه و بیننده فقط مدل انتخاب‌شده رو می‌بینه.</p>
-    <div class="bg-presets" role="radiogroup" aria-label="مدل پس‌زمینهٔ سایت">
+    <h2>پس زمینهٔ سایت</h2>
+    <p class="muted small">یکی از مدل های زیر رو انتخاب کن یا تصویر خودت رو بذار. همین پس زمینه به صورت لایهٔ ثابت پشت محتوای همهٔ صفحه های سایت می شینه و بیننده فقط مدل انتخاب شده رو می بینه.</p>
+    <div class="bg-presets" role="radiogroup" aria-label="مدل پس زمینهٔ سایت">
       {#each BG_PRESETS as preset (preset.id)}
         <label class="bg-preset" class:is-active={appearance.preset === preset.id}>
           <input type="radio" name="bg-preset" value={preset.id}
@@ -309,50 +309,50 @@
 
     {#if appearance.preset === 'image'}
       <div class="field">
-        <label for="bg-image-upload">بارگذاری تصویر پس‌زمینه (PNG / JPG / WebP تا ۵ مگابایت)</label>
+        <label for="bg-image-upload">بارگذاری تصویر پس زمینه (PNG / JPG / WebP تا ۵ مگابایت)</label>
         <input id="bg-image-upload" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" onchange={uploadBackgroundImage} />
         <input id="bg-image-url" dir="ltr" value={appearance.image} maxlength="2048"
           placeholder="/data/uploads/gallery/… یا https://…"
           oninput={(event) => updateAppearance({ background_image: event.currentTarget.value })}
-          aria-label="آدرس تصویر پس‌زمینه" />
-        <p class="muted small">لینک هر تصویر رو می‌شه از <a href="/admin/identity?tab=media">گالری تصاویر</a> کپی کرد و همین‌جا چسبوند. خالی بمونه، تصویر پیش‌فرض پیکسلی سایت (bg-pixel-124) با همین شدت و حالت پیکسلی نمایش داده می‌شه.</p>
+          aria-label="آدرس تصویر پس زمینه" />
+        <p class="muted small">لینک هر تصویر رو می شه از <a href="/admin/identity?tab=media">گالری تصاویر</a> کپی کرد و همین جا چسبوند. خالی بمونه، تصویر پیش فرض پیکسلی سایت (bg-pixel-124) با همین شدت و حالت پیکسلی نمایش داده می شه.</p>
       </div>
     {/if}
 
     <div class="field">
-      <label for="bg-opacity">شدت پس‌زمینه (۰ تا ۶۰٪)</label>
+      <label for="bg-opacity">شدت پس زمینه (۰ تا ۶۰٪)</label>
       <div class="bg-slider-row">
         <input id="bg-opacity" type="range" min="0" max="60" step="1" value={appearance.opacity}
           oninput={(event) => updateAppearance({ background_opacity: Math.max(0, Math.min(60, Number(event.currentTarget.value) || 0)) })} />
         <span class="num bg-opacity-value">{appearance.opacity.toLocaleString('fa-IR')}٪</span>
       </div>
-      <p class="muted small">صفر یعنی پس‌زمینهٔ سیاه ساده.</p>
+      <p class="muted small">صفر یعنی پس زمینهٔ سیاه ساده.</p>
     </div>
 
     <label class="check bg-check">
       <input type="checkbox" checked={appearance.pixelated}
         onchange={(event) => updateAppearance({ pixelated: event.currentTarget.checked })} />
-      پس‌زمینهٔ پیکسلی (بدون نرم‌کردن)
+      پس زمینهٔ پیکسلی (بدون نرم کردن)
     </label>
 
     <div class="bg-live">
-      <h3>پیش‌نمایش پس‌زمینه</h3>
+      <h3>پیش نمایش پس زمینه</h3>
       <div class="bg-live-box">
         <SiteBackground preset={appearance.preset} image={appearance.image} opacity={appearance.opacity}
           pixelated={appearance.pixelated} seed={bgSeed} />
         <div class="bg-live-content">
-          <span class="eyebrow">پیش‌نمایش</span>
-          <p class="bg-live-title">محتوای سایت روی همین پس‌زمینه</p>
+          <span class="eyebrow">پیش نمایش</span>
+          <p class="bg-live-title">محتوای سایت روی همین پس زمینه</p>
           <span class="btn">دکمهٔ نمونه</span>
         </div>
       </div>
-      <p class="muted small">کارت‌ها و محتوای سایت همون‌طور که هستن بالای این لایه می‌مونن.</p>
+      <p class="muted small">کارت ها و محتوای سایت همون طور که هستن بالای این لایه می مونن.</p>
     </div>
   </div>
 
   <div class="simple-card accent-card">
     <h2>رنگ اکسنت سایت</h2>
-    <p class="muted small">این رنگ از طریق متغیر --accent روی همهٔ سایت اعمال می‌شه: لینک‌ها، hover و فوکوس، دکمه‌ها و نشانه‌ها. پیش‌فرض قرمز (#d64545) است و هر رنگی که ذخیره کنی همان روی سایت می‌نشیند؛ رنگ متن و آیکون روی دکمه‌های رنگی هم بر اساس روشنایی همان رنگ انتخاب می‌شه (روشن ← مشکی، تیره ← سفید).</p>
+    <p class="muted small">این رنگ از طریق متغیر --accent روی همهٔ سایت اعمال می شه: لینک ها، hover و فوکوس، دکمه ها و نشانه ها. پیش فرض قرمز (#d64545) است و هر رنگی که ذخیره کنی همان روی سایت می نشیند؛ رنگ متن و آیکون روی دکمه های رنگی هم بر اساس روشنایی همان رنگ انتخاب می شه (روشن ← مشکی، تیره ← سفید).</p>
     <div class="accent-row">
       <div class="accent-swatches" role="radiogroup" aria-label="رنگ اکسنت سایت">
         {#each ACCENT_PALETTE as item (item.value)}
@@ -371,8 +371,8 @@
       </div>
     </div>
     <div class="accent-preview" style={`--accent:${currentAccent};--accent-ink:${currentAccentInk};--accent-icon-filter:${accentIconFilter(currentAccentInk)}`}>
-      <span class="eyebrow">پیش‌نمایش زنده</span>
-      <p class="accent-preview-title">عنوان نمونه روی پس‌زمینهٔ مشکی</p>
+      <span class="eyebrow">پیش نمایش زنده</span>
+      <p class="accent-preview-title">عنوان نمونه روی پس زمینهٔ مشکی</p>
       <p class="muted small">متن نمونه با <a href="#accent-hex" onclick={(event) => event.preventDefault()}>لینک اکسنت</a></p>
       <span class="btn accent-btn">دکمهٔ نمونه</span>
     </div>
@@ -392,12 +392,12 @@
 
   <div class="simple-card">
     <h2>کانال، ارتباط و حذف محتوا</h2>
-    <p class="muted">همین سه مقدار روی صفحهٔ «دربارهٔ ریتروهاب» نشون داده می‌شن. هر فیلدی که خالی باشه،
-      بلوکش روی سایت می‌ره کنار؛ هیچ آدرس یا هندل جای‌گزینی از خودمون نمی‌سازیم.</p>
+    <p class="muted">همین سه مقدار روی صفحهٔ «دربارهٔ ریتروهاب» نشون داده می شن. هر فیلدی که خالی باشه،
+      بلوکش روی سایت می ره کنار؛ هیچ آدرس یا هندل جای گزینی از خودمون نمی سازیم.</p>
     <div class="field">
       <label for="links-telegram">کانال تلگرام (HTTPS)</label>
       <input id="links-telegram" dir="ltr" type="url" value={content.links?.telegram ?? ''} oninput={(event) => updateLink('telegram', event.currentTarget.value)} placeholder="https://t.me/ritro_peak" />
-      <p class="muted small">{content.links?.telegram?.trim() ? 'هندل کانال زیر لینک نوشته می‌شه' : 'خالی بمونه، بلوک کانال روی صفحهٔ درباره نمی‌آد'}</p>
+      <p class="muted small">{content.links?.telegram?.trim() ? 'هندل کانال زیر لینک نوشته می شه' : 'خالی بمونه، بلوک کانال روی صفحهٔ درباره نمی آد'}</p>
     </div>
     <div class="field">
       <label for="links-support">لینک پشتیبانی (اختیاری، HTTPS)</label>
@@ -406,35 +406,35 @@
     <div class="field">
       <label for="links-email">ایمیل تماس و حذف محتوا (اختیاری)</label>
       <input id="links-email" dir="ltr" type="email" value={content.links?.contactEmail ?? ''} oninput={(event) => updateLink('contactEmail', event.currentTarget.value)} placeholder="you@example.com" />
-      <p class="muted small">{content.links?.contactEmail?.trim() ? 'درخواست حذف محتوا هم به همین آدرس می‌ره' : 'تا وقتی ایمیل خالی باشه، درخواست حذف فقط از راه کانال تلگرام گرفته می‌شه و صفحه همین رو می‌گه'}</p>
+      <p class="muted small">{content.links?.contactEmail?.trim() ? 'درخواست حذف محتوا هم به همین آدرس می ره' : 'تا وقتی ایمیل خالی باشه، درخواست حذف فقط از راه کانال تلگرام گرفته می شه و صفحه همین رو می گه'}</p>
     </div>
   </div>
 
   <div class="simple-card">
     <h2>نماد اعتماد (اختیاری)</h2>
-    <p class="muted">اگه نماد اعتماد داری، تصویرش رو بذار و لینکش رو بنویس؛ پایین فوتر، کنار برند سایت نشون داده می‌شه. هر دو خالی بمونن، این جایگاه روی سایت دیده نمی‌شه.</p>
+    <p class="muted">اگه نماد اعتماد داری، تصویرش رو بذار و لینکش رو بنویس؛ پایین فوتر، کنار برند سایت نشون داده می شه. هر دو خالی بمونن، این جایگاه روی سایت دیده نمی شه.</p>
     <div class="field">
       <label for="trust-badge-upload">بارگذاری تصویر نماد (PNG / SVG تا ۵۱۲ کیلوبایت)</label>
       <input id="trust-badge-upload" type="file" accept="image/png,image/svg+xml,.png,.svg" onchange={uploadTrustBadge} />
       <input id="trust-badge-image" dir="ltr" value={content.trust_badge_image ?? ''} maxlength="500" placeholder="/data/uploads/brand/… یا https://…" oninput={(event) => updateTrust('trust_badge_image', event.currentTarget.value)} aria-label="آدرس تصویر نماد اعتماد" />
-      <p class="muted small">همون مسیر بارگذاری لوگو؛ تصویر تو /data/uploads/brand/ ذخیره می‌شه و از گالری هم می‌تونی لینک بذاری.</p>
+      <p class="muted small">همون مسیر بارگذاری لوگو؛ تصویر تو /data/uploads/brand/ ذخیره می شه و از گالری هم می تونی لینک بذاری.</p>
     </div>
     <div class="field">
       <label for="trust-badge-url">لینک نماد (HTTPS)</label>
       <input id="trust-badge-url" dir="ltr" type="url" value={content.trust_badge_url ?? ''} maxlength="500" placeholder="https://…" oninput={(event) => updateTrust('trust_badge_url', event.currentTarget.value)} />
-      <p class="muted small">کلیک روی نماد تو فوتر همین آدرس رو باز می‌کنه؛ خالی بمونه، نماد بدون لینک نمایش داده می‌شه.</p>
+      <p class="muted small">کلیک روی نماد تو فوتر همین آدرس رو باز می کنه؛ خالی بمونه، نماد بدون لینک نمایش داده می شه.</p>
     </div>
     {#if content.trust_badge_image}
-      <div class="brand-preview trust-preview"><img decoding="async" src={content.trust_badge_image} alt="پیش‌نمایش نماد اعتماد" loading="lazy" /></div>
+      <div class="brand-preview trust-preview"><img decoding="async" src={content.trust_badge_image} alt="پیش نمایش نماد اعتماد" loading="lazy" /></div>
     {:else}
-      <p class="muted small">نمادی انتخاب نشده؛ جایگاه نماد اعتماد تو فوتر مخفی می‌مونه.</p>
+      <p class="muted small">نمادی انتخاب نشده؛ جایگاه نماد اعتماد تو فوتر مخفی می مونه.</p>
     {/if}
   </div>
 
   <div class="simple-card">
     <h2>منوی سایت و فوتر</h2>
     <div class="field">
-      <label for="nav-json">لینک‌ها و عنوان‌های منو (JSON)</label>
+      <label for="nav-json">لینک ها و عنوان های منو (JSON)</label>
       <textarea id="nav-json" class="code-area" rows="8" value={navText} oninput={(event) => { navText = event.currentTarget.value; draftId = null; }}></textarea>
     </div>
     <div class="field"><label for="footer-description">توضیح پایین سایت</label><input id="footer-description" value={content.footer.description} oninput={(event) => updateFooter('description', event.currentTarget.value)} /></div>
@@ -442,7 +442,7 @@
   </div>
 
   <div class="simple-card">
-    <h2>پیش‌نمایش</h2>
+    <h2>پیش نمایش</h2>
     <span class="eyebrow">{content.home.eyebrow}</span>
     <p class="display preview-title">{content.home.title}</p>
     <p class="muted">{content.home.description}</p>
@@ -452,9 +452,9 @@
   <div class="simple-card">
     <div class="field"><label for="change-note">یادداشت تغییر</label><input id="change-note" bind:value={note} placeholder="مثلاً تازه کردن شعار برند" /></div>
     <div class="save-bar">
-      <span class="hint">ذخیرهٔ پیش‌نویس سایت زنده رو تغییر نمی‌ده؛ انتشار نسخهٔ انتخاب‌شده رو عمومی می‌کنه.</span>
+      <span class="hint">ذخیرهٔ پیش نویس سایت زنده رو تغییر نمی ده؛ انتشار نسخهٔ انتخاب شده رو عمومی می کنه.</span>
       <div class="save-actions">
-        <button class="btn secondary" type="button" onclick={save} disabled={busy}>ذخیرهٔ پیش‌نویس</button>
+        <button class="btn secondary" type="button" onclick={save} disabled={busy}>ذخیرهٔ پیش نویس</button>
         <button class="btn" type="button" onclick={publish} disabled={busy}>انتشار تغییرات</button>
       </div>
     </div>
@@ -464,16 +464,16 @@
   {#if history.length}
     <div class="table-wrap">
       <table>
-        <thead><tr><th>نسخه</th><th>وضعیت</th><th>کی ساخته شد</th><th>کاری که می‌شه کرد</th></tr></thead>
+        <thead><tr><th>نسخه</th><th>وضعیت</th><th>کی ساخته شد</th><th>کاری که می شه کرد</th></tr></thead>
         <tbody>
           {#each history as row (row.id)}
             <tr>
               <td class="num" data-label="نسخه">#{row.id}</td>
-              <td data-label="وضعیت">{row.status === 'draft' ? 'پیش‌نویس' : 'منتشرشده'}</td>
+              <td data-label="وضعیت">{row.status === 'draft' ? 'پیش نویس' : 'منتشرشده'}</td>
               <td data-label="کی ساخته شد">{faDate(row.created_at)}</td>
-              <td data-label="کاری که می‌شه کرد">
+              <td data-label="کاری که می شه کرد">
                 {#if row.status !== 'draft'}
-                  <button class="text-action" type="button" onclick={() => restore(row.id)}>برگردون به پیش‌نویس</button>
+                  <button class="text-action" type="button" onclick={() => restore(row.id)}>برگردون به پیش نویس</button>
                 {:else}
                   —
                 {/if}
@@ -484,7 +484,7 @@
       </table>
     </div>
   {:else}
-    <p class="muted">هنوز نسخه‌ای ثبت نشده</p>
+    <p class="muted">هنوز نسخه ای ثبت نشده</p>
   {/if}
 
   {/if}

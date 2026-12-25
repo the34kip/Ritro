@@ -76,7 +76,7 @@ def choices(detail: Detail) -> list[Choice]:
     if detail.parts:
         parts = _dedupe_parts(detail.parts)
         if parts:
-            out.append(Choice(None, "فایل‌های اصلی", parts, parse_size_label(detail.size_label)))
+            out.append(Choice(None, "فایل های اصلی", parts, parse_size_label(detail.size_label)))
     for ed in detail.editions:
         if not ed.parts:
             continue
@@ -181,7 +181,7 @@ def extract_staging(staging: Path, dest: Path, password: str = "") -> int:
             if low.endswith((".r00", ".r01", ".z01", ".002", ".003")) or ".part" in low:
                 (staging / n).unlink(missing_ok=True)
         return ok
-    raise ApiError(last_err or "استخراج فایل‌ها انجام نشد.")
+    raise ApiError(last_err or "استخراج فایل ها انجام نشد.")
 
 
 CRACK_DIRS = (
@@ -245,7 +245,7 @@ def _rel_files(root: Path) -> list[Path]:
 def install_mod_with_backup(extracted: Path, target: Path, backup_dir: Path, slug: str = "") -> dict:
     """Copy extracted mod files into the game folder, backing up overwritten files."""
     if not extracted.is_dir():
-        raise ApiError("پوشه استخراج‌شده پیدا نشد.")
+        raise ApiError("پوشه استخراج شده پیدا نشد.")
     target.mkdir(parents=True, exist_ok=True)
     files = _rel_files(extracted)
     if not files:

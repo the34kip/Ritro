@@ -20,12 +20,12 @@
   let savedMap = $state<Record<string, boolean>>({});
   const fa = (value: number) => Number(value || 0).toLocaleString('fa-IR');
   let base = $derived(`/tags/${encodeURIComponent(tag.slug)}`);
-  let headTitle = $derived(`دانلود ${tag.name} — بازی، ماد و فارسی‌ساز | ${fa(tag.usage_count)} مطلب در ریتروهاب`);
+  let headTitle = $derived(`دانلود ${tag.name} — بازی، ماد و فارسی ساز | ${fa(tag.usage_count)} مطلب در ریتروهاب`);
   let headDescription = $derived(
-    plainText(`دانلود بازی، ماد، فارسی‌ساز و ابزار با برچسب «${tag.name}» در ریتروهاب: ${fa(tag.usage_count)} مورد${tag.aliases?.length ? `، با نام‌های دیگر ${tag.aliases.join('، ')}` : ''}. هر مطلب با نسخه، حجم، لینک دانلود و امتیاز کاربران؛ فیلتر بر اساس نوع و مرتب‌سازی بر اساس امتیاز یا بازدید.`, 200)
+    plainText(`دانلود بازی، ماد، فارسی ساز و ابزار با برچسب «${tag.name}» در ریتروهاب: ${fa(tag.usage_count)} مورد${tag.aliases?.length ? `، با نام های دیگر ${tag.aliases.join('، ')}` : ''}. هر مطلب با نسخه، حجم، لینک دانلود و امتیاز کاربران؛ فیلتر بر اساس نوع و مرتب سازی بر اساس امتیاز یا بازدید.`, 200)
   );
   let headKeywords = $derived(
-    [`دانلود ${tag.name}`, tag.name, `دانلود بازی ${tag.name}`, `ماد ${tag.name}`, `فارسی‌ساز ${tag.name}`, ...(tag.aliases ?? [])].filter(Boolean).join('، ')
+    [`دانلود ${tag.name}`, tag.name, `دانلود بازی ${tag.name}`, `ماد ${tag.name}`, `فارسی ساز ${tag.name}`, ...(tag.aliases ?? [])].filter(Boolean).join('، ')
   );
   let pageItems = $derived(
     items.filter((item) => item?.slug).map((item) => ({
@@ -73,16 +73,16 @@
   keywords={headKeywords}
   {locale}
   jsonld={[
-    collectionPageLd({ name: headTitle, description: headDescription, path: base, items: pageItems, breadcrumb: [{ name: 'برچسب‌ها', path: '/tags' }, { name: tag.name, path: base }] }),
+    collectionPageLd({ name: headTitle, description: headDescription, path: base, items: pageItems, breadcrumb: [{ name: 'برچسب ها', path: '/tags' }, { name: tag.name, path: base }] }),
     collectionItemsLd(headTitle, base, pageItems),
-    breadcrumbLd([{ name: 'برچسب‌ها', path: '/tags' }, { name: tag.name, path: base }])
+    breadcrumbLd([{ name: 'برچسب ها', path: '/tags' }, { name: tag.name, path: base }])
   ]}
 />
 
 <DirectoryView
   eyebrow="RITRO / TAG"
   title={`دانلود ${tag.name}`}
-  description={`دانلود بازی، ماد و فارسی‌ساز با برچسب «${tag.name}» · ${fa(tag.usage_count)} مطلب${tag.aliases?.length ? ` · با نام‌های: ${tag.aliases.join('، ')}` : ''}`}
+  description={`دانلود بازی، ماد و فارسی ساز با برچسب «${tag.name}» · ${fa(tag.usage_count)} مطلب${tag.aliases?.length ? ` · با نام های: ${tag.aliases.join('، ')}` : ''}`}
   basePath={base}
   kind={data.kind}
   sort={data.sort}

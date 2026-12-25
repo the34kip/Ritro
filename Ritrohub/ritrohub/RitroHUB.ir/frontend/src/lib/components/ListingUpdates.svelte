@@ -33,9 +33,9 @@
   let hasOwnContent = $derived(total > 5);
   let canonicalPath = $derived(hasOwnContent ? updatesPathHere : listingPath);
   let robots = $derived(page > 1 || !hasOwnContent ? ROBOTS_NOINDEX : '');
-  let headTitle = $derived(`اخبار و تغییرات ${listing.title} | نسخه‌ها و تاریخ‌ها | ریتروهاب`);
+  let headTitle = $derived(`اخبار و تغییرات ${listing.title} | نسخه ها و تاریخ ها | ریتروهاب`);
   let headDescription = $derived(
-    plainText(`همهٔ نسخه‌ها و تغییر‌های ${listing.title}${listing.publisher ? ` از ${listing.publisher}` : ''}، تازه‌ترین اول؛ ${Number(total || 0)} تغییر ثبت‌شده.`, 180)
+    plainText(`همهٔ نسخه ها و تغییر های ${listing.title}${listing.publisher ? ` از ${listing.publisher}` : ''}، تازه ترین اول؛ ${Number(total || 0)} تغییر ثبت شده.`, 180)
   );
   const href = (target: number) => `${updatesPathHere}${target > 1 ? `?page=${target}` : ''}`;
   const date = (value: string | null) => faDate(value, { day: 'numeric', month: 'long', year: 'numeric' });
@@ -50,7 +50,7 @@
   jsonld={[
     patchListLd(patches, { name: `تغییرات ${listing.title}`, listing_url: listingUrl }),
     breadcrumbLd([
-      { name: 'دانلود‌ها', path: '/downloads' },
+      { name: 'دانلود ها', path: '/downloads' },
       { name: listing.title, path: listingPath },
       { name: 'اخبار و تغییرات', path: updatesPathHere }
     ])
@@ -83,10 +83,10 @@
     </ol>
 
     {#if pages > 1}
-      <nav class="pager" aria-label="صفحه‌های تغییرات">
+      <nav class="pager" aria-label="صفحه های تغییرات">
         {#if page > 1}<a class="btn secondary" href={href(page - 1)}>جدیدتر</a>{/if}
         <span class="muted small">صفحهٔ {fa(page)} از {fa(pages)}</span>
-        {#if page < pages}<a class="btn secondary" href={href(page + 1)}>قدیمی‌تر</a>{/if}
+        {#if page < pages}<a class="btn secondary" href={href(page + 1)}>قدیمی تر</a>{/if}
       </nav>
     {/if}
   {:else}

@@ -82,9 +82,9 @@
   const formAction = $derived(action || basePath);
 
   const kindOptions: [string, string][] = [
-    ['game', 'بازی‌ها'],
-    ['mod', 'مود‌ها'],
-    ['localization', 'فارسی‌سازها'],
+    ['game', 'بازی ها'],
+    ['mod', 'مود ها'],
+    ['localization', 'فارسی سازها'],
     ['tool', 'ابزارها'],
     ['featured', 'پیشنهادی']
   ];
@@ -166,14 +166,14 @@
   <form class="filter-bar" method="GET" action={formAction} role="search" onsubmit={saveSearch}>
     <input class="filter-q" type="search" name="q" bind:value={searchText} maxlength="80" list="dir-suggest" autofocus={focus}
            placeholder={locale === 'en' ? 'Search title, source or description' : 'دنبال عنوان، منبع یا توضیح بگرد'}
-           aria-label={locale === 'en' ? 'Search downloads' : 'جست‌وجو تو دانلود‌ها'} />
+           aria-label={locale === 'en' ? 'Search downloads' : 'جست وجو تو دانلود ها'} />
     <select name="sort" aria-label={locale === 'en' ? 'Sort' : 'ترتیب'}>
-      <option value="newest" selected={sort === 'newest'}>{locale === 'en' ? 'Newest' : 'تازه‌ترین'}</option>
+      <option value="newest" selected={sort === 'newest'}>{locale === 'en' ? 'Newest' : 'تازه ترین'}</option>
       <option value="rating" selected={sort === 'rating'}>{locale === 'en' ? 'Best rated' : 'بالاترین امتیاز'}</option>
       <option value="popular" selected={sort === 'popular'}>{locale === 'en' ? 'Most downloaded' : 'پربازدیدترین'}</option>
       <option value="title" selected={sort === 'title'}>{locale === 'en' ? 'Title' : 'عنوان'}</option>
-      <option value="oldest" selected={sort === 'oldest'}>{locale === 'en' ? 'Oldest' : 'قدیمی‌ترین'}</option>
-      <option value="updated" selected={sort === 'updated'}>{locale === 'en' ? 'Recently updated' : 'تازه به‌روز شده'}</option>
+      <option value="oldest" selected={sort === 'oldest'}>{locale === 'en' ? 'Oldest' : 'قدیمی ترین'}</option>
+      <option value="updated" selected={sort === 'updated'}>{locale === 'en' ? 'Recently updated' : 'تازه به روز شده'}</option>
       <option value="downloads" selected={sort === 'downloads'}>{locale === 'en' ? 'Most downloaded' : 'پردانلودترین'}</option>
     </select>
     {#if kind}<input type="hidden" name="kind" value={kind} />{/if}
@@ -186,7 +186,7 @@
     {#if min_rating}<input type="hidden" name="min_rating" value={min_rating} />{/if}
     {#if size_min}<input type="hidden" name="size_min" value={size_min} />{/if}
     {#if size_max}<input type="hidden" name="size_max" value={size_max} />{/if}
-    <button class="btn" type="submit">{locale === 'en' ? 'Search' : 'جست‌وجو'}</button>
+    <button class="btn" type="submit">{locale === 'en' ? 'Search' : 'جست وجو'}</button>
     <button class="btn secondary filter-toggle" type="button" aria-expanded={filtersOpen} aria-controls="directory-filters"
             onclick={() => (filtersOpen = !filtersOpen)}>
       {locale === 'en' ? 'Filters' : 'فیلترها'}
@@ -277,8 +277,8 @@
         </div>
       {/if}
       {#if companies.length && !lockedTag}
-        <div class="tag-row" aria-label={locale === 'en' ? 'Companies' : 'شرکت‌ها'}>
-          <a class="chip" class:active={!company} href={hrefWith({ company: '' })}>{locale === 'en' ? 'All companies' : 'همهٔ شرکت‌ها'}</a>
+        <div class="tag-row" aria-label={locale === 'en' ? 'Companies' : 'شرکت ها'}>
+          <a class="chip" class:active={!company} href={hrefWith({ company: '' })}>{locale === 'en' ? 'All companies' : 'همهٔ شرکت ها'}</a>
           {#each companies.slice(0, 18) as row (row.slug)}
             <a class="chip" class:active={company === row.slug} href={hrefWith({ company: row.slug })}>
               {#if row.logo}
@@ -292,7 +292,7 @@
         </div>
       {/if}
       {#if tagOptions.length && !lockedTag}
-        <div class="tag-row" aria-label={locale === 'en' ? 'Tags' : 'برچسب‌ها'}>
+        <div class="tag-row" aria-label={locale === 'en' ? 'Tags' : 'برچسب ها'}>
           {#each tagOptions as row (row.label)}
             <a class="chip" class:active={tag === row.label} href={hrefWith({ tag: row.label })}>{row.label}<small>{fa(row.count)}</small></a>
           {/each}
@@ -321,7 +321,7 @@
   <aside class="notice directory-note">
     {locale === 'en'
       ? 'Mods and localizations download from Ritro itself; games still open on their original source site.'
-      : 'فارسی‌ساز و مود از سرور دانلود خود ریتروهاب می‌آد؛ بازی‌ها هنوز دانلودشون روی سایت منبع باز می‌شه'}
+      : 'فارسی ساز و مود از سرور دانلود خود ریتروهاب می آد؛ بازی ها هنوز دانلودشون روی سایت منبع باز می شه'}
   </aside>
 </section>
 
@@ -334,7 +334,7 @@
   .recent-searches{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1);margin-bottom:var(--s3)}
   .result-count{font-size:var(--fs-cap);margin:0 0 var(--s3)}
   .chip-logo{height:16px;width:auto;max-width:28px;object-fit:contain;vertical-align:middle}
-  .chip-letter{display:inline-grid;place-items:center;width:16px;height:16px;background:var(--bone);color:var(--ink);font-weight:800;font-size:10px;line-height:1;vertical-align:middle}
+  .chip-letter{display:inline-grid;place-items:center;width:16px;height:16px;background:var(--surface-3);color:var(--accent);font-weight:800;font-size:10px;line-height:1;vertical-align:middle}
   .directory-note{margin-top:var(--s5)}
   .advanced-filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--s2);padding:var(--s3);background:var(--surface-2)}
   .af-field{display:grid;gap:4px;min-width:120px;flex:1 1 130px;font-size:var(--fs-cap);color:var(--w-56)}

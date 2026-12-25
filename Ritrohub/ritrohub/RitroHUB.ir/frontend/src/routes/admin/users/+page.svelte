@@ -120,7 +120,7 @@
     event.preventDefault();
     const email = newAdminEmail.trim().toLowerCase();
     if (!email) return;
-    if (!window.confirm(`ایمیل ${email} بره تو فهرست مدیر‌های مجاز؟ اگه حسابی با این ایمیل تأیید شده باشه، همون لحظه می‌شه مدیر محتوا`)) return;
+    if (!window.confirm(`ایمیل ${email} بره تو فهرست مدیر های مجاز؟ اگه حسابی با این ایمیل تأیید شده باشه، همون لحظه می شه مدیر محتوا`)) return;
     allowlistBusy = true;
     error = '';
     notice = '';
@@ -130,7 +130,7 @@
       });
       newAdminEmail = '';
       await Promise.all([loadAllowlist(), loadUsers()]);
-      notice = result.promoted_now ? 'ایمیل اضافه شد و حساب تأییدشده مدیر محتوا شد' : 'ایمیل اضافه شد؛ بعد از ورود و تأیید ایمیل ارتقا پیدا می‌کنه';
+      notice = result.promoted_now ? 'ایمیل اضافه شد و حساب تأییدشده مدیر محتوا شد' : 'ایمیل اضافه شد؛ بعد از ورود و تأیید ایمیل ارتقا پیدا می کنه';
     } catch (cause) {
       error = cause instanceof Error ? cause.message : 'ایمیل اضافه نشد؛ یه بار دیگه بزن';
     } finally {
@@ -139,14 +139,14 @@
   }
 
   async function removeAllowlistEntry(entry: AllowlistItem) {
-    if (!window.confirm(`ایمیل ${entry.email} از فهرست مدیر‌های مجاز بره بیرون؟ اگه اون حساب نقش مدیر محتوا داشته باشه، برمی‌گرده به کاربر`)) return;
+    if (!window.confirm(`ایمیل ${entry.email} از فهرست مدیر های مجاز بره بیرون؟ اگه اون حساب نقش مدیر محتوا داشته باشه، برمی گرده به کاربر`)) return;
     allowlistBusy = true;
     error = '';
     notice = '';
     try {
       await api(`/api/admin/admin-email-allowlist/${entry.id}`, { method: 'DELETE' });
       await Promise.all([loadAllowlist(), loadUsers()]);
-      notice = 'ایمیل از فهرست مدیر‌های مجاز برداشته شد';
+      notice = 'ایمیل از فهرست مدیر های مجاز برداشته شد';
     } catch (cause) {
       error = cause instanceof Error ? cause.message : 'ایمیل برداشته نشد؛ یه بار دیگه بزن';
     } finally {
@@ -162,7 +162,7 @@
   async function saveRole(item: AdminUser) {
     const role = roleDrafts[item.id];
     if (!role || role === item.role) return;
-    if (!window.confirm(`نقش «${item.username}» بشه «${roleLabel(role)}»؟ دسترسیهاش همون لحظه عوض می‌شه`)) return;
+    if (!window.confirm(`نقش «${item.username}» بشه «${roleLabel(role)}»؟ دسترسیهاش همون لحظه عوض می شه`)) return;
     busyId = item.id;
     error = '';
     notice = '';
@@ -192,7 +192,7 @@
       sessions = result.items ?? [];
       sessionsOpenId = item.id;
     } catch (cause) {
-      error = cause instanceof Error ? cause.message : 'نشست‌های کاربر نیامد؛ یه بار دیگه بزن';
+      error = cause instanceof Error ? cause.message : 'نشست های کاربر نیامد؛ یه بار دیگه بزن';
     } finally {
       sessionsBusy = false;
     }
@@ -215,7 +215,7 @@
   }
 
   async function revokeAllSessions(item: AdminUser) {
-    if (!window.confirm(`همهٔ نشست‌های «${item.username}» بسته بشن؟ ممکنه از همهٔ دستگاه‌هاش بیرون بیفته`)) return;
+    if (!window.confirm(`همهٔ نشست های «${item.username}» بسته بشن؟ ممکنه از همهٔ دستگاه هاش بیرون بیفته`)) return;
     sessionsBusy = true;
     error = '';
     notice = '';
@@ -224,7 +224,7 @@
       sessions = [];
       notice = `${fa(result.revoked_count)} نشست بسته شد`;
     } catch (cause) {
-      error = cause instanceof Error ? cause.message : 'نشست‌ها بسته نشدن؛ یه بار دیگه بزن';
+      error = cause instanceof Error ? cause.message : 'نشست ها بسته نشدن؛ یه بار دیگه بزن';
     } finally {
       sessionsBusy = false;
     }
@@ -234,7 +234,7 @@
     const next = !item.is_active;
     const prompt = next
       ? `حساب «${item.username}» دوباره فعال بشه؟`
-      : `حساب «${item.username}» غیرفعال بشه؟ همهٔ نشست‌های فعلی‌اش هم بسته می‌شن`;
+      : `حساب «${item.username}» غیرفعال بشه؟ همهٔ نشست های فعلی اش هم بسته می شن`;
     if (!window.confirm(prompt)) return;
     busyId = item.id;
     error = '';
@@ -242,7 +242,7 @@
     try {
       await api(`/api/admin/users/${item.id}`, { method: 'PATCH', body: JSON.stringify({ is_active: next }) });
       users = users.map((user) => user.id === item.id ? { ...user, is_active: next } : user);
-      notice = next ? 'حساب فعال شد' : 'حساب غیرفعال شد و نشست‌هاش بسته شدن';
+      notice = next ? 'حساب فعال شد' : 'حساب غیرفعال شد و نشست هاش بسته شدن';
     } catch (cause) {
       error = cause instanceof Error ? cause.message : 'وضعیت حساب عوض نشد؛ یه بار دیگه بزن';
     } finally {
@@ -290,16 +290,16 @@
 
 <Seo
   title="مدیریت کاربران | ریتروهاب"
-  description="این صفحه خصوصی است و در نتایج جست‌وجو نمی‌آید."
+  description="این صفحه خصوصی است و در نتایج جست وجو نمی آید."
   path="/admin/users"
   robots={ROBOTS_PRIVATE}
 />
 
-<AdminShell section="users" title="کاربران و نقش‌ها"
-  description="با عوض کردن نقش یا غیرفعال کردن حساب، دسترسی‌ها همون لحظه عوض می‌شن. نقش مالک از شناسهٔ گیت‌هابِ مالک می‌آد و از این صفحه عوض نمی‌شه.">
-  <nav class="admin-tabs" aria-label="بخش‌های کاربران">
+<AdminShell section="users" title="کاربران و نقش ها"
+  description="با عوض کردن نقش یا غیرفعال کردن حساب، دسترسی ها همون لحظه عوض می شن. نقش مالک از شناسهٔ گیت هابِ مالک می آد و از این صفحه عوض نمی شه.">
+  <nav class="admin-tabs" aria-label="بخش های کاربران">
     <a class="chip" class:active={tab !== 'groups'} href="/admin/users">کاربران</a>
-    <a class="chip" class:active={tab === 'groups'} href="/admin/users?tab=groups">گروه‌های بارگذاری</a>
+    <a class="chip" class:active={tab === 'groups'} href="/admin/users?tab=groups">گروه های بارگذاری</a>
   </nav>
 {#if tab === 'groups'}
     <GroupsPanel />
@@ -308,7 +308,7 @@
   {#if notice}<p class="success" role="status">{notice}</p>{/if}
 
   {#if loading}
-    <div class="empty-state">داره دسترسی و کاربرا رو چک می‌کنه…</div>
+    <div class="empty-state">داره دسترسی و کاربرا رو چک می کنه…</div>
   {:else if error && !users.length}
     <div class="empty-state" role="alert">
       {error}
@@ -318,14 +318,14 @@
     <details class="allowlist">
       <summary>فهرست ایمیل مدیران مجاز ({fa(allowlist.length)})</summary>
       <p class="hint">
-        ایمیلی که این‌جا می‌ذاری، حساب تأییدشده‌اش همون لحظه «مدیر محتوا» می‌شه.
-        این فهرست به‌تنهایی کسی رو مالک نمی‌کنه.
+        ایمیلی که این جا می ذاری، حساب تأییدشده اش همون لحظه «مدیر محتوا» می شه.
+        این فهرست به تنهایی کسی رو مالک نمی کنه.
       </p>
       <form class="allowlist-form" onsubmit={addAllowlistEntry}>
         <label for="admin-allowlist-email">ایمیل مدیر تازه</label>
         <div class="allowlist-input">
           <input id="admin-allowlist-email" type="email" bind:value={newAdminEmail} maxlength="320" required placeholder="name@ritrohub.ir" dir="ltr" />
-          <button class="btn small" type="submit" disabled={allowlistBusy}>{allowlistBusy ? 'داره ثبت می‌شه…' : 'افزودن ایمیل'}</button>
+          <button class="btn small" type="submit" disabled={allowlistBusy}>{allowlistBusy ? 'داره ثبت می شه…' : 'افزودن ایمیل'}</button>
         </div>
       </form>
       {#if allowlist.length}
@@ -354,9 +354,9 @@
       </div>
       <form class="list-tools" onsubmit={(event) => { event.preventDefault(); loadUsers(1); }}>
         <label class="list-search">
-          <input type="search" bind:value={query} maxlength="100" placeholder="ایمیل یا نام کاربری…" aria-label="جست‌وجوی کاربر" />
+          <input type="search" bind:value={query} maxlength="100" placeholder="ایمیل یا نام کاربری…" aria-label="جست وجوی کاربر" />
         </label>
-        <button class="btn secondary small" type="submit" disabled={searching}>{searching ? 'داره می‌گرده…' : 'جست‌وجو'}</button>
+        <button class="btn secondary small" type="submit" disabled={searching}>{searching ? 'داره می گرده…' : 'جست وجو'}</button>
       </form>
     </div>
 
@@ -366,7 +366,7 @@
       <div class="empty-state">
         {#if query.trim()}
           <p>با «{query.trim()}» کاربری پیدا نشد.</p>
-          <button class="btn secondary small" type="button" onclick={() => { query = ''; loadUsers(1); }}>جست‌وجو رو پاک کن</button>
+          <button class="btn secondary small" type="button" onclick={() => { query = ''; loadUsers(1); }}>جست وجو رو پاک کن</button>
         {:else}
           <p>با این نقش کاربری نیست</p>
           <button class="btn secondary small" type="button" onclick={() => changeRoleFilter('all')}>همهٔ کاربرا</button>
@@ -392,7 +392,7 @@
                 <td data-label="وضعیت">
                   <span class="state-pill" class:on={item.is_active}>{item.is_active ? 'فعال' : 'غیرفعال'}</span>
                   {#if item.is_pro}<span class="state-pill on">پرو</span>{/if}
-                  {#if item.comment_muted}<span class="state-pill muted-pill">بی‌صدا</span>{/if}
+                  {#if item.comment_muted}<span class="state-pill muted-pill">بی صدا</span>{/if}
                   {#if item.is_new}<span class="state-pill muted-pill">حساب تازه</span>{/if}
                 </td>
                 <td class="row-sub" data-label="آخرین ورود">{dateLabel(item.last_login_at)}</td>
@@ -428,13 +428,13 @@
                         {:else}
                           <button class="btn small" type="button" disabled={proBusy === item.id} onclick={() => setPro(item, true)}>پرو کن</button>
                         {/if}
-                        <p class="hint">پرو فقط با حساب مالک داده می‌شود؛ تاریخ خالی یعنی بدون پایان.</p>
+                        <p class="hint">پرو فقط با حساب مالک داده می شود؛ تاریخ خالی یعنی بدون پایان.</p>
                       </div>
 
                       {#if item.id === currentUserId}
-                        <p class="hint">این حساب خودته؛ نقش و وضعیتش از این صفحه عوض نمی‌شه</p>
+                        <p class="hint">این حساب خودته؛ نقش و وضعیتش از این صفحه عوض نمی شه</p>
                       {:else if item.role === 'owner'}
-                        <p class="hint">نقش مالک با شناسهٔ گیت‌هاب تعیین می‌شه، نه از این صفحه</p>
+                        <p class="hint">نقش مالک با شناسهٔ گیت هاب تعیین می شه، نه از این صفحه</p>
                       {:else}
                         <div class="row-actions">
                           <label class="role-pick">
@@ -456,7 +456,7 @@
                       {#if item.id !== currentUserId}
                         <div class="row-actions">
                           <button class="btn secondary small" type="button" disabled={sessionsBusy} onclick={() => openSessions(item)}>
-                            {sessionsBusy && sessionsOpenId === item.id ? 'داره میاد…' : 'نشست‌های ورود'}
+                            {sessionsBusy && sessionsOpenId === item.id ? 'داره میاد…' : 'نشست های ورود'}
                           </button>
                         </div>
                         {#if sessionsOpenId === item.id}
@@ -465,7 +465,7 @@
                               {#each sessions as session (session.id)}
                                 <div class="session-row">
                                   <span>نشست #{fa(session.id)}</span>
-                                  <span class="row-sub">ساخت: {dateTimeLabel(session.created_at)} · تموم می‌شه: {dateTimeLabel(session.expires_at)}</span>
+                                  <span class="row-sub">ساخت: {dateTimeLabel(session.created_at)} · تموم می شه: {dateTimeLabel(session.expires_at)}</span>
                                   <span class="state-pill" class:on={!session.expired}>{session.expired ? 'منقضی' : 'فعال'}</span>
                                   <button class="link-btn" type="button" disabled={sessionsBusy} onclick={() => revokeSession(item, session)}>ببند</button>
                                 </div>
@@ -475,10 +475,10 @@
                             {/if}
                             <div class="row-actions">
                               <button class="btn secondary small" type="button" disabled={sessionsBusy || !sessions.length} onclick={() => revokeAllSessions(item)}>
-                                همهٔ نشست‌ها رو ببند
+                                همهٔ نشست ها رو ببند
                               </button>
                             </div>
-                            <p class="hint">نشست‌های منقضی هم نشون داده می‌شن؛ بستن، فقط توکن‌های ثبت‌شده رو پاک می‌کنه</p>
+                            <p class="hint">نشست های منقضی هم نشون داده می شن؛ بستن، فقط توکن های ثبت شده رو پاک می کنه</p>
                           </div>
                         {/if}
                       {/if}

@@ -142,10 +142,10 @@
         '/api/admin/owner/telegram/rit-bot/restart', { method: 'POST', body: JSON.stringify({}) });
       if (result.status) botStatus = result.status;
       botMessage = result.restarted
-        ? (result.pending ? 'درخواست ری‌استارت ثبت شد؛ پولر بعد از پاسخ تلگرام از نو وصل می‌شه' : 'پولر ربات روشن شد')
+        ? (result.pending ? 'درخواست ری استارت ثبت شد؛ پولر بعد از پاسخ تلگرام از نو وصل می شه' : 'پولر ربات روشن شد')
         : 'ربات روشن نشد؛ اول توکن رو ذخیره کن';
     } catch (cause) {
-      botMessage = cause instanceof Error ? cause.message : 'ری‌استارت انجام نشد';
+      botMessage = cause instanceof Error ? cause.message : 'ری استارت انجام نشد';
     } finally {
       botBusy = false;
     }
@@ -163,7 +163,7 @@
     'tag.unapproved': 'برداشتن تأیید برچسب',
     'tag.updated': 'تغییر برچسب',
     'tag.merged': 'ادغام برچسب',
-    'registry.reordered': 'جابه‌جایی منابع',
+    'registry.reordered': 'جابه جایی منابع',
     'owner.admin_grant': 'دادن نقش مدیر',
     'owner.admin_revoke': 'گرفتن نقش مدیر',
     'owner.role_change': 'تغییر نقش',
@@ -172,7 +172,7 @@
     'admin.user_enable': 'فعال کردن حساب',
     'admin.user_disable': 'غیرفعال کردن حساب',
     'admin.session_revoke': 'بستن نشست',
-    'admin.sessions_revoke_all': 'بستن همهٔ نشست‌ها',
+    'admin.sessions_revoke_all': 'بستن همهٔ نشست ها',
     'owner.admin_allowlist_add': 'افزودن ایمیل مدیر',
     'owner.admin_allowlist_remove': 'برداشتن ایمیل مدیر',
     'admin.capability_changed': 'تغییر قابلیت ادمین'
@@ -224,10 +224,10 @@
   }
 
   const dangerLinks = [
-    { href: '/admin/users', title: 'نقش‌ها و حساب‌ها', text: 'دادن یا گرفتن نقش، غیرفعال کردن حساب و بستن نشست‌ها. هر کدوم همون لحظه اثر می‌کنه' },
-    { href: '/admin/downloads?status=approved', title: 'مطلب‌های منتشرشده', text: 'برداشتن یک مطلب از دسترس عمومی؛ صفحه‌اش برای کاربرا ۴۰۴ می‌شه' },
-    { href: '/admin/sources', title: 'منابع و کلاینت‌ها', text: 'حذف یک ردیف از فهرست؛ مطلب‌هایی که بهش وصل بودن با مقدار‌های خودشون می‌مونن' },
-    { href: '/admin/identity', title: 'متن‌های سایت', text: 'تغییر متن‌های سایت؛ ذخیره با پیش‌نویس جداست و با انتشار زنده می‌شه' }
+    { href: '/admin/users', title: 'نقش ها و حساب ها', text: 'دادن یا گرفتن نقش، غیرفعال کردن حساب و بستن نشست ها. هر کدوم همون لحظه اثر می کنه' },
+    { href: '/admin/downloads?status=approved', title: 'مطلب های منتشرشده', text: 'برداشتن یک مطلب از دسترس عمومی؛ صفحه اش برای کاربرا ۴۰۴ می شه' },
+    { href: '/admin/sources', title: 'منابع و کلاینت ها', text: 'حذف یک ردیف از فهرست؛ مطلب هایی که بهش وصل بودن با مقدار های خودشون می مونن' },
+    { href: '/admin/identity', title: 'متن های سایت', text: 'تغییر متن های سایت؛ ذخیره با پیش نویس جداست و با انتشار زنده می شه' }
   ];
 
   function applyTelegram(data: TelegramSettings) {
@@ -291,7 +291,7 @@
   }
 
   const outboxStatus = (status: string) =>
-    status === 'sent' ? 'ارسال‌شده' : status === 'failed' ? 'ناموفق' : 'در نوبت';
+    status === 'sent' ? 'ارسال شده' : status === 'failed' ? 'ناموفق' : 'در نوبت';
 
   function addComposeButton() {
     composeButtons = [...composeButtons, { text: '', kind: 'url', value: '', row: '' }];
@@ -363,7 +363,7 @@
       });
       botSyncKey = result.key || '';
       botSyncState = { url: result.url, has_key: result.has_key, key_prefix: result.key_prefix, last: result.last };
-      botSyncMessage = 'کلید تازه ساخته شد؛ همین حالا کپی‌اش کن، دوباره نشان داده نمی‌شود';
+      botSyncMessage = 'کلید تازه ساخته شد؛ همین حالا کپی اش کن، دوباره نشان داده نمی شود';
     } catch (cause) {
       botSyncError = cause instanceof Error ? cause.message : 'کلید ساخته نشد';
     } finally { botSyncBusy = false; }
@@ -395,15 +395,15 @@
 
 <Seo
   title="فضای مالک | ریتروهاب"
-  description="این صفحه خصوصی است و در نتایج جست‌وجو نمی‌آید."
+  description="این صفحه خصوصی است و در نتایج جست وجو نمی آید."
   path="/admin/owner"
   robots={ROBOTS_PRIVATE}
 />
 
 <AdminShell section="owner" title="فضای مالک"
-  description="کار روزمرهٔ محتوا تو بخش «محتوا»ست؛ این‌جا چیز‌های سطح سیستمه: نقش‌ها، لاگ رویداد‌ها و کار‌های سنگین.">
+  description="کار روزمرهٔ محتوا تو بخش «محتوا»ست؛ این جا چیز های سطح سیستمه: نقش ها، لاگ رویداد ها و کار های سنگین.">
   {#if loading}
-    <div class="empty-state">داره فضای مالک رو می‌خونه…</div>
+    <div class="empty-state">داره فضای مالک رو می خونه…</div>
   {:else if error && !summary}
     <div class="empty-state" role="alert">
       {error}
@@ -414,13 +414,13 @@
       <div>
         <h2>حساب مالک</h2>
         <p class="row-sub">
-          از راه {summary.owner.provider === 'github' ? 'گیت‌هاب' : summary.owner.provider} و شناسهٔ عددی
-          <span dir="ltr">{summary.owner.github_id || 'تنظیم نشده'}</span> تعیین می‌شه، نه از ایمیل و نه از نقش.
+          از راه {summary.owner.provider === 'github' ? 'گیت هاب' : summary.owner.provider} و شناسهٔ عددی
+          <span dir="ltr">{summary.owner.github_id || 'تنظیم نشده'}</span> تعیین می شه، نه از ایمیل و نه از نقش.
         </p>
       </div>
       <dl>
         <div><dt>نام کاربری</dt><dd dir="ltr">{summary.owner.github_username || '—'}</dd></div>
-        <div><dt>حساب وصل‌شده</dt><dd dir="ltr">{summary.owner.account_username || '—'}</dd></div>
+        <div><dt>حساب وصل شده</dt><dd dir="ltr">{summary.owner.account_username || '—'}</dd></div>
         <div>
           <dt>وضعیت</dt>
           <dd>{summary.owner.authenticated ? 'تأییدشده' : 'هنوز تأیید نشده'}</dd>
@@ -428,7 +428,7 @@
       </dl>
       {#if !summary.owner.authenticated}
         <p class="hint">
-          تا وقتی حساب مالک تأیید نشده، هیچ‌کس نقش مالک نداره. با همون حساب گیت‌هاب یه بار وارد شو
+          تا وقتی حساب مالک تأیید نشده، هیچ کس نقش مالک نداره. با همون حساب گیت هاب یه بار وارد شو
           تا سرور شناسه رو ببینه و نقش رو بذاره.
         </p>
       {/if}
@@ -436,8 +436,8 @@
 
     {#if capabilityMatrix}
       <section class="simple-card cap-card">
-        <h2>قابلیت‌های ادمین‌ها</h2>
-        <p class="hint">هر کلید همون لحظه اثر می‌کنه؛ خاموش کردن یک قابلیت، مسیرهای همون کار رو برای آن نقش یا آن نفر می‌بنده. مالک همیشه همه‌چیز داره و محدود نمی‌شه</p>
+        <h2>قابلیت های ادمین ها</h2>
+        <p class="hint">هر کلید همون لحظه اثر می کنه؛ خاموش کردن یک قابلیت، مسیرهای همون کار رو برای آن نقش یا آن نفر می بنده. مالک همیشه همه چیز داره و محدود نمی شه</p>
         {#if capError}<p class="error" role="alert">{capError}</p>{/if}
         {#if capNotice}<p class="success cap-saved" role="status">{capNotice}</p>{/if}
         <div class="table-wrap cap-wrap">
@@ -510,7 +510,7 @@
     {#if telegram}
       <section class="simple-card tg-card">
         <h2>پست خودکار کانال تلگرام</h2>
-        <p class="hint">هر مطلب منتشرشده خودکار به کانال می‌رود. توکن فقط روی سرور نگه داشته می‌شه و هیچ‌جای API برنمی‌گرده</p>
+        <p class="hint">هر مطلب منتشرشده خودکار به کانال می رود. توکن فقط روی سرور نگه داشته می شه و هیچ جای API برنمی گرده</p>
         {#if tgError}<p class="error" role="alert">{tgError}</p>{/if}
         {#if tgMessage}<p class="success" role="status">{tgMessage}</p>{/if}
         {#if tgTest}
@@ -526,17 +526,17 @@
         <div class="field">
           <label for="tg-token">توکن ربات</label>
           <input id="tg-token" dir="ltr" type="password" autocomplete="new-password" value={tgToken} oninput={(event) => (tgToken = event.currentTarget.value)} placeholder={telegram.has_token ? 'توکن ثبت شده' : '123456:ABC…'} />
-          <p class="hint">{telegram.has_token ? 'توکن ثبت شده؛ برای عوض کردن، توکن تازه رو وارد کن. خالی بمونه یعنی همون قبلی می‌مونه' : 'هنوز توکنی ثبت نشده'}</p>
+          <p class="hint">{telegram.has_token ? 'توکن ثبت شده؛ برای عوض کردن، توکن تازه رو وارد کن. خالی بمونه یعنی همون قبلی می مونه' : 'هنوز توکنی ثبت نشده'}</p>
         </div>
         <div class="field">
           <label for="tg-proxy">آدرس پروکسی (اختیاری)</label>
           <input id="tg-proxy" dir="ltr" value={tgProxy} oninput={(event) => (tgProxy = event.currentTarget.value)} placeholder="http://127.0.0.1:8080 یا https://…" />
-          <p class="hint">پروکسی http و https پشتیبانی می‌شه؛ برای socks باید بستهٔ socks نصب باشه که در این نصب فعال نیست</p>
+          <p class="hint">پروکسی http و https پشتیبانی می شه؛ برای socks باید بستهٔ socks نصب باشه که در این نصب فعال نیست</p>
         </div>
         <div class="field">
           <label for="tg-template">قالب کپشن (اختیاری)</label>
           <textarea id="tg-template" dir="ltr" rows="3" value={tgTemplate} oninput={(event) => (tgTemplate = event.currentTarget.value)} placeholder={"{title} · {kind} · {version}\n{summary}\n{url}"}></textarea>
-          <p class="hint">جای‌گذاری‌ها: &#123;title&#125; &#123;kind&#125; &#123;version&#125; &#123;summary&#125; &#123;url&#125; — خالی بمونه یعنی متن پیش‌فرض</p>
+          <p class="hint">جای گذاری ها: &#123;title&#125; &#123;kind&#125; &#123;version&#125; &#123;summary&#125; &#123;url&#125; — خالی بمونه یعنی متن پیش فرض</p>
         </div>
         <div class="tg-actions">
           <button class="btn" type="button" onclick={saveTelegram} disabled={tgBusy}>ذخیره</button>
@@ -560,11 +560,11 @@
           {/if}
           {#if botMessage}<p class="hint">{botMessage}</p>{/if}
           <div class="row-actions">
-            <button class="btn secondary small" type="button" onclick={loadBotStatus} disabled={botBusy}>به‌روزرسانی وضعیت</button>
-            <button class="btn secondary small" type="button" onclick={restartBot} disabled={botBusy}>ری‌استارت ربات</button>
+            <button class="btn secondary small" type="button" onclick={loadBotStatus} disabled={botBusy}>به روزرسانی وضعیت</button>
+            <button class="btn secondary small" type="button" onclick={restartBot} disabled={botBusy}>ری استارت ربات</button>
           </div>
         </div>
-        <h3>آخرین پست‌ها</h3>
+        <h3>آخرین پست ها</h3>
         {#if telegram.outbox.length}
           <div class="table-wrap">
             <table class="dense">
@@ -589,7 +589,7 @@
         {/if}
 
         <h3>پست دستی در کانال</h3>
-        <p class="hint">متن، عکس اختیاری و دکمه‌های شیشه‌ای؛ مستقیم به {composeChannel || '@Ritro_peak'} می‌رود و توکن همان ربات پست خودکار است</p>
+        <p class="hint">متن، عکس اختیاری و دکمه های شیشه ای؛ مستقیم به {composeChannel || '@Ritro_peak'} می رود و توکن همان ربات پست خودکار است</p>
         {#if composeError}<p class="error" role="alert">{composeError}</p>{/if}
         {#if composeMessage}<p class="success" role="status">{composeMessage}</p>{/if}
         <div class="field">
@@ -602,7 +602,7 @@
           <input id="compose-image" dir="ltr" value={composeImage} oninput={(event) => (composeImage = event.currentTarget.value)} placeholder="https://… یا /assets/…" />
         </div>
         <div class="compose-buttons">
-          <span class="label">دکمه‌های زیر پست</span>
+          <span class="label">دکمه های زیر پست</span>
           {#each composeButtons as button, index (index)}
             <div class="compose-button-row">
               <input dir="auto" value={button.text} oninput={(event) => updateComposeButton(index, { text: event.currentTarget.value })} placeholder="عنوان دکمه" />
@@ -612,17 +612,17 @@
                 <option value="copy">کپی متن</option>
               </select>
               <input dir="ltr" value={button.value} oninput={(event) => updateComposeButton(index, { value: event.currentTarget.value })} placeholder={button.kind === 'url' ? 'https://…' : button.kind === 'callback' ? 'callback_data' : 'متن برای کپی'} />
-              <input class="row-no" dir="ltr" value={button.row} oninput={(event) => updateComposeButton(index, { row: event.currentTarget.value })} placeholder="ردیف" title="دکمه‌های هم‌شماره در یک ردیف می‌نشینند" />
+              <input class="row-no" dir="ltr" value={button.row} oninput={(event) => updateComposeButton(index, { row: event.currentTarget.value })} placeholder="ردیف" title="دکمه های هم شماره در یک ردیف می نشینند" />
               <button class="btn secondary small" type="button" onclick={() => removeComposeButton(index)}>حذف</button>
             </div>
           {/each}
           <button class="btn secondary small" type="button" onclick={addComposeButton}>افزودن دکمه</button>
         </div>
-        <div class="compose-preview" aria-label="پیش‌نمایش">
+        <div class="compose-preview" aria-label="پیش نمایش">
           {#if composeImage.trim()}
             <img class="compose-image" src={composeImage.trim()} alt="" loading="lazy" />
           {/if}
-          <p class="compose-text">{composeText.trim() || 'متن پست این‌جا نشان داده می‌شود'}</p>
+          <p class="compose-text">{composeText.trim() || 'متن پست این جا نشان داده می شود'}</p>
           {#if composePreviewRows.length}
             <div class="compose-preview-buttons">
               {#each composePreviewRows as row, rowIndex (rowIndex)}
@@ -641,7 +641,7 @@
           </button>
         </div>
         {#if composeRecent.length}
-          <h3>پست‌های دستی اخیر</h3>
+          <h3>پست های دستی اخیر</h3>
           <ul class="compose-recent">
             {#each composeRecent.slice(0, 6) as item, itemIndex (itemIndex)}
               <li>
@@ -654,42 +654,42 @@
           </ul>
         {/if}
 
-        <h3>همگام‌سازی ربات روی سرور خارجی</h3>
-        <p class="hint">ربات روی سرور خارجی با این کلید آرشیو، کتابخانه تلگرام و فهرست فارسی‌سازها را با سایت همگام می‌کند</p>
+        <h3>همگام سازی ربات روی سرور خارجی</h3>
+        <p class="hint">ربات روی سرور خارجی با این کلید آرشیو، کتابخانه تلگرام و فهرست فارسی سازها را با سایت همگام می کند</p>
         {#if botSyncError}<p class="error" role="alert">{botSyncError}</p>{/if}
         {#if botSyncMessage}<p class="success" role="status">{botSyncMessage}</p>{/if}
         {#if botSyncState}
-          <p class="hint">نشانی همگام‌سازی: <span dir="ltr">{botSyncState.url}</span></p>
+          <p class="hint">نشانی همگام سازی: <span dir="ltr">{botSyncState.url}</span></p>
           <p class="hint">
-            {#if botSyncState.has_key}کلید ساخته شده (شروع با <span dir="ltr">{botSyncState.key_prefix}</span>)؛ با ساخت کلید تازه، کلید قبلی باطل می‌شود{:else}هنوز کلیدی ساخته نشده{/if}
+            {#if botSyncState.has_key}کلید ساخته شده (شروع با <span dir="ltr">{botSyncState.key_prefix}</span>)؛ با ساخت کلید تازه، کلید قبلی باطل می شود{:else}هنوز کلیدی ساخته نشده{/if}
           </p>
           {#if botSyncState.last && botSyncState.last.at}
             <p class="hint">
-              آخرین همگام‌سازی: {faWhen(new Date(botSyncState.last.at * 1000).toISOString())} · آرشیو ورودی {fa(botSyncState.last.archive_in ?? 0)} · خروجی {fa(botSyncState.last.archive_out ?? 0)} · کتابخانه {fa(botSyncState.last.library_out ?? 0)} · فارسی‌ساز {fa(botSyncState.last.listings ?? 0)}
+              آخرین همگام سازی: {faWhen(new Date(botSyncState.last.at * 1000).toISOString())} · آرشیو ورودی {fa(botSyncState.last.archive_in ?? 0)} · خروجی {fa(botSyncState.last.archive_out ?? 0)} · کتابخانه {fa(botSyncState.last.library_out ?? 0)} · فارسی ساز {fa(botSyncState.last.listings ?? 0)}
             </p>
           {/if}
           {#if botSyncKey}
             <div class="field">
-              <label for="bot-sync-key">کلید همگام‌سازی (فقط همین یک بار نمایش داده می‌شود)</label>
+              <label for="bot-sync-key">کلید همگام سازی (فقط همین یک بار نمایش داده می شود)</label>
               <input id="bot-sync-key" dir="ltr" readonly value={botSyncKey} />
               <p class="hint">در فایل <span dir="ltr">.env</span> سرور ربات بگذار: <span dir="ltr">RIT_SYNC_URL={botSyncState.url}</span> و <span dir="ltr">RIT_SYNC_KEY=…</span></p>
             </div>
           {/if}
           <div class="tg-actions">
             <button class="btn secondary" type="button" onclick={generateBotSyncKey} disabled={botSyncBusy}>
-              {botSyncBusy ? 'در حال ساخت…' : (botSyncState.has_key ? 'ساخت کلید تازه' : 'ساخت کلید همگام‌سازی')}
+              {botSyncBusy ? 'در حال ساخت…' : (botSyncState.has_key ? 'ساخت کلید تازه' : 'ساخت کلید همگام سازی')}
             </button>
-            <button class="btn secondary" type="button" onclick={loadBotSyncState} disabled={botSyncBusy}>به‌روزرسانی وضعیت</button>
+            <button class="btn secondary" type="button" onclick={loadBotSyncState} disabled={botSyncBusy}>به روزرسانی وضعیت</button>
           </div>
         {:else}
-          <p class="hint">وضعیت همگام‌سازی خوانده نشد.</p>
+          <p class="hint">وضعیت همگام سازی خوانده نشد.</p>
         {/if}
       </section>
     {/if}
 
     <section class="block">
       <div class="list-head">
-        <h2 class="block-title">کار‌های حساس</h2>
+        <h2 class="block-title">کار های حساس</h2>
       </div>
       <ul class="danger-list">
         {#each dangerLinks as link (link.href)}
@@ -699,7 +699,7 @@
           </li>
         {/each}
       </ul>
-      <p class="hint">هیچ‌کدوم از این‌ها «برگردوندن» نداره؛ ولی هر کدومش تو لاگ پایین با ساعت و نفر ثبت می‌شه</p>
+      <p class="hint">هیچ کدوم از این ها «برگردوندن» نداره؛ ولی هر کدومش تو لاگ پایین با ساعت و نفر ثبت می شه</p>
     </section>
 
     <section class="block">
@@ -739,7 +739,7 @@
 
     <section class="block">
       <div class="list-head">
-        <span class="list-count">{fa(summary.audit_pagination?.total ?? summary.counts.audit ?? summary.audit.length)} رویداد ثبت‌شده</span>
+        <span class="list-count">{fa(summary.audit_pagination?.total ?? summary.counts.audit ?? summary.audit.length)} رویداد ثبت شده</span>
         <div class="list-tools">
           <a class="link-btn" href="/" target="_blank" rel="noopener">دیدن سایت</a>
         </div>
@@ -768,7 +768,7 @@
                       <div class="detail-grid">
                         <div class="row-sub">
                           کد رویداد: <span dir="ltr">{row.action}</span>
-                          {#if row.ip} · آی‌پی: <span dir="ltr">{row.ip}</span>{/if}
+                          {#if row.ip} · آی پی: <span dir="ltr">{row.ip}</span>{/if}
                           {#if row.actor_id} · شناسهٔ کاربر: {fa(row.actor_id)}{/if}
                         </div>
                         {#if row.detail}<p class="row-sub">توضیح: <span dir="ltr">{row.detail}</span></p>{/if}
@@ -789,7 +789,7 @@
         />
       {:else}
         <div class="empty-state">
-          <p>هنوز رویدادی ثبت نشده. اولین کاری که تو پنل بکنی، همین‌جا با ساعت و نفر می‌نشینه</p>
+          <p>هنوز رویدادی ثبت نشده. اولین کاری که تو پنل بکنی، همین جا با ساعت و نفر می نشینه</p>
         </div>
       {/if}
     </section>

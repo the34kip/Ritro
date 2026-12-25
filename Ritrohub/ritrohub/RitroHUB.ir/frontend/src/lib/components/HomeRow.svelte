@@ -45,6 +45,6 @@
       {/each}
     </div>
   {:else}
-    <p class="muted">{empty || (locale === 'en' ? 'Nothing here yet.' : 'هنوز چیزی این بخش نیست')}</p>
+    <p class="muted">{empty || (locale === 'en' ? 'Nothing here yet.' : 'هنوز چیزی در این بخش نیست')}</p>
   {/if}
 </section>

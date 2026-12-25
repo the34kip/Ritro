@@ -6,9 +6,9 @@
    *   (a) featured big 2:3 carousel with arrows, pager dots and hover panel,
    *   (b) boxed shelf with three wide 16:9 tiles, arrows and dots,
    *   (c) a grid of 16:9 tiles with a «مشاهده همه» button,
-   *   (d) «پرفروش‌ترین‌ها» chart with tabs, ranked rows and a preview panel,
-   *   (e) «مرور بر اساس دسته‌بندی» cover tiles with a dark pill label,
-   *   (g) «تازه‌ترین‌ها» with a month chip,
+   *   (d) «پرفروش ترین ها» chart with tabs, ranked rows and a preview panel,
+   *   (e) «مرور بر اساس دسته بندی» cover tiles with a dark pill label,
+   *   (g) «تازه ترین ها» with a month chip,
    *   (i) genre rows with 2–3 big 16:9 cards,
    * then the portrait 2:3 shelves, collections and the footer note.
    * No prices anywhere: games are free downloads, so tiles and rows carry the file size
@@ -138,43 +138,43 @@
     newReleasesTitle: 'Top new releases',
     note: 'Persian localizations and mods live on Ritro\'s own server and download straight from here; games still open at their source site, and the maker and source stay on every listing.'
   } : {
-    seoTitle: 'ریتروهاب | بازی، مود و فارسی‌ساز با لینک سایت منبع',
-    seoDesc: 'بازی، مود و فارسی‌ساز محبوب و تازه با لینک سایت منبع، امتیاز ستاره، کتابخانه شخصی و دانلود مستقیم از سرور ریتروهاب.',
-    listName: 'بازی‌ها، مودها و فارسی‌سازهای محبوب و تازه‌ی ریتروهاب',
+    seoTitle: 'ریتروهاب | بازی، مود و فارسی ساز با لینک سایت منبع',
+    seoDesc: 'بازی، مود و فارسی ساز محبوب و تازه با لینک سایت منبع، امتیاز ستاره، کتابخانه شخصی و دانلود مستقیم از سرور ریتروهاب.',
+    listName: 'بازی ها، مودها و فارسی سازهای محبوب و تازه ی ریتروهاب',
     headEyebrow: 'فروشگاه ریتروهاب',
     headTitle: 'فروشگاه ریتروهاب',
-    headLead: 'بازی، مود و فارسی‌ساز با لینک سایت منبع؛ قفسه‌ها رو ببین، ذخیره کن و دانلود کن.',
-    storeSearch: 'جست‌وجو در بازی‌ها، مودها و فارسی‌سازها…',
-    storeSearchBtn: 'جست‌وجو',
+    headLead: 'بازی، مود و فارسی ساز با لینک سایت منبع؛ قفسه ها رو ببین، ذخیره کن و دانلود کن.',
+    storeSearch: 'جست وجو در بازی ها، مودها و فارسی سازها…',
+    storeSearchBtn: 'جست وجو',
     sceneAction: 'مشاهده و دانلود',
     sceneAll: 'دیدن همهٔ دانلودها',
     dealsTitle: 'پیشنهادهای ویژه',
-    picksTitle: 'انتخاب‌های برجسته',
-    categoriesLabel: 'دسته‌بندی‌ها',
+    picksTitle: 'انتخاب های برجسته',
+    categoriesLabel: 'دسته بندی ها',
     genresLabel: 'ژانرها',
-    allTags: 'همه‌ی برچسب‌ها',
-    newestGames: 'تازه‌ترین بازی‌ها',
-    popularGames: 'محبوب‌ترین بازی‌ها',
-    gamesTitle: 'بازی‌ها',
+    allTags: 'همه ی برچسب ها',
+    newestGames: 'تازه ترین بازی ها',
+    popularGames: 'محبوب ترین بازی ها',
+    gamesTitle: 'بازی ها',
     modsTitle: 'مودها',
     modsForYou: 'مودهای پیشنهادی برای تو',
-    locTitle: 'فارسی‌سازها',
+    locTitle: 'فارسی سازها',
     toolsTitle: 'ابزارها',
     ownTitle: 'خودمون',
-    forYouGames: 'بازی‌های پیشنهادی برای تو',
-    genrePrefix: 'بازی‌های',
-    collectionsTitle: 'مجموعه‌ها',
-    collectionsMore: 'همهٔ فارسی‌سازها',
+    forYouGames: 'بازی های پیشنهادی برای تو',
+    genrePrefix: 'بازی های',
+    collectionsTitle: 'مجموعه ها',
+    collectionsMore: 'همهٔ فارسی سازها',
     pagesMore: 'مشاهده همه',
     pageEmpty: 'هنوز مطلبی منتشر نشده؛ اولین لینک رو از فرم پشتیبانی بفرست.',
     sendLink: 'فرم پشتیبانی',
     allDownloads: 'همهٔ دانلودها',
-    featuredTitle: 'ویژه‌های ریتروهاب',
+    featuredTitle: 'ویژه های ریتروهاب',
     forYouTitle: 'برای تو',
-    topSellersTitle: 'پرفروش‌ترین‌ها',
-    catTitle: 'مرور بر اساس دسته‌بندی',
-    newReleasesTitle: 'تازه‌ترین‌ها',
-    note: 'فارسی‌سازها و مودها روی سرور خود ریتروهاب هستن و مستقیم از همین‌جا دانلود می‌شن؛ بازی‌ها هنوز دانلودشون تو سایت منبع باز می‌شه و اسم سازنده و منبع هم روی هر مطلب می‌مونه.'
+    topSellersTitle: 'پرفروش ترین ها',
+    catTitle: 'مرور بر اساس دسته بندی',
+    newReleasesTitle: 'تازه ترین ها',
+    note: 'فارسی سازها و مودها روی سرور خود ریتروهاب هستن و مستقیم از همین جا دانلود می شن؛ بازی ها هنوز دانلودشون تو سایت منبع باز می شه و اسم سازنده و منبع هم روی هر مطلب می مونه.'
   });
 
   let heroPool = $derived.by(() => {
@@ -192,11 +192,11 @@
   });
 
   // Kind tiles under the hero (owner 20:51-20:52): Steam-like category cards for بازی،
-  // فارسی‌ساز، مود and ابزار, each with a background image from that kind's own content
+  // فارسی ساز، مود and ابزار, each with a background image from that kind's own content
   // and the kind label over it, linking to its filtered listing.
   const KIND_TILES: { kind: string; fa: string; en: string }[] = [
     { kind: 'game', fa: 'بازی', en: 'Games' },
-    { kind: 'localization', fa: 'فارسی‌ساز', en: 'Persian localizations' },
+    { kind: 'localization', fa: 'فارسی ساز', en: 'Persian localizations' },
     { kind: 'mod', fa: 'مود', en: 'Mods' },
     { kind: 'tool', fa: 'ابزار', en: 'Tools' }
   ];
@@ -211,7 +211,7 @@
         rows.reduce((sum: number, item: any) => sum + Number(item?.count || 0), 0),
         matches.length
       );
-      const KIND_FA: Record<string, string> = { game: 'بازی', featured: 'بازی', localization: 'فارسی‌ساز', mod: 'مود', tool: 'ابزار' };
+      const KIND_FA: Record<string, string> = { game: 'بازی', featured: 'بازی', localization: 'فارسی ساز', mod: 'مود', tool: 'ابزار' };
       const label = locale === 'en'
         ? entry.en
         : (KIND_FA[entry.kind] ?? String(rows[0]?.label ?? '').trim() ?? entry.fa);
@@ -350,7 +350,7 @@
     const mergedGenres = new Map<string, MergedGenre>();
     for (const row of rawGenreRows) {
       const rawTitle = String(row?.title ?? '').trim();
-      const stripped = rawTitle.replace(/^بازی\s*[‌]?\s*های\s*/u, '').trim();
+      const stripped = rawTitle.replace(/^بازی\s*[ ]?\s*های\s*/u, '').trim();
       const items = asList(row?.items);
       const firstTag = items.length ? asList(items[0]?.tags)[0] : '';
       const info = genreInfo(stripped || firstTag);
@@ -447,7 +447,7 @@
     for (const row of rawGenreRows) {
       const items = asList(row?.items);
       if (!items.length) continue;
-      const rawLabel = String(row?.title ?? '').replace(/^بازی\s*[‌]?\s*های\s*/u, '').trim();
+      const rawLabel = String(row?.title ?? '').replace(/^بازی\s*[ ]?\s*های\s*/u, '').trim();
       const info = genreInfo(rawLabel || (items[0]?.tags ? asList(items[0]?.tags)[0] : ''));
       const label = info ? info.label : rawLabel;
       const key = (info?.key ?? label).toLowerCase();
@@ -513,7 +513,7 @@
       const covers = coverList(kindCards, asList(row?.covers));
       out.push({
         kind,
-        label: kind === 'mod' ? kindOverlayLabel('mod', locale) : (locale === 'en' ? 'Persian localizations' : 'فارسی‌ساز'),
+        label: kind === 'mod' ? kindOverlayLabel('mod', locale) : (locale === 'en' ? 'Persian localizations' : 'فارسی ساز'),
         count,
         href: `/downloads?kind=${kind}`,
         image: covers[0] ?? art?.image ?? '',
@@ -546,7 +546,7 @@
       saved = { ...saved, [slug]: result.in_library };
     } catch (cause) {
       saved = { ...saved, [slug]: before };
-      toggleError = cause instanceof Error ? cause.message : 'ذخیره‌اش نکردم؛ یه بار دیگه بزن';
+      toggleError = cause instanceof Error ? cause.message : 'ذخیره اش نکردم؛ یه بار دیگه بزن';
     }
   }
 
@@ -570,7 +570,7 @@
     const gameRow = kinds.find((item: any) => item?.kind === 'game' || item?.kind === 'featured');
     if (gameRow && Number(gameRow.count || 0) > 0) list.push({ label: locale === 'en' ? 'games' : 'بازی', value: Number(gameRow.count) });
     const locRow = kinds.find((item: any) => item?.kind === 'localization');
-    if (locRow && Number(locRow.count || 0) > 0) list.push({ label: locale === 'en' ? 'localizations' : 'فارسی‌ساز', value: Number(locRow.count) });
+    if (locRow && Number(locRow.count || 0) > 0) list.push({ label: locale === 'en' ? 'localizations' : 'فارسی ساز', value: Number(locRow.count) });
     const modRow = kinds.find((item: any) => item?.kind === 'mod');
     if (modRow && Number(modRow.count || 0) > 0) list.push({ label: locale === 'en' ? 'mods' : 'مود', value: Number(modRow.count) });
     return list.slice(0, 4);
@@ -623,7 +623,7 @@
   path="/"
   image={homeOgImage}
   imageSize={homeOgSize}
-  keywords="دانلود بازی, دانلود بازی کامپیوتر, دانلود فارسی‌ساز, دانلود ماد بازی, دانلود ابزار بازی, نسخه کامپیوتر, ریتروهاب"
+  keywords="دانلود بازی, دانلود بازی کامپیوتر, دانلود فارسی ساز, دانلود ماد بازی, دانلود ابزار بازی, نسخه کامپیوتر, ریتروهاب"
   {locale}
   jsonld={[
     webSiteLd(),

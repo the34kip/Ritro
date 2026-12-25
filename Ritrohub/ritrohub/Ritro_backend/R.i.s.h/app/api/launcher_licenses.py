@@ -136,7 +136,7 @@ def activate(
             title = title or str(listing.title or "")
             steam_appid = steam_appid or int(listing.steam_appid or 0)
     if not slug and not title and not steam_appid and not listing_id:
-        raise HTTPException(status_code=400, detail="بازی مشخص نشده؛ اسلاگ یا شناسهٔ لیستینگ را بفرست.")
+        raise HTTPException(status_code=400, detail="بازی مشخص نشده؛ شناسه یا نام بازی را بفرست.")
     if not title and slug:
         title = slug
 

@@ -77,9 +77,9 @@
 
   const isSaved = (item: any) => savedMap[item.slug] ?? Boolean(item.in_library ?? item.favourite);
 
-  const TITLE_FA = 'دانلود بازی، مود و فارسی‌ساز با لینک سایت منبع | دایرکتوری ریتروهاب';
+  const TITLE_FA = 'دانلود بازی، مود و فارسی ساز با لینک سایت منبع | دایرکتوری ریتروهاب';
   const DESC_FA =
-    'فهرست لینک‌های تأییدشدهٔ بازی، مود و فارسی‌ساز همراه با سایت منبع، نام معرفی‌کننده و بررسی پیش از انتشار؛ با فیلتر نوع، منبع و برچسب';
+    'فهرست لینک های تأییدشدهٔ بازی، مود و فارسی ساز همراه با سایت منبع، نام معرفی کننده و بررسی پیش از انتشار؛ با فیلتر نوع، منبع و برچسب';
   let view = $derived(downloadsView(page.url));
   let pageItems = $derived(
     (items as any[]).filter((item) => item?.slug).map((item) => ({
@@ -110,12 +110,12 @@
   description={locale === 'en' ? 'Approved download links for games, mods and Persian localizations, each with its source site, contributor and a review before publishing.' : DESC_FA}
   path={view.path}
   robots={view.robots}
-  keywords="دانلود بازی, دانلود ماد, دانلود فارسی‌ساز, دانلود ابزار بازی, دانلود بازی کامپیوتر, نسخه کامپیوتر, دایرکتوری دانلود, ریتروهاب"
+  keywords="دانلود بازی, دانلود ماد, دانلود فارسی ساز, دانلود ابزار بازی, دانلود بازی کامپیوتر, نسخه کامپیوتر, دایرکتوری دانلود, ریتروهاب"
   {locale}
   jsonld={[
-    collectionPageLd({ name: TITLE_FA, description: DESC_FA, path: view.path, items: pageItems, breadcrumb: [{ name: 'دانلود‌ها', path: '/downloads' }] }),
+    collectionPageLd({ name: TITLE_FA, description: DESC_FA, path: view.path, items: pageItems, breadcrumb: [{ name: 'دانلود ها', path: '/downloads' }] }),
     collectionItemsLd(TITLE_FA, view.path, pageItems),
-    breadcrumbLd([{ name: 'دانلود‌ها', path: '/downloads' }])
+    breadcrumbLd([{ name: 'دانلود ها', path: '/downloads' }])
   ]}
 />
 
@@ -133,7 +133,7 @@
   title={locale === 'en' ? 'Downloads directory' : 'دایرکتوری دانلود'}
   description={locale === 'en'
     ? 'Download links for localizations, mods and tools, each with its source site and contributor. Every link is reviewed before it is published.'
-    : 'لینک دانلود فارسی‌سازها، مود‌ها و ابزارها، همراه با منبع اصلی و اسم معرفی‌کننده. هر لینک قبل از انتشار بررسی می‌شه'}
+    : 'لینک دانلود فارسی سازها، مود ها و ابزارها، همراه با منبع اصلی و اسم معرفی کننده. هر لینک قبل از انتشار بررسی می شه'}
   basePath="/downloads"
   q={data.q}
   kind={data.kind}

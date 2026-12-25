@@ -13,10 +13,10 @@
   }: { slug: string; partIndex?: number | null; partLabel?: string } = $props();
 
   const reasons = [
-    { value: 'link_dead', label: 'لینک باز نمی‌شه' },
+    { value: 'link_dead', label: 'لینک باز نمی شه' },
     { value: 'file_corrupt', label: 'فایل خرابه' },
     { value: 'password_wrong', label: 'رمز فایل درست نیست' },
-    { value: 'wrong_content', label: 'با توضیحات نمی‌خونه' },
+    { value: 'wrong_content', label: 'با توضیحات نمی خونه' },
     { value: 'other', label: 'یه چیز دیگه' }
   ];
 
@@ -61,8 +61,8 @@
       </select>
       <label class="sr-label" for={`note-${slug}-${partIndex ?? 'all'}`}>توضیح (اختیاری)</label>
       <input id={`note-${slug}-${partIndex ?? 'all'}`} bind:value={note} maxlength="500"
-             placeholder="مثلاً ۴۰۴ می‌ده یا فایل نصفه‌ست" />
-      <button class="send" type="submit" disabled={busy}>{busy ? 'داره می‌ره…' : 'بفرست'}</button>
+             placeholder="مثلاً ۴۰۴ می ده یا فایل نصفه ست" />
+      <button class="send" type="submit" disabled={busy}>{busy ? 'داره می ره…' : 'بفرست'}</button>
     </form>
   {/if}
   {#if message}<span class="report-note ok" role="status">{message}</span>{/if}

@@ -48,7 +48,7 @@
       filter = next;
       notes = Object.fromEntries(rows.map((row) => [row.id, row.moderation_note ?? '']));
     } catch (cause) {
-      error = cause instanceof Error ? cause.message : 'فهرست گروه‌ها نیامد؛ یه بار دیگه بزن';
+      error = cause instanceof Error ? cause.message : 'فهرست گروه ها نیامد؛ یه بار دیگه بزن';
     } finally {
       loading = false;
     }
@@ -106,7 +106,7 @@
             <p class="row-sub">لینک: <a href={group.link} target="_blank" rel="noopener noreferrer" dir="ltr">{group.link}</a></p>
           {/if}
           <p class="row-sub">
-            ثبت‌کننده: {group.created_by || '—'}{#if group.created_at} · {faDate(group.created_at)}{/if}
+            ثبت کننده: {group.created_by || '—'}{#if group.created_at} · {faDate(group.created_at)}{/if}
             {#if group.reviewed_at} · بررسی: {faDate(group.reviewed_at)}{/if}
           </p>
           <p class="row-sub">
@@ -122,7 +122,7 @@
             <div class="field">
               <label for={`group-note-${group.id}`}>یادداشت بررسی</label>
               <input id={`group-note-${group.id}`} bind:value={notes[group.id]} maxlength="500"
-                     placeholder="برای رد کردن بنویس چرا؛ برای تأیید خالی هم می‌شود" />
+                     placeholder="برای رد کردن بنویس چرا؛ برای تأیید خالی هم می شود" />
             </div>
             <div class="row-actions">
               <button class="btn small" type="button" onclick={() => moderate(group, 'approve')} disabled={busyId === group.id}>تأیید گروه</button>

@@ -4,7 +4,7 @@
  * The server is the authority (app/services/video.py) and every listing that has a video
  * arrives with `video_provider` and `video_embed` already resolved. This module mirrors the
  * same whitelist for two places that cannot wait for a round trip: inline feedback in the
- * admin form («فقط لینک آپارات یا یوتیوب قبول می‌شه») and the preview note under the
+ * admin form («فقط لینک آپارات یا یوتیوب قبول می شه») and the preview note under the
  * comment box. It never embeds anything on its own.
  */
 export type VideoProvider = 'aparat' | 'youtube';
@@ -36,7 +36,7 @@ const VIDEO_HOSTS = ['vimeo.com', 'dailymotion.com', 'dai.ly', 'twitch.tv', 'str
   'facebook.com', 'fb.watch', 'twitter.com', 'x.com', 'reddit.com', 'pinterest.com',
   'tumblr.com', 'namasha.com', 'filimo.com', 'shenoto.com'];
 
-export const REFUSED_MESSAGE = 'فقط لینک آپارات یا یوتیوب قبول می‌شه';
+export const REFUSED_MESSAGE = 'فقط لینک آپارات یا یوتیوب قبول می شه';
 export const REMOVED_MARKER = '[لینک حذف شد]';
 const URL_RE = /https?:\/\/[^\s<>"'«»]+|www\.[^\s<>"'«»]+/gi;
 const TRAILING_RE = /[.,;:!?)\]}»«،؛؟…]+$/;

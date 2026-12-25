@@ -160,13 +160,13 @@ export function organizationLd(brand: BrandFacts = {}): Ld {
       ...BRAND_LOGO_SIZE
     },
     description: plainText(brand.description || brand.tagline || '', 300),
-    knowsAbout: ['بازی ویدئویی', 'مود', 'فارسی‌سازی بازی', 'دانلود بازی'],
+    knowsAbout: ['بازی ویدئویی', 'مود', 'فارسی سازی بازی', 'دانلود بازی'],
     ...(sameAs.length ? { sameAs } : {}),
     ...(email ? { email } : {})
   };
 }
 
-/** خانه › دانلود‌ها › … — the same trail the page's own back-links follow. */
+/** خانه › دانلود ها › … — the same trail the page's own back-links follow. */
 export function breadcrumbLd(items: { name: string; path: string }[]): Ld {
   const trail = [{ name: 'خانه', path: '/' }, ...items];
   return {
@@ -340,13 +340,13 @@ export function listingLd(listing: ListingFacts): Ld {
 
 /* ------------------------------------------------ release 102: listing copy + FAQ */
 
-/** «دانلود بازی / ماد / فارسی‌ساز / ابزار» — the phrase Persian searches actually type. */
+/** «دانلود بازی / ماد / فارسی ساز / ابزار» — the phrase Persian searches actually type. */
 export function listingKindPhrase(kind?: string): string {
   switch (String(kind ?? '')) {
     case 'game': return 'دانلود بازی';
     case 'featured': return 'دانلود بازی ویژه';
     case 'mod': return 'دانلود ماد';
-    case 'localization': return 'دانلود فارسی‌ساز';
+    case 'localization': return 'دانلود فارسی ساز';
     case 'tool': return 'دانلود ابزار';
     default: return 'دانلود';
   }
@@ -406,7 +406,7 @@ export function listingKeywords(listing: ListingFacts): string {
     title,
     ...tags,
     ...aliases,
-    ...(related ? [`${phrase} ${title} برای ${related}`, `ماد ${related}`, `فارسی‌ساز ${related}`] : []),
+    ...(related ? [`${phrase} ${title} برای ${related}`, `ماد ${related}`, `فارسی ساز ${related}`] : []),
     ...(company ? [company] : []),
     ...(kind === 'game' || kind === 'featured' ? ['نسخه کامپیوتر', 'دانلود بازی کامپیوتر'] : []),
     'دانلود مستقیم',
@@ -449,7 +449,7 @@ export function listingFaqLd(listing: ListingFacts): Ld | null {
     items.push({
       question: `چطور ${title} را دانلود کنم؟`,
       answer: plainText(
-        `به بخش «لینک‌های دانلود» صفحه بروید؛ برای شروع دانلود وارد حساب کاربری شوید و دکمهٔ دانلود ${version ? `نسخه ${version}` : 'همان نسخه'} را بزنید. لینک‌ها در همین صفحه‌اند${size ? ` و حجم فایل ${size} است` : ''}.`,
+        `به بخش «لینک های دانلود» صفحه بروید؛ برای شروع دانلود وارد حساب کاربری شوید و دکمهٔ دانلود ${version ? `نسخه ${version}` : 'همان نسخه'} را بزنید. لینک ها در همین صفحه اند${size ? ` و حجم فایل ${size} است` : ''}.`,
         300
       )
     });
@@ -468,7 +468,7 @@ export function listingFaqLd(listing: ListingFacts): Ld | null {
   if (String((listing as any).archive_password ?? '').trim()) {
     items.push({
       question: `رمز فایل فشردهٔ ${title} چیست؟`,
-      answer: 'رمز فایل فشرده کنار لینک‌های دانلود همین صفحه نوشته شده و با دکمهٔ «کپی رمز» کپی می‌شود.'
+      answer: 'رمز فایل فشرده کنار لینک های دانلود همین صفحه نوشته شده و با دکمهٔ «کپی رمز» کپی می شود.'
     });
   }
   if (!items.length) return null;
@@ -498,12 +498,12 @@ export function listingHowToLd(listing: ListingFacts): Ld | null {
   const steps: { name: string; text: string }[] = [];
   steps.push({
     name: 'باز کردن صفحه',
-    text: `صفحهٔ ${title} را باز کنید و بخش «لینک‌های دانلود» را ببینید.`
+    text: `صفحهٔ ${title} را باز کنید و بخش «لینک های دانلود» را ببینید.`
   });
   if (editions.length > 1 || platforms.length > 1) {
     steps.push({
       name: 'انتخاب نسخه',
-      text: 'نسخه یا پلتفرم مورد نظر (مثلاً کامپیوتر) را از فهرست نسخه‌ها انتخاب کنید.'
+      text: 'نسخه یا پلتفرم مورد نظر (مثلاً کامپیوتر) را از فهرست نسخه ها انتخاب کنید.'
     });
   }
   steps.push({

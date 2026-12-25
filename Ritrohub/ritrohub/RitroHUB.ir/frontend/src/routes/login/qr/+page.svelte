@@ -80,7 +80,7 @@
 
 <Seo
   title="تأیید ورود با QR | ریتروهاب"
-  description="این صفحه خصوصی است و در نتایج جست‌وجو نمی‌آید."
+  description="این صفحه خصوصی است و در نتایج جست وجو نمی آید."
   path="/login/qr"
   robots={ROBOTS_PRIVATE}
 />
@@ -90,9 +90,9 @@
     <span class="eyebrow">RITRO ACCOUNT</span>
     <h1>{en ? 'Confirm QR sign-in' : 'تأیید ورود با QR'}</h1>
     {#if loading}
-      <p class="notice">{en ? 'Reading the request…' : 'دارم درخواست رو می‌خونم…'}</p>
+      <p class="notice">{en ? 'Reading the request…' : 'دارم درخواست رو می خونم…'}</p>
     {:else if done}
-      <p class="qr-ok" role="status">{en ? 'Confirmed. Go back to your device; you are signed in there.' : 'تأیید شد. حالا به دستگاهت برگرد؛ همون‌جا وارد شدی.'}</p>
+      <p class="qr-ok" role="status">{en ? 'Confirmed. Go back to your device; you are signed in there.' : 'تأیید شد. حالا به دستگاهت برگرد؛ همون جا وارد شدی.'}</p>
     {:else if info && info.status === 'pending'}
       <p class="auth-intro">
         {info.purpose === 'launcher'
@@ -109,7 +109,7 @@
         </div>
       {:else}
         <p class="notice">
-          {en ? 'Sign in on this phone first (phone number works right here); then confirm.' : 'اول در همین گوشی وارد شو (با شماره موبایل همین‌جا ممکنه)، بعد تأیید کن.'}
+          {en ? 'Sign in on this phone first (phone number works right here); then confirm.' : 'اول در همین گوشی وارد شو (با شماره موبایل همین جا ممکنه)، بعد تأیید کن.'}
         </p>
         <AuthExtras {locale} showQr={false} compact onverified={onPhoneVerified} />
         <p class="notice qr-alt">

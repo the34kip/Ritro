@@ -13,8 +13,8 @@ DEFAULT_BASE_URL = "https://ritrohub.ir"
 DEFAULT_ACCENT = "#EAEAEA"
 ACCENT_VERSION = 3
 
-# Same accent choices the site accepts (site resolveAccent maps #abad7c/#ffffff/#d64545 to #EAEAEA).
-ACCENT_SWATCHES = ["#EAEAEA", "#FF9F43", "#4DA3FF", "#4CD97B", "#FF5C8A"]
+# Site accent palette (same choices the site shows; resolveAccent maps #abad7c/#ffffff/#d64545 to #EAEAEA).
+ACCENT_SWATCHES = ["#EAEAEA", "#E0E0E0", "#C9A227", "#8FA3AD", "#A85D5D", "#8E7CC3"]
 SITE_REJECTED_ACCENTS = ("#abad7c", "#ffffff", "#d64545")
 
 

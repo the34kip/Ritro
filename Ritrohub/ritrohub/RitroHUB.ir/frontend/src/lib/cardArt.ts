@@ -23,7 +23,7 @@ export function cardArt(card: any, locale: 'fa' | 'en' = 'fa', _rowLabel = ''): 
   if (kind === 'localization') {
     return {
       image: own,
-      label: locale === 'en' ? 'Persian localization' : 'فارسی‌ساز',
+      label: locale === 'en' ? 'Persian localization' : 'فارسی ساز',
       overlay: true
     };
   }

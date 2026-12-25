@@ -10,20 +10,20 @@ COOKIE_NAME = "ritro_session"
 def current_user(request: Request, response: Response, db: Session = Depends(get_db)) -> User:
     token = request.cookies.get(COOKIE_NAME)
     if not token:
-        raise HTTPException(status_code=401, detail="Authentication required")
+        raise HTTPException(status_code=401, detail="برای این کار باید وارد شوی")
     session = db.query(SessionToken).filter(SessionToken.token_hash == digest_token(token)).first()
     if not session:
-        raise HTTPException(status_code=401, detail="Invalid session")
+        raise HTTPException(status_code=401, detail="نشستت معتبر نیست؛ دوباره وارد شو")
     # Absolute (365 days) and idle (120 days) bounds both live in app/services/sessions.py.
     # A visit on the device restarts the idle clock — at most once an hour, so a busy site
     # does not write a row per request, and someone who is using the site is never signed out.
     from app.services import sessions as session_service
     if not session_service.check_and_touch(db, session):
         db.delete(session); db.commit()
-        raise HTTPException(status_code=401, detail="Session expired")
+        raise HTTPException(status_code=401, detail="نشست منقضی شده؛ دوباره وارد شو")
     user = db.get(User, session.user_id)
     if not user or not user.is_active:
-        raise HTTPException(status_code=401, detail="Account unavailable")
+        raise HTTPException(status_code=401, detail="حساب در دسترس نیست")
     session_service.maybe_prune(db)
 
     absolute_days = max(1, int(getattr(settings, "session_absolute_days", settings.session_days)))
@@ -42,7 +42,7 @@ def current_user(request: Request, response: Response, db: Session = Depends(get
 
 def admin_user(user: User = Depends(current_user)) -> User:
     if user.role not in {"admin", "owner"}:
-        raise HTTPException(status_code=403, detail="Administrator access required")
+        raise HTTPException(status_code=403, detail="دسترسی مدیر لازم است")
     return user
 
 
@@ -53,7 +53,7 @@ STAFF_ROLES = CONTENT_ROLES          # kept as a name: content routes ask this
 
 def staff_user(user: User = Depends(current_user)) -> User:
     if user.role not in STAFF_ROLES:
-        raise HTTPException(status_code=403, detail="Moderator access required")
+        raise HTTPException(status_code=403, detail="دسترسی ناظر لازم است")
     return user
 
 
@@ -69,7 +69,7 @@ def bearer_token(request: Request) -> str | None:
     scheme, _, value = header.partition(" ")
     token = value.strip()
     if scheme.lower() != "bearer" or not token:
-        raise HTTPException(status_code=401, detail="Invalid authorization header")
+        raise HTTPException(status_code=401, detail="هدر ورود درست نیست")
     return token
 
 
@@ -80,7 +80,7 @@ def _token_identity(request: Request, db: Session) -> User:
     if row is not None:
         user = db.get(User, row.user_id)
         if not user or not user.is_active:
-            raise HTTPException(status_code=401, detail="Account unavailable")
+            raise HTTPException(status_code=401, detail="حساب در دسترس نیست")
         api_tokens.touch(db, row)
         request.state.auth_method = "token"
         request.state.token_scopes = set(row.scopes or [])
@@ -95,16 +95,16 @@ def _token_identity(request: Request, db: Session) -> User:
         from app.services import sessions as session_service
         if not session_service.check_and_touch(db, session):
             db.delete(session); db.commit()
-            raise HTTPException(status_code=401, detail="Session expired")
+            raise HTTPException(status_code=401, detail="نشست منقضی شده؛ دوباره وارد شو")
         user = db.get(User, session.user_id)
         if not user or not user.is_active:
-            raise HTTPException(status_code=401, detail="Account unavailable")
+            raise HTTPException(status_code=401, detail="حساب در دسترس نیست")
         if db.is_modified(session):
             db.commit()
         request.state.auth_method = "session"
         request.state.token_scopes = set()
         return user
-    raise HTTPException(status_code=401, detail="Invalid or expired token")
+    raise HTTPException(status_code=401, detail="توکن نامعتبر است یا منقضی شده؛ دوباره وارد شو")
 
 
 def token_user(request: Request, response: Response, db: Session = Depends(get_db)) -> User:
@@ -154,14 +154,14 @@ def optional_user(request: Request, response: Response, db: Session = Depends(ge
 
 def owner_user(user: User = Depends(current_user)) -> User:
     if user.role != "owner":
-        raise HTTPException(status_code=403, detail="Owner access required")
+        raise HTTPException(status_code=403, detail="دسترسی مالک لازم است")
     return user
 
 
 def admin_user(user: User = Depends(current_user)) -> User:
     """The user panel, roles, sessions, the allowlist and the audit log."""
     if user.role not in ADMIN_ROLES:
-        raise HTTPException(status_code=403, detail="Administrator access required")
+        raise HTTPException(status_code=403, detail="دسترسی مدیر لازم است")
     return user
 
 

@@ -13,10 +13,10 @@
   let tags = $derived<TagItem[]>(data.tags ?? []);
   let query = $state('');
   const fa = (value: number) => Number(value || 0).toLocaleString('fa-IR');
-  const TITLE_FA = 'برچسب‌ها: دانلود بازی، ماد، فارسی‌ساز و ابزار به تفکیک موضوع | ریتروهاب';
+  const TITLE_FA = 'برچسب ها: دانلود بازی، ماد، فارسی ساز و ابزار به تفکیک موضوع | ریتروهاب';
   const DESC_FA =
-    'همهٔ برچسب‌های ریتروهاب با تعداد مطالب هر کدام: از بازی و ماد تا فارسی‌ساز و ابزار. هر برچسب یک صفحهٔ خودش دارد و مطالبش را با فیلتر نوع و مرتب‌سازی نشان می‌دهد';
-  const KEYWORDS_FA = 'برچسب بازی, دانلود بازی, ماد, فارسی‌ساز, ابزار بازی, موضوع‌های بازی, ریتروهاب';
+    'همهٔ برچسب های ریتروهاب با تعداد مطالب هر کدام: از بازی و ماد تا فارسی ساز و ابزار. هر برچسب یک صفحهٔ خودش دارد و مطالبش را با فیلتر نوع و مرتب سازی نشان می دهد';
+  const KEYWORDS_FA = 'برچسب بازی, دانلود بازی, ماد, فارسی ساز, ابزار بازی, موضوع های بازی, ریتروهاب';
   let pageItems = $derived(
     tags.filter((tag) => tag?.slug).map((tag) => ({
       name: String(tag.name ?? ''),
@@ -38,21 +38,21 @@
   keywords={KEYWORDS_FA}
   {locale}
   jsonld={[
-    collectionPageLd({ name: TITLE_FA, description: DESC_FA, path: '/tags', items: pageItems, breadcrumb: [{ name: 'برچسب‌ها', path: '/tags' }] }),
+    collectionPageLd({ name: TITLE_FA, description: DESC_FA, path: '/tags', items: pageItems, breadcrumb: [{ name: 'برچسب ها', path: '/tags' }] }),
     collectionItemsLd(TITLE_FA, '/tags', pageItems),
-    breadcrumbLd([{ name: 'برچسب‌ها', path: '/tags' }])
+    breadcrumbLd([{ name: 'برچسب ها', path: '/tags' }])
   ]}
 />
 
 <section class="page-wrap tags-page">
   <header class="page-head">
     <span class="eyebrow">RITRO / TAGS</span>
-    <h1>برچسب‌ها</h1>
-    <p class="lead">هر برچسب یه صفحهٔ خودش رو داره: مطالب همون برچسب، با فیلتر نوع و مرتب‌سازی. عدد کنار هر برچسب، تعداد مطالبیه که اون برچسب رو دارن.</p>
+    <h1>برچسب ها</h1>
+    <p class="lead">هر برچسب یه صفحهٔ خودش رو داره: مطالب همون برچسب، با فیلتر نوع و مرتب سازی. عدد کنار هر برچسب، تعداد مطالبیه که اون برچسب رو دارن.</p>
   </header>
 
   <div class="tag-search">
-    <input type="search" bind:value={query} maxlength="40" placeholder="دنبال یه برچسب بگرد…" aria-label="جست‌وجوی برچسب" />
+    <input type="search" bind:value={query} maxlength="40" placeholder="دنبال یه برچسب بگرد…" aria-label="جست وجوی برچسب" />
     <span class="muted">{fa(shown.length)} برچسب</span>
   </div>
 
@@ -70,8 +70,8 @@
     </ul>
   {:else}
     <div class="empty-state" class:ic-tag={!query.trim()}>
-      {query.trim() ? 'برچسبی با این اسم پیدا نشد' : 'هنوز برچسبی نداریم؛ اولین برچسب با انتشار یه مطلب ساخته می‌شه'}
-      <p class="empty-hint">تازه این‌جایی؟ <a href="/about">صفحهٔ دربارهٔ ریتروهاب</a> می‌گه این سایت چیه و فایل‌ها کجان</p>
+      {query.trim() ? 'برچسبی با این اسم پیدا نشد' : 'هنوز برچسبی نداریم؛ اولین برچسب با انتشار یه مطلب ساخته می شه'}
+      <p class="empty-hint">تازه این جایی؟ <a href="/about">صفحهٔ دربارهٔ ریتروهاب</a> می گه این سایت چیه و فایل ها کجان</p>
     </div>
   {/if}
 </section>

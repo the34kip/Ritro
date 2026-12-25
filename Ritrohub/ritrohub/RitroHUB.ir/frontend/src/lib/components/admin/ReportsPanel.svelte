@@ -22,8 +22,8 @@
 
   const TABS: { value: string; label: string }[] = [
     { value: 'open', label: 'باز' },
-    { value: 'resolved', label: 'حل‌شده' },
-    { value: 'ignored', label: 'نادیده‌گرفته‌شده' },
+    { value: 'resolved', label: 'حل شده' },
+    { value: 'ignored', label: 'نادیده گرفته شده' },
     { value: 'all', label: 'همه' }
   ];
 
@@ -64,7 +64,7 @@
       status = next;
       picked = [];
     } catch (cause) {
-      error = cause instanceof Error ? cause.message : 'گزارش‌ها نیامد؛ یه بار دیگه بزن';
+      error = cause instanceof Error ? cause.message : 'گزارش ها نیامد؛ یه بار دیگه بزن';
     } finally {
       loading = false;
     }
@@ -75,7 +75,7 @@
     busyId = row.id; error = ''; notice = '';
     try {
       await api(`/api/admin/reports/${row.id}/resolve`, { method: 'POST', body: JSON.stringify({ action }) });
-      notice = action === 'resolve' ? 'گزارش حل‌شده علامت خورد' : 'گزارش نادیده گرفته شد';
+      notice = action === 'resolve' ? 'گزارش حل شده علامت خورد' : 'گزارش نادیده گرفته شد';
       await load(status, page);
       loadPanel(true);
     } catch (cause) {
@@ -98,7 +98,7 @@
     await load(status, page);
     loadPanel(true);
     bulkBusy = false;
-    notice = done ? `${fa(done)} گزارش حل‌شده علامت خورد` : 'هیچ گزارشی بسته نشد؛ یه بار دیگه بزن';
+    notice = done ? `${fa(done)} گزارش حل شده علامت خورد` : 'هیچ گزارشی بسته نشد؛ یه بار دیگه بزن';
   }
 
   function togglePick(id: number) {
@@ -119,9 +119,9 @@
     </div>
     <form class="list-tools" onsubmit={(event) => { event.preventDefault(); load(status, 1); }}>
       <label class="list-search">
-        <input type="search" bind:value={query} maxlength="80" placeholder="عنوان، نشانی یا متن گزارش…" aria-label="جست‌وجو در گزارش‌ها" />
+        <input type="search" bind:value={query} maxlength="80" placeholder="عنوان، نشانی یا متن گزارش…" aria-label="جست وجو در گزارش ها" />
       </label>
-      <button class="btn secondary small" type="submit">جست‌وجو</button>
+      <button class="btn secondary small" type="submit">جست وجو</button>
     </form>
   </div>
 
@@ -130,24 +130,24 @@
 
   {#if picked.length}
     <div class="bulk-bar">
-      <span>{fa(picked.length)} انتخاب‌شده</span>
+      <span>{fa(picked.length)} انتخاب شده</span>
       <span class="spacer"></span>
       <button class="btn small" type="button" onclick={resolvePicked} disabled={bulkBusy}>
-        {bulkBusy ? 'داره می‌بنده…' : 'حل‌شده علامت بزن'}
+        {bulkBusy ? 'داره می بنده…' : 'حل شده علامت بزن'}
       </button>
       <button class="link-btn" type="button" onclick={() => (picked = [])}>انتخاب رو بردار</button>
     </div>
   {/if}
 
   {#if loading && !rows.length}
-    <div class="empty-state">گزارش‌ها دارن میاد…</div>
+    <div class="empty-state">گزارش ها دارن میاد…</div>
   {:else if !rows.length}
     <div class="empty-state">
       {#if query.trim()}
         <p>گزارشی با «{query.trim()}» پیدا نشد.</p>
-        <button class="btn secondary small" type="button" onclick={() => { query = ''; load(status, 1); }}>جست‌وجو رو پاک کن</button>
+        <button class="btn secondary small" type="button" onclick={() => { query = ''; load(status, 1); }}>جست وجو رو پاک کن</button>
       {:else if status === 'open'}
-        <p>گزارش بازی نیست. یعنی هیچ کاربری نگفته لینکی خرابه — همین‌جا می‌شینی تا یکی بیاد</p>
+        <p>گزارش بازی نیست. یعنی هیچ کاربری نگفته لینکی خرابه — همین جا می شینی تا یکی بیاد</p>
       {:else}
         <p>گزارشی با وضعیت «{statusLabel(status)}» نیست.</p>
         <button class="btn secondary small" type="button" onclick={() => load('open', 1)}>برگرد به بازها</button>
@@ -159,14 +159,14 @@
         <thead>
           <tr>
             <th class="pick">
-              <input type="checkbox" aria-label="انتخاب همهٔ گزارش‌های باز"
+              <input type="checkbox" aria-label="انتخاب همهٔ گزارش های باز"
                      checked={picked.length > 0 && picked.length === pickable.length}
                      onchange={() => (picked = picked.length === pickable.length ? [] : pickable.map((row) => row.id))}
                      disabled={!pickable.length} />
             </th>
             <th>مطلب</th>
             <th>پارت و دلیل</th>
-            <th>گزارش‌دهنده</th>
+            <th>گزارش دهنده</th>
             <th>وضعیت</th>
             <th></th>
           </tr>
@@ -188,7 +188,7 @@
                 <span class="state-pill">{row.part_index ? (row.part_label || `پارت ${row.part_index}`) : 'کل مطلب'}</span>
                 <div class="row-sub">{row.reason_label}</div>
               </td>
-              <td class="row-sub" data-label="گزارش‌دهنده">
+              <td class="row-sub" data-label="گزارش دهنده">
                 {row.reporter}
                 {#if row.created_at}<div>{faDate(row.created_at)}</div>{/if}
               </td>
@@ -212,7 +212,7 @@
                     {#if row.note}
                       <p class="note">{row.note}</p>
                     {:else}
-                      <p class="row-sub">گزارش‌دهنده توضیحی ننوشته؛ فقط پارت و دلیل رو زده</p>
+                      <p class="row-sub">گزارش دهنده توضیحی ننوشته؛ فقط پارت و دلیل رو زده</p>
                     {/if}
                     <div class="row-actions">
                       {#if row.listing_slug}

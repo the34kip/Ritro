@@ -30,7 +30,7 @@ FAINT = "#666666"
 
 # Backdrop tile: 128px like the site (SiteBackground / bg-tile), low contrast.
 TILE_SIZE = 128
-TILE_OPACITY = 0.42
+TILE_OPACITY = 0.40
 
 # Motion scale (site R1: press 90 / fast 120 / hover 150 / move 180 / reveal 220 / hover-card 190)
 DUR_PRESS = 90
@@ -124,7 +124,7 @@ def build_qss(p: dict[str, Any], family: str) -> str:
     }}
     QWidget {{
         color: {p['text']};
-        font-size: 14px;
+        font-size: 15px;
     }}
     QDialog, QDialog#dlg {{
         background: {p['surface']};

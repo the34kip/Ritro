@@ -17,17 +17,30 @@ jobs:
       - name: Restore tile and bump cache query
         run: |
           python3 - <<'PY'
-          import base64, hashlib, pathlib, sys
-          tile = pathlib.Path('Ritrohub/ritrohub/RitroHUB.ir/frontend/static/assets/brand/bg-tile.jpg')
-          raw = tile.read_bytes()
-          if raw[:3] == b'\xff\xd8\xff':
-              print('already a jpeg', len(raw))
-          else:
-              data = base64.b64decode(b''.join(raw.split()))
-              print('decoded', len(data), hashlib.sha256(data).hexdigest())
-              if hashlib.sha256(data).hexdigest() != '3257f88d527a40b59999d88b352bc9bc0252324962615a219291347c8b6e4cad':
-                  sys.exit('unexpected tile hash')
-              tile.write_bytes(data)
+          import hashlib, pathlib, subprocess, sys
+          rel = 'Ritrohub/ritrohub/RitroHUB.ir/frontend/static/assets/brand/bg-tile.jpg'
+          tile = pathlib.Path(rel)
+          keep = {'3257f88d527a40b59999d88b352bc9bc0252324962615a219291347c8b6e4cad', '99558928f8fb2e2dbfca8d29d1baa8751e99d3dbcbb72ac8a59e2c86a281dede'}
+          history = subprocess.run(['git', 'log', '--format=%H', '--', rel], capture_output=True, text=True).stdout.split()
+          good = None
+          for sha in history:
+              blob = subprocess.run(['git', 'show', f'{sha}:{rel}'], capture_output=True).stdout
+              digest = hashlib.sha256(blob).hexdigest()
+              print(sha[:10], len(blob), digest[:12])
+              if digest in keep and len(blob) == 10401:
+                  good = blob
+                  break
+          if good is None:
+              for sha in history:
+                  blob = subprocess.run(['git', 'show', f'{sha}:{rel}'], capture_output=True).stdout
+                  if hashlib.sha256(blob).hexdigest() in keep:
+                      good = blob
+                      break
+          if good is None:
+              sys.exit('good tile not found in history')
+          if tile.read_bytes() != good:
+              tile.write_bytes(good)
+              print('tile restored', len(good), hashlib.sha256(good).hexdigest())
           root = pathlib.Path('Ritrohub/ritrohub/RitroHUB.ir/frontend/src')
           changed = []
           for p in root.rglob('*'):
@@ -46,7 +59,7 @@ jobs:
           git config user.name "pally-bot"
           git config user.email "pally@ritrohub.ir"
           git add -A Ritrohub/ritrohub/RitroHUB.ir/frontend
-          git commit -m "fix(site): restore cat bg-tile bytes and bump cache to ?v=9"
+          git commit -m "fix(site): restore original cat bg-tile and bump cache to ?v=9"
           for i in 1 2 3 4 5; do
             if git pull --rebase origin main && git push origin HEAD:main; then exit 0; fi
             sleep 3

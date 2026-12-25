@@ -348,8 +348,8 @@
       <div class="stm-hero-in">
         <div class="stm-ava-wrap">
           <span class="stm-ava" class:is-pro={appearanceData?.is_pro}>
-            {#if user.avatar_url && !avatarFailed}
-              <img src={user.avatar_url} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror={() => (avatarFailed = true)} />
+            {#if safeMediaUrl(user.avatar_url) && !avatarFailed}
+              <img src={safeMediaUrl(user.avatar_url)} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror={() => (avatarFailed = true)} />
             {:else}
               <img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/user.png" width="34" height="34" alt="" aria-hidden="true" />
             {/if}
@@ -360,7 +360,7 @@
           <span class="stm-kicker">پروفایل من</span>
           <h1><bdi dir="auto">{user.display_name || user.username}</bdi></h1>
           <p class="stm-hero-meta">
-            <span>نقش: {user.role}</span>
+            <span>نقش: <bdi dir="ltr">{user.role}</bdi></span>
             {#if user.is_trusted}<span>· کاربر ویژه</span>{/if}
             {#if user.public_id}<a href={`/member/${user.public_id}`}>دیدن پروفایل عمومی</a>{/if}
           </p>
@@ -374,9 +374,9 @@
         {#if level}
           <div class="stm-xp">
             <div class="stm-xp-row">
-              <strong>لول {faNum(level.level)}</strong>
-              <span class="stm-xp-pts">{faNum(level.xp)} امتیاز</span>
-              <span class="stm-xp-next">تا لول {faNum(level.level + 1)}: {faNum(Math.max(0, (level.next_level_xp ?? 0) - level.xp))} امتیاز دیگه</span>
+              <strong>لول <bdi>{faNum(level.level)}</bdi></strong>
+              <span class="stm-xp-pts"><bdi>{faNum(level.xp)}</bdi> امتیاز</span>
+              <span class="stm-xp-next">تا لول <bdi>{faNum(level.level + 1)}</bdi>، <bdi>{faNum(Math.max(0, (level.next_level_xp ?? 0) - level.xp))}</bdi> امتیاز دیگه</span>
             </div>
             <div class="stm-xp-bar" role="progressbar" aria-label="پیشرفت تا لول بعد" aria-valuemin="0" aria-valuemax="100" aria-valuenow={levelProgress}>
               <span style={`width:${levelProgress}%`}></span>
@@ -384,15 +384,15 @@
           </div>
         {/if}
         <dl class="stm-quick">
-          <div><dt>کتابخانه</dt><dd>{faNum(libraryItems.length)}</dd></div>
-          <div><dt>اچیومنت باز</dt><dd>{achievements ? `${faNum(achievements.unlocked)} / ${faNum(achievements.total)}` : '—'}</dd></div>
-          <div><dt>بازی‌های اچیومنت‌دار</dt><dd>{achievements ? faNum(achievements.games_count) : '—'}</dd></div>
+          <div><dt>کتابخانه</dt><dd><bdi>{faNum(libraryItems.length)}</bdi></dd></div>
+          <div><dt>اچیومنت باز</dt><dd>{#if achievements}<bdi dir="ltr">{faNum(achievements.unlocked)} / {faNum(achievements.total)}</bdi>{:else}—{/if}</dd></div>
+          <div><dt>بازی‌های اچیومنت‌دار</dt><dd>{#if achievements}<bdi>{faNum(achievements.games_count)}</bdi>{:else}—{/if}</dd></div>
         </dl>
       </div>
     </header>
     <div class="account-head simple-card">
       <div class="avatar">
-        {#if user.avatar_url && !avatarFailed}<img src={user.avatar_url} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror={() => (avatarFailed = true)} />{:else}<img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/user.png" width="30" height="30" alt="" aria-hidden="true" style="image-rendering:pixelated" />{/if}
+        {#if safeMediaUrl(user.avatar_url) && !avatarFailed}<img src={safeMediaUrl(user.avatar_url)} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror={() => (avatarFailed = true)} />{:else}<img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/user.png" width="30" height="30" alt="" aria-hidden="true" style="image-rendering:pixelated" />{/if}
       </div>
       <div class="who">
         <h2><bdi dir="auto">{user.display_name || user.username}</bdi></h2>
@@ -428,13 +428,13 @@
             <h2 class="profile-title">پروفایل</h2>
             {#if level.xp > 0}
               <div class="level-line">
-                <strong>لول {faNum(level.level)}</strong>
-                <span class="level-xp">{faNum(level.xp)} امتیاز</span>
+                <strong>لول <bdi>{faNum(level.level)}</bdi></strong>
+                <span class="level-xp"><bdi>{faNum(level.xp)}</bdi> امتیاز</span>
               </div>
               <div class="level-bar" role="progressbar" aria-label="پیشرفت تا لول بعد" aria-valuemin="0" aria-valuemax="100" aria-valuenow={levelProgress}>
                 <span style={`width:${levelProgress}%`}></span>
               </div>
-              <p class="level-hint">تا لول {faNum(level.level + 1)}: {faNum(Math.max(0, (level.next_level_xp ?? 0) - level.xp))} امتیاز دیگه</p>
+              <p class="level-hint">تا لول <bdi>{faNum(level.level + 1)}</bdi>، <bdi>{faNum(Math.max(0, (level.next_level_xp ?? 0) - level.xp))}</bdi> امتیاز دیگه</p>
             {:else}
               <p class="level-empty">هنوز امتیازی ثبت نشده</p>
             {/if}
@@ -464,7 +464,7 @@
             {:else}
               <p class="level-empty">هنوز امتیازی ثبت نشده</p>
             {/if}
-            <p class="xp-cap-hint">سقف امروز: {faNum(xpSummary.daily_cap)} امتیاز · امروز {faNum(xpSummary.today_xp)} امتیاز</p>
+            <p class="xp-cap-hint">سقف امروز: <bdi>{faNum(xpSummary.daily_cap)}</bdi> امتیاز · امروز <bdi>{faNum(xpSummary.today_xp)}</bdi> امتیاز</p>
           </div>
         {:else if xpError}
           <p class="error">{xpError}</p>
@@ -474,7 +474,7 @@
           <div class="section-head">
             <div class="titles"><h2>اچیومنت‌ها</h2></div>
             {#if achievements && achievements.total > 0}
-              <span class="ach-total">{faNum(achievements.unlocked)} از {faNum(achievements.total)} باز شده</span>
+              <span class="ach-total"><bdi>{faNum(achievements.unlocked)}</bdi> از <bdi>{faNum(achievements.total)}</bdi> باز شده</span>
             {/if}
           </div>
           {#if achievementsError}<p class="error">{achievementsError}</p>{/if}
@@ -484,7 +484,7 @@
                 <article class="ach-game">
                   <header class="ach-game-head">
                     <h3><bdi dir="auto">{game.game_title}</bdi></h3>
-                    <span class="ach-count">{faNum(game.unlocked)} / {faNum(game.total)} · {faNum(game.percent)}٪</span>
+                    <span class="ach-count"><bdi dir="ltr">{faNum(game.unlocked)} / {faNum(game.total)}</bdi> · <bdi>{faNum(game.percent)}٪</bdi></span>
                   </header>
                   <div class="ach-bar" role="progressbar" aria-label={`پیشرفت اچیومنت‌های ${game.game_title}`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={game.percent}>
                     <span style={`width:${game.percent}%`}></span>
@@ -592,7 +592,7 @@
 
             <div class="ap-pinned">
               <h3>بازی‌های محبوب پین‌شده</h3>
-              <p class="muted">تا {faNum(appearanceData.options.pinned_max)} بازی از کتابخانه‌ات را انتخاب کن تا در صفحهٔ عمومی پروفایل نمایش داده شود.</p>
+              <p class="muted">تا <bdi>{faNum(appearanceData.options.pinned_max)}</bdi> بازی از کتابخانه‌ات را انتخاب کن تا در صفحهٔ عمومی پروفایل نمایش داده شود.</p>
               {#if libraryGames.length}
                 <div class="ap-games">
                   {#each libraryGames as game (game.id)}
@@ -668,7 +668,7 @@
                   <strong>{token.name || 'دستگاه بی‌نام'}</strong>
                   <span class="token-meta">پیشوند: <code dir="ltr">{token.prefix}…</code> · ساخته‌شده: {faDate(token.created_at)} · آخرین استفاده: {token.last_used_at ? faDate(token.last_used_at) : 'هنوز استفاده نشده'}</span>
                   <span class="token-meta">
-                    {#if token.status === 'active'}فعال تا {faDate(token.expires_at)}{:else if token.status === 'revoked'}لغو شده{:else}منقضی شده{/if}
+                    {#if token.status === 'active'}فعال تا <bdi>{faDate(token.expires_at)}</bdi>{:else if token.status === 'revoked'}لغو شده{:else}منقضی شده{/if}
                   </span>
                 </div>
                 {#if token.status === 'active'}
@@ -786,4 +786,5 @@
   .account-jump .tab{flex:1 1 auto;text-align:center;background:transparent;color:var(--w-72);min-height:38px;display:inline-flex;align-items:center;justify-content:center}
   .account-jump .tab:hover{background:var(--surface-3);color:var(--ink)}
   @media (max-width:760px){.stm-hero-strip{grid-template-columns:1fr}.stm-quick{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  bdi{unicode-bidi:isolate}
 </style>

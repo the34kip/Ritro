@@ -228,7 +228,7 @@ export type GroupPage = {
 export function safeMediaUrl(value: unknown): string {
   const text = typeof value === 'string' ? value.trim() : '';
   if (!text || /[\s"'()<>\\]/.test(text)) return '';
-  if (text.startsWith('/data/') || text.startsWith('/assets/') || /^https:\/\//i.test(text)) return text;
+  if (text.startsWith('/data/') || text.startsWith('/assets/') || text.startsWith('/api/') || /^https:\/\//i.test(text)) return text;
   return '';
 }
 

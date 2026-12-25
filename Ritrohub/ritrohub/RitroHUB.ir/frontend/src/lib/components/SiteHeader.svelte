@@ -26,7 +26,7 @@
     if (typeof window === 'undefined') return;
     const onScroll = () => (scrolled = window.scrollY > 6);
     onScroll();
-    window.addEventListener('scroll', onScroll, { passive: trug });
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   });
   let displayName = $derived(currentUser ? String(currentUser.display_name || currentUser.username || '') : '');

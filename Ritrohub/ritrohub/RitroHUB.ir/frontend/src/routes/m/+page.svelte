@@ -1,15 +1,15 @@
 <script lang="ts">
   /**
-   * /m — Ritro Mobile home. Reads the mobile bootstrap document (which sections exist
-   * and which download routes are blocked) and the Minecraft status. No download
-   * listings, feeds or files are fetched or shown here.
+   * /m — Ritro Mobile home. Reads the mobile bootstrap document and the Minecraft status.
+   * No download listings, feeds or files are fetched or shown here.
+   * Owner 2026-12-25 (Steam UI pass): a Steam-like hero at the top, the sections as clean
+   * square rows, and the developer "app status" card is gone.
    */
   import { onMount } from 'svelte';
   import { api } from '$lib/api';
   import { page } from '$app/state';
 
   type Section = { key: string; title: string; description: string; endpoints?: string[] };
-  let boot = $state<any>(null);
   let minecraft = $state<any>(null);
   let error = $state('');
   let loading = $state(true);
@@ -27,12 +27,7 @@
 
   onMount(async () => {
     try {
-      const [b, mc] = await Promise.all([
-        api<any>('/api/mobile/bootstrap').catch(() => null),
-        api<any>('/api/mobile/minecraft').catch(() => null)
-      ]);
-      boot = b;
-      minecraft = mc;
+      minecraft = await api<any>('/api/mobile/minecraft').catch(() => null);
     } catch (cause) {
       error = cause instanceof Error ? cause.message : 'اتصال به سرور برقرار نشد';
     } finally {
@@ -41,10 +36,15 @@
   });
 </script>
 
-<section class="m-card">
+<section class="m-hero">
+  <span class="m-hero-eyebrow">RITRO MOBILE</span>
   {#if currentUser}
     <h1 class="m-title">سلام {displayName || 'رفیق'}</h1>
-    <p class="m-sub">نسخه موبایل ریترو: دوست ها، چت و صدای گروهی، LAN مجازی، فروشگاه RP و کتابخانه حسابت. بازی ها را روی گوشی خودت نصب می کنی؛ اینجا محتوای دانلود بازی نیست.</p>
+    <p class="m-sub">کتابخانه، دوستان و چت، LAN مجازی و فروشگاه RP همه روی حسابت. بازی ها را روی گوشی خودت نصب می کنی.</p>
+    <div class="m-actions">
+      <a class="m-btn" href="/m/games">کتابخانه بازی ها</a>
+      <a class="m-btn ghost" href="/m/friends">دوستان و چت</a>
+    </div>
   {:else}
     <h1 class="m-title">ریترو موبایل</h1>
     <p class="m-sub">دوست ها، چت و صدای گروهی، LAN مجازی، فروشگاه RP و کتابخانه حسابت همه یک جا. برای دیدن حسابت وارد شو.</p>
@@ -55,11 +55,14 @@
 {#if error}<p class="m-error" role="alert">{error}</p>{/if}
 {#if loading}<p class="m-muted">در حال خواندن وضعیت...</p>{/if}
 
-<h2 class="m-section-title">بخش ها</h2>
+<div class="m-section-head">
+  <h2 class="m-section-title">بخش ها</h2>
+  <span class="m-muted">همه بخش های حسابت</span>
+</div>
 <div class="m-grid">
-  {#each TILES as tile}
+  {#each TILES as tile (tile.key)}
     <a class="m-tile" href={tile.href}>
-      <img src={`/assets/icons/pixel/${tile.icon}.png`} width="32" height="32" alt="" />
+      <img src={`/assets/icons/pixel/${tile.icon}.png`} width="28" height="28" alt="" />
       <span>
         <strong>{tile.title}</strong><br />
         <small>{tile.desc}</small>
@@ -67,14 +70,6 @@
     </a>
   {/each}
 </div>
-
-{#if boot}
-  <section class="m-card">
-    <h2 class="m-title" style="font-size:16px">وضعیت اپ موبایل</h2>
-    <p class="m-sub">نسخه بوت استرپ: {boot.version} — دانلود بازی در موبایل: {boot.downloads_allowed ? 'روشن' : 'خاموش'}</p>
-    <p class="m-muted">بخش های فعال: {(boot.sections || []).map((s: Section) => s.title).join('، ')}</p>
-  </section>
-{/if}
 
 {#if minecraft}
   <section class="m-card">
@@ -99,3 +94,20 @@
   <h2 class="m-title" style="font-size:16px">فید اجتماعی ریترو</h2>
   <p class="m-empty">بخش فید و اطلاعیه ها به زودی اضافه می شود.</p>
 </section>
+
+<style>
+  :global(.m-shell){font-family:'Ritro Estedad',Estedad,system-ui,-apple-system,'Segoe UI',sans-serif}
+  :global(.m-tab){border-top:3px solid transparent}
+  :global(.m-tab.active){border-top-color:var(--m-accent)}
+  :global(.m-tab img){filter:grayscale(1) brightness(1.5)}
+  :global(.m-tab.active img){filter:none}
+  .m-hero{background:var(--m-surface);padding:20px 16px;display:grid;gap:10px;border-inline-start:3px solid var(--m-accent)}
+  .m-hero-eyebrow{font-size:10.5px;letter-spacing:.16em;color:var(--m-accent);font-weight:700}
+  .m-hero .m-title{font-size:26px;line-height:1.25}
+  .m-hero .m-btn{width:auto;flex:1 1 auto}
+  .m-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:4px}
+  .m-section-head .m-section-title{margin:0}
+  .m-tile{border-top:2px solid var(--m-surface-2);transition:background-color .15s ease}
+  .m-tile:active{background:var(--m-surface-2)}
+  .m-tile strong{font-weight:700}
+</style>

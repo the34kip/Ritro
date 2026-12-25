@@ -1,121 +1,72 @@
-2026-12-25T13:39:38.1035970+00:00 telegram bot: @Ritro_peak_bot id=9175087249
-2026-12-25T13:39:38.4061290+00:00 telegram chat 8026871112: ok=True type=private
-2026-12-25T13:39:38.7412572+00:00 telegram text sent ok msg=371
-2026-12-25T13:39:38.7480608+00:00 QR loop start (wait 9 min, push 9 min)
-2026-12-25T13:39:39.9797739+00:00 telegram QR sent ok msg=372
-2026-12-25T13:39:39.9813112+00:00 QR rotation caught #1
-2026-12-25T13:39:48.4368818+00:00 telegram QR sent ok msg=373
-2026-12-25T13:39:48.4382660+00:00 QR rotation caught #2
-2026-12-25T13:39:56.1235363+00:00 QR expired -> refresh click at 1019,440
-2026-12-25T13:40:07.5941234+00:00 QR not decoded and no QR box found
-2026-12-25T13:40:13.0021536+00:00 QR not decoded and no QR box found
-2026-12-25T13:40:18.1815445+00:00 QR not decoded and no QR box found
-2026-12-25T13:40:23.2353363+00:00 QR not decoded and no QR box found
-2026-12-25T13:40:28.3018330+00:00 QR not decoded and no QR box found
-2026-12-25T13:40:33.5518207+00:00 QR not decoded and no QR box found
-2026-12-25T13:40:39.0679411+00:00 QR not decoded and no QR box found
-2026-12-25T13:40:44.1552619+00:00 QR not decoded and no QR box found
-2026-12-25T13:40:49.4332143+00:00 QR not decoded and no QR box found
-2026-12-25T13:40:54.6983284+00:00 QR not decoded and no QR box found
-2026-12-25T13:40:59.9763230+00:00 QR not decoded and no QR box found
-2026-12-25T13:41:05.2252483+00:00 QR not decoded and no QR box found
-2026-12-25T13:41:10.4347566+00:00 QR not decoded and no QR box found
-2026-12-25T13:41:15.6647480+00:00 QR not decoded and no QR box found
-2026-12-25T13:41:20.8910429+00:00 QR not decoded and no QR box found
-2026-12-25T13:41:26.0785921+00:00 QR not decoded and no QR box found
-2026-12-25T13:41:31.3086708+00:00 QR not decoded and no QR box found
-2026-12-25T13:41:36.5400011+00:00 QR not decoded and no QR box found
-2026-12-25T13:41:41.7395995+00:00 QR not decoded and no QR box found
-2026-12-25T13:41:46.9824259+00:00 QR not decoded and no QR box found
-2026-12-25T13:41:52.1593909+00:00 QR not decoded and no QR box found
-2026-12-25T13:41:57.3417087+00:00 QR not decoded and no QR box found
-2026-12-25T13:42:02.5439934+00:00 QR not decoded and no QR box found
-2026-12-25T13:42:07.7479774+00:00 QR not decoded and no QR box found
-2026-12-25T13:42:12.9500948+00:00 QR not decoded and no QR box found
-2026-12-25T13:42:18.1460534+00:00 QR not decoded and no QR box found
-2026-12-25T13:42:23.3478794+00:00 QR not decoded and no QR box found
-2026-12-25T13:42:28.5257258+00:00 QR not decoded and no QR box found
-2026-12-25T13:42:33.7300877+00:00 QR not decoded and no QR box found
-2026-12-25T13:42:38.8978841+00:00 QR not decoded and no QR box found
-2026-12-25T13:42:44.0832954+00:00 QR not decoded and no QR box found
-2026-12-25T13:42:49.2635798+00:00 QR not decoded and no QR box found
-2026-12-25T13:42:54.4425580+00:00 QR not decoded and no QR box found
-2026-12-25T13:42:59.6387886+00:00 QR not decoded and no QR box found
-2026-12-25T13:43:04.8458047+00:00 QR not decoded and no QR box found
-2026-12-25T13:43:10.0385130+00:00 QR not decoded and no QR box found
-2026-12-25T13:43:15.2309062+00:00 QR not decoded and no QR box found
-2026-12-25T13:43:20.4269749+00:00 QR not decoded and no QR box found
-2026-12-25T13:43:25.6021064+00:00 QR not decoded and no QR box found
-2026-12-25T13:43:30.8168516+00:00 QR not decoded and no QR box found
-2026-12-25T13:43:36.0032102+00:00 QR not decoded and no QR box found
-2026-12-25T13:43:41.1683000+00:00 QR not decoded and no QR box found
-2026-12-25T13:43:46.3595987+00:00 QR not decoded and no QR box found
-2026-12-25T13:43:51.7371969+00:00 QR not decoded and no QR box found
-2026-12-25T13:43:57.1002213+00:00 QR not decoded and no QR box found
-2026-12-25T13:44:02.4617850+00:00 QR not decoded and no QR box found
-2026-12-25T13:44:07.8910745+00:00 QR not decoded and no QR box found
-2026-12-25T13:44:13.0947908+00:00 QR not decoded and no QR box found
-2026-12-25T13:44:18.3765304+00:00 QR not decoded and no QR box found
-2026-12-25T13:44:23.5544881+00:00 QR not decoded and no QR box found
-2026-12-25T13:44:28.7459625+00:00 QR not decoded and no QR box found
-2026-12-25T13:44:33.9515695+00:00 QR not decoded and no QR box found
-2026-12-25T13:44:39.1986824+00:00 QR not decoded and no QR box found
-2026-12-25T13:44:44.5415444+00:00 QR not decoded and no QR box found
-2026-12-25T13:44:49.9676046+00:00 QR not decoded and no QR box found
-2026-12-25T13:44:55.3749618+00:00 QR not decoded and no QR box found
-2026-12-25T13:45:00.7926399+00:00 QR not decoded and no QR box found
-2026-12-25T13:45:06.2547280+00:00 QR not decoded and no QR box found
-2026-12-25T13:45:11.6648892+00:00 QR not decoded and no QR box found
-2026-12-25T13:45:17.1078888+00:00 QR not decoded and no QR box found
-2026-12-25T13:45:22.4947042+00:00 QR not decoded and no QR box found
-2026-12-25T13:45:27.7265350+00:00 QR not decoded and no QR box found
-2026-12-25T13:45:32.9453961+00:00 QR not decoded and no QR box found
-2026-12-25T13:45:38.1532218+00:00 QR not decoded and no QR box found
-2026-12-25T13:45:43.3615314+00:00 QR not decoded and no QR box found
-2026-12-25T13:45:48.6092983+00:00 QR not decoded and no QR box found
-2026-12-25T13:45:53.7926424+00:00 QR not decoded and no QR box found
-2026-12-25T13:45:59.0006875+00:00 QR not decoded and no QR box found
-2026-12-25T13:46:04.1836223+00:00 QR not decoded and no QR box found
-2026-12-25T13:46:09.4042434+00:00 QR not decoded and no QR box found
-2026-12-25T13:46:14.5339780+00:00 QR not decoded and no QR box found
-2026-12-25T13:46:19.6187003+00:00 QR not decoded and no QR box found
-2026-12-25T13:46:24.7049284+00:00 QR not decoded and no QR box found
-2026-12-25T13:46:29.8153263+00:00 QR not decoded and no QR box found
-2026-12-25T13:46:34.9197662+00:00 QR not decoded and no QR box found
-2026-12-25T13:46:40.0293963+00:00 QR not decoded and no QR box found
-2026-12-25T13:46:45.1750929+00:00 QR not decoded and no QR box found
-2026-12-25T13:46:50.2692813+00:00 QR not decoded and no QR box found
-2026-12-25T13:46:55.3471275+00:00 QR not decoded and no QR box found
-2026-12-25T13:47:00.4434983+00:00 QR not decoded and no QR box found
-2026-12-25T13:47:05.5651138+00:00 QR not decoded and no QR box found
-2026-12-25T13:47:10.6609248+00:00 QR not decoded and no QR box found
-2026-12-25T13:47:15.7478590+00:00 QR not decoded and no QR box found
-2026-12-25T13:47:20.8852980+00:00 QR not decoded and no QR box found
-2026-12-25T13:47:25.9773068+00:00 QR not decoded and no QR box found
-2026-12-25T13:47:31.0809042+00:00 QR not decoded and no QR box found
-2026-12-25T13:47:36.1780606+00:00 QR not decoded and no QR box found
-2026-12-25T13:47:41.2992443+00:00 QR not decoded and no QR box found
-2026-12-25T13:47:46.3980967+00:00 QR not decoded and no QR box found
-2026-12-25T13:47:51.5371213+00:00 QR not decoded and no QR box found
-2026-12-25T13:47:56.6293813+00:00 QR not decoded and no QR box found
-2026-12-25T13:48:01.7376088+00:00 QR not decoded and no QR box found
-2026-12-25T13:48:06.8406247+00:00 QR not decoded and no QR box found
-2026-12-25T13:48:11.9332868+00:00 QR not decoded and no QR box found
-2026-12-25T13:48:17.0407802+00:00 QR not decoded and no QR box found
-2026-12-25T13:48:22.1612298+00:00 QR not decoded and no QR box found
-2026-12-25T13:48:27.2864899+00:00 QR not decoded and no QR box found
-2026-12-25T13:48:32.3673329+00:00 QR not decoded and no QR box found
-2026-12-25T13:48:37.4795893+00:00 QR not decoded and no QR box found
-=== after-wait loggedIn=False 2026-12-25T13:48:41.4877538+00:00 ===
-steamwebhelper | pid=3528 | title=Friends List
-WindowsTerminal | pid=6844 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
-proc steam: 6612
-proc steamwebhelper: 3528,5296,5968,7308,7468,7772
-proc steamservice: 1556
-2026-12-25T13:48:41.6369862+00:00 LOGIN_TIMEOUT
-=== final 2026-12-25T13:48:44.7655976+00:00 ===
-steamwebhelper | pid=3528 | title=Friends List
-WindowsTerminal | pid=6844 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
-proc steam: 6612
-proc steamwebhelper: 3528,5296,5968,7308,7468,7772
-proc steamservice: 1556
+2026-12-25T15:32:37.9979075+00:00 telegram bot: @Ritro_peak_bot id=9175087249
+2026-12-25T15:32:38.3715317+00:00 telegram chat 8026871112: ok=True type=private
+2026-12-25T15:32:38.8200321+00:00 telegram text sent ok msg=376
+2026-12-25T15:32:38.8296635+00:00 QR loop start (wait 10 min, push 10 min)
+2026-12-25T15:32:40.4076286+00:00 telegram QR sent ok msg=377
+2026-12-25T15:32:40.4093494+00:00 QR rotation caught #1
+2026-12-25T15:32:56.5909113+00:00 telegram QR sent ok msg=378
+2026-12-25T15:32:56.5923334+00:00 QR rotation caught #2
+2026-12-25T15:33:04.4427715+00:00 QR expired -> refresh click at 1009,430
+2026-12-25T15:33:13.1502352+00:00 QR expired -> refresh click at 1009,430
+2026-12-25T15:33:15.9926336+00:00 telegram QR sent ok msg=379
+2026-12-25T15:33:15.9944044+00:00 QR rotation caught #3
+2026-12-25T15:33:32.6636828+00:00 QR expired -> refresh click at 800,369
+2026-12-25T15:33:34.7532816+00:00 LOGIN_DETECTED_IN_LOOP testLoggedIn=True mainWindow=True windows=[steamwebhelper:Friends List, steamwebhelper:Steam]
+=== after-wait loggedIn=True 2026-12-25T15:33:34.7574975+00:00 ===
+steamwebhelper | pid=4236 | title=Friends List
+WindowsTerminal | pid=6256 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: 7628
+proc steamwebhelper: 4236,4736,5100,5308,5768,7676,7956
+proc steamservice: 4864
+windows: steamwebhelper:Friends List, steamwebhelper:Steam
+2026-12-25T15:33:34.8216635+00:00 LOGIN_DETECTED testLoggedIn=True mainWindow=True windows=[steamwebhelper:Friends List, steamwebhelper:Steam]
+=== home 2026-12-25T15:34:08.3109061+00:00 ===
+steamwebhelper | pid=4236 | title=Steam
+WindowsTerminal | pid=6256 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: 7628
+proc steamwebhelper: 4236,4736,5100,5308,7676,7956
+proc steamservice: 4864
+windows: steamwebhelper:Steam
+=== store 2026-12-25T15:34:22.3550210+00:00 ===
+steamwebhelper | pid=4236 | title=Steam
+WindowsTerminal | pid=6256 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: 7628
+proc steamwebhelper: 4236,4736,5100,5308,7676,7956
+proc steamservice: 4864
+windows: steamwebhelper:Steam
+=== library 2026-12-25T15:34:34.5388091+00:00 ===
+steamwebhelper | pid=4236 | title=Steam
+WindowsTerminal | pid=6256 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: 7628
+proc steamwebhelper: 2268,4236,4736,5100,5308,7676,7956
+proc steamservice: 4864
+windows: steamwebhelper:Steam
+2026-12-25T15:34:34.6858612+00:00 opening game page for appid 7
+=== game 2026-12-25T15:34:44.6983147+00:00 ===
+steamwebhelper | pid=4236 | title=Steam
+WindowsTerminal | pid=6256 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: 7628
+proc steamwebhelper: 2268,4236,4736,5100,5308,7676,7956
+proc steamservice: 4864
+windows: steamwebhelper:Steam
+=== friends 2026-12-25T15:34:54.8224984+00:00 ===
+steamwebhelper | pid=4236 | title=Friends List
+WindowsTerminal | pid=6256 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: 7628
+proc steamwebhelper: 2268,4236,4736,5100,5308,7676,7956
+proc steamservice: 4864
+windows: steamwebhelper:Friends List, steamwebhelper:Steam
+=== downloads 2026-12-25T15:35:06.4518860+00:00 ===
+steamwebhelper | pid=4236 | title=Steam
+WindowsTerminal | pid=6256 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: 7628
+proc steamwebhelper: 3352,4236,4736,5100,5308,7676,7956
+proc steamservice: 4864
+windows: steamwebhelper:Steam
+=== final 2026-12-25T15:35:09.6111089+00:00 ===
+steamwebhelper | pid=4236 | title=Steam
+WindowsTerminal | pid=6256 | title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+proc steam: 7628
+proc steamwebhelper: 3352,4236,4736,5100,5308,7676,7956
+proc steamservice: 4864
+windows: steamwebhelper:Steam

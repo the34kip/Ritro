@@ -30,6 +30,31 @@ public class Display {
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int X, int Y);
   [DllImport("user32.dll")] public static extern void mouse_event(uint dwFlags, uint dx, uint dy, uint dwData, UIntPtr dwExtraInfo);
+  public delegate bool EnumWindowsProc(IntPtr hWnd, int lParam);
+  [DllImport("user32.dll")] public static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, int lParam);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr hWnd, System.Text.StringBuilder sb, int max);
+  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hWnd);
+  [DllImport("user32.dll")] public static extern int GetWindowThreadProcessId(IntPtr hWnd, out int pid);
+  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
+  public static string[] WindowList() {
+    var list = new System.Collections.Generic.List<string>();
+    EnumWindows(delegate(IntPtr h, int l) {
+      if (!IsWindowVisible(h)) return true;
+      var sb = new System.Text.StringBuilder(256);
+      GetWindowText(h, sb, 256);
+      string t = sb.ToString();
+      if (t.Length == 0) return true;
+      int pid; GetWindowThreadProcessId(h, out pid);
+      string pn = "";
+      try { pn = System.Diagnostics.Process.GetProcessById(pid).ProcessName; } catch {}
+      list.Add(string.Format("{0}|{1}|{2}|{3}", pid, pn, t, h.ToInt64()));
+      return true;
+    }, 0);
+    return list.ToArray();
+  }
+  public static void CloseWindow(long h) {
+    PostMessage(new IntPtr(h), 0x0010, IntPtr.Zero, IntPtr.Zero);
+  }
   public static void Click(int x, int y) {
     SetCursorPos(x, y);
     System.Threading.Thread.Sleep(300);
@@ -80,6 +105,7 @@ function WindowInfo([string]$tag) {
     $ps = Get-Process -Name $n -ErrorAction SilentlyContinue
     if ($ps) { $lines += ("proc {0}: {1}" -f $n, (($ps | ForEach-Object { $_.Id }) -join ",")) } else { $lines += "proc ${n}: none" }
   }
+  $lines += ("windows: " + (Get-SteamWindowTitles))
   $lines | Out-File -FilePath (Join-Path $OutDir "windows-v2.log") -Append -Encoding utf8
 }
 
@@ -101,18 +127,55 @@ function Set-Desktop {
   } catch { Write-Host "display resize skipped: $_" }
 }
 
+function Get-SteamWindowList {
+  # All visible top-level windows of steam/steamwebhelper as "pid|proc|title|hwnd".
+  # Get-Process.MainWindowTitle shows only one window per process and missed the
+  # Steam main window, so enumerate windows directly.
+  $pids = @{}
+  foreach ($n in @("steam", "steamwebhelper")) {
+    Get-Process -Name $n -ErrorAction SilentlyContinue | ForEach-Object { $pids[[int]$_.Id] = $n }
+  }
+  $res = @()
+  foreach ($line in [Display]::WindowList()) {
+    $pidPart = ($line -split '\|')[0]
+    if ($pids.ContainsKey([int]$pidPart)) { $res += $line }
+  }
+  return $res
+}
+
 function Get-LoginWindow {
-  $w = Get-Process -Name steamwebhelper -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -ne "" }
-  $sign = $w | Where-Object { $_.MainWindowTitle -match "Sign in" } | Select-Object -First 1
-  if ($sign) { return $sign }
+  # Only the actual sign-in window counts; after login Steam opens a
+  # steamwebhelper "Friends List" / main window and that is NOT a login window.
+  $w = Get-SteamWindowList | Where-Object { ($_ -split '\|')[2] -match 'Sign in' }
   return ($w | Select-Object -First 1)
 }
 
+function Get-MainSteamWindow {
+  $w = Get-SteamWindowList | Where-Object { ($_ -split '\|')[2] -notmatch 'Sign in|Friends' }
+  return ($w | Select-Object -First 1)
+}
+
+function Get-SteamWindowTitles {
+  $t = Get-SteamWindowList | ForEach-Object { $p = $_ -split '\|'; "{0}:{1}" -f $p[1], $p[2] }
+  return ($t -join ", ")
+}
+
+function Close-FriendsWindow {
+  $w = Get-SteamWindowList | Where-Object { ($_ -split '\|')[2] -match 'Friends' }
+  foreach ($line in $w) {
+    $h = [int64](($line -split '\|')[3])
+    try { [Display]::CloseWindow($h) } catch {}
+  }
+  if ($w) { Start-Sleep -Milliseconds 1500 }
+}
+
 function Focus-Steam {
-  $p = Get-Process -Name steam -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
-  if ($p) {
-    [void][Display]::ShowWindow($p.MainWindowHandle, 3)
-    [void][Display]::SetForegroundWindow($p.MainWindowHandle)
+  $line = (Get-SteamWindowList | Where-Object { ($_ -split '\|')[2] -notmatch 'Sign in|Friends' } | Select-Object -First 1)
+  if (-not $line) { $line = (Get-SteamWindowList | Where-Object { ($_ -split '\|')[2] -notmatch 'Sign in' } | Select-Object -First 1) }
+  if ($line) {
+    $h = [IntPtr]([int64](($line -split '\|')[3]))
+    [void][Display]::ShowWindow($h, 3)
+    [void][Display]::SetForegroundWindow($h)
     Start-Sleep -Milliseconds 800
   }
 }
@@ -121,13 +184,24 @@ function Test-LoggedIn([string]$steamDir) {
   $lu = Join-Path $steamDir "config\loginusers.vdf"
   if (Test-Path $lu) {
     $txt = Get-Content $lu -Raw -ErrorAction SilentlyContinue
-    if ($txt -match '7656119\d{10}' -and $txt -match '"MostRecent"\s+"1"') { return $true }
+    if ($txt -match '"7656119\d{10}"' -and $txt -match '"MostRecent"\s+"1"') { return $true }
   }
+  # Steam names the userdata folder with the 32-bit account id (digits only,
+  # not 17-digit SteamID64); a folder with a saved config means a user logged in.
   $ud = Join-Path $steamDir "userdata"
   if (Test-Path $ud) {
-    $d = Get-ChildItem $ud -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^\d{17}$' } | Select-Object -First 1
-    if ($d) { return $true }
+    $d = Get-ChildItem $ud -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^\d+$' } | Select-Object -First 1
+    if ($d -and (Test-Path (Join-Path $d.FullName "config\localconfig.vdf"))) { return $true }
   }
+  return $false
+}
+
+function Test-SteamLoggedInUi([string]$steamDir) {
+  # Logged in when the sign-in window is gone AND either Steam wrote the
+  # account files or the main Steam client window is up.
+  if (Get-LoginWindow) { return $false }
+  if (Test-LoggedIn $steamDir) { return $true }
+  if (Get-MainSteamWindow) { return $true }
   return $false
 }
 
@@ -242,7 +316,11 @@ $loggedIn = $false
 $lastRefreshClick = (Get-Date).AddMinutes(-10)
 Log "QR loop start (wait $WaitMinutes min, push $PushMinutes min)"
 while ((Get-Date) -lt $deadline) {
-  if ((Test-LoggedIn $steamDir) -and (-not (Get-LoginWindow))) { $loggedIn = $true; break }
+  if (Test-SteamLoggedInUi $steamDir) {
+    $loggedIn = $true
+    Log ("LOGIN_DETECTED_IN_LOOP testLoggedIn={0} mainWindow={1} windows=[{2}]" -f (Test-LoggedIn $steamDir), [bool](Get-MainSteamWindow), (Get-SteamWindowTitles))
+    break
+  }
   if ((Get-Date) -lt $pushUntil) {
     Shot $QrDir "login-screen.png"
     $out = & python scripts/steam_qr.py $shotPng $qrPng
@@ -271,7 +349,12 @@ while ((Get-Date) -lt $deadline) {
           Log ("QR expired -> refresh click at {0},{1}" -f $cx, $cy)
           Start-Sleep -Seconds 2
         } else {
-          Log "QR not decoded and no QR box found"
+          if (Test-SteamLoggedInUi $steamDir) {
+            $loggedIn = $true
+            Log ("LOGIN_DETECTED_IN_LOOP testLoggedIn={0} mainWindow={1} windows=[{2}]" -f (Test-LoggedIn $steamDir), [bool](Get-MainSteamWindow), (Get-SteamWindowTitles))
+            break
+          }
+          Log ("QR not decoded and no QR box found; windows=[{0}]" -f (Get-SteamWindowTitles))
           Start-Sleep -Seconds 4
         }
       } else {
@@ -285,11 +368,19 @@ while ((Get-Date) -lt $deadline) {
 
 WindowInfo "after-wait loggedIn=$loggedIn"
 if (-not $loggedIn) {
+  # last chance: the login may have completed right at the deadline
+  if (Test-SteamLoggedInUi $steamDir) {
+    $loggedIn = $true
+    Log ("LOGIN_DETECTED_AT_END testLoggedIn={0} mainWindow={1} windows=[{2}]" -f (Test-LoggedIn $steamDir), [bool](Get-MainSteamWindow), (Get-SteamWindowTitles))
+  }
+}
+if (-not $loggedIn) {
   Shot $OutDir "00-login-timeout.png"
   Log "LOGIN_TIMEOUT"
 } else {
-  Log "LOGIN_DETECTED"
+  Log ("LOGIN_DETECTED testLoggedIn={0} mainWindow={1} windows=[{2}]" -f (Test-LoggedIn $steamDir), [bool](Get-MainSteamWindow), (Get-SteamWindowTitles))
   Start-Sleep -Seconds 25
+  Close-FriendsWindow
   Focus-Steam
   Start-Sleep -Seconds 6
   Shot $OutDir "01-home.png"
@@ -308,7 +399,7 @@ if (-not $loggedIn) {
   $appid = $null
   $ud = Join-Path $steamDir "userdata"
   if (Test-Path $ud) {
-    $local = Get-ChildItem $ud -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^\d{17}$' } | Select-Object -First 1
+    $local = Get-ChildItem $ud -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^\d+$' } | Select-Object -First 1
     if ($local) {
       $lc = Join-Path $local.FullName "config\localconfig.vdf"
       if (Test-Path $lc) {
@@ -338,6 +429,7 @@ if (-not $loggedIn) {
   Start-Sleep -Seconds 10
   WindowInfo "friends"
   Shot $OutDir "05-friends.png"
+  Close-FriendsWindow
 
   Start-Process "steam://open/downloads"
   Start-Sleep -Seconds 10

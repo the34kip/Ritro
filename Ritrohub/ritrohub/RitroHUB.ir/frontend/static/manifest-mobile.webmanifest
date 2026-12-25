@@ -22,6 +22,7 @@
   "shortcuts": [
     { "name": "کتابخانه", "url": "/m/games" },
     { "name": "دوستان", "url": "/m/friends" },
-    { "name": "فروشگاه RP", "url": "/m/shop" }
+    { "name": "فروشگاه RP", "url": "/m/shop" },
+    { "name": "پروفایل", "url": "/m/me" }
   ]
 }

@@ -93,67 +93,75 @@
   }
 </script>
 
-<h1 class="m-title">LAN مجازی</h1>
-<p class="m-sub">بازی با دوستان روی شبکه مجازی: دعوت ها، اتاق بازی و گزارش شبکه این دستگاه. صدا و چت روی همین سرور ریترو است.</p>
-<p class="m-sub">یادداشت: اتصال خود بازی روی گوشی از راه شبکه مجازی است که روی کامپیوتر یا روتر عضو شده باشد؛ روی موبایل دوستان، دعوت، چت، صدا و وضعیت اتاق در دسترس است.</p>
+<section class="m-header">
+  <span class="m-eyebrow">شبکه</span>
+  <h1 class="m-h1">LAN مجازی</h1>
+  <p class="m-sub">بازی با دوستان روی شبکه مجازی: دعوت‌ها، اتاق بازی و گزارش شبکه این دستگاه. صدا و چت روی همین سرور ریترو است.</p>
+</section>
+
+<p class="m-muted" style="padding:12px 14px 0">یادداشت: اتصال خود بازی روی گوشی از راه شبکه مجازی است که روی کامپیوتر یا روتر عضو شده باشد؛ روی موبایل دوستان، دعوت، چت، صدا و وضعیت اتاق در دسترس است.</p>
 
 {#if !currentUser}
   <div class="m-login">
-    <p class="m-sub">برای دیدن دعوت ها و اتاق بازی وارد شو.</p>
+    <p class="m-sub">برای دیدن دعوت‌ها و اتاق بازی وارد شو.</p>
     <a class="m-btn" href="/auth">ورود به حساب</a>
   </div>
 {:else}
-  {#if error}<p class="m-error" role="alert">{error}</p>{/if}
-  {#if ok}<p class="m-ok" role="status">{ok}</p>{/if}
+  {#if error}<p class="m-error" style="padding:12px 14px 0" role="alert">{error}</p>{/if}
+  {#if ok}<p class="m-ok" style="padding:12px 14px 0" role="status">{ok}</p>{/if}
 
-  <section class="m-card">
-    <label class="m-muted" for="party-code">کد اتاق بازی</label>
-    <div class="m-row">
+  <section class="m-sec">
+    <div class="m-card" style="margin:0">
+      <label class="m-muted" for="party-code">کد اتاق بازی</label>
       <input id="party-code" class="m-input" bind:value={partyCode} placeholder="کد اتاق" autocomplete="off" />
-    </div>
-    <div class="m-actions">
-      <button class="m-btn small" onclick={joinParty} disabled={busy === 'join' || !partyCode.trim()}>پیوستن به اتاق</button>
-      <button class="m-btn small ghost" onclick={() => loadParty(partyCode.trim())} disabled={!partyCode.trim()}>دیدن وضعیت</button>
-      {#if party}<button class="m-btn small ghost" onclick={leaveParty} disabled={busy === 'leave'}>خروج از اتاق</button>{/if}
-    </div>
-    {#if party}
-      <div class="m-divider"></div>
-      <div class="m-name">{party.title || 'اتاق بازی'} <bdi dir="ltr">({party.code || partyCode})</bdi></div>
-      {#if party.host}<div class="m-meta">میزبان: {party.host.display_name || party.host.username || 'کاربر'}</div>{/if}
-      {#if party.members?.length}
-        <div class="m-meta">اعضا: {party.members.map((m: any) => m.display_name || m.username || 'کاربر').join('، ')}</div>
+      <div class="m-actions">
+        <button class="m-btn small" type="button" onclick={joinParty} disabled={busy === 'join' || !partyCode.trim()}>پیوستن به اتاق</button>
+        <button class="m-btn small ghost" type="button" onclick={() => loadParty(partyCode.trim())} disabled={!partyCode.trim()}>دیدن وضعیت</button>
+        {#if party}<button class="m-btn small ghost" type="button" onclick={leaveParty} disabled={busy === 'leave'}>خروج از اتاق</button>{/if}
+      </div>
+      {#if party}
+        <div class="m-divider"></div>
+        <div class="m-name">{party.title || 'اتاق بازی'} <bdi dir="ltr">({party.code || partyCode})</bdi></div>
+        {#if party.host}<div class="m-meta">میزبان: {party.host.display_name || party.host.username || 'کاربر'}</div>{/if}
+        {#if party.members?.length}
+          <div class="m-meta">اعضا: {party.members.map((m: any) => m.display_name || m.username || 'کاربر').join('، ')}</div>
+        {/if}
+        {#if party.network_id}<div class="m-meta">شبکه: <bdi dir="ltr">{party.network_id}</bdi></div>{/if}
+        {#if party.voice_room}<div class="m-meta">اتاق صدا: <bdi dir="ltr">{party.voice_room}</bdi></div>{/if}
       {/if}
-      {#if party.network_id}<div class="m-meta">شبکه: <bdi dir="ltr">{party.network_id}</bdi></div>{/if}
-      {#if party.voice_room}<div class="m-meta">اتاق صدا: <bdi dir="ltr">{party.voice_room}</bdi></div>{/if}
-    {/if}
+    </div>
   </section>
 
   {#if loading}
-    <p class="m-muted">در حال خواندن دعوت ها...</p>
+    <p class="m-muted" style="padding:0 14px">در حال خواندن دعوت‌ها...</p>
   {:else if (state?.invites || []).length}
-    <h2 class="m-section-title">دعوت های رسیده</h2>
-    <div class="m-list">
-      {#each state.invites as inv (inv.id)}
-        <div class="m-card">
-          <div class="m-name">{inv.from?.display_name || inv.from?.username || 'دوست'} — {inv.title || 'دعوت به بازی'}</div>
-          <div class="m-meta">شبکه: <bdi dir="ltr">{inv.network_id || '-'}</bdi> — IP میزبان: <bdi dir="ltr">{inv.host_zt_ip || '-'}</bdi></div>
-          <div class="m-actions">
-            <button class="m-btn small" onclick={() => respondInvite(inv.id, true)} disabled={busy === 'i' + inv.id}>قبول</button>
-            <button class="m-btn small ghost" onclick={() => respondInvite(inv.id, false)} disabled={busy === 'i' + inv.id}>رد</button>
+    <section class="m-sec flush">
+      <h2 class="m-sec-title" style="padding:0 14px">دعوت‌های رسیده</h2>
+      <div class="m-list">
+        {#each state.invites as inv (inv.id)}
+          <div class="m-card" style="margin:0">
+            <div class="m-name">{inv.from?.display_name || inv.from?.username || 'دوست'} — {inv.title || 'دعوت به بازی'}</div>
+            <div class="m-meta">شبکه: <bdi dir="ltr">{inv.network_id || '-'}</bdi> — IP میزبان: <bdi dir="ltr">{inv.host_zt_ip || '-'}</bdi></div>
+            <div class="m-actions">
+              <button class="m-btn small" type="button" onclick={() => respondInvite(inv.id, true)} disabled={busy === 'i' + inv.id}>قبول</button>
+              <button class="m-btn small ghost" type="button" onclick={() => respondInvite(inv.id, false)} disabled={busy === 'i' + inv.id}>رد</button>
+            </div>
           </div>
-        </div>
-      {/each}
-    </div>
+        {/each}
+      </div>
+    </section>
   {:else}
     <p class="m-empty">الان دعوتی نداری.</p>
   {/if}
 
-  <section class="m-card">
-    <h2 class="m-title" style="font-size:16px">گزارش شبکه این دستگاه</h2>
-    <p class="m-sub">اگر این دستگاه روی شبکه مجازی است، اطلاعاتش را اینجا ثبت کن تا دوستانت ببینند.</p>
-    <input class="m-input" bind:value={lan.network_id} placeholder="شناسه شبکه (network id)" />
-    <input class="m-input" bind:value={lan.ip} placeholder="IP شبکه مجازی" dir="ltr" />
-    <input class="m-input" bind:value={lan.broadcast} placeholder="آدرس broadcast" dir="ltr" />
-    <button class="m-btn" onclick={reportLan} disabled={busy === 'lan'}>ثبت اطلاعات شبکه</button>
+  <section class="m-sec">
+    <div class="m-card" style="margin:0">
+      <h2 class="m-h2">گزارش شبکه این دستگاه</h2>
+      <p class="m-sub">اگر این دستگاه روی شبکه مجازی است، اطلاعاتش را اینجا ثبت کن تا دوستانت ببینند.</p>
+      <input class="m-input" bind:value={lan.network_id} placeholder="شناسه شبکه (network id)" aria-label="شناسه شبکه" />
+      <input class="m-input" bind:value={lan.ip} placeholder="IP شبکه مجازی" aria-label="IP شبکه مجازی" dir="ltr" />
+      <input class="m-input" bind:value={lan.broadcast} placeholder="آدرس broadcast" aria-label="آدرس broadcast" dir="ltr" />
+      <button class="m-btn" type="button" onclick={reportLan} disabled={busy === 'lan'}>ثبت اطلاعات شبکه</button>
+    </div>
   </section>
 {/if}

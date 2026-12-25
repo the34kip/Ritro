@@ -1,5 +1,6 @@
 <script lang="ts">
-  /** /m/chat/[id] — typed chat with one friend (GET/POST /api/launcher/chat/{user_id}). */
+  /** /m/chat/[id] — typed chat with one friend (GET/POST /api/launcher/chat/{user_id}),
+   * full-screen messenger layout: header row, bubbles, fixed composer above the safe area. */
   import { onMount } from 'svelte';
   import { page } from '$app/state';
   import { api } from '$lib/api';
@@ -13,6 +14,7 @@
   let currentUser = $derived((page.data as any)?.currentUser ?? null);
   let friendId = $derived(Number((page.params as any)?.id || 0));
   let friendName = $derived((page.url.searchParams.get('name') || 'دوست').toString());
+  let friendInitial = $derived(friendName.trim().slice(0, 1).toUpperCase() || 'R');
   let logEl = $state<HTMLElement | null>(null);
   let timer: any = null;
 
@@ -27,7 +29,7 @@
         queueMicrotask(() => logEl?.scrollTo({ top: logEl.scrollHeight }));
       }
     } catch (cause) {
-      if (!silent) error = cause instanceof Error ? cause.message : 'پیام ها دریافت نشد';
+      if (!silent) error = cause instanceof Error ? cause.message : 'پیام‌ها دریافت نشد';
     } finally {
       loading = false;
     }
@@ -58,9 +60,15 @@
   };
 </script>
 
-<div class="m-row">
-  <a class="m-btn small ghost" href="/m/friends">بازگشت</a>
-  <h1 class="m-title" style="font-size:18px">چت با {friendName}</h1>
+<div class="m-chat-head">
+  <a class="m-icon-btn" href="/m/friends" aria-label="بازگشت به دوستان">
+    <img src="/assets/icons/pixel/arrow-right.png" width="20" height="20" alt="" />
+  </a>
+  <span class="m-avatar sm">{friendInitial}</span>
+  <div class="m-row-info">
+    <span class="m-name">{friendName}</span>
+    <span class="m-meta">چت دوستانه</span>
+  </div>
 </div>
 
 {#if !currentUser}
@@ -69,26 +77,26 @@
     <a class="m-btn" href="/auth">ورود به حساب</a>
   </div>
 {:else}
-  {#if error}<p class="m-error" role="alert">{error}</p>{/if}
-  <section class="m-card">
-    <div class="m-chat-log" bind:this={logEl}>
-      {#if loading}
-        <p class="m-muted">در حال خواندن پیام ها...</p>
-      {:else if !messages.length}
-        <p class="m-empty">هنوز پیامی نیست. اولین پیام را بفرست.</p>
-      {:else}
-        {#each messages as m (m.id)}
-          <div class="m-bubble" class:me={m.from_me} class:them={!m.from_me}>
-            {m.body}
-            <div class="m-meta" style="margin-top:4px">{timeFa(m.created_at)}</div>
-          </div>
-        {/each}
-      {/if}
-    </div>
-    <div class="m-chat-form">
-      <input class="m-input" bind:value={draft} placeholder="پیامت را بنویس" maxlength="2000"
-             onkeydown={(e) => { if (e.key === 'Enter') send(); }} />
-      <button class="m-btn" onclick={send} disabled={sending || !draft.trim()}>فرستادن</button>
-    </div>
-  </section>
+  {#if error}<p class="m-error" style="padding:10px 14px 0" role="alert">{error}</p>{/if}
+  <div class="m-chat-log" bind:this={logEl}>
+    {#if loading}
+      <p class="m-muted">در حال خواندن پیام‌ها...</p>
+    {:else if !messages.length}
+      <p class="m-empty">هنوز پیامی نیست. اولین پیام را بفرست.</p>
+    {:else}
+      {#each messages as m (m.id)}
+        <div class="m-bubble" class:me={m.from_me} class:them={!m.from_me}>
+          {m.body}
+          <div class="m-meta" style="margin-top:4px">{timeFa(m.created_at)}</div>
+        </div>
+      {/each}
+    {/if}
+  </div>
+
+  <form class="m-composer" onsubmit={(e) => { e.preventDefault(); send(); }}>
+    <input class="m-input" bind:value={draft} placeholder="پیامت را بنویس" maxlength="2000" aria-label="متن پیام" autocomplete="off" />
+    <button class="m-btn" type="submit" disabled={sending || !draft.trim()} aria-label="فرستادن">
+      <img src="/assets/icons/pixel/send.png" width="18" height="18" alt="" />
+    </button>
+  </form>
 {/if}

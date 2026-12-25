@@ -295,4 +295,8 @@
     .header-tabs{display:none}
     .brand-mark{width:28px;height:28px}
     .brand-wordmark{height:26px;max-width:150px}
-    .header-account{background:var(4);	
+    .header-account{background:var(--surface-2);min-height:40px;padding:0 10px;font-size:var(--fs-meta)}
+    .account-avatar{width:24px;height:24px}
+    .recent-search-panel{display:none}
+  }
+</style>

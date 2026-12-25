@@ -1,0 +1,50 @@
+name: ritro-mobile-shots
+
+on:
+  push:
+    paths:
+      - "scripts/ritro-mobile-shots.py"
+      - ".github/workflows/ritro-mobile-shots.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ritro-mobile-shots
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Playwright + Chromium
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Capture /m screenshots
+        run: python scripts/ritro-mobile-shots.py
+      - name: Upload artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ritro-mobile-shots
+          path: docs/ritro-mobile-shots
+          if-no-files-found: warn
+      - name: Commit screenshots
+        if: always()
+        shell: bash
+        run: |
+          git config user.name "pally-bot"
+          git config user.email "pally@ritrohub.ir"
+          git add docs/ritro-mobile-shots
+          if git diff --cached --quiet; then echo "no shots"; else
+            git commit -m "docs(mobile): live /m screenshots 390x844"
+            git pull --rebase origin main || true
+            git push || true
+          fi

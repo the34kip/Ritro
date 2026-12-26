@@ -1,0 +1,14 @@
+Ritro Launcher self-test (2026-12-26T11:57:49)
+app 0.3.9
+screenshots: 9
+  01-store.png  1360x880  32496 bytes
+  02-library-home.png  1360x880  36916 bytes
+  03-library-installed.png  1360x880  37141 bytes
+  04-friends.png  1360x880  17235 bytes
+  05-shop.png  1360x880  37043 bytes
+  06-account.png  1360x880  42371 bytes
+  07-settings.png  1360x880  29633 bytes
+  08-minecraft.png  1360x880  38712 bytes
+  09-game.png  1360x880  43312 bytes
+fonts: {"loaded_family": "Estedad", "db_families": ["Estedad"], "app_families": ["Estedad"], "brand_family": "Estedad", "missing_fa": [], "missing_ru": ["0x41c", "0x430", "0x433", "0x430", "0x437", "0x438", "0x43d"]}
+RESULT: OK - every page opened, no uncaught exceptions

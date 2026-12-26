@@ -1,0 +1,66 @@
+name: launcher-fix-v038
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch v0.3.8 failures and commit
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          p = 'LauncherQt/ritro_launcher/ui/steam_window.py'
+          s = open(p, encoding='utf-8').read()
+          if '_steam_pages_qss' not in s:
+              s = s.replace('from __future__ import annotations\n', 'from __future__ import annotations\nimport re\n', 1)
+              s = s.replace('_STEAM_PAGES_QSS.format(p=self._pal)', '_steam_pages_qss(self._pal)')
+              helper = '\n\ndef _steam_pages_qss(pal) -> str:\n    qss = _STEAM_PAGES_QSS.replace("{{", "{").replace("}}", "}")\n    return re.sub(r"\\{p\\[\'([a-z0-9_]+)\'\\]\\}", lambda m: str(pal.get(m.group(1), pal.get("line", "#1e1e1e"))), qss)\n'
+              s += helper
+              open(p, 'w', encoding='utf-8').write(s)
+              print('steam_window patched')
+          else:
+              print('steam_window already patched')
+          p = 'LauncherQt/ritro_launcher/ui/cover_loader.py'
+          s = open(p, encoding='utf-8').read()
+          old = '''        try:
+              ref = weakref.WeakMethod(callback)
+          except TypeError:
+              try:
+                  ref = weakref.ref(callback)
+              except TypeError:
+                  def ref(_cb=callback):
+                      return _cb
+          '''
+          new = '''        if getattr(callback, "__self__", None) is not None:
+              try:
+                  ref = weakref.WeakMethod(callback)
+              except TypeError:
+                  ref = (lambda _cb=callback: _cb)
+          else:
+              ref = (lambda _cb=callback: _cb)
+          '''
+          if 'ref = (lambda _cb=callback: _cb)' not in s:
+              assert old in s, 'subscribe block not found'
+              s = s.replace(old, new, 1)
+              open(p, 'w', encoding='utf-8').write(s)
+              print('cover_loader patched')
+          else:
+              print('cover_loader already patched')
+          PY
+          python3 -m compileall -q LauncherQt/ritro_launcher LauncherQt/main.py
+          git config user.name "pally-bot"
+          git config user.email "pally@ritrohub.ir"
+          git add LauncherQt
+          git diff --cached --stat
+          git commit -m "fix(launcher): v0.3.8 — safe steam QSS rendering, CoverLoader keeps plain callbacks alive" || true
+          for attempt in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push origin HEAD:main; then break; fi
+            echo "push attempt $attempt failed"; sleep 5
+          done

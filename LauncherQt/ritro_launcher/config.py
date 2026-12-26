@@ -53,6 +53,8 @@ class Config:
     language: str = "fa"
     steamgriddb_key: str = ""
     saves_repo_default: str = ""
+    ritro_layer_enabled: bool = True
+    auto_farsi_saz: bool = True
 
     def __post_init__(self) -> None:
         if not self.download_dir:

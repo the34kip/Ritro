@@ -6,7 +6,7 @@ from typing import Optional
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QVBoxLayout, QWidget
 
-from ... import achievements, i18n, library as lib_launch, steam_lib
+from ... import achievements, i18n, library as lib_launch, ritro_layer, steam_lib
 from ... import store as local_store
 from ...models import SocialUser
 from ..async_util import run_async
@@ -364,6 +364,13 @@ class GamePage(ScrollPage):
         if not exe:
             self.ctx.toast(i18n.t("game.exe_not_found"))
             return
+        if getattr(self.ctx.cfg, "ritro_layer_enabled", True) and str(item.get("source") or "") != "steam":
+            try:
+                ritro_layer.prepare_for_launch(
+                    item, profile=ritro_layer.profile_for(self.ctx.user, self.ctx.cfg.username)
+                )
+            except Exception:
+                pass
         try:
             game = lib_launch.launch(exe, str(item.get("title") or ""), appid)
         except OSError as exc:

@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Optional
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDialog, QFormLayout, QFrame, QHBoxLayout, QPushButton, QVBoxLayout, QWidget
-from ... import achievements, gamecfg, i18n, library as lib_launch, steam_lib
+from ... import achievements, gamecfg, i18n, library as lib_launch, ritro_layer, steam_lib
 from ... import license as ritro_license
 from ... import store as local_store
 from ...api import friendly_error
@@ -221,6 +221,11 @@ class GamePage(ScrollPage):
         exe = lib_launch.find_launch_exe(str(item.get("path") or ""), str(item.get("file") or ""), str(item.get("title") or ""))
         if not exe:
             self.ctx.toast(i18n.t("game.exe_not_found")); return
+        if getattr(self.ctx.cfg, "ritro_layer_enabled", True) and str(item.get("source") or "") != "steam":
+            try:
+                ritro_layer.prepare_for_launch(item, profile=ritro_layer.profile_for(self.ctx.user, self.ctx.cfg.username))
+            except Exception:
+                pass
         try: game = lib_launch.launch(exe, str(item.get("title") or ""), appid)
         except OSError as exc:
             self.ctx.toast(i18n.t("common.error", err=str(exc))); return

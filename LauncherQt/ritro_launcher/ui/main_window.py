@@ -8,7 +8,7 @@ from typing import Optional
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QApplication, QHBoxLayout, QMainWindow, QStackedWidget, QVBoxLayout
 
-from .. import APP_NAME, APP_VERSION, i18n, store as local_store, updater
+from .. import APP_NAME, APP_VERSION, i18n, ritro_layer, store as local_store, updater
 from ..api import ApiClient, friendly_error
 from ..config import Config
 from ..downloader import DownloadManager
@@ -415,6 +415,19 @@ class MainWindow(QMainWindow):
             if self.context.logged_in:
                 api = self.context.api
                 run_async(lambda a=api: a.set_presence("online"), lambda _r: None, lambda _e: None)
+                try:
+                    item = r.get("item") or {}
+                    appid = int(getattr(game, "appid", 0) or item.get("steam_appid") or 0)
+                    gpath = str(item.get("path") or getattr(game, "exe", "") or "")
+                    gtitle = str(item.get("title") or getattr(game, "title", "") or "")
+                    if gpath and str(item.get("source") or "") != "steam":
+                        run_async(
+                            lambda a=api, gp=gpath, ap=appid, t=gtitle: ritro_layer.sync_achievements_for(a, gp, ap, t),
+                            lambda _r: None,
+                            lambda _e: None,
+                        )
+                except Exception:
+                    pass
         if changed:
             self.context.running = still
             for key in ("game", "library"):

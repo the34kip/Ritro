@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ... import achievements, i18n, installer, library
+from ... import achievements, i18n, installer, library, ritro_layer
 from ... import store as local_store
 from ...downloader import DownloadSpec
 from ...models import Detail, Edition, Part, SocialUser
@@ -516,13 +516,44 @@ class DetailPage(ScrollPage):
         self.ctx.toast(i18n.t("detail.starting_install"))
         password = d.archive_password
         api, cfg = self.ctx.api, self.ctx.cfg
+        user = self.ctx.user
         self.ctx.navigate("library")
 
         def work():
-            return installer.run_install(
+            result = installer.run_install(
                 d, choice, Path(folder), mode, password,
                 base_url=api.base, token=cfg.token, cookie=cfg.cookie, download_dir=cfg.download_dir,
             )
+            if getattr(cfg, "ritro_layer_enabled", True):
+                try:
+                    if mode == "game":
+                        item = {
+                            "id": d.id, "slug": d.slug, "title": d.title, "path": folder,
+                            "kind": d.kind or "game", "source": "launcher",
+                            "steam_appid": d.steam_appid or 0,
+                        }
+                        layer_res = ritro_layer.apply_after_install(
+                            item,
+                            api=api,
+                            cfg=cfg,
+                            user=user,
+                            auto_farsi_saz=bool(getattr(cfg, "auto_farsi_saz", True)),
+                            download_dir=cfg.download_dir,
+                        )
+                        result["layer"] = layer_res.to_dict()
+                        if layer_res.message:
+                            result["message"] = (str(result.get("message") or "") + " " + layer_res.message).strip()
+                    elif mode == "mod" and d.kind == "localization":
+                        rec = ritro_layer.record_farsi_saz_install(
+                            Path(folder), title=d.title, slug=d.slug,
+                            appid=int(d.steam_appid or 0), files=0,
+                        )
+                        if rec:
+                            result["layer_farsi_saz"] = rec
+                            result["message"] = (str(result.get("message") or "") + " فارسیساز ثبت شد و زبان «پارسی» فعال شد.").strip()
+                except Exception as exc:
+                    result["layer_warning"] = str(exc)
+            return result
 
         def done(result: dict) -> None:
             self.ctx.toast(str(result.get("message") or i18n.t("common.saved")))

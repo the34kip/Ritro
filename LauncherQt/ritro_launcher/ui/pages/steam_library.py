@@ -24,7 +24,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ... import achievements, detect, i18n, library as lib_launch, paths
+from ... import achievements, config as _config, detect, i18n, library as lib_launch, paths, ritro_layer
 from ... import license as ritro_license
 from ... import store as local_store
 from ...api import friendly_error
@@ -170,9 +170,25 @@ def scan_into_installed(download_dir: str) -> int:
     found = detect.scan_system_games(download_dir)
     scan = detect.scan_folder(download_dir, favs)
     current = local_store.load_installed()
+    before = {detect.norm_path(str(e.get("path") or "")) for e in current}
     current, added = _merge_scan_entries(current, found, scan)
     if added:
         local_store.save_installed(current)
+        try:
+            cfg = _config.load_config()
+            if getattr(cfg, "ritro_layer_enabled", True):
+                profile = ritro_layer.profile_for(None, cfg.username)
+                for entry in current:
+                    if detect.norm_path(str(entry.get("path") or "")) in before:
+                        continue
+                    if str(entry.get("source") or "") == "steam":
+                        continue
+                    try:
+                        ritro_layer.prepare_for_launch(entry, profile=profile)
+                    except Exception:
+                        pass
+        except Exception:
+            pass
     return added
 
 

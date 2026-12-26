@@ -5,5 +5,5 @@ play, RP shop, achievements, Steam integration and offline mode.
 """
 
 APP_NAME = "Ritro Launcher"
-APP_VERSION = "0.3.9"
+APP_VERSION = "0.4.0"
 USER_AGENT = f"RitroLauncherQt/{APP_VERSION} (+https://ritrohub.ir)"

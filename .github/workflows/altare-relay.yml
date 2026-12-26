@@ -22,7 +22,7 @@ concurrency:
 jobs:
   relay:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -129,12 +129,6 @@ jobs:
 
       - name: Prepare main relay setup script
         run: |
-          mkdir -p /tmp/xr && cd /tmp/xr
-          curl -fsSL -o xray.zip https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip
-          unzip -qo xray.zip xray
-          chmod +x xray
-          base64 xray | tr -d '\n' > /tmp/xray.b64
-          ls -la /tmp/xray.b64
           python3 - <<'PY'
           d = {}
           for line in open('/tmp/sb-link.txt'):
@@ -145,10 +139,30 @@ jobs:
           PY
           cat > /tmp/relay-setup.sh <<'SETUP'
           set -euo pipefail
+          export DEBIAN_FRONTEND=noninteractive
           mkdir -p /usr/local/bin /usr/local/etc/xray
-          base64 -d > /tmp/xray.bin
+          command -v curl >/dev/null || { apt-get update -qq; apt-get install -y -qq curl ca-certificates; }
+          command -v python3 >/dev/null || { apt-get update -qq; apt-get install -y -qq python3; }
+          echo "== downloading xray on main"
+          rm -f /tmp/xray.zip /tmp/xray.bin
+          for i in 1 2 3; do
+            if curl -fsSL --connect-timeout 20 --max-time 300 -o /tmp/xray.zip https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip; then [ -s /tmp/xray.zip ] && break; fi
+            echo "xray download try $i failed"; sleep 5
+          done
+          [ -s /tmp/xray.zip ] || { echo 'xray download failed on main'; exit 1; }
+          ls -la /tmp/xray.zip
+          python3 - <<'PY'
+          import zipfile
+          z = zipfile.ZipFile('/tmp/xray.zip')
+          data = z.read('xray')
+          open('/tmp/xray.bin','wb').write(data)
+          print('xray bin bytes', len(data))
+          PY
           install -m755 /tmp/xray.bin /usr/local/bin/xray
           /usr/local/bin/xray version | head -2
+          systemctl stop xray-relay.service 2>/dev/null || true
+          PID=$(ss -lntp | grep ':8443 ' | grep -oE 'pid=[0-9]+' | head -1 | cut -d= -f2 || true)
+          if [ -n "${PID:-}" ]; then echo "8443 held by pid $PID ($(ps -p $PID -o comm= 2>/dev/null || true)); killing"; kill "$PID" || true; sleep 1; fi
           UUID=$(python3 -c 'import uuid;print(uuid.uuid4())')
           SID=$(python3 -c 'import secrets;print(secrets.token_hex(8))')
           KEYS=$(/usr/local/bin/xray x25519)
@@ -225,14 +239,12 @@ jobs:
           SSH_HOST: ${{ secrets.SSH_HOST }}
         run: |
           set -euo pipefail
-          . /tmp/sb.env
-          base64 -d < /tmp/sb-link.txt >/dev/null 2>&1 || true
           SB_UUID=$(grep '^SB_UUID=' /tmp/sb.env | cut -d= -f2)
           SB_SNI=$(grep '^SB_SNI=' /tmp/sb.env | cut -d= -f2)
           SB_SID=$(grep '^SB_SID=' /tmp/sb.env | cut -d= -f2)
           SB_PBK=$(grep '^SB_PBK=' /tmp/sb.env | cut -d= -f2)
           ssh -o ConnectTimeout=20 -o StrictHostKeyChecking=no -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/id_ed25519 "$SSH_USER@$SSH_HOST" "cat > /tmp/relay-setup.sh" < /tmp/relay-setup.sh
-          ssh -o ConnectTimeout=20 -o StrictHostKeyChecking=no -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/id_ed25519 "$SSH_USER@$SSH_HOST" "export SB_UUID='$SB_UUID' SB_SNI='$SB_SNI' SB_SID='$SB_SID' SB_PBK='$SB_PBK'; bash /tmp/relay-setup.sh" < /tmp/xray.b64
+          ssh -o ConnectTimeout=20 -o StrictHostKeyChecking=no -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/id_ed25519 "$SSH_USER@$SSH_HOST" "export SB_UUID='$SB_UUID' SB_SNI='$SB_SNI' SB_SID='$SB_SID' SB_PBK='$SB_PBK'; bash /tmp/relay-setup.sh"
 
       - name: End-to-end VLESS test through relay
         env:

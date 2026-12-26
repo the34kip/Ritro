@@ -14,7 +14,7 @@ use std::time::Duration;
 const BOT_USERNAME: &str = "Ritro_peak_bot";
 const RETRY: [u64; 5] = [5, 10, 20, 40, 60];
 const POLL: u64 = 30;
-const PROMO_EVERY: i64 = 20;
+const PROMO_EVERY: i64 = 10;
 const PROMO_FA: &str = "📢 تبلیغ: فارسی‌سازهای بیشتر در https://ritrohub.ir و کانال https://t.me/Ritro_peak";
 
 fn js(v: Option<&Value>) -> String {
@@ -665,7 +665,12 @@ fn send(app: &App, api: &Api, chat: &str, body: &str, mid: Option<i64>, prev: &s
     } else {
         api.send_message_plain(chat, &out, mid)
     };
-    if o.ok { app.commit_tick(chat, tick); }
+    if o.ok {
+        if app.commit_tick(chat, tick) {
+            // تبلیغ خودکار سایت بعد از هر ۱۰ استفاده (PROMO_EVERY) در همان چت
+            let _ = api.send_message_plain(chat, PROMO_FA, None);
+        }
+    }
     Record {
         action: action.into(),
         chat_id: Some(chat.to_string()),

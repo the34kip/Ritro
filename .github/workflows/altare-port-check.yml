@@ -62,7 +62,7 @@ jobs:
           for i in 1 2 3 4 5 6; do ssh-keyscan -T 10 -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && break || sleep 5; done || true
           touch ~/.ssh/known_hosts
 
-      - name: Sandbox listeners and test server
+      - name: Sandbox start test server
         env:
           HOST: ${{ inputs.host }}
           PORT: ${{ inputs.port }}
@@ -71,13 +71,13 @@ jobs:
           ssh -p "$PORT" -o ConnectTimeout=15 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key root@"$HOST" 'bash -s' <<'REMOTE'
           set +e
           pkill -f tunnel.sh 2>/dev/null; pkill -f '^ssh -N -T -R' 2>/dev/null
-          echo "== listeners:"; (ss -lntp 2>/dev/null || netstat -lntp 2>/dev/null)
-          echo "== sshd Port:"; grep -E '^Port|^ListenAddress' /etc/ssh/sshd_config 2>/dev/null
-          echo "== ip:"; hostname -I
           nohup python3 -m http.server 18443 --bind 0.0.0.0 >/tmp/httpsrv.log 2>&1 &
           sleep 2
-          echo "== after test server:"; ss -lntp 2>/dev/null | grep 18443
+          echo "srv pid: $(pgrep -f 'http.server 18443' | head -1)"
+          echo "xray proc: $(pgrep -af 'xray run' | head -1)"
+          python3 -c "print('listen ports:', sorted(set(int(l.split()[1].split(':')[1],16) for l in open('/proc/net/tcp').read().splitlines()[1:] if l.split()[3]=='0A')))"
           REMOTE
+          exit 0
 
       - name: Probe from runner
         env:
@@ -90,9 +90,9 @@ jobs:
           for p in (8443, 18443, 10808, 28585, 28586, 22, 80, 443):
               s = socket.socket(); s.settimeout(4)
               try:
-                  s.connect((host, p)); print(f"{host}:{p} OPEN")
+                  s.connect((host, p)); print(f"runner->{host}:{p} OPEN")
               except Exception as e:
-                  print(f"{host}:{p} {type(e).__name__}: {e}")
+                  print(f"runner->{host}:{p} {type(e).__name__}: {e}")
               finally:
                   s.close()
           PY
@@ -104,18 +104,14 @@ jobs:
           HOST: ${{ inputs.host }}
         run: |
           set +e
-          ssh -o ConnectTimeout=20 -o StrictHostKeyChecking=no -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/id_ed25519 "$SSH_USER@$SSH_HOST" "HOST='$HOST' python3 -" <<'PY'
-          import socket, os
-          host = os.environ['HOST']
-          for p in (8443, 18443, 10808, 28585, 22):
-              s = socket.socket(); s.settimeout(4)
-              try:
-                  s.connect((host, p)); print(f"main->{host}:{p} OPEN")
-              except Exception as e:
-                  print(f"main->{host}:{p} {type(e).__name__}: {e}")
-              finally:
-                  s.close()
-          PY
+          ssh -o ConnectTimeout=20 -o StrictHostKeyChecking=no -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/id_ed25519 "$SSH_USER@$SSH_HOST" "HOST='$HOST' bash -s" <<'REMOTE'
+          set +e
+          IP=$(getent hosts "$HOST" | awk '{print $1; exit}')
+          echo "ip=$IP"
+          for p in 8443 18443 10808 28585 22; do
+            timeout 4 bash -c "</dev/tcp/$IP/$p" && echo "main->$IP:$p OPEN" || echo "main->$IP:$p FAIL"
+          done
+          REMOTE
 
       - name: Cleanup test server
         env:

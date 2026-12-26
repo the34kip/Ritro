@@ -71,8 +71,9 @@ jobs:
           set +e
           echo "target host=$HOST port=$PORT"
           getent hosts "$HOST" || true
+          for alt in ritro-srv.go.altare.global ritro-srv.altare.global; do echo -n "$alt -> "; getent hosts "$alt" || echo "(no dns)"; done
           python3 - "$HOST" "$PORT" <<'PY'
-          import socket, sys
+          import socket, sys, concurrent.futures
           host = sys.argv[1]; sshport = int(sys.argv[2] or '22')
           ports = sorted(set([sshport, 22, 80, 443, 2053, 2083, 2087, 2096, 8080, 8443, 8880, 10000, 20000, 20100, 25565]))
           opens = []
@@ -83,6 +84,19 @@ jobs:
               except Exception: pass
               finally: s.close()
           print('open ports:', opens)
+          if sshport not in opens:
+              def chk(p):
+                  s = socket.socket(); s.settimeout(0.7)
+                  try:
+                      s.connect((host, p)); return p
+                  except Exception: return None
+                  finally: s.close()
+              found = []
+              with concurrent.futures.ThreadPoolExecutor(max_workers=200) as ex:
+                  for r in ex.map(chk, range(24000, 30001)):
+                      if r: found.append(r)
+              print('range 24000-30000 open:', sorted(found))
+              opens = sorted(set(opens + found))
           open('/tmp/opens','w').write(','.join(map(str,opens)))
           PY
           : > /tmp/working

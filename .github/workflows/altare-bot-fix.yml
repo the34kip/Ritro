@@ -1,0 +1,72 @@
+name: altare-bot-fix
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: altare-ops
+  cancel-in-progress: false
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Fix sandbox bot watchdog to load .env and restart bot
+        env:
+          KEY_RAW: ${{ secrets.SSH_ALTARE_KEY }}
+          HOST: nl-ams05.altare.global
+          PORT: "28585"
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          python3 - <<'PY'
+          import base64, os, re, subprocess, sys
+          s = os.environ.get('KEY_RAW','') or ''
+          raw = s.strip()
+          cands = []
+          b = re.sub(r'\s+', '', raw)
+          if b:
+              try:
+                  dec = base64.b64decode(b, validate=True)
+                  if b'PRIVATE KEY' in dec: cands.append(dec)
+              except Exception: pass
+          if 'PRIVATE KEY' in raw: cands.append(raw.encode())
+          if '\\n' in raw: cands.append(raw.replace('\\n','\n').encode())
+          p = os.path.expanduser('~/.ssh/altare_key')
+          for d in cands:
+              open(p,'wb').write(d if d.endswith(b'\n') else d+b'\n')
+              os.chmod(p,0o600)
+              r = subprocess.run(['ssh-keygen','-y','-f',p],capture_output=True)
+              if r.returncode == 0:
+                  sys.exit(0)
+          sys.exit('key parse failed')
+          PY
+          ssh -p "$PORT" -o ConnectTimeout=15 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key root@"$HOST" 'bash -s' <<'REMOTE'
+          set -e
+          cd /opt/ritro-bot-rs
+          if grep -q '^RIT_BOT_TOKEN=.' .env; then echo "env ok: $(wc -c < .env) bytes"; else echo "WARN: RIT_BOT_TOKEN empty in .env"; fi
+          cat > /opt/ritro-bot-rs/start.sh <<'START'
+          #!/bin/bash
+          cd /opt/ritro-bot-rs
+          pkill -f '/opt/ritro-bot-rs/ritro-bot-rs' 2>/dev/null || true
+          pkill -f '/usr/local/bin/xray run' 2>/dev/null || true
+          sleep 1
+          if [ -f /usr/local/etc/xray/config.json ]; then
+            nohup setsid bash -c 'while true; do /usr/local/bin/xray run -config /usr/local/etc/xray/config.json >>/var/log/xray.log 2>&1; sleep 5; done' >/dev/null 2>&1 &
+          fi
+          nohup setsid bash -c 'set -a; . /opt/ritro-bot-rs/.env; set +a; cd /opt/ritro-bot-rs; while true; do /opt/ritro-bot-rs/ritro-bot-rs >>/var/log/ritro-bot.log 2>&1; sleep 5; done' >/dev/null 2>&1 &
+          START
+          chmod +x /opt/ritro-bot-rs/start.sh
+          pkill -f 'while true; do /opt/ritro-bot-rs/ritro-bot-rs' 2>/dev/null || true
+          pkill -f '/opt/ritro-bot-rs/ritro-bot-rs' 2>/dev/null || true
+          sleep 1
+          nohup setsid bash -c 'set -a; . /opt/ritro-bot-rs/.env; set +a; cd /opt/ritro-bot-rs; while true; do /opt/ritro-bot-rs/ritro-bot-rs >>/var/log/ritro-bot.log 2>&1; sleep 5; done' >/dev/null 2>&1 &
+          sleep 6
+          echo "== bot procs: $(pgrep -af 'ritro-bot-rs' | head -3 || true)"
+          echo "== xray procs: $(pgrep -af '/usr/local/bin/xray run' | head -2 || true)"
+          echo "== bot log tail:"; tail -6 /var/log/ritro-bot.log 2>/dev/null || true
+          REMOTE

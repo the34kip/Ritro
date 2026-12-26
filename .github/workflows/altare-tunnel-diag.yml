@@ -1,0 +1,113 @@
+name: altare-tunnel-diag
+
+on:
+  workflow_dispatch:
+    inputs:
+      host:
+        default: "nl-ams05.altare.global"
+      port:
+        default: "28585"
+      tunnel_port:
+        default: "8443"
+      main_host:
+        default: "185.26.33.227"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: altare-ops
+  cancel-in-progress: false
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+          fetch-depth: 1
+
+      - name: Setup SSH keys
+        env:
+          ALTARE_KEY_RAW: ${{ secrets.SSH_ALTARE_KEY }}
+          KEY_B64: ${{ secrets.SSH_PRIVATE_KEY_B64 }}
+          KEY_RAW: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          set -e
+          mkdir -p ~/.ssh
+          python3 - <<'PY'
+          import base64, os, re, subprocess, sys
+          s = os.environ.get('ALTARE_KEY_RAW','') or ''
+          raw = s.strip()
+          cands = []
+          b = re.sub(r'\s+', '', raw)
+          if b:
+              try:
+                  dec = base64.b64decode(b, validate=True)
+                  if b'PRIVATE KEY' in dec: cands.append(dec)
+              except Exception: pass
+          if 'PRIVATE KEY' in raw: cands.append(raw.encode())
+          if '\\n' in raw: cands.append(raw.replace('\\n','\n').encode())
+          p = os.path.expanduser('~/.ssh/altare_key')
+          for d in cands:
+              open(p,'wb').write(d if d.endswith(b'\n') else d+b'\n')
+              os.chmod(p,0o600)
+              r = subprocess.run(['ssh-keygen','-y','-f',p],capture_output=True)
+              if r.returncode == 0:
+                  sys.exit(0)
+          sys.exit('altare key parse failed')
+          PY
+          python3 .github/scripts/setup_ssh.py
+          for i in 1 2 3 4 5 6; do ssh-keyscan -T 10 -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && break || sleep 5; done || true
+          touch ~/.ssh/known_hosts
+
+      - name: Main sshd verbose
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          TPORT: ${{ inputs.tunnel_port }}
+        run: |
+          set -euo pipefail
+          ssh -o ConnectTimeout=20 -o StrictHostKeyChecking=no -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/id_ed25519 "$SSH_USER@$SSH_HOST" "TPORT='$TPORT' bash -s" <<'REMOTE'
+          set -uo pipefail
+          CONF=/etc/ssh/sshd_config.d/99-ritro-tunnel.conf
+          printf '%s\n' 'GatewayPorts clientspecified' 'AllowTcpForwarding yes' 'ClientAliveInterval 10' 'ClientAliveCountMax 3' 'TCPKeepAlive yes' 'LogLevel VERBOSE' > "$CONF"
+          sshd -t
+          (systemctl reload ssh 2>/dev/null || systemctl reload sshd 2>/dev/null || service ssh reload 2>/dev/null || true)
+          PID=$(ss -lntp | grep ":${TPORT} " | grep -oE 'pid=[0-9]+' | head -1 | cut -d= -f2 || true)
+          [ -n "${PID:-}" ] && kill "$PID" || true
+          echo "main ready"
+          REMOTE
+
+      - name: Sandbox verbose tunnel test
+        env:
+          HOST: ${{ inputs.host }}
+          PORT: ${{ inputs.port }}
+          TUNNEL_PORT: ${{ inputs.tunnel_port }}
+          MAIN_HOST: ${{ inputs.main_host }}
+        run: |
+          set +e
+          ssh -p "$PORT" -o ConnectTimeout=15 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key root@"$HOST" "TUNNEL_PORT='$TUNNEL_PORT' MAIN_HOST='$MAIN_HOST' bash -s" <<'REMOTE'
+          set +e
+          pkill -f tunnel.sh 2>/dev/null; pkill -f '^ssh -N -T -R' 2>/dev/null; sleep 1
+          nohup bash -c "timeout 100 ssh -vvv -N -T -R 0.0.0.0:${TUNNEL_PORT}:127.0.0.1:${TUNNEL_PORT} -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=10 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=DEBUG2 -i /root/.ssh/ritro_tunnel -p 22 root@${MAIN_HOST} > /tmp/tdiag.log 2>&1" >/dev/null 2>&1 &
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            sleep 8
+            P=$(pgrep -af '^ssh -N' | head -1 || echo none)
+            timeout 3 bash -c "</dev/tcp/${MAIN_HOST}/${TUNNEL_PORT}" && L=open || L=closed
+            echo "t=$((i*8))s proc=[$P] mainport=$L"
+          done
+          echo "== diag log (non-debug3):"; grep -v 'debug3' /tmp/tdiag.log | tail -40
+          echo "== diag log tail raw:"; tail -12 /tmp/tdiag.log
+          REMOTE
+
+      - name: Main journal after test
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          set +e
+          ssh -o ConnectTimeout=20 -o StrictHostKeyChecking=no -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/id_ed25519 "$SSH_USER@$SSH_HOST" 'journalctl -u ssh --since "3 minutes ago" --no-pager | grep -E "89.38.97.116|Timeout|clientalive|Connection closed" | tail -25'

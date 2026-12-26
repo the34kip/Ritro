@@ -195,8 +195,7 @@ jobs:
               {
                 "tag": "relay",
                 "protocol": "vless",
-                "settings": {"vnext": [{"address": "89.38.97.116", "port": 28586,
-                    "users": [{"id": sbu, "encryption": "none", "flow": "xtls-rprx-vision"}]}]},
+                "settings": {"address": "89.38.97.116", "port": 28586, "id": sbu, "encryption": "none", "flow": "xtls-rprx-vision"},
                 "streamSettings": {"network": "tcp", "security": "reality",
                   "realitySettings": {"fingerprint": "chrome", "serverName": sbsni, "publicKey": sbpbk, "shortId": sbsid}}
               },

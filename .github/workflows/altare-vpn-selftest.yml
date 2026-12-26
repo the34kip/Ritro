@@ -59,7 +59,7 @@ jobs:
             "inbounds": [{"listen": "127.0.0.1", "port": 10808, "protocol": "socks", "settings": {"udp": True}}],
             "outbounds": [{
               "protocol": "vless",
-              "settings": {"vnext": [{"address": "185.26.33.227", "port": 8443, "users": [{"id": d['UUID'], "encryption": "none", "flow": "xtls-rprx-vision"}]}]},
+              "settings": {"address": "185.26.33.227", "port": 8443, "id": d['UUID'], "encryption": "none", "flow": "xtls-rprx-vision"},
               "streamSettings": {
                 "network": "tcp",
                 "security": "reality",
@@ -70,6 +70,7 @@ jobs:
           open('/tmp/xray-client.json', 'w').write(json.dumps(cfg))
           print('client config written for uuid_len', len(d['UUID']))
           PY
+          /usr/local/bin/xray run -test -c /tmp/xray-client.json
           nohup /usr/local/bin/xray run -c /tmp/xray-client.json >/tmp/xray-client.log 2>&1 &
           sleep 4
           echo "direct-ip:  $(curl -s --max-time 12 https://api.ipify.org 2>/dev/null || echo FAIL)"

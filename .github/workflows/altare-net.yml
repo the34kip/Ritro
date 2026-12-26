@@ -1,0 +1,305 @@
+name: altare-net
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check | fix"
+        default: "fix"
+        type: choice
+        options: [check, fix]
+      host:
+        default: "nl-ams05.altare.global"
+      port:
+        default: "28585"
+      vpn_port:
+        default: "8443"
+      tunnel_port:
+        default: "8443"
+      main_host:
+        default: "185.26.33.227"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: altare-ops
+  cancel-in-progress: false
+
+jobs:
+  net:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+          fetch-depth: 1
+
+      - name: Setup SSH keys
+        env:
+          ALTARE_KEY_RAW: ${{ secrets.SSH_ALTARE_KEY }}
+          KEY_B64: ${{ secrets.SSH_PRIVATE_KEY_B64 }}
+          KEY_RAW: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          set -e
+          mkdir -p ~/.ssh
+          python3 - <<'PY'
+          import base64, os, re, subprocess, sys
+          s = os.environ.get('ALTARE_KEY_RAW','') or ''
+          raw = s.strip()
+          cands = []
+          b = re.sub(r'\s+', '', raw)
+          if b:
+              try:
+                  dec = base64.b64decode(b, validate=True)
+                  if b'PRIVATE KEY' in dec: cands.append(dec)
+              except Exception: pass
+          if 'PRIVATE KEY' in raw: cands.append(raw.encode())
+          if '\\n' in raw: cands.append(raw.replace('\\n','\n').encode())
+          p = os.path.expanduser('~/.ssh/altare_key')
+          for d in cands:
+              open(p,'wb').write(d if d.endswith(b'\n') else d+b'\n')
+              os.chmod(p,0o600)
+              r = subprocess.run(['ssh-keygen','-y','-f',p],capture_output=True)
+              if r.returncode == 0:
+                  print('altare key ok', r.stdout.decode().split()[0]); sys.exit(0)
+          sys.exit('altare key parse failed')
+          PY
+          python3 .github/scripts/setup_ssh.py
+          for i in 1 2 3 4 5 6; do ssh-keyscan -T 10 -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && break || sleep 5; done || true
+          touch ~/.ssh/known_hosts
+
+      - name: Main server check
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          TPORT: ${{ inputs.tunnel_port }}
+        run: |
+          set +e
+          ssh -o ConnectTimeout=20 -o StrictHostKeyChecking=no -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/id_ed25519 "$SSH_USER@$SSH_HOST" "TPORT='$TPORT' bash -s" <<'REMOTE'
+          set +e
+          echo "== whoami: $(whoami) $(hostname)"
+          echo "== sshd -T:"; sshd -T | grep -E '^(gatewayports|allowtcpforwarding|clientalive)'
+          echo "== 99-ritro-tunnel.conf:"; cat /etc/ssh/sshd_config.d/99-ritro-tunnel.conf 2>/dev/null || echo missing
+          echo "== authorized_keys ritro-tunnel count: $(grep -c 'ritro-tunnel' /root/.ssh/authorized_keys 2>/dev/null)"
+          echo "== ufw:"; ufw status | grep -E "$TPORT|Status"
+          echo "== listeners $TPORT:"; ss -lntp | grep ":$TPORT" || echo none
+          echo "== sshd log:"; (journalctl -u ssh -n 15 --no-pager 2>/dev/null || tail -n 15 /var/log/auth.log 2>/dev/null) | tail -15
+          REMOTE
+
+      - name: Runner to main TCP
+        env:
+          MAIN_HOST: ${{ inputs.main_host }}
+          TPORT: ${{ inputs.tunnel_port }}
+        run: |
+          set +e
+          python3 - "$MAIN_HOST" "$TPORT" <<'PY'
+          import socket, sys, time
+          host, port = sys.argv[1], int(sys.argv[2])
+          for i in range(3):
+              s = socket.socket(); s.settimeout(5)
+              try:
+                  s.connect((host, port)); print(f"tcp {host}:{port} OPEN"); break
+              except Exception as e:
+                  print(f"tcp {host}:{port} try {i+1} failed: {e}"); time.sleep(2)
+              finally:
+                  s.close()
+          PY
+
+      - name: Sandbox check
+        env:
+          HOST: ${{ inputs.host }}
+          PORT: ${{ inputs.port }}
+        run: |
+          set +e
+          ssh -p "$PORT" -o ConnectTimeout=15 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key root@"$HOST" 'bash -s' <<'REMOTE'
+          set +e
+          echo "== uptime: $(uptime -p 2>/dev/null)"
+          echo "== xray proc:"; pgrep -af '/usr/local/bin/xray run' | head -3 || echo none
+          echo "== tunnel ssh proc:"; pgrep -af 'ssh -N -T -R' | head -3 || echo none
+          echo "== watchdog:"; pgrep -af 'tunnel.sh' | head -3 || echo none
+          echo "== tunnel log:"; tail -12 /var/log/ritro-tunnel.log 2>/dev/null || echo none
+          echo "== xray log:"; tail -6 /var/log/xray.log 2>/dev/null || echo none
+          echo "== xray inbound:"; python3 -c "import json;c=json.load(open('/usr/local/etc/xray/config.json'));i=c['inbounds'][0];print(i.get('listen'),i.get('port'),i.get('protocol'))" 2>/dev/null || echo noconf
+          echo "== vless keys: $(grep -oE '^[A-Z]+=' /root/vless-link.txt 2>/dev/null | tr '\n' ' ')"
+          echo "== bot proc:"; pgrep -af 'ritro-bot-rs' | head -2 || echo none
+          echo "== bot log:"; tail -4 /var/log/ritro-bot.log 2>/dev/null || echo none
+          REMOTE
+
+      - name: Repair main server
+        if: inputs.mode == 'fix'
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          TPORT: ${{ inputs.tunnel_port }}
+        run: |
+          set -euo pipefail
+          ssh -o ConnectTimeout=20 -o StrictHostKeyChecking=no -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/id_ed25519 "$SSH_USER@$SSH_HOST" "TPORT='$TPORT' bash -s" <<'REMOTE'
+          set -euo pipefail
+          CONF=/etc/ssh/sshd_config.d/99-ritro-tunnel.conf
+          if grep -qE '^[[:space:]]*Include[[:space:]]+/etc/ssh/sshd_config\.d/\*\.conf' /etc/ssh/sshd_config; then
+            mkdir -p /etc/ssh/sshd_config.d
+            printf '%s\n' 'GatewayPorts clientspecified' 'AllowTcpForwarding yes' 'ClientAliveInterval 30' 'ClientAliveCountMax 3' > "$CONF"
+            chmod 644 "$CONF"
+          fi
+          sshd -t
+          (systemctl reload ssh 2>/dev/null || systemctl reload sshd 2>/dev/null || service ssh reload 2>/dev/null || true)
+          ufw status | grep -q "$TPORT/tcp" || ufw allow "$TPORT/tcp"
+          sleep 1
+          echo "== sshd -T:"; sshd -T | grep -E '^(gatewayports|allowtcpforwarding)'
+          echo "== ufw:"; ufw status | grep -E "$TPORT|Status"
+          REMOTE
+
+      - name: Repair sandbox tunnel and xray
+        if: inputs.mode == 'fix'
+        env:
+          HOST: ${{ inputs.host }}
+          PORT: ${{ inputs.port }}
+          VPN_PORT: ${{ inputs.vpn_port }}
+          TUNNEL_PORT: ${{ inputs.tunnel_port }}
+          MAIN_HOST: ${{ inputs.main_host }}
+        run: |
+          set -euo pipefail
+          ssh -p "$PORT" -o ConnectTimeout=15 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key root@"$HOST" "VPN_PORT='$VPN_PORT' TUNNEL_PORT='$TUNNEL_PORT' MAIN_HOST='$MAIN_HOST' bash -s" <<'REMOTE'
+          set -euo pipefail
+          command -v ssh >/dev/null || { apt-get update -qq; apt-get install -y -qq openssh-client; }
+          python3 - "$VPN_PORT" <<'PY'
+          import json, sys
+          want = int(sys.argv[1])
+          p = '/usr/local/etc/xray/config.json'
+          c = json.load(open(p))
+          i = c['inbounds'][0]
+          i['listen'] = '127.0.0.1'
+          if int(i.get('port') or 0) != want:
+              i['port'] = want
+          open(p, 'w').write(json.dumps(c, indent=2))
+          print('xray inbound listen=127.0.0.1 port=%s' % i['port'])
+          PY
+          /usr/local/bin/xray run -test -config /usr/local/etc/xray/config.json >/dev/null 2>&1 || /usr/local/bin/xray -test -config /usr/local/etc/xray/config.json
+          pkill -f '^/usr/local/bin/xray run' 2>/dev/null || true
+          pkill -f '^ssh -N -T -R' 2>/dev/null || true
+          pkill -f 'tunnel.sh' 2>/dev/null || true
+          cat > /root/tunnel.sh <<SH
+          #!/bin/bash
+          while true; do
+            if ! pgrep -f '^ssh -N -T -R' >/dev/null 2>&1; then
+              ssh -N -T -R 0.0.0.0:${TUNNEL_PORT}:127.0.0.1:${VPN_PORT} -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o GlobalKnownHostsFile=/dev/null -o LogLevel=ERROR -i /root/.ssh/ritro_tunnel -p 22 root@${MAIN_HOST} >> /var/log/ritro-tunnel.log 2>&1 &
+            fi
+            sleep 10
+          done
+          SH
+          chmod +x /root/tunnel.sh
+          : > /var/log/ritro-tunnel.log
+          nohup setsid bash /root/tunnel.sh >/dev/null 2>&1 &
+          sleep 8
+          if ! pgrep -f '^/usr/local/bin/xray run' >/dev/null 2>&1; then
+            nohup setsid bash -c 'while true; do /usr/local/bin/xray run -config /usr/local/etc/xray/config.json >>/var/log/xray.log 2>&1; sleep 5; done' >/dev/null 2>&1 &
+            sleep 3
+          fi
+          echo "== xray proc:"; pgrep -af '/usr/local/bin/xray run' | head -2 || echo none
+          echo "== tunnel proc:"; pgrep -af '^ssh -N -T -R' | head -2 || echo none
+          echo "== tunnel log:"; tail -8 /var/log/ritro-tunnel.log 2>/dev/null || echo none
+          REMOTE
+
+      - name: Verify relay from main and runner
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          TPORT: ${{ inputs.tunnel_port }}
+          MAIN_HOST: ${{ inputs.main_host }}
+        run: |
+          set +e
+          sleep 3
+          ssh -o ConnectTimeout=20 -o StrictHostKeyChecking=no -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/id_ed25519 "$SSH_USER@$SSH_HOST" "TPORT='$TPORT' bash -s" <<'REMOTE'
+          set +e
+          echo "== listeners $TPORT:"; ss -lntp | grep ":$TPORT" || echo none
+          timeout 5 bash -c "</dev/tcp/127.0.0.1/$TPORT" && echo "local open" || echo "local closed"
+          REMOTE
+          python3 - "$MAIN_HOST" "$TPORT" <<'PY'
+          import socket, sys
+          host, port = sys.argv[1], int(sys.argv[2])
+          s = socket.socket(); s.settimeout(6)
+          try:
+              s.connect((host, port)); print(f"public tcp {host}:{port} OPEN")
+          except Exception as e:
+              print(f"public tcp {host}:{port} FAIL: {e}")
+          finally:
+              s.close()
+          PY
+
+      - name: End-to-end VLESS test from runner
+        if: ${{ always() }}
+        env:
+          HOST: ${{ inputs.host }}
+          PORT: ${{ inputs.port }}
+          TUNNEL_PORT: ${{ inputs.tunnel_port }}
+          MAIN_HOST: ${{ inputs.main_host }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/xt
+          curl -fsSL -o /tmp/xt/xray.zip https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip
+          unzip -qo /tmp/xt/xray.zip -d /tmp/xt
+          chmod +x /tmp/xt/xray
+          ssh -p "$PORT" -o ConnectTimeout=15 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key root@"$HOST" 'cat /root/vless-link.txt' > /tmp/xt/vless-link.txt
+          set +e
+          python3 - "$MAIN_HOST" "$TUNNEL_PORT" <<'PY' > /tmp/xt/client.json
+          import json, sys
+          d = {}
+          for line in open('/tmp/xt/vless-link.txt'):
+              if '=' in line:
+                  k, v = line.strip().split('=', 1)
+                  d[k] = v
+          host, port = sys.argv[1], int(sys.argv[2])
+          print(json.dumps({
+            "log": {"loglevel": "warning"},
+            "inbounds": [{"listen": "127.0.0.1", "port": 10809, "protocol": "socks", "settings": {"udp": True}}],
+            "outbounds": [{
+              "protocol": "vless",
+              "settings": {"address": host, "port": port, "id": d['UUID'], "encryption": "none", "flow": "xtls-rprx-vision"},
+              "streamSettings": {"network": "tcp", "security": "reality",
+                "realitySettings": {"fingerprint": "chrome", "serverName": d['SNI'], "publicKey": d['PBK'], "shortId": d['SID']}}
+            }]
+          }))
+          PY
+          /tmp/xt/xray run -test -c /tmp/xt/client.json || true
+          nohup /tmp/xt/xray run -c /tmp/xt/client.json > /tmp/xt/client.log 2>&1 &
+          sleep 3
+          echo "direct: $(curl -s --max-time 12 https://api.ipify.org || echo FAIL)"
+          echo "vpn-https: $(curl -s --max-time 25 --socks5-hostname 127.0.0.1:10809 https://api.ipify.org || echo FAIL)"
+          echo "vpn-http: $(curl -s --max-time 25 --socks5-hostname 127.0.0.1:10809 http://api.ipify.org || echo FAIL)"
+          echo "== client log:"; tail -8 /tmp/xt/client.log
+          pkill -f '/tmp/xt/client.json' 2>/dev/null || true
+
+      - name: Seal national client link
+        env:
+          HOST: ${{ inputs.host }}
+          PORT: ${{ inputs.port }}
+          TUNNEL_PORT: ${{ inputs.tunnel_port }}
+          MAIN_HOST: ${{ inputs.main_host }}
+        run: |
+          set -euo pipefail
+          ssh -p "$PORT" -o ConnectTimeout=15 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key root@"$HOST" "TUNNEL_PORT='$TUNNEL_PORT' MAIN_HOST='$MAIN_HOST' python3 -" <<'PY' > /tmp/nat-link.json
+          import json, os
+          src = {}
+          for line in open('/root/vless-link.txt'):
+              if '=' in line:
+                  k, v = line.strip().split('=', 1)
+                  src[k] = v
+          uuid = src['UUID']; sni = src['SNI']; sid = src['SID']; pbk = src['PBK']
+          main_host = os.environ['MAIN_HOST']; tport = os.environ['TUNNEL_PORT']
+          link = ('vless://%s@%s:%s?encryption=none&flow=xtls-rprx-vision&security=reality&sni=%s&fp=chrome&pbk=%s&sid=%s&type=tcp&headerType=none#Ritro-VPN' % (uuid, main_host, tport, sni, pbk, sid))
+          with open('/root/vless-link-national.txt', 'w') as f:
+              f.write('LINK=' + link + '\nUUID=' + uuid + '\nSNI=' + sni + '\nSID=' + sid + '\nPBK=' + pbk + '\nHOST=' + main_host + '\nPORT=' + tport + '\n')
+          os.chmod('/root/vless-link-national.txt', 0o600)
+          print(json.dumps({'link': link, 'host': main_host, 'port': tport}))
+          PY
+          pip install --quiet pynacl
+          python3 - <<'PY'
+          import base64, json, nacl.public
+          pk = nacl.public.PublicKey(base64.b64decode("GEegPHr5CGBS0dugkRfmFNnwa1qeiNLmEah3ltZy2j0="))
+          data = open('/tmp/nat-link.json','rb').read()
+          enc = nacl.public.SealedBox(pk).encrypt(data)
+          print("ENC_NAT:" + base64.b64encode(enc).decode())
+          PY

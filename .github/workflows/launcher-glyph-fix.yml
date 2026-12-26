@@ -141,13 +141,11 @@ jobs:
           ])
           PY
           python3 -m py_compile LauncherQt/main.py LauncherQt/ritro_launcher/ui/widgets.py LauncherQt/ritro_launcher/ui/steam_ui.py LauncherQt/ritro_launcher/ui/pages/steam_library.py LauncherQt/ritro_launcher/ui/pages/store.py LauncherQt/ritro_launcher/ui/pages/detail.py LauncherQt/ritro_launcher/ui/pages/game.py LauncherQt/ritro_launcher/ui/pages/steam_game.py
-      - name: Restore launcher-profile workflow
-        run: echo 'bmFtZTogbGF1bmNoZXItcHJvZmlsZQoKb246CiAgd29ya2Zsb3dfZGlzcGF0Y2g6CgpwZXJtaXNzaW9uczoKICBjb250ZW50czogcmVhZAoKam9iczoKICBwcm9maWxlOgogICAgcnVucy1vbjogd2luZG93cy1sYXRlc3QKICAgIHRpbWVvdXQtbWludXRlczogMTUKICAgIGRlZmF1bHRzOgogICAgICBydW46CiAgICAgICAgd29ya2luZy1kaXJlY3Rvcnk6IExhdW5jaGVyUXQKICAgIHN0ZXBzOgogICAgICAtIHVzZXM6IGFjdGlvbnMvY2hlY2tvdXRAdjQKICAgICAgLSB1c2VzOiBhY3Rpb25zL3NldHVwLXB5dGhvbkB2NQogICAgICAgIHdpdGg6CiAgICAgICAgICBweXRob24tdmVyc2lvbjogIjMuMTIiCiAgICAgIC0gbmFtZTogSW5zdGFsbCBkZXBzCiAgICAgICAgcnVuOiB8CiAgICAgICAgICBweXRob24gLW0gcGlwIGluc3RhbGwgLS11cGdyYWRlIHBpcAogICAgICAgICAgcGlwIGluc3RhbGwgLXIgcmVxdWlyZW1lbnRzLnR4dAogICAgICAtIG5hbWU6IFJ1biBwcm9maWxlcgogICAgICAgIGVudjoKICAgICAgICAgIFBZVEhPTlVURjg6ICIxIgogICAgICAgIHJ1bjogcHl0aG9uIHByb2ZpbGVfbGlicmFyeV90bXAucHkK' | base64 -d > .github/workflows/launcher-profile.yml
       - name: Commit and push
         run: |
           git config user.name "pally-bot"
           git config user.email "pally@ritrohub.ir"
-          git add LauncherQt .github/workflows/launcher-profile.yml
+          git add LauncherQt
           git commit -m "fix(launcher): v0.3.8 — replace Estedad-missing glyphs, heartbeat ignores pre-show startup"
           git pull --rebase origin main || true
           git push origin HEAD:main

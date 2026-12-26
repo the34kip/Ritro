@@ -1,0 +1,108 @@
+name: altare
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "probe"
+        required: false
+        default: "probe"
+permissions:
+  contents: read
+concurrency:
+  group: altare-ops
+  cancel-in-progress: false
+jobs:
+  altare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Setup SSH key
+        env:
+          KEY_RAW: ${{ secrets.SSH_ALTARE_KEY }}
+        run: |
+          set -e
+          mkdir -p ~/.ssh
+          python3 - <<'PY'
+          import base64, os, re, subprocess, sys
+          s = os.environ.get('KEY_RAW','') or ''
+          raw = s.strip()
+          cands = []
+          b = re.sub(r'\s+', '', raw)
+          if b:
+              try:
+                  dec = base64.b64decode(b, validate=True)
+                  if b'PRIVATE KEY' in dec: cands.append(dec)
+              except Exception: pass
+          if 'PRIVATE KEY' in raw: cands.append(raw.encode())
+          if '\\n' in raw: cands.append(raw.replace('\\n','\n').encode())
+          p = os.path.expanduser('~/.ssh/altare_key')
+          for d in cands:
+              open(p,'wb').write(d if d.endswith(b'\n') else d+b'\n')
+              os.chmod(p,0o600)
+              r = subprocess.run(['ssh-keygen','-y','-f',p],capture_output=True)
+              if r.returncode == 0:
+                  parts = r.stdout.decode().split()
+                  print('key parsed:', parts[0], parts[1][:24] + '...')
+                  open(os.path.expanduser('~/.ssh/altare_key.pub'),'w').write(r.stdout.decode())
+                  sys.exit(0)
+          print('key could not be parsed; candidates:', len(cands))
+          sys.exit(1)
+          PY
+          ssh-keygen -lf ~/.ssh/altare_key.pub | sed 's/.*SHA256:/fp SHA256:/'
+
+      - name: Probe ports and users
+        run: |
+          set +e
+          HOST=185.26.33.227
+          python3 - "$HOST" <<'PY'
+          import socket, sys
+          host = sys.argv[1]
+          opens = []
+          for port in [22, 2222, 2022, 2200, 8022, 25565, 8080, 443, 80]:
+              s = socket.socket(); s.settimeout(3)
+              try:
+                  s.connect((host, port)); opens.append(port)
+              except Exception: pass
+              finally: s.close()
+          print('open ports:', opens)
+          open('/tmp/opens','w').write(','.join(map(str,opens)))
+          PY
+          OPENS=$(cat /tmp/opens)
+          : > /tmp/working
+          for port in $(echo "$OPENS" | tr ',' ' '); do
+            case "$port" in 22|2222|2022|2200|8022) ;; *) continue ;; esac
+            for u in root altare ubuntu debian; do
+              out=$(timeout 25 ssh -p "$port" -o BatchMode=yes -o ConnectTimeout=8 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key $u@$HOST 'echo HELLO $(whoami)@$(hostname)' 2>&1 | tail -1)
+              echo "try $u@$HOST:$port => $out"
+              if echo "$out" | grep -q '^HELLO '; then echo "$u $port" > /tmp/working; break 2; fi
+            done
+          done
+          cat /tmp/working
+
+      - name: Host facts
+        run: |
+          set -e
+          read U PORT < /tmp/working || { echo 'no ssh login worked'; exit 0; }
+          HOST=185.26.33.227
+          ssh -p "$PORT" -o ConnectTimeout=10 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key $U@$HOST 'bash -s' <<'REMOTE' | sed -E 's/(gh[pous]_[A-Za-z0-9]{16,})/***/g'
+          set +e
+          echo "== whoami: $(whoami) host: $(hostname) ip: $(hostname -I 2>/dev/null)"
+          echo "== id: $(id)"
+          echo "== uname: $(uname -a)"
+          echo "== pid1: $(ps -p 1 -o comm= 2>/dev/null)"
+          echo "== virt: $(systemd-detect-virt 2>&1 | head -1)"
+          echo "== os:"; head -4 /etc/os-release 2>/dev/null
+          echo "== cpu: $(nproc) mem: $(free -m 2>/dev/null | awk '/Mem:/{print $2"MB"}') disk: $(df -h / 2>/dev/null | awk 'NR==2{print $2" total, "$4" free"}')"
+          echo "== uptime: $(uptime -p 2>/dev/null)"
+          for c in systemctl docker xray v2ray cargo rustc python3 curl apt-get nginx; do command -v $c >/dev/null && echo "has $c: $(command -v $c)" || echo "no $c"; done
+          echo "== systemctl status: $(systemctl is-system-running 2>&1 | head -1)"
+          echo "== systemd available: $(test -d /run/systemd/system && echo yes || echo no)"
+          echo "== listeners:"; (ss -lntp 2>/dev/null || netstat -lntp 2>/dev/null) | head -25
+          echo "== docker ps:"; docker ps --format '{{.Names}} {{.Image}} {{.Status}}' 2>/dev/null | head -15
+          echo "== /opt:"; ls /opt 2>/dev/null | head -20
+          echo "== /root:"; ls -a /root 2>/dev/null | head -30
+          echo "== home:"; ls -a ~ 2>/dev/null | head -30
+          echo "== sudo: $(sudo -n true 2>&1 | head -1)"
+          echo "== net test:"; (curl -sS -m 8 -o /dev/null -w 'github %{http_code}\n' https://api.github.com 2>&1; curl -sS -m 8 -o /dev/null -w 'telegram %{http_code}\n' https://api.telegram.org 2>&1) | head -4
+          echo "== iptables nat: $(sudo iptables -t nat -S 2>/dev/null | grep -c . ) lines"
+          REMOTE

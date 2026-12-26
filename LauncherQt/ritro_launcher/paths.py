@@ -12,6 +12,9 @@ def app_data_dir() -> Path:
     Windows: %APPDATA%\\RitroLauncher
     Other:   $XDG_CONFIG_HOME/ritro-launcher or ~/.config/ritro-launcher
     """
+    override = os.environ.get("RITRO_LAUNCHER_HOME", "").strip()
+    if override:
+        return Path(override)
     if sys.platform == "win32":
         appdata = os.environ.get("APPDATA", "").strip()
         if appdata:

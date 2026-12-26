@@ -1,19 +1,41 @@
 """Local JSON state: favourites, installed games, queue, wishlist, playtime, caches."""
 from __future__ import annotations
 
+import copy
 import json
+import threading
 import time
 from pathlib import Path
 from typing import Any
 
 from . import paths
 
+# Parsed JSON cache keyed by file mtime/size: every page rendering pass used to
+# re-read and re-parse favourites/installed/playtime from disk on the UI thread.
+_JSON_CACHE: dict[str, tuple[tuple[int, int], Any]] = {}
+_JSON_LOCK = threading.RLock()
+
 
 def _read_json(path: Path, default: Any) -> Any:
+    key = str(path)
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        st = path.stat()
+    except OSError:
+        with _JSON_LOCK:
+            _JSON_CACHE.pop(key, None)
+        return copy.deepcopy(default)
+    sig = (st.st_mtime_ns, st.st_size)
+    with _JSON_LOCK:
+        hit = _JSON_CACHE.get(key)
+        if hit is not None and hit[0] == sig:
+            return copy.deepcopy(hit[1])
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return default
+        return copy.deepcopy(default)
+    with _JSON_LOCK:
+        _JSON_CACHE[key] = (sig, copy.deepcopy(data))
+    return data
 
 
 def _write_json(path: Path, value: Any) -> None:
@@ -21,6 +43,13 @@ def _write_json(path: Path, value: Any) -> None:
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
     tmp.replace(path)
+    try:
+        st = path.stat()
+        sig = (st.st_mtime_ns, st.st_size)
+    except OSError:
+        sig = (0, 0)
+    with _JSON_LOCK:
+        _JSON_CACHE[str(path)] = (sig, copy.deepcopy(value))
 
 
 def _file(name: str) -> Path:

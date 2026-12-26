@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -122,3 +123,50 @@ def test_app_version_is_semver():
 
     parts = APP_VERSION.split(".")
     assert len(parts) == 3 and all(p.isdigit() for p in parts)
+
+
+def test_cover_loader_warm_cache_delivers_without_deadlock(tmp_path, monkeypatch):
+    pytest.importorskip("PySide6")
+    monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
+    from PySide6.QtGui import QColor, QImage
+    from PySide6.QtWidgets import QApplication
+
+    app = QApplication.instance() or QApplication([])
+    assert app is not None
+    img = QImage(8, 12, QImage.Format_RGB32)
+    img.fill(QColor("#222222"))
+    seed = tmp_path / "seed.png"
+    assert img.save(str(seed))
+    from ritro_launcher.ui.cover_loader import CoverLoader
+
+    loader = CoverLoader(cache_dir=tmp_path)
+    key = "hero:1:warm-cache-test"
+    loader._disk_path(key).write_bytes(seed.read_bytes())
+    got = []
+    loader.load(key, [], lambda k, pm: got.append((k, pm)))
+    deadline = time.monotonic() + 2.0
+    while not got and time.monotonic() < deadline:
+        app.processEvents()
+        time.sleep(0.01)
+    assert got and not got[0][1].isNull()
+
+
+def test_main_window_builds_start_page_lazily(tmp_path, monkeypatch):
+    pytest.importorskip("PySide6")
+    monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
+    monkeypatch.setenv("RITRO_LAUNCHER_HOME", str(tmp_path / "profile"))
+    from PySide6.QtWidgets import QApplication
+
+    QApplication.instance() or QApplication([])
+    from ritro_launcher.config import Config
+    from ritro_launcher.ui.steam_window import MainWindow
+
+    win = MainWindow(Config(base_url="http://127.0.0.1:9", download_dir=str(tmp_path)))
+    try:
+        assert list(win._pages) == ["store"], f"expected only start page, got {list(win._pages)}"
+        win.navigate("library")
+        assert "library" in win._pages and "friends" not in win._pages
+        win.navigate("friends")
+        assert "friends" in win._pages
+    finally:
+        win.close()

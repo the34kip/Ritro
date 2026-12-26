@@ -17,15 +17,6 @@ from . import theme
 from .async_util import run_async
 from .context import AppContext
 from .cover_loader import CoverLoader
-from .pages.account import AccountPage
-from .pages.detail import DetailPage
-from .pages.friends import FriendsPage
-from .pages.game import GamePage
-from .pages.library import LibraryPage
-from .pages.minecraft import MinecraftPage
-from .pages.settings import SettingsPage
-from .pages.shop import ShopPage
-from .pages.store import StorePage
 from .widgets import BackdropWidget, Dock, Toast, TopBar, fade_in
 
 log = logging.getLogger(__name__)
@@ -97,7 +88,7 @@ class MainWindow(QMainWindow):
         self.context.on_auth_change = self._on_auth_change
 
         self.toast_label = Toast(root)
-        self._build_pages()
+        self._factories = self._page_factories()
         self._apply_theme()
 
         self.downloads._on_change = lambda: None
@@ -119,11 +110,12 @@ class MainWindow(QMainWindow):
         if self.context.logged_in:
             self._fetch_me()
             self.topbar.set_user(self.cfg.username or i18n.t("nav.account"))
-        self._check_online()
-        self._check_update()
+        # Build + show the first page first so the window paints immediately; network work follows.
         self.navigate(self._restore_page(), push=False)
-        # Auto-detect installed Steam + games on start without asking (background thread).
-        QTimer.singleShot(500, self._auto_detect)
+        QTimer.singleShot(50, self._check_online)
+        QTimer.singleShot(900, self._check_update)
+        # Auto-detect installed Steam + games in the background without forcing the library page open.
+        QTimer.singleShot(400, self._auto_detect)
 
     # ------------------------------------------------------------ state
 
@@ -150,13 +142,23 @@ class MainWindow(QMainWindow):
         if self._auto_scanned:
             return
         self._auto_scanned = True
-        page = self._pages.get("library")
-        scan = getattr(page, "auto_scan", None)
-        if callable(scan):
-            try:
-                scan()
-            except Exception:
-                log.debug("auto scan failed", exc_info=True)
+        try:
+            from .pages.steam_library import scan_into_installed
+        except Exception:
+            return
+        download_dir = self.cfg.download_dir
+
+        def done(added: int) -> None:
+            page = self._pages.get("library")
+            if page is not None and hasattr(page, "refresh"):
+                try:
+                    page.refresh()
+                except Exception:
+                    log.debug("library refresh after scan failed", exc_info=True)
+            if added:
+                self.toast(i18n.t("library.scan_done", n=int(added)))
+
+        run_async(lambda: scan_into_installed(download_dir), done, lambda e: log.debug("auto scan failed: %s", e))
 
     # ------------------------------------------------------------ theme / direction
 
@@ -180,8 +182,45 @@ class MainWindow(QMainWindow):
 
     # ------------------------------------------------------------ pages / navigation
 
+    def _page_factories(self) -> dict[str, object]:
+        """Create page widgets lazily on first visit: only the start page is built at launch."""
+        from .pages.account import AccountPage
+        from .pages.detail import DetailPage
+        from .pages.friends import FriendsPage
+        from .pages.game import GamePage
+        from .pages.library import LibraryPage
+        from .pages.minecraft import MinecraftPage
+        from .pages.settings import SettingsPage
+        from .pages.shop import ShopPage
+        from .pages.store import StorePage
+
+        ctx = self.context
+        return {
+            "store": lambda: StorePage(ctx),
+            "detail": lambda: DetailPage(ctx),
+            "library": lambda: LibraryPage(ctx),
+            "game": lambda: GamePage(ctx),
+            "friends": lambda: FriendsPage(ctx),
+            "shop": lambda: ShopPage(ctx),
+            "minecraft": lambda: MinecraftPage(ctx),
+            "account": lambda: AccountPage(ctx),
+            "settings": lambda: SettingsPage(ctx),
+        }
+
+    def _ensure_page(self, key: str):
+        page = self._pages.get(key)
+        if page is not None:
+            return page
+        if key not in self._factories:
+            key = "store"
+        page = self._factories[key]()
+        self._pages[key] = page
+        self.stack.addWidget(page)
+        return page
+
     def _build_pages(self) -> None:
-        for page in self._pages.values():
+        # Rebuild only the pages that were actually built (used after a language/theme change).
+        for page in list(self._pages.values()):
             shutdown = getattr(page, "shutdown", None)
             if callable(shutdown):
                 try:
@@ -192,19 +231,7 @@ class MainWindow(QMainWindow):
             w = self.stack.widget(0)
             self.stack.removeWidget(w)
             w.deleteLater()
-        self._pages = {
-            "store": StorePage(self.context),
-            "detail": DetailPage(self.context),
-            "library": LibraryPage(self.context),
-            "game": GamePage(self.context),
-            "friends": FriendsPage(self.context),
-            "shop": ShopPage(self.context),
-            "minecraft": MinecraftPage(self.context),
-            "account": AccountPage(self.context),
-            "settings": SettingsPage(self.context),
-        }
-        for page in self._pages.values():
-            self.stack.addWidget(page)
+        self._pages = {}
 
     def reload_language(self) -> None:
         i18n.set_language(self.cfg.language)
@@ -226,9 +253,9 @@ class MainWindow(QMainWindow):
         return "store"
 
     def _set_page(self, key: str) -> None:
-        if key not in self._pages:
+        if key not in self._factories:
             key = "store"
-        page = self._pages[key]
+        page = self._ensure_page(key)
         changed = self.stack.currentWidget() is not page
         self.stack.setCurrentWidget(page)
         self.dock.set_active(key if key in DOCK_KEYS else "")
@@ -241,7 +268,7 @@ class MainWindow(QMainWindow):
 
     def _show(self, key: str) -> None:
         self._set_page(key)
-        page = self._pages.get(key)
+        page = self._ensure_page(key)
         if page is not None and hasattr(page, "refresh"):
             try:
                 page.refresh()
@@ -261,7 +288,7 @@ class MainWindow(QMainWindow):
         self._update_nav_buttons()
 
     def navigate(self, key: str, push: bool = True) -> None:
-        if key not in self._pages:
+        if key not in self._factories:
             key = "store"
         self._show(key)
         if push:
@@ -282,7 +309,7 @@ class MainWindow(QMainWindow):
         self.topbar.set_nav_state(self._hist_idx > 0, self._hist_idx < len(self._history) - 1)
 
     def open_detail(self, listing_id: int) -> None:
-        page = self._pages["detail"]
+        page = self._ensure_page("detail")
         self.stack.setCurrentWidget(page)
         self.dock.set_active("")
         page.open(int(listing_id))
@@ -290,7 +317,7 @@ class MainWindow(QMainWindow):
         self._update_nav_buttons()
 
     def open_game(self, key: str) -> None:
-        page = self._pages["game"]
+        page = self._ensure_page("game")
         self.stack.setCurrentWidget(page)
         self.dock.set_active("library")
         page.open(key)
@@ -383,10 +410,8 @@ class MainWindow(QMainWindow):
             except Exception:
                 pass
             if self.context.logged_in:
-                try:
-                    self.context.api.set_presence("online")
-                except Exception:
-                    pass
+                api = self.context.api
+                run_async(lambda a=api: a.set_presence("online"), lambda _r: None, lambda _e: None)
         if changed:
             self.context.running = still
             for key in ("game", "library"):

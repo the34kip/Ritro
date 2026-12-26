@@ -115,6 +115,238 @@ def _self_test(out_dir: str) -> int:
     return 0 if ok else 1
 
 
+def _heartbeat_test(out_dir: str) -> int:
+    """Desktop/offscreen responsiveness check used by Windows CI.
+
+    Seeds an isolated profile (installed games, cached feed, warm cover cache),
+    builds the real MainWindow, then pumps the Qt event loop while a 25ms timer
+    records UI-thread heartbeat gaps and pages are opened. Fails if the UI thread
+    ever stalls longer than HEARTBEAT_MAX_GAP_MS (default 500ms) or if the
+    window builds more than the start page (lazy page construction).
+    """
+    import json, os, threading, time
+    from pathlib import Path
+
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    profile = out / "profile"
+    os.environ["RITRO_LAUNCHER_HOME"] = str(profile)
+    summary_path = out / "summary.json"
+    text_path = out / "summary.txt"
+    result = {
+        "when": datetime.now().isoformat(timespec="seconds"),
+        "app_version": APP_VERSION,
+        "platform_plugin": os.environ.get("QT_QPA_PLATFORM") or "desktop",
+        "ok": False,
+        "errors": [],
+    }
+
+    def write_summary() -> None:
+        summary_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+        lines = [
+            f"Ritro Launcher heartbeat test ({result['when']})",
+            f"app {APP_VERSION} | platform {result.get('platform_plugin')}",
+            f"startup {result.get('construct_ms', '?')} ms | first paint {result.get('first_beat_ms', '?')} ms | ticks {result.get('ticks', 0)}",
+            f"max UI gap {result.get('max_gap_ms', '?')} ms | p95 {result.get('p95_gap_ms', '?')} ms | threshold {result.get('threshold_ms', '?')} ms",
+            "RESULT: OK - UI thread stayed responsive" if result.get("ok") else f"RESULT: FAILED - {result.get('error') or result['errors']}",
+        ]
+        for e in result.get("errors") or []:
+            lines.append(f"  {e}")
+        text_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        print("\n".join(lines), flush=True)
+
+    def watchdog() -> None:
+        if result.get("finished"):
+            return
+        result["error"] = "timeout: UI thread blocked/deadlocked (heartbeat test did not finish)"
+        try:
+            write_summary()
+        except Exception:
+            pass
+        os._exit(2)
+
+    wd = threading.Timer(45.0, watchdog)
+    wd.daemon = True
+    wd.start()
+    try:
+        from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QTimer
+        from PySide6.QtGui import QColor, QPixmap
+
+        app = QApplication.instance() or QApplication(sys.argv[:1])
+        app.setApplicationName(APP_NAME)
+        app.setApplicationVersion(APP_VERSION)
+        app.setOrganizationName("RitroHub")
+
+        from types import SimpleNamespace
+        from ritro_launcher import APP_VERSION as _AV, i18n, paths, store as local_store, updater
+        from ritro_launcher.config import Config
+        from ritro_launcher.ui import theme
+        from ritro_launcher.ui.cover_loader import CoverLoader, capsule_key, card_key, hero_key
+        from ritro_launcher.ui.pages.steam_library import STEAM_LIBRARY_CARD_W
+        from ritro_launcher.ui.steam_window import MainWindow
+
+        result["app_version"] = _AV
+        updater.check_latest = lambda *a, **k: None
+        app.setWindowIcon(theme.app_icon())
+        i18n.set_language("fa")
+
+        # --- isolated fixture profile
+        data_dir = paths.app_data_dir()
+        data_dir.mkdir(parents=True, exist_ok=True)
+        games_dir = profile / "Games"
+        installed = []
+        for i in range(24):
+            gdir = games_dir / f"Test Game {i:02d}"
+            gdir.mkdir(parents=True, exist_ok=True)
+            (gdir / "game.exe").write_bytes(b"MZ")
+            installed.append({
+                "id": 0, "slug": f"test-game-{i:02d}", "title": f"Test Game {i:02d}",
+                "kind_label": "بازی", "path": str(gdir), "file": "game.exe", "version": "1.0",
+                "crack": "", "kind": "game", "backup": "", "steam_appid": 0, "source": "folder",
+            })
+        local_store.save_installed(installed)
+        local_store.save_favs([
+            {"id": 100 + i, "slug": f"test-game-{i:02d}", "title": f"Test Game {i:02d}",
+             "kind_label": "بازی", "cover": "", "steam_appid": 0}
+            for i in range(24)
+        ])
+        local_store.save_playtime([
+            {"path": installed[i]["path"], "title": installed[i]["title"], "seconds": 3600 * (i % 5),
+             "runs": 2, "last_played": 1700000000 - i * 100}
+            for i in range(24)
+        ])
+
+        def card(cid, slug, title, kind="game", kind_label="بازی"):
+            return {
+                "id": cid, "slug": slug, "title": title, "kind": kind, "kind_label": kind_label,
+                "cover": "", "summary": "", "rating_avg": 4.5, "rating_count": 120, "version": "1.0",
+                "size_label": "1.2 GB", "format": "", "tags": [], "download_count": 1500,
+                "steam_appid": 0, "is_adult": False,
+            }
+
+        feed_cards = [card(1 + i, f"feed-game-{i}", f"Feed Game {i}") for i in range(20)]
+        feed = {
+            "top_picks": [feed_cards[0]],
+            "rows": [
+                {"key": "games", "title": "بازی‌ها", "eyebrow": "نمونه", "items": feed_cards[1:11]},
+                {"key": "mods", "title": "مادها", "eyebrow": "نمونه", "items": [card(50 + i, f"feed-mod-{i}", f"Feed Mod {i}", "mod", "ماد") for i in range(8)]},
+            ],
+        }
+        local_store.cache_write("feed.json", json.dumps(feed, ensure_ascii=False))
+
+        # --- warm image cache (exercises the old lock/emit deadlock path)
+        pm = QPixmap(96, 144)
+        pm.fill(QColor("#2a2a2a"))
+        ba = QByteArray()
+        buf = QBuffer(ba)
+        buf.open(QIODevice.WriteOnly)
+        pm.save(buf, "PNG")
+        buf.close()
+        png = bytes(ba)
+        loader = CoverLoader()
+        seed_keys: set[str] = set()
+        for c in feed_cards:
+            ns = SimpleNamespace(id=c["id"], slug=c["slug"], title=c["title"])
+            seed_keys.add(hero_key(ns))
+            seed_keys.add(capsule_key(ns))
+            for w in (200, 220, STEAM_LIBRARY_CARD_W):
+                seed_keys.add(card_key(ns, w))
+        for it in installed:
+            ns = SimpleNamespace(id=0, slug=it["slug"], title=it["title"])
+            seed_keys.add(card_key(ns, STEAM_LIBRARY_CARD_W))
+            seed_keys.add("icon:" + str(it["slug"]))
+            seed_keys.add(f"shelf:home:0:{it['slug']}")
+        loader.cache_dir.mkdir(parents=True, exist_ok=True)
+        for k in seed_keys:
+            loader._disk_path(k).write_bytes(png)
+
+        # --- heartbeat timer + window
+        beats: list[float] = []
+        perf = time.perf_counter
+        timer = QTimer()
+        timer.setInterval(25)
+        timer.timeout.connect(lambda: beats.append(perf()))
+        timer.start()
+
+        cfg = Config(base_url="http://127.0.0.1:9", download_dir=str(profile / "Downloads"), language="fa")
+        t0 = perf()
+        win = MainWindow(cfg)
+        t1 = perf()
+        result["construct_ms"] = round((t1 - t0) * 1000, 1)
+        result["pages_at_start"] = len(win._pages)
+        if len(win._pages) > 1:
+            result["errors"].append(f"lazy pages: expected 1 page at startup, got {len(win._pages)}")
+        win.resize(1360, 880)
+        win.show()
+        t_show = perf()
+
+        actions = [
+            (0.25, "library-home", lambda: win.navigate("library")),
+            (0.95, "library-installed", lambda: win._pages["library"].set_tab("installed")),
+            (1.35, "library-downloads", lambda: win._pages["library"].set_tab("downloading")),
+            (1.55, "friends", lambda: win.navigate("friends")),
+            (2.05, "store-return", lambda: win.navigate("store")),
+            (2.45, "settings", lambda: win.navigate("settings")),
+            (2.85, "shop", lambda: win.navigate("shop")),
+            (3.25, "store-again", lambda: win.navigate("store")),
+        ]
+        pending = list(actions)
+        action_times: list[dict] = []
+        end = perf() + 4.2
+        while perf() < end:
+            now = perf() - t_show
+            while pending and now >= pending[0][0]:
+                _, name, fn = pending.pop(0)
+                a0 = perf()
+                try:
+                    fn()
+                except Exception as exc:
+                    result["errors"].append(f"{name}: {type(exc).__name__}: {exc}")
+                action_times.append({"name": name, "ms": round((perf() - a0) * 1000, 1)})
+            app.processEvents()
+            time.sleep(0.004)
+        try:
+            win.close()
+        except Exception:
+            pass
+        for _ in range(20):
+            app.processEvents()
+            time.sleep(0.005)
+
+        active = [b for b in beats if b >= t_show]
+        gaps = [(active[i] - active[i - 1]) * 1000.0 for i in range(1, len(active))]
+        before_first = ((active[0] if active else perf()) - t0) * 1000.0
+        threshold = int(os.environ.get("HEARTBEAT_MAX_GAP_MS", "500"))
+        all_gaps = [before_first] + gaps
+        max_gap = max(all_gaps) if all_gaps else 999999.0
+        gaps_sorted = sorted(gaps)
+        p95 = gaps_sorted[int(len(gaps_sorted) * 0.95)] if gaps_sorted else 0.0
+        result.update({
+            "threshold_ms": threshold,
+            "ticks": len(active),
+            "first_beat_ms": round((active[0] - t_show) * 1000.0, 1) if active else None,
+            "startup_to_window_ms": round((t1 - t0) * 1000.0, 1),
+            "max_gap_ms": round(max_gap, 1),
+            "p95_gap_ms": round(p95, 1),
+            "actions": action_times,
+            "ok": (not result["errors"]) and len(active) >= 40 and max_gap <= threshold,
+        })
+        if not result["ok"] and not result["errors"]:
+            result["error"] = f"UI stalled: max gap {round(max_gap, 1)}ms > {threshold}ms (ticks {len(active)})"
+        result["finished"] = True
+    except Exception:
+        result["errors"].append("run: " + traceback.format_exc().strip().splitlines()[-1])
+        result["error"] = result["errors"][-1]
+        result["finished"] = True
+    finally:
+        try:
+            wd.cancel()
+        except Exception:
+            pass
+        write_summary()
+    return 0 if result.get("ok") else 1
+
+
 from PySide6.QtWidgets import QApplication  # noqa: E402
 from ritro_launcher import APP_NAME, APP_VERSION  # noqa: E402
 from ritro_launcher.config import load_config  # noqa: E402
@@ -125,6 +357,10 @@ def main() -> int:
         i = sys.argv.index("--self-test")
         out_dir = sys.argv[i + 1] if i + 1 < len(sys.argv) else "."
         return _self_test(out_dir)
+    if "--heartbeat-test" in sys.argv:
+        i = sys.argv.index("--heartbeat-test")
+        out_dir = sys.argv[i + 1] if i + 1 < len(sys.argv) else "."
+        return _heartbeat_test(out_dir)
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
     app.setApplicationVersion(APP_VERSION)

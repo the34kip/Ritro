@@ -8,17 +8,22 @@ SteamGridDB fallbacks and media.cypressgames.ir main-cover rule.
 from __future__ import annotations
 
 import hashlib
+import logging
+import queue
 import threading
+import weakref
 from pathlib import Path
 from typing import Optional
 from urllib.parse import quote, urlparse
 
 import requests
-from PySide6.QtCore import QObject, Signal
-from PySide6.QtGui import QPixmap
+from PySide6.QtCore import QObject, Qt, Signal
+from PySide6.QtGui import QImage, QPixmap
 
 from .. import USER_AGENT
 from .. import paths
+
+log = logging.getLogger(__name__)
 
 STEAM_CDN = "https://shared.steamstatic.com/store_item_assets/steam/apps"
 CLOUDFLARE_CDN = "https://cdn.cloudflare.steamstatic.com/steam/apps"
@@ -198,7 +203,7 @@ def _fetch_bytes(urls: list[str], sgdb: Optional[tuple[int, str]], sgdb_key: str
         if not url:
             continue
         try:
-            r = requests.get(url, timeout=20, headers={"User-Agent": USER_AGENT})
+            r = requests.get(url, timeout=(4, 15), headers={"User-Agent": USER_AGENT})
             if r.ok and r.content and len(r.content) <= 12 * 1024 * 1024:
                 return r.content
         except requests.RequestException:
@@ -210,7 +215,7 @@ def _fetch_bytes(urls: list[str], sgdb: Optional[tuple[int, str]], sgdb_key: str
             search = requests.get(
                 f"https://www.steamgriddb.com/api/v2/search/autocomplete/{quote(name)}",
                 headers=headers,
-                timeout=15,
+                timeout=(4, 12),
             )
             if search.ok:
                 data = search.json().get("data") or []
@@ -219,12 +224,12 @@ def _fetch_bytes(urls: list[str], sgdb: Optional[tuple[int, str]], sgdb_key: str
                     grids = requests.get(
                         f"https://www.steamgriddb.com/api/v2/grids/steam/{game_id}?dimensions=600x900",
                         headers=headers,
-                        timeout=15,
+                        timeout=(4, 12),
                     )
                     if grids.ok:
                         gdata = grids.json().get("data") or []
                         if gdata:
-                            img = requests.get(gdata[0].get("url", ""), timeout=20, headers={"User-Agent": USER_AGENT})
+                            img = requests.get(gdata[0].get("url", ""), timeout=(4, 15), headers={"User-Agent": USER_AGENT})
                             if img.ok and img.content:
                                 return img.content
         except (requests.RequestException, ValueError, IndexError):
@@ -232,10 +237,36 @@ def _fetch_bytes(urls: list[str], sgdb: Optional[tuple[int, str]], sgdb_key: str
     return None
 
 
+def hero_key(card) -> str:
+    """Stable cache key for a store hero banner (same scheme as v0.3.6)."""
+    return f"hero:{getattr(card, 'id', 0)}:{getattr(card, 'slug', '') or getattr(card, 'title', '')}"
+
+
+def card_key(card, width: int = 220) -> str:
+    """Stable cache key for a 2:3 library/store card at a given width."""
+    return f"card:{getattr(card, 'id', 0)}:{getattr(card, 'slug', '') or getattr(card, 'title', '')}:{int(width)}"
+
+
+def capsule_key(card) -> str:
+    """Stable cache key for a wide store capsule."""
+    return f"capsule:{getattr(card, 'id', 0)}:{getattr(card, 'slug', '') or getattr(card, 'title', '')}"
+
+
 class CoverLoader(QObject):
+    """Async cover/image loader: disk cache + bounded daemon worker pool.
+
+    No disk read, network fetch or image decode ever runs on the UI thread. Each
+    request de-duplicates by key; the image is decoded (and downscaled) in the
+    worker and delivered to listeners on the UI thread as a QPixmap. The old
+    implementation emitted a signal while holding its non-reentrant lock, which
+    deadlocked the UI thread on every cache hit (Windows "Not Responding").
+    """
+
     loaded = Signal(str, QPixmap)
-    _raw = Signal(str, bytes)
+    _image = Signal(str, object)
     _failed = Signal(str)
+    MAX_WORKERS = 6
+    MAX_IMAGE_EDGE = 1600
 
     def __init__(self, cache_dir: Optional[Path] = None, sgdb_key: str = ""):
         super().__init__()
@@ -244,9 +275,15 @@ class CoverLoader(QObject):
         self._mem: dict[str, QPixmap] = {}
         self._failed_keys: set[str] = set()
         self._pending: set[str] = set()
-        self._lock = threading.Lock()
-        self._raw.connect(self._on_raw)
+        self._listeners: dict[str, list] = {}
+        self._lock = threading.RLock()
+        self._jobs: "queue.Queue[tuple[str, list[str], Optional[tuple[int, str]]]]" = queue.Queue()
+        self._workers: list[threading.Thread] = []
+        self._workers_lock = threading.Lock()
+        self._image.connect(self._on_image)
         self._failed.connect(self._on_failed)
+
+    # ------------------------------------------------------------ public API
 
     def set_sgdb_key(self, key: str) -> None:
         self.sgdb_key = key or ""
@@ -254,76 +291,156 @@ class CoverLoader(QObject):
     def cached(self, key: str) -> Optional[QPixmap]:
         return self._mem.get(key)
 
-    def _disk_path(self, url: str) -> Path:
-        return self.cache_dir / f"{_hash(url)}.img"
+    def subscribe(self, key: str, callback) -> None:
+        """Notify callback(key, pixmap) when this exact key finishes loading (weak ref)."""
+        if not key or callback is None:
+            return
+        try:
+            ref = weakref.WeakMethod(callback)
+        except TypeError:
+            try:
+                ref = weakref.ref(callback)
+            except TypeError:
+                def ref(_cb=callback):
+                    return _cb
+        with self._lock:
+            self._listeners.setdefault(key, []).append(ref)
 
-    def request(self, key: str, urls: list[str], sgdb: Optional[tuple[int, str]] = None) -> Optional[QPixmap]:
+    def load(self, key: str, urls: list[str], callback, sgdb: Optional[tuple[int, str]] = None) -> Optional[QPixmap]:
+        """Request key; return cached pixmap immediately or subscribe callback and return None."""
         if not key:
             return None
-        pm = self._mem.get(key)
+        pm = self.request(key, urls, sgdb)
         if pm is not None:
             return pm
         with self._lock:
-            if key in self._pending or key in self._failed_keys:
+            if key in self._failed_keys:
                 return None
-            kp = self._disk_path(key)
-            if kp.is_file():
-                data = kp.read_bytes()
-                self._pending.add(key)
-                self._raw.emit(key, data)
-                return None
-            self._pending.add(key)
-        urls = [u for u in urls if u]
-        if not urls:
-            with self._lock:
-                self._pending.discard(key)
-                self._failed_keys.add(key)
-            return None
-        threading.Thread(target=self._worker, args=(key, urls, sgdb), daemon=True).start()
+        self.subscribe(key, callback)
         return None
 
-    def _worker(self, key: str, urls: list[str], sgdb: Optional[tuple[int, str]]) -> None:
-        data: Optional[bytes] = None
-        for url in urls:
-            p = self._disk_path(url)
-            if p.is_file():
+    def request(self, key: str, urls: list[str], sgdb: Optional[tuple[int, str]] = None) -> Optional[QPixmap]:
+        """Start loading key in the background; returns an already-loaded pixmap or None."""
+        if not key:
+            return None
+        with self._lock:
+            pm = self._mem.get(key)
+            if pm is not None:
+                return pm
+            if key in self._pending or key in self._failed_keys:
+                return None
+            self._pending.add(key)
+        self._ensure_workers()
+        self._jobs.put((key, [u for u in (urls or []) if u], sgdb))
+        return None
+
+    # ------------------------------------------------------------ workers
+
+    def _disk_path(self, url: str) -> Path:
+        return self.cache_dir / f"{_hash(url)}.img"
+
+    def _ensure_workers(self) -> None:
+        with self._workers_lock:
+            if self._workers:
+                return
+            for i in range(self.MAX_WORKERS):
+                t = threading.Thread(target=self._worker_loop, name=f"cover-worker-{i + 1}", daemon=True)
+                t.start()
+                self._workers.append(t)
+
+    def _worker_loop(self) -> None:
+        while True:
+            key, urls, sgdb = self._jobs.get()
+            try:
+                self._process(key, urls, sgdb)
+            except Exception as exc:  # never let a worker thread die
+                log.warning("cover load failed for %s: %s", key, exc)
+                self._fail(key)
+            finally:
                 try:
-                    data = p.read_bytes()
-                    break
-                except OSError:
+                    self._jobs.task_done()
+                except Exception:
                     pass
+
+    def _fail(self, key: str) -> None:
+        try:
+            self._failed.emit(key)
+        except RuntimeError:
+            pass
+
+    def _process(self, key: str, urls: list[str], sgdb: Optional[tuple[int, str]]) -> None:
+        kp = self._disk_path(key)
+        data: Optional[bytes] = None
+        try:
+            if kp.is_file() and kp.stat().st_size > 0:
+                data = kp.read_bytes()
+        except OSError:
+            data = None
         if data is None:
-            data = _fetch_bytes(urls, sgdb, self.sgdb_key)
-            if data is not None:
+            for url in urls:
+                p = self._disk_path(url)
                 try:
-                    self.cache_dir.mkdir(parents=True, exist_ok=True)
-                    for url in urls:
-                        self._disk_path(url).write_bytes(data)
+                    if p.is_file() and p.stat().st_size > 0:
+                        data = p.read_bytes()
                         break
                 except OSError:
-                    pass
-        if data is None:
-            self._failed.emit(key)
+                    continue
+        if data is None and urls:
+            data = _fetch_bytes(urls, sgdb, self.sgdb_key)
+        if not data:
+            self._fail(key)
             return
+        img = QImage.fromData(data)
+        if img.isNull():
+            self._fail(key)
+            return
+        if self.MAX_IMAGE_EDGE and max(img.width(), img.height()) > self.MAX_IMAGE_EDGE:
+            img = img.scaled(self.MAX_IMAGE_EDGE, self.MAX_IMAGE_EDGE, Qt.KeepAspectRatio, Qt.SmoothTransformation)
         try:
             self.cache_dir.mkdir(parents=True, exist_ok=True)
-            self._disk_path(key).write_bytes(data)
+            kp.write_bytes(data)
+            if urls:
+                self._disk_path(urls[0]).write_bytes(data)
         except OSError:
             pass
-        self._raw.emit(key, data)
+        self._image.emit(key, img)
 
-    def _on_raw(self, key: str, data: bytes) -> None:
-        pm = QPixmap()
-        ok = pm.loadFromData(data)
+    # ------------------------------------------------------------ UI-thread slots
+
+    def _on_image(self, key: str, img) -> None:
+        pm = QPixmap.fromImage(img)
+        if pm is None or pm.isNull():
+            self._on_failed(key)
+            return
         with self._lock:
             self._pending.discard(key)
-            if not ok:
-                self._failed_keys.add(key)
-        if ok:
             self._mem[key] = pm
+            refs = self._listeners.pop(key, [])
+        self._notify(refs, key, pm)
+        try:
             self.loaded.emit(key, pm)
+        except RuntimeError:
+            pass
+
+    @staticmethod
+    def _notify(refs: list, key: str, pm: QPixmap) -> None:
+        for ref in refs:
+            try:
+                cb = ref()
+            except Exception:
+                cb = None
+            if cb is None:
+                continue
+            try:
+                cb(key, pm)
+            except RuntimeError as exc:
+                if "already deleted" not in str(exc):
+                    log.debug("cover callback failed: %s", exc)
+            except Exception:
+                log.debug("cover callback failed", exc_info=True)
 
     def _on_failed(self, key: str) -> None:
         with self._lock:
             self._pending.discard(key)
             self._failed_keys.add(key)
+            self._listeners.pop(key, None)

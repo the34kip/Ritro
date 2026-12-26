@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '.github/workflows/launcher-ritro-layer.yml'
+      - '.github/scripts/ritro_layer.diff.gz.b64'
   workflow_dispatch:
 
 permissions:

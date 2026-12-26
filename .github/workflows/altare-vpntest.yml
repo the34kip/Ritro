@@ -1,0 +1,123 @@
+name: altare-vpntest
+
+on:
+  workflow_dispatch:
+    inputs:
+      host:
+        default: "nl-ams05.altare.global"
+      port:
+        default: "28585"
+      main_host:
+        default: "185.26.33.227"
+      tunnel_port:
+        default: "8443"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: altare-ops
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Setup altare key
+        env:
+          ALTARE_KEY_RAW: ${{ secrets.SSH_ALTARE_KEY }}
+        run: |
+          set -e
+          mkdir -p ~/.ssh
+          python3 - <<'PY'
+          import base64, os, re, subprocess, sys
+          s = os.environ.get('ALTARE_KEY_RAW','') or ''
+          raw = s.strip()
+          cands = []
+          b = re.sub(r'\s+', '', raw)
+          if b:
+              try:
+                  dec = base64.b64decode(b, validate=True)
+                  if b'PRIVATE KEY' in dec: cands.append(dec)
+              except Exception: pass
+          if 'PRIVATE KEY' in raw: cands.append(raw.encode())
+          if '\\n' in raw: cands.append(raw.replace('\\n','\n').encode())
+          p = os.path.expanduser('~/.ssh/altare_key')
+          for d in cands:
+              open(p,'wb').write(d if d.endswith(b'\n') else d+b'\n')
+              os.chmod(p,0o600)
+              r = subprocess.run(['ssh-keygen','-y','-f',p],capture_output=True)
+              if r.returncode == 0:
+                  sys.exit(0)
+          sys.exit('key parse failed')
+          PY
+
+      - name: Sandbox local and relay VLESS tests
+        env:
+          HOST: ${{ inputs.host }}
+          PORT: ${{ inputs.port }}
+          MAIN_HOST: ${{ inputs.main_host }}
+          TUNNEL_PORT: ${{ inputs.tunnel_port }}
+        run: |
+          set +e
+          ssh -p "$PORT" -o ConnectTimeout=15 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key root@"$HOST" "MAIN_HOST='$MAIN_HOST' TUNNEL_PORT='$TUNNEL_PORT' bash -s" <<'REMOTE'
+          set +e
+          echo "== listeners:"; (ss -lntp 2>/dev/null || cat /proc/net/tcp) | head -12
+          echo "== raw tcp to main:"; timeout 5 bash -c "</dev/tcp/$MAIN_HOST/$TUNNEL_PORT" && echo OPEN || echo CLOSED
+          python3 - <<'PY'
+          import json, subprocess
+          d = {}
+          for line in open('/root/vless-link.txt'):
+              if '=' in line:
+                  k, v = line.strip().split('=', 1)
+                  d[k] = v
+          prv = None
+          for sv in ('/usr/local/etc/xray/config.json',):
+              c = json.load(open(sv))
+              inb = c['inbounds'][0]
+              prv = inb.get('streamSettings', {}).get('realitySettings', {}).get('privateKey')
+              print('server inbound port', inb.get('port'), 'listen', inb.get('listen'), 'sni', inb.get('streamSettings', {}).get('realitySettings', {}).get('serverNames'), 'shortIds', inb.get('streamSettings', {}).get('realitySettings', {}).get('shortIds'))
+          print('link keys: uuid_len', len(d.get('UUID','')), 'sni', d.get('SNI'), 'sid', d.get('SID'), 'pbk_len', len(d.get('PBK','')))
+          if prv:
+              r = subprocess.run(['/usr/local/bin/xray','x25519','-i',prv], capture_output=True, text=True)
+              print('x25519 -i output:', (r.stdout or r.stderr).strip().replace('\n',' | '))
+          c = json.load(open('/usr/local/etc/xray/config.json'))
+          c.setdefault('log', {})['loglevel'] = 'info'
+          open('/usr/local/etc/xray/config.json','w').write(json.dumps(c, indent=2))
+          PY
+          pkill -f '^/usr/local/bin/xray run' 2>/dev/null || true
+          sleep 7
+          echo "== xray proc after restart:"; pgrep -af '/usr/local/bin/xray run' | head -2 || echo none
+          for target in "127.0.0.1 8443 local" "$MAIN_HOST $TUNNEL_PORT relay"; do
+            set -- $target
+            python3 - "$1" "$2" "$3" <<'PY'
+          import json, sys
+          addr, port, tag = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+          d = {}
+          for line in open('/root/vless-link.txt'):
+              if '=' in line:
+                  k, v = line.strip().split('=', 1)
+                  d[k] = v
+          cfg = {
+            "log": {"loglevel": "warning"},
+            "inbounds": [{"listen": "127.0.0.1", "port": 10811, "protocol": "socks", "settings": {"udp": True}}],
+            "outbounds": [{
+              "protocol": "vless",
+              "settings": {"address": addr, "port": port, "id": d['UUID'], "encryption": "none", "flow": "xtls-rprx-vision"},
+              "streamSettings": {"network": "tcp", "security": "reality",
+                "realitySettings": {"fingerprint": "chrome", "serverName": d['SNI'], "publicKey": d['PBK'], "shortId": d['SID']}}
+            }]
+          }
+          open('/tmp/xc.json','w').write(json.dumps(cfg))
+          PY
+            /usr/local/bin/xray run -test -c /tmp/xc.json >/dev/null 2>&1 || /usr/local/bin/xray -test -c /tmp/xc.json
+            nohup /usr/local/bin/xray run -c /tmp/xc.json >/tmp/xc.log 2>&1 &
+            sleep 3
+            echo "== $3 test ($1:$2): https=$(curl -s --max-time 15 --socks5-hostname 127.0.0.1:10811 https://api.ipify.org || echo FAIL) http=$(curl -s --max-time 15 --socks5-hostname 127.0.0.1:10811 http://api.ipify.org || echo FAIL)"
+            tail -4 /tmp/xc.log
+            pkill -f '/tmp/xc.json' 2>/dev/null || true
+            sleep 1
+          done
+          echo "== server xray log:"; tail -25 /var/log/xray.log
+          REMOTE

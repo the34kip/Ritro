@@ -1,0 +1,126 @@
+name: altare-port-check
+
+on:
+  workflow_dispatch:
+    inputs:
+      host:
+        default: "nl-ams05.altare.global"
+      port:
+        default: "28585"
+      main_host:
+        default: "185.26.33.227"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: altare-ops
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+          fetch-depth: 1
+
+      - name: Setup SSH keys
+        env:
+          ALTARE_KEY_RAW: ${{ secrets.SSH_ALTARE_KEY }}
+          KEY_B64: ${{ secrets.SSH_PRIVATE_KEY_B64 }}
+          KEY_RAW: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          set -e
+          mkdir -p ~/.ssh
+          python3 - <<'PY'
+          import base64, os, re, subprocess, sys
+          s = os.environ.get('ALTARE_KEY_RAW','') or ''
+          raw = s.strip()
+          cands = []
+          b = re.sub(r'\s+', '', raw)
+          if b:
+              try:
+                  dec = base64.b64decode(b, validate=True)
+                  if b'PRIVATE KEY' in dec: cands.append(dec)
+              except Exception: pass
+          if 'PRIVATE KEY' in raw: cands.append(raw.encode())
+          if '\\n' in raw: cands.append(raw.replace('\\n','\n').encode())
+          p = os.path.expanduser('~/.ssh/altare_key')
+          for d in cands:
+              open(p,'wb').write(d if d.endswith(b'\n') else d+b'\n')
+              os.chmod(p,0o600)
+              r = subprocess.run(['ssh-keygen','-y','-f',p],capture_output=True)
+              if r.returncode == 0:
+                  sys.exit(0)
+          sys.exit('altare key parse failed')
+          PY
+          python3 .github/scripts/setup_ssh.py
+          for i in 1 2 3 4 5 6; do ssh-keyscan -T 10 -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && break || sleep 5; done || true
+          touch ~/.ssh/known_hosts
+
+      - name: Sandbox listeners and test server
+        env:
+          HOST: ${{ inputs.host }}
+          PORT: ${{ inputs.port }}
+        run: |
+          set +e
+          ssh -p "$PORT" -o ConnectTimeout=15 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key root@"$HOST" 'bash -s' <<'REMOTE'
+          set +e
+          pkill -f tunnel.sh 2>/dev/null; pkill -f '^ssh -N -T -R' 2>/dev/null
+          echo "== listeners:"; (ss -lntp 2>/dev/null || netstat -lntp 2>/dev/null)
+          echo "== sshd Port:"; grep -E '^Port|^ListenAddress' /etc/ssh/sshd_config 2>/dev/null
+          echo "== ip:"; hostname -I
+          nohup python3 -m http.server 18443 --bind 0.0.0.0 >/tmp/httpsrv.log 2>&1 &
+          sleep 2
+          echo "== after test server:"; ss -lntp 2>/dev/null | grep 18443
+          REMOTE
+
+      - name: Probe from runner
+        env:
+          HOST: ${{ inputs.host }}
+        run: |
+          set +e
+          python3 - "$HOST" <<'PY'
+          import socket, sys
+          host = sys.argv[1]
+          for p in (8443, 18443, 10808, 28585, 28586, 22, 80, 443):
+              s = socket.socket(); s.settimeout(4)
+              try:
+                  s.connect((host, p)); print(f"{host}:{p} OPEN")
+              except Exception as e:
+                  print(f"{host}:{p} {type(e).__name__}: {e}")
+              finally:
+                  s.close()
+          PY
+
+      - name: Probe from main server
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          HOST: ${{ inputs.host }}
+        run: |
+          set +e
+          ssh -o ConnectTimeout=20 -o StrictHostKeyChecking=no -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/id_ed25519 "$SSH_USER@$SSH_HOST" "HOST='$HOST' python3 -" <<'PY'
+          import socket, os
+          host = os.environ['HOST']
+          for p in (8443, 18443, 10808, 28585, 22):
+              s = socket.socket(); s.settimeout(4)
+              try:
+                  s.connect((host, p)); print(f"main->{host}:{p} OPEN")
+              except Exception as e:
+                  print(f"main->{host}:{p} {type(e).__name__}: {e}")
+              finally:
+                  s.close()
+          PY
+
+      - name: Cleanup test server
+        env:
+          HOST: ${{ inputs.host }}
+          PORT: ${{ inputs.port }}
+        run: |
+          set +e
+          ssh -p "$PORT" -o ConnectTimeout=15 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key root@"$HOST" 'pkill -f "http.server 18443"; echo cleaned'

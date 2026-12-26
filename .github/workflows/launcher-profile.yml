@@ -37,7 +37,7 @@ jobs:
           from PySide6.QtGui import QFont
           app = QApplication.instance() or QApplication([])
           from ritro_launcher.ui import theme
-          FALLBACK = ["Segoe UI Symbol", "Segoe UI Emoji", "Segoe UI"]
+          FALLBACK = ["Segoe UI Symbol"]
           orig_build = theme.build_qss
           def build_qss_fixed(p, family):
               return orig_build(p, family).replace(f'font-family: "{family}";', '')
@@ -45,6 +45,12 @@ jobs:
           def app_font_fixed(family, size=10, bold=False):
               f = QFont(family, size); f.setBold(bold); f.setFamilies([family] + FALLBACK); return f
           theme.app_font = app_font_fixed
+          orig_load = theme.load_fonts
+          def load_fonts_fixed():
+              fam = orig_load()
+              app.setFont(app_font_fixed(fam, 10))
+              return fam
+          theme.load_fonts = load_fonts_fixed
           from ritro_launcher.ui import widgets
           def ui_font_fixed(size=10, bold=False):
               f = QFont(theme.font_family()); f.setPointSizeF(float(size)); f.setBold(bold); f.setFamilies([theme.font_family()] + FALLBACK); return f

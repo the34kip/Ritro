@@ -204,10 +204,19 @@ def _resolve(spec: DownloadSpec) -> tuple[str, str]:
     body: dict[str, Any] = {"part": int(spec.part)}
     if spec.edition_id is not None:
         body["edition_id"] = int(spec.edition_id)
-    try:
-        resp = requests.post(url, json=body, headers=_auth_headers(spec), timeout=(15, 30))
-    except requests.RequestException as exc:
-        raise ApiError(f"اتصال به سرور برقرار نشد: {exc}") from exc
+    headers = _auth_headers(spec)
+    headers["Connection"] = "close"
+    resp = None
+    last_exc: Optional[Exception] = None
+    for attempt in range(3):
+        try:
+            resp = requests.post(url, json=body, headers=headers, timeout=(15, 30))
+            break
+        except requests.RequestException as exc:
+            last_exc = exc
+            time.sleep(0.2 * (attempt + 1))
+    if resp is None:
+        raise ApiError(f"اتصال به سرور برقرار نشد: {last_exc}") from last_exc
     try:
         val = resp.json()
     except ValueError:
@@ -977,6 +986,7 @@ class DownloadManager:
         meta_path = _chunk_meta_path(part_path)
         probe = dict(headers)
         probe["Range"] = "bytes=0-0"
+        probe["Connection"] = "close"
         try:
             resp = requests.get(url, headers=probe, stream=True, timeout=(15, 60))
         except requests.RequestException as exc:
@@ -1066,6 +1076,7 @@ class DownloadManager:
             if pos > end:
                 return
             h = dict(headers)
+            h["Connection"] = "close"
             h["Range"] = f"bytes={pos}-{end}"
             try:
                 with requests.get(url, headers=h, stream=True, timeout=(15, 120)) as r:

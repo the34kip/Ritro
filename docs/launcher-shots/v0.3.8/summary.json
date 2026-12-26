@@ -1,0 +1,62 @@
+{
+  "when": "2026-12-26T09:21:47",
+  "app_version": "0.3.8",
+  "ok": true,
+  "screenshots": [
+    {
+      "file": "01-store.png",
+      "w": 1360,
+      "h": 880,
+      "bytes": 32473
+    },
+    {
+      "file": "02-library-home.png",
+      "w": 1360,
+      "h": 880,
+      "bytes": 37379
+    },
+    {
+      "file": "03-library-installed.png",
+      "w": 1360,
+      "h": 880,
+      "bytes": 37570
+    },
+    {
+      "file": "04-friends.png",
+      "w": 1360,
+      "h": 880,
+      "bytes": 17218
+    },
+    {
+      "file": "05-shop.png",
+      "w": 1360,
+      "h": 880,
+      "bytes": 37025
+    },
+    {
+      "file": "06-account.png",
+      "w": 1360,
+      "h": 880,
+      "bytes": 42351
+    },
+    {
+      "file": "07-settings.png",
+      "w": 1360,
+      "h": 880,
+      "bytes": 29613
+    },
+    {
+      "file": "08-minecraft.png",
+      "w": 1360,
+      "h": 880,
+      "bytes": 38692
+    },
+    {
+      "file": "09-game.png",
+      "w": 1360,
+      "h": 880,
+      "bytes": 43302
+    }
+  ],
+  "errors": []
+}

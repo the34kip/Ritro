@@ -1,0 +1,13 @@
+Ritro Launcher self-test (2026-12-26T09:21:47)
+app 0.3.8
+screenshots: 9
+  01-store.png  1360x880  32473 bytes
+  02-library-home.png  1360x880  37379 bytes
+  03-library-installed.png  1360x880  37570 bytes
+  04-friends.png  1360x880  17218 bytes
+  05-shop.png  1360x880  37025 bytes
+  06-account.png  1360x880  42351 bytes
+  07-settings.png  1360x880  29613 bytes
+  08-minecraft.png  1360x880  38692 bytes
+  09-game.png  1360x880  43302 bytes
+RESULT: OK - every page opened, no uncaught exceptions

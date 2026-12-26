@@ -16,147 +16,133 @@ jobs:
           python3 - <<'PY'
           import pathlib
 
-          def patch(path, pairs):
+          def sub(path, pairs):
               p = pathlib.Path(path)
               s = p.read_text(encoding='utf-8')
               for old, new in pairs:
                   if old not in s:
-                      raise SystemExit(f"NOT FOUND in {path}: {old[:80]!r}")
+                      raise SystemExit('NOT FOUND: ' + path + ': ' + old[:70])
                   s = s.replace(old, new, 1)
               p.write_text(s, encoding='utf-8')
               print('patched', path)
 
-          patch('LauncherQt/ritro_launcher/ui/widgets.py', [
-          ('def _chevron_down_icon() -> QIcon:', 'def chevron_down_icon() -> QIcon:'),
-          ('        chev = _chevron_down_icon()', '        chev = chevron_down_icon()'),
-          ('''def tinted_pixmap(pm: QPixmap, color: str) -> QPixmap:
-              out = QPixmap(pm.size())
-              out.fill(Qt.transparent)
-              p = QPainter(out)
-              p.drawPixmap(0, 0, pm)
-              p.setCompositionMode(QPainter.CompositionMode_SourceIn)
-              p.fillRect(out.rect(), QColor(color))
-              p.end()
-              return out
-          ''',
-          '''def tinted_pixmap(pm: QPixmap, color: str) -> QPixmap:
-              out = QPixmap(pm.size())
-              out.fill(Qt.transparent)
-              p = QPainter(out)
-              p.drawPixmap(0, 0, pm)
-              p.setCompositionMode(QPainter.CompositionMode_SourceIn)
-              p.fillRect(out.rect(), QColor(color))
-              p.end()
-              return out
+          L = lambda *lines: '\n'.join(lines)
 
-
-          def star_pixmap(size: int = 10, color: str = "#000000") -> QPixmap:
-              """Rating star from the bundled icon (Estedad has no U+2605, so never draw it as text)."""
-              path = paths.asset("icons", "star.png")
-              if not path.is_file():
-                  return QPixmap()
-              pm = QPixmap(str(path))
-              if pm.isNull():
-                  return QPixmap()
-              return tinted_pixmap(pm.scaled(size, size, Qt.KeepAspectRatio, Qt.SmoothTransformation), color)
-          '''),
-          ('''        if self.card.rating_avg > 0:
-              f_badge = ui_font(9.5, True)
-              fm_b = QFontMetrics(f_badge)
-              txt = f"★ {self.card.rating_avg:.1f}"
-              bw = max(34, fm_b.horizontalAdvance(txt) + 16)
-              bx = (self.CARD_W - bw) if rtl else 0
-              p.fillRect(QRect(bx, y_meta, bw, meta_h), QColor(theme.ACCENT_FALLBACK))
-              p.setFont(f_badge)
-              p.setPen(QColor("#000000"))
-              p.drawText(QRect(bx, y_meta, bw, meta_h), Qt.AlignCenter, txt)
-              meta_x = bw + 8''',
-          '''        if self.card.rating_avg > 0:
-              f_badge = ui_font(9.5, True)
-              fm_b = QFontMetrics(f_badge)
-              txt = f"{self.card.rating_avg:.1f}"
-              star = star_pixmap(10, "#000000")
-              star_w = (star.width() + 4) if not star.isNull() else 0
-              bw = max(34, fm_b.horizontalAdvance(txt) + 16 + star_w)
-              bx = (self.CARD_W - bw) if rtl else 0
-              p.fillRect(QRect(bx, y_meta, bw, meta_h), QColor(theme.ACCENT_FALLBACK))
-              p.setFont(f_badge)
-              p.setPen(QColor("#000000"))
-              if not star.isNull():
-                  sx = (bx + bw - 7 - star.width()) if rtl else (bx + 7)
-                  p.drawPixmap(sx, y_meta + (meta_h - star.height()) // 2, star)
-              tx = bx + 7 if not rtl else bx
-              tw = bw - 14 - star_w
-              p.drawText(QRect(tx + (0 if rtl else star_w), y_meta, max(1, tw), meta_h), Qt.AlignCenter, txt)
-              meta_x = bw + 8'''),
+          sub('LauncherQt/ritro_launcher/ui/widgets.py', [
+              ('def _chevron_down_icon() -> QIcon:', 'def chevron_down_icon() -> QIcon:'),
+              ('        chev = _chevron_down_icon()', '        chev = chevron_down_icon()'),
+              (L('    return out', '', '', 'def chevron_down_icon() -> QIcon:'),
+               L('    return out', '', '',
+                 'def star_pixmap(size: int = 10, color: str = "#000000") -> QPixmap:',
+                 '    """Rating star from the bundled icon (Estedad has no U+2605, so never draw it as text)."""',
+                 '    path = paths.asset("icons", "star.png")',
+                 '    if not path.is_file():',
+                 '        return QPixmap()',
+                 '    pm = QPixmap(str(path))',
+                 '    if pm.isNull():',
+                 '        return QPixmap()',
+                 '    return tinted_pixmap(pm.scaled(size, size, Qt.KeepAspectRatio, Qt.SmoothTransformation), color)',
+                 '', '', 'def chevron_down_icon() -> QIcon:')),
+              (L('            f_badge = ui_font(9.5, True)',
+                 '            fm_b = QFontMetrics(f_badge)',
+                 '            txt = f"★ {self.card.rating_avg:.1f}"',
+                 '            bw = max(34, fm_b.horizontalAdvance(txt) + 16)',
+                 '            bx = (self.CARD_W - bw) if rtl else 0',
+                 '            p.fillRect(QRect(bx, y_meta, bw, meta_h), QColor(theme.ACCENT_FALLBACK))',
+                 '            p.setFont(f_badge)',
+                 '            p.setPen(QColor("#000000"))',
+                 '            p.drawText(QRect(bx, y_meta, bw, meta_h), Qt.AlignCenter, txt)',
+                 '            meta_x = bw + 8'),
+               L('            f_badge = ui_font(9.5, True)',
+                 '            fm_b = QFontMetrics(f_badge)',
+                 '            txt = f"{self.card.rating_avg:.1f}"',
+                 '            star = star_pixmap(10, "#000000")',
+                 '            star_w = (star.width() + 4) if not star.isNull() else 0',
+                 '            bw = max(34, fm_b.horizontalAdvance(txt) + 16 + star_w)',
+                 '            bx = (self.CARD_W - bw) if rtl else 0',
+                 '            p.fillRect(QRect(bx, y_meta, bw, meta_h), QColor(theme.ACCENT_FALLBACK))',
+                 '            p.setFont(f_badge)',
+                 '            p.setPen(QColor("#000000"))',
+                 '            if not star.isNull():',
+                 '                sx = (bx + bw - 7 - star.width()) if rtl else (bx + 7)',
+                 '                p.drawPixmap(sx, y_meta + (meta_h - star.height()) // 2, star)',
+                 '            tx = bx + 7 if not rtl else bx',
+                 '            tw = bw - 14 - star_w',
+                 '            p.drawText(QRect(tx + (0 if rtl else star_w), y_meta, max(1, tw), meta_h), Qt.AlignCenter, txt)',
+                 '            meta_x = bw + 8')),
           ])
 
-          patch('LauncherQt/ritro_launcher/ui/steam_ui.py', [
-          ('            meta_bits.append(f"★ {self.card.rating_avg:.1f}")', '            meta_bits.append(f"{self.card.rating_avg:.1f}/5")'),
+          sub('LauncherQt/ritro_launcher/ui/steam_ui.py', [
+              ('            meta_bits.append(f"★ {self.card.rating_avg:.1f}")',
+               '            meta_bits.append(f"{self.card.rating_avg:.1f}/5")'),
           ])
 
-          patch('LauncherQt/ritro_launcher/ui/pages/steam_library.py', [
-          ('from PySide6.QtCore import Qt, QTimer\n', 'from PySide6.QtCore import QSize, Qt, QTimer\n'),
-          ('from ..widgets import CoverView, button, clear_layout, cover_source_rect, icon_button, is_rtl, label, panel, ui_font',
-           'from ..widgets import CoverView, button, chevron_down_icon, clear_layout, cover_source_rect, icon_button, is_rtl, label, panel, ui_font'),
-          ('                meta_bits.append(f"★ {self.card.rating_avg:.1f}")', '                meta_bits.append(f"{self.card.rating_avg:.1f}/5")'),
-          ('''        self.filter_btn = QPushButton(tr("library.games_and_software") + "   ▾")
-              self.filter_btn.setObjectName("libraryFilterBtn")''',
-          '''        self.filter_btn = QPushButton(tr("library.games_and_software"))
-              self.filter_btn.setIcon(chevron_down_icon())
-              self.filter_btn.setIconSize(QSize(12, 12))
-              self.filter_btn.setObjectName("libraryFilterBtn")'''),
-          ('''        if self.tab == TAB_HOME:
-              self.filter_btn.setText(tr("library.games_and_software") + "   ▾")
-          else:
-              self.filter_btn.setText(f"{self._title(self.tab)} ({counts.get(self.tab, 0)})   ▾")''',
-          '''        if self.tab == TAB_HOME:
-              self.filter_btn.setText(tr("library.games_and_software"))
-          else:
-              self.filter_btn.setText(f"{self._title(self.tab)} ({counts.get(self.tab, 0)})")'''),
-          ('''        dev = QPushButton(tr("downloads.this_device") + "   ▾")
-              dev.setObjectName("primary")''',
-          '''        dev = QPushButton(tr("downloads.this_device"))
-              dev.setIcon(chevron_down_icon())
-              dev.setIconSize(QSize(12, 12))
-              dev.setObjectName("primary")'''),
+          sub('LauncherQt/ritro_launcher/ui/pages/steam_library.py', [
+              ('from PySide6.QtCore import Qt, QTimer\n', 'from PySide6.QtCore import QSize, Qt, QTimer\n'),
+              ('from ..widgets import CoverView, button, clear_layout, cover_source_rect, icon_button, is_rtl, label, panel, ui_font',
+               'from ..widgets import CoverView, button, chevron_down_icon, clear_layout, cover_source_rect, icon_button, is_rtl, label, panel, ui_font'),
+              ('                meta_bits.append(f"★ {self.card.rating_avg:.1f}")',
+               '                meta_bits.append(f"{self.card.rating_avg:.1f}/5")'),
+              (L('        self.filter_btn = QPushButton(tr("library.games_and_software") + "   ▾")',
+                 '        self.filter_btn.setObjectName("libraryFilterBtn")'),
+               L('        self.filter_btn = QPushButton(tr("library.games_and_software"))',
+                 '        self.filter_btn.setIcon(chevron_down_icon())',
+                 '        self.filter_btn.setIconSize(QSize(12, 12))',
+                 '        self.filter_btn.setObjectName("libraryFilterBtn")')),
+              (L('        if self.tab == TAB_HOME:',
+                 '            self.filter_btn.setText(tr("library.games_and_software") + "   ▾")',
+                 '        else:',
+                 '            self.filter_btn.setText(f"{self._title(self.tab)} ({counts.get(self.tab, 0)})   ▾")'),
+               L('        if self.tab == TAB_HOME:',
+                 '            self.filter_btn.setText(tr("library.games_and_software"))',
+                 '        else:',
+                 '            self.filter_btn.setText(f"{self._title(self.tab)} ({counts.get(self.tab, 0)})")')),
+              (L('        dev = QPushButton(tr("downloads.this_device") + "   ▾")',
+                 '        dev.setObjectName("primary")'),
+               L('        dev = QPushButton(tr("downloads.this_device"))',
+                 '        dev.setIcon(chevron_down_icon())',
+                 '        dev.setIconSize(QSize(12, 12))',
+                 '        dev.setObjectName("primary")')),
           ])
 
-          patch('LauncherQt/ritro_launcher/ui/pages/store.py', [
-          ('                meta_bits.append(f"★ {hero_card.rating_avg:.1f}")', '                meta_bits.append(f"{hero_card.rating_avg:.1f}/5")'),
-          ('            bits.append(f"★ {self.card.rating_avg:.1f}")', '            bits.append(f"{self.card.rating_avg:.1f}/5")'),
+          sub('LauncherQt/ritro_launcher/ui/pages/store.py', [
+              ('                meta_bits.append(f"★ {hero_card.rating_avg:.1f}")',
+               '                meta_bits.append(f"{hero_card.rating_avg:.1f}/5")'),
+              ('            bits.append(f"★ {self.card.rating_avg:.1f}")',
+               '            bits.append(f"{self.card.rating_avg:.1f}/5")'),
           ])
 
-          patch('LauncherQt/ritro_launcher/ui/pages/detail.py', [
-          ('        back = button("‹ " + i18n.t("detail.back"), ghost=True)', '        back = button(i18n.t("detail.back"), ghost=True)'),
-          ('            meta_bits.append(f"★ {d.rating_avg:.1f}")', '            meta_bits.append(f"{d.rating_avg:.1f}/5")'),
-          ('(i18n.t("detail.rating"), f"★ {d.rating_avg:.1f} ({d.rating_count})" if d.rating_avg > 0 else "—"),',
-           '(i18n.t("detail.rating"), f"{d.rating_avg:.1f}/5 ({d.rating_count})" if d.rating_avg > 0 else "—"),'),
-          ('                mark = "✓" if r.get("unlocked") else "○"', '                mark = "[x]" if r.get("unlocked") else "[ ]"'),
+          sub('LauncherQt/ritro_launcher/ui/pages/detail.py', [
+              ('        back = button("‹ " + i18n.t("detail.back"), ghost=True)',
+               '        back = button(i18n.t("detail.back"), ghost=True)'),
+              ('            meta_bits.append(f"★ {d.rating_avg:.1f}")',
+               '            meta_bits.append(f"{d.rating_avg:.1f}/5")'),
+              ('(i18n.t("detail.rating"), f"★ {d.rating_avg:.1f} ({d.rating_count})" if d.rating_avg > 0 else "—"),',
+               '(i18n.t("detail.rating"), f"{d.rating_avg:.1f}/5 ({d.rating_count})" if d.rating_avg > 0 else "—"),'),
+              ('                mark = "✓" if r.get("unlocked") else "○"',
+               '                mark = "[x]" if r.get("unlocked") else "[ ]"'),
           ])
 
-          patch('LauncherQt/ritro_launcher/ui/pages/game.py', [
-          ('        back = button("‹ " + i18n.t("game.back"), ghost=True)', '        back = button(i18n.t("game.back"), ghost=True)'),
-          ('                mark = "✓" if r.get("unlocked") else "○"', '                mark = "[x]" if r.get("unlocked") else "[ ]"'),
+          sub('LauncherQt/ritro_launcher/ui/pages/game.py', [
+              ('        back = button("‹ " + i18n.t("game.back"), ghost=True)',
+               '        back = button(i18n.t("game.back"), ghost=True)'),
+              ('                mark = "✓" if r.get("unlocked") else "○"',
+               '                mark = "[x]" if r.get("unlocked") else "[ ]"'),
           ])
 
-          patch('LauncherQt/ritro_launcher/ui/pages/steam_game.py', [
-          ('            for r in self.ach_rows[:10]: lay.addWidget(label(("✓  " if r.get("unlocked") else "○  ") + str(r.get("api_name")), "muted", wrap=False))',
-           '            for r in self.ach_rows[:10]: lay.addWidget(label(("[x]  " if r.get("unlocked") else "[ ]  ") + str(r.get("api_name")), "muted", wrap=False))'),
+          sub('LauncherQt/ritro_launcher/ui/pages/steam_game.py', [
+              ('            for r in self.ach_rows[:10]: lay.addWidget(label(("✓  " if r.get("unlocked") else "○  ") + str(r.get("api_name")), "muted", wrap=False))',
+               '            for r in self.ach_rows[:10]: lay.addWidget(label(("[x]  " if r.get("unlocked") else "[ ]  ") + str(r.get("api_name")), "muted", wrap=False))'),
           ])
 
-          patch('LauncherQt/main.py', [
-          ('        before_first = ((active[0] if active else perf()) - t0) * 1000.0',
-           '        before_first = ((active[0] if active else perf()) - t_show) * 1000.0'),
+          sub('LauncherQt/main.py', [
+              ('        before_first = ((active[0] if active else perf()) - t0) * 1000.0',
+               '        before_first = ((active[0] if active else perf()) - t_show) * 1000.0'),
           ])
-
-          pathlib.Path('.github/workflows/launcher-profile.yml').write_text('''name: launcher-profile
-
-yo
-  workflow_dispatch:
-''', encoding='utf-8')
           PY
           python3 -m py_compile LauncherQt/main.py LauncherQt/ritro_launcher/ui/widgets.py LauncherQt/ritro_launcher/ui/steam_ui.py LauncherQt/ritro_launcher/ui/pages/steam_library.py LauncherQt/ritro_launcher/ui/pages/store.py LauncherQt/ritro_launcher/ui/pages/detail.py LauncherQt/ritro_launcher/ui/pages/game.py LauncherQt/ritro_launcher/ui/pages/steam_game.py
+      - name: Restore launcher-profile workflow
+        run: echo 'bmFtZTogbGF1bmNoZXItcHJvZmlsZQoKb246CiAgd29ya2Zsb3dfZGlzcGF0Y2g6CgpwZXJtaXNzaW9uczoKICBjb250ZW50czogcmVhZAoKam9iczoKICBwcm9maWxlOgogICAgcnVucy1vbjogd2luZG93cy1sYXRlc3QKICAgIHRpbWVvdXQtbWludXRlczogMTUKICAgIGRlZmF1bHRzOgogICAgICBydW46CiAgICAgICAgd29ya2luZy1kaXJlY3Rvcnk6IExhdW5jaGVyUXQKICAgIHN0ZXBzOgogICAgICAtIHVzZXM6IGFjdGlvbnMvY2hlY2tvdXRAdjQKICAgICAgLSB1c2VzOiBhY3Rpb25zL3NldHVwLXB5dGhvbkB2NQogICAgICAgIHdpdGg6CiAgICAgICAgICBweXRob24tdmVyc2lvbjogIjMuMTIiCiAgICAgIC0gbmFtZTogSW5zdGFsbCBkZXBzCiAgICAgICAgcnVuOiB8CiAgICAgICAgICBweXRob24gLW0gcGlwIGluc3RhbGwgLS11cGdyYWRlIHBpcAogICAgICAgICAgcGlwIGluc3RhbGwgLXIgcmVxdWlyZW1lbnRzLnR4dAogICAgICAtIG5hbWU6IFJ1biBwcm9maWxlcgogICAgICAgIGVudjoKICAgICAgICAgIFBZVEhPTlVURjg6ICIxIgogICAgICAgIHJ1bjogcHl0aG9uIHByb2ZpbGVfbGlicmFyeV90bXAucHkK' | base64 -d > .github/workflows/launcher-profile.yml
       - name: Commit and push
         run: |
           git config user.name "pally-bot"

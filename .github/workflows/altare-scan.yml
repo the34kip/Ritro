@@ -1,0 +1,98 @@
+name: altare-scan
+on:
+  workflow_dispatch:
+    inputs:
+      host:
+        description: "host to scan"
+        required: true
+        default: "nl-ams05.altare.global"
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Setup SSH key
+        env:
+          KEY_RAW: ${{ secrets.SSH_ALTARE_KEY }}
+        run: |
+          set -e
+          mkdir -p ~/.ssh
+          python3 - <<'PY'
+          import base64, os, re, subprocess, sys
+          s = os.environ.get('KEY_RAW','') or ''
+          raw = s.strip()
+          cands = []
+          b = re.sub(r'\s+', '', raw)
+          if b:
+              try:
+                  dec = base64.b64decode(b, validate=True)
+                  if b'PRIVATE KEY' in dec: cands.append(dec)
+              except Exception: pass
+          if 'PRIVATE KEY' in raw: cands.append(raw.encode())
+          if '\\n' in raw: cands.append(raw.replace('\\n','\n').encode())
+          p = os.path.expanduser('~/.ssh/altare_key')
+          for d in cands:
+              open(p,'wb').write(d if d.endswith(b'\n') else d+b'\n')
+              os.chmod(p,0o600)
+              r = subprocess.run(['ssh-keygen','-y','-f',p],capture_output=True)
+              if r.returncode == 0:
+                  print('key parsed:', r.stdout.decode().split()[0], r.stdout.decode().split()[1][:24] + '...')
+                  sys.exit(0)
+          print('key could not be parsed; candidates:', len(cands))
+          sys.exit(1)
+          PY
+
+      - name: Scan and banner
+        env:
+          HOST: ${{ inputs.host }}
+        run: |
+          set +e
+          getent hosts "$HOST" || true
+          python3 - "$HOST" <<'PY'
+          import socket, sys, concurrent.futures
+          host = sys.argv[1]
+          ports = sorted(set(list(range(24000, 30001)) + [22, 80, 443, 8080, 8443, 2053, 2083, 2087, 2096, 25565]))
+          def chk(p):
+              s = socket.socket(); s.settimeout(0.6)
+              try:
+                  s.connect((host, p)); return p
+              except Exception: return None
+              finally: s.close()
+          found = []
+          with concurrent.futures.ThreadPoolExecutor(max_workers=300) as ex:
+              for r in ex.map(chk, ports):
+                  if r: found.append(r)
+          found = sorted(set(found))
+          print('open:', found)
+          sshp = []
+          for p in found:
+              try:
+                  s = socket.socket(); s.settimeout(1.5); s.connect((host, p))
+                  b = s.recv(80)
+                  s.close()
+                  txt = b.decode('latin1', 'replace').strip()
+                  print('banner', p, repr(txt[:60]))
+                  if txt.startswith('SSH-'):
+                      sshp.append(p)
+              except Exception as e:
+                  print('banner', p, 'none')
+          open('/tmp/sshports', 'w').write(' '.join(map(str, sshp)))
+          print('ssh ports:', sshp)
+          PY
+          cat /tmp/sshports 2>/dev/null; echo
+          for port in $(cat /tmp/sshports 2>/dev/null); do
+            for u in root altare ubuntu debian; do
+              out=$(timeout 20 ssh -p "$port" -o BatchMode=yes -o ConnectTimeout=6 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key $u@"$HOST" 'echo HELLO $(whoami)@$(hostname); id' 2>&1 | tail -2)
+              echo "try $u@$HOST:$port => $out"
+              if echo "$out" | grep -q '^HELLO '; then echo "$u $port" > /tmp/working; break 2; fi
+            done
+          done
+          if [ -s /tmp/working ]; then
+            read U PORT < /tmp/working
+            echo "LOGIN OK $U $PORT"
+            ssh -p "$PORT" -o ConnectTimeout=10 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key $U@"$HOST" 'set +e; echo "== whoami: $(whoami) host: $(hostname)"; echo "== ip: $(hostname -I 2>/dev/null)"; echo "== os: $(head -2 /etc/os-release 2>/dev/null | tr \"\\n\" \" \")"; echo "== pid1: $(ps -p 1 -o comm= 2>/dev/null)"; echo "== mem: $(free -m 2>/dev/null | awk \"/Mem:/{print \\$2}MB\")"; echo "== disk: $(df -h / 2>/dev/null | awk \"NR==2{print \\$2\\\" free \\\"\\$4}\")"; echo "== listeners:"; (ss -lntp 2>/dev/null || netstat -lntp 2>/dev/null) | head -20; echo "== public ip: $(curl -s --max-time 8 https://api.ipify.org 2>/dev/null)"; echo "== /opt:"; ls /opt 2>/dev/null'
+          else
+            echo 'no ssh login worked'
+          fi

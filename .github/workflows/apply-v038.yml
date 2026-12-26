@@ -1,0 +1,43 @@
+name: apply-v038
+
+on:
+  workflow_dispatch:
+    inputs:
+      payload:
+        description: "xz+base64 tar of LauncherQt v0.3.8 files"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply payload and commit
+        env:
+          PAYLOAD: ${{ inputs.payload }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64, io, lzma, os, tarfile
+          raw = base64.b64decode(os.environ['PAYLOAD'])
+          data = lzma.decompress(raw)
+          tarfile.open(fileobj=io.BytesIO(data)).extractall('.')
+          PY
+          rm -f .github/workflows/apply-v038.yml
+          python3 -m compileall -q LauncherQt/ritro_launcher LauncherQt/main.py
+          git config user.name "pally-bot"
+          git config user.email "pally@ritrohub.ir"
+          git add -A
+          git status --short
+          git diff --cached --stat
+          git commit -m "fix(launcher): v0.3.8 — fix UI-thread deadlock/hangs, worker pool, lazy pages, Steam store/library/downloads parity, heartbeat CI"
+          for attempt in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push origin HEAD:main; then break; fi
+            echo "push attempt $attempt failed"; sleep 5
+          done

@@ -159,7 +159,18 @@ def tinted_pixmap(pm: QPixmap, color: str) -> QPixmap:
     return out
 
 
-def _chevron_down_icon() -> QIcon:
+def star_pixmap(size: int = 10, color: str = "#000000") -> QPixmap:
+    """Rating star from the bundled icon (Estedad has no U+2605, so never draw it as text)."""
+    path = paths.asset("icons", "star.png")
+    if not path.is_file():
+        return QPixmap()
+    pm = QPixmap(str(path))
+    if pm.isNull():
+        return QPixmap()
+    return tinted_pixmap(pm.scaled(size, size, Qt.KeepAspectRatio, Qt.SmoothTransformation), color)
+
+
+def chevron_down_icon() -> QIcon:
     path = paths.asset("icons", "arrow-left.png")
     if not path.is_file():
         return QIcon()
@@ -589,13 +600,20 @@ class GameCard(QWidget):
         if self.card.rating_avg > 0:
             f_badge = ui_font(9.5, True)
             fm_b = QFontMetrics(f_badge)
-            txt = f"★ {self.card.rating_avg:.1f}"
-            bw = max(34, fm_b.horizontalAdvance(txt) + 16)
+            txt = f"{self.card.rating_avg:.1f}"
+            star = star_pixmap(10, "#000000")
+            star_w = (star.width() + 4) if not star.isNull() else 0
+            bw = max(34, fm_b.horizontalAdvance(txt) + 16 + star_w)
             bx = (self.CARD_W - bw) if rtl else 0
             p.fillRect(QRect(bx, y_meta, bw, meta_h), QColor(theme.ACCENT_FALLBACK))
             p.setFont(f_badge)
             p.setPen(QColor("#000000"))
-            p.drawText(QRect(bx, y_meta, bw, meta_h), Qt.AlignCenter, txt)
+            if not star.isNull():
+                sx = (bx + bw - 7 - star.width()) if rtl else (bx + 7)
+                p.drawPixmap(sx, y_meta + (meta_h - star.height()) // 2, star)
+            tx = bx + 7 if not rtl else bx
+            tw = bw - 14 - star_w
+            p.drawText(QRect(tx + (0 if rtl else star_w), y_meta, max(1, tw), meta_h), Qt.AlignCenter, txt)
             meta_x = bw + 8
 
         meta_bits = []
@@ -1150,7 +1168,7 @@ class SelectButton(QPushButton):
         self._options = list(options)
         valid = [k for k, _ in self._options]
         self._value = value if value in valid else (valid[0] if valid else "")
-        chev = _chevron_down_icon()
+        chev = chevron_down_icon()
         if not chev.isNull():
             self.setIcon(chev)
             self.setIconSize(QSize(12, 12))

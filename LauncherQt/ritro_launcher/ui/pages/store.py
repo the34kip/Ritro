@@ -291,7 +291,7 @@ class StorePage(QWidget):
             if hero_card.kind_label:
                 meta_bits.append(hero_card.kind_label)
             if hero_card.rating_avg > 0:
-                meta_bits.append(f"★ {hero_card.rating_avg:.1f}")
+                meta_bits.append(f"{hero_card.rating_avg:.1f}/5")
             if hero_card.size_label:
                 meta_bits.append(hero_card.size_label)
             banner.set_content(
@@ -483,7 +483,7 @@ class SteamWideCard(QWidget):
         if self.card.kind_label:
             bits.append(self.card.kind_label)
         if self.card.rating_avg > 0:
-            bits.append(f"★ {self.card.rating_avg:.1f}")
+            bits.append(f"{self.card.rating_avg:.1f}/5")
         if self.card.size_label:
             bits.append(self.card.size_label)
         if bits:

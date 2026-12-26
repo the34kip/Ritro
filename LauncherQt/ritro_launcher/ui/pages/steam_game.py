@@ -139,7 +139,7 @@ class GamePage(ScrollPage):
             if self.ctx.logged_in:
                 sync = button(i18n.t("account.sync_achievements"), primary=False); sync.clicked.connect(self._sync_achievements); head.addWidget(sync)
             lay.addLayout(head)
-            for r in self.ach_rows[:10]: lay.addWidget(label(("✓  " if r.get("unlocked") else "○  ") + str(r.get("api_name")), "muted", wrap=False))
+            for r in self.ach_rows[:10]: lay.addWidget(label(("[x]  " if r.get("unlocked") else "[ ]  ") + str(r.get("api_name")), "muted", wrap=False))
             if len(self.ach_rows) > 10: lay.addWidget(label(f"+{len(self.ach_rows) - 10}", "faint", wrap=False))
         self.ach_box.addWidget(box)
 

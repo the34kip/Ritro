@@ -572,7 +572,7 @@ class SteamCard(QWidget):
         p.drawText(QRect(0, self.cover_h + 8, self.card_w, 20), align, title)
         meta_bits = []
         if self.card.rating_avg > 0:
-            meta_bits.append(f"★ {self.card.rating_avg:.1f}")
+            meta_bits.append(f"{self.card.rating_avg:.1f}/5")
         if self.card.size_label:
             meta_bits.append(self.card.size_label)
         elif self.card.version:

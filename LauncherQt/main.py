@@ -315,7 +315,7 @@ def _heartbeat_test(out_dir: str) -> int:
 
         active = [b for b in beats if b >= t_show]
         gaps = [(active[i] - active[i - 1]) * 1000.0 for i in range(1, len(active))]
-        before_first = ((active[0] if active else perf()) - t0) * 1000.0
+        before_first = ((active[0] if active else perf()) - t_show) * 1000.0
         threshold = int(os.environ.get("HEARTBEAT_MAX_GAP_MS", "500"))
         all_gaps = [before_first] + gaps
         max_gap = max(all_gaps) if all_gaps else 999999.0

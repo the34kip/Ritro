@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Optional
 
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QSize, Qt, QTimer
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
     QComboBox,
@@ -41,7 +41,7 @@ from ..steam_chrome import (
     STEAM_LIBRARY_SIDEBAR_W,
 )
 from ..steam_ui import SteamGameRow, SteamShelf, icon_urls
-from ..widgets import CoverView, button, clear_layout, cover_source_rect, icon_button, is_rtl, label, panel, ui_font
+from ..widgets import CoverView, button, chevron_down_icon, clear_layout, cover_source_rect, icon_button, is_rtl, label, panel, ui_font
 from .. import theme
 from PySide6.QtCore import QEasingCurve, QRect, QVariantAnimation, Signal
 from PySide6.QtGui import QColor, QFontMetrics, QLinearGradient, QPainter, QPixmap
@@ -274,7 +274,7 @@ class LibraryCard(QWidget):
             p.drawText(QRect(8, 0, self.card_w - 16, self.cover_h - 8), align, title)
             meta_bits = []
             if self.card.rating_avg > 0:
-                meta_bits.append(f"★ {self.card.rating_avg:.1f}")
+                meta_bits.append(f"{self.card.rating_avg:.1f}/5")
             if self.card.size_label:
                 meta_bits.append(self.card.size_label)
             if meta_bits:
@@ -448,7 +448,9 @@ class LibraryPage(QWidget):
         top_row.addWidget(self.grid_btn)
         sl.addLayout(top_row)
 
-        self.filter_btn = QPushButton(tr("library.games_and_software") + "   ▾")
+        self.filter_btn = QPushButton(tr("library.games_and_software"))
+        self.filter_btn.setIcon(chevron_down_icon())
+        self.filter_btn.setIconSize(QSize(12, 12))
         self.filter_btn.setObjectName("libraryFilterBtn")
         self.filter_btn.setCursor(Qt.PointingHandCursor)
         self.filter_btn.clicked.connect(self._open_filter_menu)
@@ -535,9 +537,9 @@ class LibraryPage(QWidget):
         self.home_btn.style().unpolish(self.home_btn)
         self.home_btn.style().polish(self.home_btn)
         if self.tab == TAB_HOME:
-            self.filter_btn.setText(tr("library.games_and_software") + "   ▾")
+            self.filter_btn.setText(tr("library.games_and_software"))
         else:
-            self.filter_btn.setText(f"{self._title(self.tab)} ({counts.get(self.tab, 0)})   ▾")
+            self.filter_btn.setText(f"{self._title(self.tab)} ({counts.get(self.tab, 0)})")
         self.col_label.setText(tr("library.game_count", n=len(self.installed)))
 
     def _open_filter_menu(self) -> None:
@@ -846,7 +848,9 @@ class LibraryPage(QWidget):
         bl.setContentsMargins(14, 10, 14, 10)
         bl.setSpacing(12)
         bl.addWidget(label(tr("downloads.managing"), "muted", wrap=False))
-        dev = QPushButton(tr("downloads.this_device") + "   ▾")
+        dev = QPushButton(tr("downloads.this_device"))
+        dev.setIcon(chevron_down_icon())
+        dev.setIconSize(QSize(12, 12))
         dev.setObjectName("primary")
         dev.setCursor(Qt.PointingHandCursor)
         bl.addWidget(dev)

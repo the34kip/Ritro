@@ -99,7 +99,7 @@ class DetailPage(ScrollPage):
         self.ach_box = None
 
         top = QHBoxLayout()
-        back = button("‹ " + i18n.t("detail.back"), ghost=True)
+        back = button(i18n.t("detail.back"), ghost=True)
         back.clicked.connect(lambda: self.ctx.navigate("store"))
         top.addWidget(back)
         top.addStretch(1)
@@ -118,7 +118,7 @@ class DetailPage(ScrollPage):
         if d.size_label:
             meta_bits.append(d.size_label)
         if d.rating_avg > 0:
-            meta_bits.append(f"★ {d.rating_avg:.1f}")
+            meta_bits.append(f"{d.rating_avg:.1f}/5")
         if d.download_count:
             meta_bits.append(f"{i18n.t('detail.downloads')}: {d.download_count}")
 
@@ -245,7 +245,7 @@ class DetailPage(ScrollPage):
         lay.setSpacing(8)
         lay.addWidget(label(i18n.t("detail.stats"), "h2", wrap=False))
         rows = [
-            (i18n.t("detail.rating"), f"★ {d.rating_avg:.1f} ({d.rating_count})" if d.rating_avg > 0 else "—"),
+            (i18n.t("detail.rating"), f"{d.rating_avg:.1f}/5 ({d.rating_count})" if d.rating_avg > 0 else "—"),
             (i18n.t("detail.downloads"), str(d.download_count)),
             (i18n.t("detail.version"), d.version or "—"),
             (i18n.t("detail.size"), d.size_label or "—"),
@@ -437,7 +437,7 @@ class DetailPage(ScrollPage):
             unlocked = sum(1 for r in self.ach_rows if r.get("unlocked"))
             lay.addWidget(label(i18n.t("game.achievements_count", u=unlocked, n=len(self.ach_rows)), "title", wrap=False))
             for r in self.ach_rows[:8]:
-                mark = "✓" if r.get("unlocked") else "○"
+                mark = "[x]" if r.get("unlocked") else "[ ]"
                 lay.addWidget(label(f"{mark}  {r.get('api_name')}", "muted", wrap=False))
         self.ach_box.addWidget(box)
 

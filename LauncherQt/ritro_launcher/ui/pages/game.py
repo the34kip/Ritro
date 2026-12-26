@@ -103,7 +103,7 @@ class GamePage(ScrollPage):
         self.friends_box = None
 
         top = QHBoxLayout()
-        back = button("‹ " + i18n.t("game.back"), ghost=True)
+        back = button(i18n.t("game.back"), ghost=True)
         back.clicked.connect(lambda: self.ctx.navigate("library"))
         top.addWidget(back)
         top.addStretch(1)
@@ -229,7 +229,7 @@ class GamePage(ScrollPage):
                 head.addWidget(sync)
             lay.addLayout(head)
             for r in self.ach_rows[:10]:
-                mark = "✓" if r.get("unlocked") else "○"
+                mark = "[x]" if r.get("unlocked") else "[ ]"
                 lay.addWidget(label(f"{mark}  {r.get('api_name')}", "muted", wrap=False))
             if len(self.ach_rows) > 10:
                 lay.addWidget(label(f"+{len(self.ach_rows) - 10}", "faint", wrap=False))

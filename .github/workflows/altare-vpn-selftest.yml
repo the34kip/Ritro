@@ -1,0 +1,81 @@
+name: altare-vpn-selftest
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: altare-ops
+  cancel-in-progress: false
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Self-test the national VLESS link from the sandbox
+        env:
+          KEY_RAW: ${{ secrets.SSH_ALTARE_KEY }}
+          HOST: nl-ams05.altare.global
+          PORT: "28585"
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          python3 - <<'PY'
+          import base64, os, re, subprocess, sys
+          s = os.environ.get('KEY_RAW','') or ''
+          raw = s.strip()
+          cands = []
+          b = re.sub(r'\s+', '', raw)
+          if b:
+              try:
+                  dec = base64.b64decode(b, validate=True)
+                  if b'PRIVATE KEY' in dec: cands.append(dec)
+              except Exception: pass
+          if 'PRIVATE KEY' in raw: cands.append(raw.encode())
+          if '\\n' in raw: cands.append(raw.replace('\\n','\n').encode())
+          p = os.path.expanduser('~/.ssh/altare_key')
+          for d in cands:
+              open(p,'wb').write(d if d.endswith(b'\n') else d+b'\n')
+              os.chmod(p,0o600)
+              r = subprocess.run(['ssh-keygen','-y','-f',p],capture_output=True)
+              if r.returncode == 0:
+                  sys.exit(0)
+          sys.exit('key parse failed')
+          PY
+          ssh -p "$PORT" -o ConnectTimeout=15 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key root@"$HOST" 'bash -s' <<'REMOTE'
+          set -e
+          python3 - <<'PY'
+          import json
+          d = {}
+          for line in open('/root/vless-link.txt'):
+              if '=' in line:
+                  k, v = line.strip().split('=', 1)
+                  d[k] = v
+          cfg = {
+            "log": {"loglevel": "warning"},
+            "inbounds": [{"listen": "127.0.0.1", "port": 10808, "protocol": "socks", "settings": {"udp": True}}],
+            "outbounds": [{
+              "protocol": "vless",
+              "settings": {"vnext": [{"address": "185.26.33.227", "port": 8443, "users": [{"id": d['UUID'], "encryption": "none", "flow": "xtls-rprx-vision"}]}]},
+              "streamSettings": {
+                "network": "tcp",
+                "security": "reality",
+                "realitySettings": {"fingerprint": "chrome", "serverName": d['SNI'], "publicKey": d['PBK'], "shortId": d['SID']}
+              }
+            }]
+          }
+          open('/tmp/xray-client.json', 'w').write(json.dumps(cfg))
+          print('client config written for uuid_len', len(d['UUID']))
+          PY
+          nohup /usr/local/bin/xray run -c /tmp/xray-client.json >/tmp/xray-client.log 2>&1 &
+          sleep 4
+          echo "direct-ip:  $(curl -s --max-time 12 https://api.ipify.org 2>/dev/null || echo FAIL)"
+          echo "vpn-https:  $(curl -s --max-time 30 --socks5-hostname 127.0.0.1:10808 https://api.ipify.org 2>/dev/null || echo FAIL)"
+          echo "vpn-http:   $(curl -s --max-time 30 --socks5-hostname 127.0.0.1:10808 http://api.ipify.org 2>/dev/null || echo FAIL)"
+          echo '== client log:'; tail -6 /tmp/xray-client.log 2>/dev/null || true
+          echo '== server log:'; tail -4 /var/log/xray.log 2>/dev/null || true
+          pkill -f '/tmp/xray-client.json' 2>/dev/null || true
+          REMOTE

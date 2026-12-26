@@ -1,0 +1,96 @@
+name: altare-port
+on:
+  workflow_dispatch:
+    inputs:
+      host:
+        required: true
+        default: "nl-ams05.altare.global"
+      ports:
+        description: "comma list of ports"
+        required: false
+        default: "28585"
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Setup SSH key
+        env:
+          KEY_RAW: ${{ secrets.SSH_ALTARE_KEY }}
+        run: |
+          set -e
+          mkdir -p ~/.ssh
+          python3 - <<'PY'
+          import base64, os, re, subprocess, sys
+          s = os.environ.get('KEY_RAW','') or ''
+          raw = s.strip()
+          cands = []
+          b = re.sub(r'\s+', '', raw)
+          if b:
+              try:
+                  dec = base64.b64decode(b, validate=True)
+                  if b'PRIVATE KEY' in dec: cands.append(dec)
+              except Exception: pass
+          if 'PRIVATE KEY' in raw: cands.append(raw.encode())
+          if '\\n' in raw: cands.append(raw.replace('\\n','\n').encode())
+          p = os.path.expanduser('~/.ssh/altare_key')
+          for d in cands:
+              open(p,'wb').write(d if d.endswith(b'\n') else d+b'\n')
+              os.chmod(p,0o600)
+              r = subprocess.run(['ssh-keygen','-y','-f',p],capture_output=True)
+              if r.returncode == 0:
+                  print('key parsed:', r.stdout.decode().split()[0], r.stdout.decode().split()[1][:24] + '...')
+                  sys.exit(0)
+          print('key could not be parsed; candidates:', len(cands))
+          sys.exit(1)
+          PY
+
+      - name: Check ports
+        env:
+          HOST: ${{ inputs.host }}
+          PORTS: ${{ inputs.ports }}
+        run: |
+          set +e
+          getent hosts "$HOST"
+          python3 -u - "$HOST" "$PORTS" <<'PY'
+          import socket, sys
+          host = sys.argv[1]; ports = [int(x) for x in sys.argv[2].split(',') if x.strip()]
+          for p in ports:
+              s = socket.socket(); s.settimeout(4)
+              try:
+                  s.connect((host, p))
+                  print('OPEN', p, flush=True)
+              except Exception as e:
+                  print('CLOSED', p, type(e).__name__, e, flush=True)
+              finally:
+                  s.close()
+          PY
+          OK=''
+          for port in $(echo "$PORTS" | tr ',' ' '); do
+            for u in root altare ubuntu debian; do
+              out=$(timeout 20 ssh -p "$port" -o BatchMode=yes -o ConnectTimeout=6 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key $u@"$HOST" 'echo HELLO $(whoami)@$(hostname)' 2>&1 | tail -1)
+              echo "try $u@$HOST:$port => $out"
+              if echo "$out" | grep -q '^HELLO '; then OK="$u $port"; break 2; fi
+            done
+          done
+          if [ -n "$OK" ]; then
+            set -- $OK; U=$1; PORT=$2
+            echo "LOGIN OK $U $PORT"
+            ssh -p "$PORT" -o ConnectTimeout=10 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key $U@"$HOST" 'bash -s' <<'REMOTE'
+          echo "== whoami: $(whoami) host: $(hostname)"
+          echo "== ip: $(hostname -I 2>/dev/null)"
+          echo "== os: $(grep PRETTY_NAME /etc/os-release 2>/dev/null)"
+          echo "== pid1: $(ps -p 1 -o comm= 2>/dev/null)"
+          echo "== cpu: $(nproc) mem: $(free -m 2>/dev/null | awk '/Mem:/{print $2"MB"}') disk: $(df -h / 2>/dev/null | awk 'NR==2{print $2", "$4" free"}')"
+          echo "== uptime: $(uptime -p 2>/dev/null)"
+          echo "== systemd: $(test -d /run/systemd/system && echo yes || echo no)"
+          echo "== listeners:"; ss -lntp 2>/dev/null | head -20
+          echo "== tools:"; for c in systemctl curl python3 apt-get xray docker; do command -v $c >/dev/null && echo "has $c" || echo "no $c"; done
+          echo "== public ip: $(curl -s --max-time 8 https://api.ipify.org 2>/dev/null)"
+          echo "== /opt:"; ls /opt 2>/dev/null
+          REMOTE
+          else
+            echo 'no ssh login worked'
+          fi

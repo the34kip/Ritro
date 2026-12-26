@@ -1,9 +1,38 @@
 {
  "version": 3,
- "updated_at": 1798307845,
+ "updated_at": 1798322888,
  "generator": "Bot/scripts/export_site_library.py",
- "count": 404,
+ "count": 405,
  "items": [
+  {
+   "id": 587,
+   "slug": "فارسی-ساز-فرقه-قاتلین-پرچم-سیاه",
+   "title": "فارسی‌ساز فرقه قاتلین پرچم سیاه",
+   "kind": "localization",
+   "game": "فرقه قاتلین پرچم سیاه",
+   "summary": "Assassin's Creed IV: Black Flag🔥🔥🔥🔥 زیرنویس فرقه قاتلین پرچم سیاه برای PS4 منتشر شد. این زیرنویس توسط راش تیم با همکاری آراد استور ساخته شده برای خرید فارسی ساز روی متن کلیک کنید ✔️ فایل ها به pkg هستش ✔️ ترجمه بر روی زبان انگیسی ✔️ فونت اخ",
+   "tags": [
+    "فارسی ساز",
+    "فرقه قاتلین پرچم سیاه"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%81%D8%B1%D9%82%D9%87-%D9%82%D8%A7%D8%AA%D9%84%DB%8C%D9%86-%D9%BE%D8%B1%DA%86%D9%85-%D8%B3%DB%8C%D8%A7%D9%87/Localization/587",
+   "link": "https://t.me/Farsibaz/16535",
+   "post_url": "https://t.me/Farsibaz/16535",
+   "tme_links": [
+    "https://t.me/Farsibaz/16535"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798322880
+  },
   {
    "id": 586,
    "slug": "فارسی-ساز-deadly-days-roadtrip",

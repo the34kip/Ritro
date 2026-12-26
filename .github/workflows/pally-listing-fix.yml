@@ -1,0 +1,41 @@
+name: pally-listing-fix
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pally-listing-fix
+  cancel-in-progress: false
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply listing page fixes
+        run: python3 ops/pally_listing_fix.py
+      - name: Sanity
+        run: |
+          git diff --stat
+          python3 - <<'PY'
+          t=open('Ritrohub/ritrohub/RitroHUB.ir/frontend/src/lib/components/ListingPage.svelte',encoding='utf-8').read()
+          assert t.count('{')==t.count('}'), 'brace mismatch'
+          for s in ['heroes/steam/${steamAppid}.webp','logos/steam/${steamAppid}.webp','gallery/steam/${steamAppid}-','shownAch','grid-template-columns:minmax(0,1fr);gap:10px','game-ach-more']:
+              assert s in t, s
+          print('ok')
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "pally-bot"
+          git config user.email "pally@ritrohub.ir"
+          git add Ritrohub/ritrohub/RitroHUB.ir/frontend/src/lib/components/ListingPage.svelte
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "fix(site): crawler game pages — mirrored hero/logo/gallery art, compact mobile part rows, capped achievements (r124 page)"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push origin HEAD:main; then echo pushed; break; fi
+            sleep 3
+          done

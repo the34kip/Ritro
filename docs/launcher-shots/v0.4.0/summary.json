@@ -1,0 +1,82 @@
+{
+  "when": "2026-12-26T13:31:33",
+  "app_version": "0.4.0",
+  "ok": true,
+  "screenshots": [
+    {
+      "file": "01-store.png",
+      "w": 1360,
+      "h": 880,
+      "bytes": 32072
+    },
+    {
+      "file": "02-library-home.png",
+      "w": 1360,
+      "h": 880,
+      "bytes": 36502
+    },
+    {
+      "file": "03-library-installed.png",
+      "w": 1360,
+      "h": 880,
+      "bytes": 36726
+    },
+    {
+      "file": "04-friends.png",
+      "w": 1360,
+      "h": 880,
+      "bytes": 16861
+    },
+    {
+      "file": "05-shop.png",
+      "w": 1360,
+      "h": 880,
+      "bytes": 36642
+    },
+    {
+      "file": "06-account.png",
+      "w": 1360,
+      "h": 880,
+      "bytes": 41983
+    },
+    {
+      "file": "07-settings.png",
+      "w": 1360,
+      "h": 880,
+      "bytes": 29234
+    },
+    {
+      "file": "08-minecraft.png",
+      "w": 1360,
+      "h": 880,
+      "bytes": 38301
+    },
+    {
+      "file": "09-game.png",
+      "w": 1360,
+      "h": 880,
+      "bytes": 43009
+    }
+  ],
+  "errors": [],
+  "fonts": {
+    "loaded_family": "Estedad",
+    "db_families": [
+      "Estedad"
+    ],
+    "app_families": [
+      "Estedad"
+    ],
+    "brand_family": "Estedad",
+    "missing_fa": [],
+    "missing_ru": [
+      "0x41c",
+      "0x430",
+      "0x433",
+      "0x430",
+      "0x437",
+      "0x438",
+      "0x43d"
+    ]
+  }
+}

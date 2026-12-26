@@ -1,0 +1,5 @@
+Ritro Launcher heartbeat test (2026-12-26T13:31:35)
+app 0.4.0 | platform desktop
+startup 3207.8 ms | first paint 14.3 ms | ticks 135
+max UI gap 81.9 ms | p95 40.9 ms | threshold 500 ms
+RESULT: OK - UI thread stayed responsive

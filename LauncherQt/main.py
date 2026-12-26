@@ -44,6 +44,7 @@ def _self_test(out_dir: str) -> int:
     out.mkdir(parents=True, exist_ok=True)
     errors: list[str] = []
     shots: list[dict] = []
+    win = None
 
     def pump(app, ms: int) -> None:
         end = time.monotonic() + ms / 1000.0
@@ -105,10 +106,32 @@ def _self_test(out_dir: str) -> int:
         errors.append("run: " + traceback.format_exc().strip().splitlines()[-1])
 
     ok = not errors
-    summary = {"when": datetime.now().isoformat(timespec="seconds"), "app_version": APP_VERSION, "ok": ok, "screenshots": shots, "errors": errors}
+    font_report: dict = {}
+    try:
+        from PySide6.QtGui import QFontDatabase, QFontInfo, QFontMetrics
+        db_fams = [f for f in QFontDatabase.families() if "Estedad" in f or "Tahoma" in f or "Segoe UI" == f]
+        app_font_obj = app.font()
+        brand_font = win.topbar.brand_btn.font() if win is not None else app_font_obj
+
+        def _missing(text: str) -> list[str]:
+            fm = QFontMetrics(brand_font)
+            return [hex(ord(c)) for c in text if not c.isspace() and not fm.inFontUcs4(ord(c))]
+
+        font_report = {
+            "loaded_family": getattr(win, "_family", "") if win is not None else "",
+            "db_families": db_fams[:12],
+            "app_families": list(app_font_obj.families()),
+            "brand_family": QFontInfo(brand_font).family(),
+            "missing_fa": _missing("فروشگاه کتابخانه"),
+            "missing_ru": _missing("Магазин"),
+        }
+    except Exception as exc:
+        font_report = {"error": str(exc)}
+    summary = {"when": datetime.now().isoformat(timespec="seconds"), "app_version": APP_VERSION, "ok": ok, "screenshots": shots, "errors": errors, "fonts": font_report}
     (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     lines = [f"Ritro Launcher self-test ({summary['when']})", f"app {APP_VERSION}", f"screenshots: {len(shots)}"]
     lines += [f"  {s['file']}  {s['w']}x{s['h']}  {s['bytes']} bytes" for s in shots]
+    lines.append("fonts: " + json.dumps(font_report, ensure_ascii=False))
     lines.append("RESULT: OK - every page opened, no uncaught exceptions" if ok else f"RESULT: FAILED - {len(errors)} error(s)")
     lines += [f"  {e}" for e in errors]
     (out / "summary.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")

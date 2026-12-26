@@ -39,6 +39,9 @@ class MainWindow(QMainWindow):
         self.setMinimumSize(1100, 720)
         self._family = theme.load_fonts()
         theme.set_family(self._family)
+        app = QApplication.instance()
+        if app is not None:
+            app.setFont(theme.app_font(self._family, 10))
         self._pal = theme.palette(cfg.accent)
         self._backdrop = theme.Backdrop()
         self._apply_direction()

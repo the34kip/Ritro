@@ -54,7 +54,8 @@ def lead_align(rtl: Optional[bool] = None):
 
 
 def ui_font(size: float = 10, bold: bool = False) -> QFont:
-    f = QFont(theme.font_family())
+    f = QFont()
+    f.setFamilies(theme.font_families())
     f.setPointSizeF(float(size))
     f.setBold(bold)
     return f

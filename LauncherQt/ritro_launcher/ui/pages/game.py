@@ -38,7 +38,7 @@ def installed_key(item: dict) -> str:
 def _source_label(source: str) -> str:
     low = (source or "").lower()
     if low == "steam":
-        return "Steam"
+        return "Ritro"
     if low == "launcher":
         return "Ritro"
     if low in ("system", "folder"):

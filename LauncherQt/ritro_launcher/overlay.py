@@ -9,6 +9,7 @@ from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QApplication, QLabel, QVBoxLayout, QWidget, QPushButton
 
 from . import i18n
+from .ui import theme
 
 HOTKEY_ID = 0x5254
 MOD_SHIFT = 0x0004
@@ -25,7 +26,7 @@ class OverlayWindow(QWidget):
         lay.setContentsMargins(16, 12, 16, 12)
         lay.setSpacing(8)
         self.title = QLabel(i18n.t("overlay.title"))
-        self.title.setFont(QFont("Estedad", 14, QFont.Bold))
+        self.title.setFont(theme.app_font(theme.font_family(), 14, True))
         self.game_label = QLabel(i18n.t("overlay.no_game"))
         self.friends_label = QLabel(i18n.t("overlay.friends_online", n=0))
         self.note = QLabel("")
@@ -39,7 +40,7 @@ class OverlayWindow(QWidget):
     def apply_theme(self) -> None:
         p = self._palette_getter()
         self.setStyleSheet(
-            f"QWidget {{ background: #0b0b0b; color: {p['text']}; font-family: 'Estedad'; }}"
+            f"QWidget {{ background: #0b0b0b; color: {p['text']}; }}"
             f"QLabel {{ background: transparent; }}"
             f"QPushButton {{ background: {p['surface2']}; color: {p['text']}; border: none; padding: 6px 12px; }}"
             f"QPushButton:hover {{ background: {p['hover']}; }}"

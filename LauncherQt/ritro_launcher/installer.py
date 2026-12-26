@@ -118,7 +118,7 @@ def source_name(url: str) -> str:
     if "telegram" in low or "t.me" in low:
         return "Telegram"
     if "steamcommunity.com" in low:
-        return "Steam"
+        return "Ritro"
     return "لینک خارجی"
 
 
@@ -414,7 +414,7 @@ def run_install(
         from . import steam_lib
 
         result = steam_lib.restore_backup_to_steam(staging, password, detail.steam_appid, detail.title, detail.slug)
-        return {"message": f"در استیم نصب شد: {result['game_dir']}", "result": result}
+        return {"message": f"در ریترو نصب شد: {result['game_dir']}", "result": result}
     if not target:
         raise ApiError("پوشه مقصد انتخاب نشد.")
     target = Path(target)

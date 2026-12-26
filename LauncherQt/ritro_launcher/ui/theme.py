@@ -5,7 +5,7 @@ Aligned with docs/LAUNCHER-SITE-TOKEN-PARITY-FA.md (site R1 tokens).
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QIcon, QPainter, QPixmap
@@ -40,6 +40,8 @@ DUR_MOVE = 180
 DUR_REVEAL = 220
 
 _FAMILY = "Estedad"
+# Fallback families: Estedad has no Cyrillic (ru UI) and missing glyphs fall back to a system font.
+FALLBACK_FAMILIES = ("Segoe UI", "Tahoma", "Arial", "DejaVu Sans", "Noto Sans Arabic", "Noto Sans")
 # Live accent used by custom-painted widgets (cards, dock, hero).
 ACCENT_FALLBACK = _config.DEFAULT_ACCENT
 
@@ -51,6 +53,30 @@ def set_family(name: str) -> None:
 
 def font_family() -> str:
     return _FAMILY
+
+
+def _base_family(name: str) -> str:
+    name = (name or "").strip()
+    for suffix in (" Regular", " Medium", " Bold", " SemiBold", " ExtraBold", " Light"):
+        if name.endswith(suffix):
+            return name[: -len(suffix)].strip()
+    return name
+
+
+def font_families(primary: Optional[str] = None) -> list[str]:
+    """Font family list: the loaded family first, then fallbacks that exist on this system."""
+    fam = (primary or font_family() or "Estedad").strip() or "Estedad"
+    out: list[str] = [fam]
+    try:
+        available = set(QFontDatabase.families())
+    except Exception:
+        available = set()
+    for fallback in FALLBACK_FAMILIES:
+        if fallback in out:
+            continue
+        if not available or fallback in available:
+            out.append(fallback)
+    return out
 
 
 def set_accent(hex_color: str) -> str:
@@ -92,22 +118,39 @@ def palette(accent: str = _config.DEFAULT_ACCENT) -> dict[str, Any]:
 
 
 def load_fonts() -> str:
-    """Register Estedad (SIL OFL) and return the family name to use."""
+    """Register Estedad (SIL OFL) and return the family name Qt actually exposes."""
     family = "Estedad"
+    loaded: list[str] = []
     for name in ("Estedad-Regular.ttf", "Estedad-Medium.ttf", "Estedad-Bold.ttf", "Estedad-ExtraBold.ttf"):
         path = paths.asset("fonts", name)
         if path.is_file():
             fid = QFontDatabase.addApplicationFont(str(path))
             if fid >= 0:
-                fams = QFontDatabase.applicationFontFamilies(fid)
-                if fams:
-                    family = fams[0]
+                for fam in QFontDatabase.applicationFontFamilies(fid):
+                    if fam and fam not in loaded:
+                        loaded.append(fam)
+    try:
+        available = set(QFontDatabase.families())
+    except Exception:
+        available = set()
+    candidates: list[str] = []
+    for fam in loaded:
+        for cand in (_base_family(fam), fam):
+            if cand and cand not in candidates:
+                candidates.append(cand)
+    candidates.append("Estedad")
+    for cand in candidates:
+        if cand in available:
+            family = cand
+            break
     set_family(family)
     return family
 
 
 def app_font(family: str, size: int = 10, bold: bool = False) -> QFont:
-    f = QFont(family, size)
+    f = QFont()
+    f.setFamilies(font_families(family))
+    f.setPointSize(size)
     f.setBold(bold)
     return f
 
@@ -115,7 +158,6 @@ def app_font(family: str, size: int = 10, bold: bool = False) -> QFont:
 def build_qss(p: dict[str, Any], family: str) -> str:
     return f"""
     * {{
-        font-family: "{family}";
         border-radius: 0px;
         outline: none;
     }}

@@ -131,7 +131,7 @@ def apply_emulator_account(game_dir: Path, account: str) -> str:
         if not found:
             out.append(f"AccountName={name}")
         ini.write_text("\n".join(out), encoding="utf-8")
-    return f"نام حساب «{name}» برای شبیه ساز استیم نوشته شد."
+    return f"نام حساب «{name}» برای شبیه ساز ریترو نوشته شد."
 
 
 def apply_goldberg_identity(

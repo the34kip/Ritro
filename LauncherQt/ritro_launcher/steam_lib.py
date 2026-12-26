@@ -175,7 +175,7 @@ def free_space(directory: Path) -> Optional[int]:
 def pick_library(steam_dir: Path, needed_bytes: int) -> Path:
     libs = read_library_folders(steam_dir)
     if not libs:
-        raise ApiError("کتابخانه استیم پیدا نشد.")
+        raise ApiError("کتابخانه ریترو پیدا نشد.")
     need = int(needed_bytes or 0) + 512 * 1024 * 1024
     fitting: list[tuple[Path, int]] = []
     biggest: tuple[Path, int] | None = None
@@ -195,7 +195,7 @@ def pick_library(steam_dir: Path, needed_bytes: int) -> Path:
     if known and biggest is not None:
         if biggest[1] >= max(needed_bytes, 1):
             return biggest[0]
-        raise ApiError("فضای کافی در کتابخانه استیم برای این بکاپ نیست.")
+        raise ApiError("فضای کافی در کتابخانه ریترو برای این بکاپ نیست.")
     return libs[0]
 
 
@@ -291,10 +291,10 @@ def restore_backup_to_steam(
 ) -> dict:
     """Extract a downloaded Steam backup into steamapps/common/<title> and write appmanifest."""
     if appid <= 0:
-        raise ApiError("این بازی Steam App ID ندارد.")
+        raise ApiError("این بازی شناسه ریترو ندارد.")
     steam_dir = find_steam()
     if not steam_dir:
-        raise ApiError("استیم روی این سیستم پیدا نشد.")
+        raise ApiError("ریترو روی این سیستم پیدا نشد.")
     installdir = safe_installdir(title, slug)
     needed = needed_hint if needed_hint > 0 else _dir_size(staging)
     library = pick_library(steam_dir, needed)

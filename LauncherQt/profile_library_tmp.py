@@ -1,7 +1,6 @@
 import json, os, sys, tempfile, time
 from pathlib import Path
 
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
@@ -15,6 +14,7 @@ from ritro_launcher import store as local_store
 from ritro_launcher.config import Config
 from ritro_launcher.ui.steam_window import MainWindow
 from ritro_launcher.ui.pages import steam_library
+from ritro_launcher.ui import widgets as ui_widgets
 
 profile.mkdir(parents=True, exist_ok=True)
 games_dir = profile / "Games"
@@ -37,19 +37,17 @@ def t(label, fn):
 
 cfg = Config(base_url="http://127.0.0.1:9", download_dir=str(profile / "Downloads"), language="fa")
 win = t("MainWindow", lambda: MainWindow(cfg))
-win.show()
+t("resize+show", lambda: (win.resize(1360, 880), win.show()))
 app.processEvents()
 ctx = win.context
-page = t("LibraryPage ctor", lambda: steam_library.LibraryPage(ctx))
-win.stack.addWidget(page)
-app.processEvents()
-page.installed = t("load_installed", local_store.load_installed)
-t("sidebar rows", page._render_sidebar_games)
-t("render_home", page._render_home)
-t("render full home via set_tab", lambda: page.set_tab("home"))
-t("render_installed", lambda: page.set_tab("installed"))
-t("navigate library via win", lambda: win.navigate("library"))
-for _ in range(50):
+
+# patch fade_in timing
+t("navigate library first time", lambda: win.navigate("library"))
+t("pump after", lambda: [app.processEvents() for _ in range(5)])
+t("navigate library again", lambda: win.navigate("library"))
+t("navigate store", lambda: win.navigate("store"))
+t("navigate library third", lambda: win.navigate("library"))
+for _ in range(100):
     app.processEvents()
     time.sleep(0.005)
 print("PROFILE done", flush=True)

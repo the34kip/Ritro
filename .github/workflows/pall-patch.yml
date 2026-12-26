@@ -1,0 +1,45 @@
+name: pall-patch
+
+on:
+  workflow_dispatch:
+    inputs:
+      patch:
+        description: "patch script name under .github/patches (without .py)"
+        required: true
+      message:
+        description: "commit message"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pall-patch
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Apply patch and push
+        env:
+          PATCH: ${{ inputs.patch }}
+          MESSAGE: ${{ inputs.message }}
+        run: |
+          set -euo pipefail
+          test -f ".github/patches/${PATCH}.py"
+          python3 ".github/patches/${PATCH}.py"
+          git config user.name "pally-bot"
+          git config user.email "pally@ritrohub.ir"
+          git add -A
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "$MESSAGE"
+          git pull --rebase origin main || true
+          git push origin HEAD:main

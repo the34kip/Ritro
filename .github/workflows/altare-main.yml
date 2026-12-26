@@ -13,6 +13,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+
       - name: Setup SSH
         env:
           KEY_B64: ${{ secrets.SSH_PRIVATE_KEY_B64 }}
@@ -21,44 +26,7 @@ jobs:
         run: |
           set -e
           mkdir -p ~/.ssh
-          python3 - <<'PYSETUP'
-          import base64, os, re, subprocess, tempfile, sys
-          def cands(s):
-              out = []
-              def add(n, d):
-                  if isinstance(d, str): d = d.encode()
-                  if d and len(d) < 20000: out.append((n, d))
-              b = s.strip()
-              if len(b) >= 2 and b[0] == b[-1] and b[0] in "\"'": b = b[1:-1]
-              for n, x in [('raw', s.strip()), ('txt', b), ('esc', b.replace('\\r\\n', '\n').replace('\\n', '\n'))]:
-                  for m, t in [('', x), ('_nl', x.rstrip('\n') + '\n')]:
-                      add(n + m, t)
-                      try:
-                          dec = base64.b64decode(re.sub(r'\s+', '', t), validate=True)
-                          add(n + m + '_b64', dec)
-                          add(n + m + '_b64nl', dec.rstrip(b'\n') + b'\n')
-                      except Exception: pass
-              return out
-          win = None
-          for lab, s in [('B64', os.environ.get('KEY_B64', '')), ('RAW', os.environ.get('KEY_RAW', ''))]:
-              if not s: continue
-              for n, d in cands(s):
-                  fd, p = tempfile.mkstemp()
-                  os.write(fd, d); os.close(fd); os.chmod(p, 0o600)
-                  r = subprocess.run(['ssh-keygen', '-y', '-f', p], stdin=subprocess.DEVNULL, capture_output=True)
-                  os.unlink(p)
-                  if r.returncode == 0:
-                      win = (lab, n, d, r.stdout.decode().split()[0]); break
-              if win: break
-          if not win:
-              sys.exit('ssh key could not be parsed')
-          lab, n, d, kt = win
-          p = os.path.expanduser('~/.ssh/id_ed25519')
-          with open(p, 'wb') as f:
-              f.write(d if d.endswith(b'\n') else d + b'\n')
-          os.chmod(p, 0o600)
-          print('ssh key ok: %s %s %d bytes %s' % (lab, n, len(d), kt))
-          PYSETUP
+          python3 .github/scripts/setup_ssh.py
           for i in 1 2 3 4 5 6; do
             ssh-keyscan -T 10 -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && break || sleep 5
           done || true
@@ -70,7 +38,7 @@ jobs:
           SSH_HOST: ${{ secrets.SSH_HOST }}
         run: |
           set +e
-          echo "SSH_HOST=$SSH_HOST SSH_USER_len=${#SSH_USER}"
+          echo "SSH_USER_len=${#SSH_USER}"
           python3 - "$SSH_HOST" <<'PY'
           import socket, sys
           host = sys.argv[1]
@@ -93,15 +61,15 @@ jobs:
           echo "== ip: $(hostname -I 2>/dev/null)"
           echo "== os: $(grep PRETTY_NAME /etc/os-release 2>/dev/null)"
           echo "== uptime: $(uptime -p 2>/dev/null)"
-          echo "== ip geo: $(curl -s --max-time 8 https://ipinfo.io/json 2>/dev/null | head -c 300)"
+          echo "== geo: $(curl -s --max-time 8 https://ipinfo.io/json 2>/dev/null | head -c 400)"
           echo "== listeners:"; ss -lntp 2>/dev/null | head -40
-          echo "== sshd fwd:"; sshd -T 2>/dev/null | grep -E '^(gatewayports|allowtcpforwarding|permitopen|clientalive)' 
+          echo "== sshd fwd:"; sshd -T 2>/dev/null | grep -E '^(gatewayports|allowtcpforwarding|permitopen|clientalive)'
           echo "== sshd_config fwd:"; grep -iE 'gatewayports|allowtcpforwarding|clientalive' /etc/ssh/sshd_config 2>/dev/null
           echo "== ufw:"; ufw status 2>&1 | head -10
           echo "== nft:"; nft list ruleset 2>/dev/null | head -20
           echo "== iptables input:"; iptables -S INPUT 2>/dev/null | head -20
           echo "== tools:"; for c in autossh socat systemctl docker nginx iptables nft; do command -v $c >/dev/null && echo "has $c" || echo "no $c"; done
           echo "== docker ps:"; docker ps --format '{{.Names}} {{.Ports}}' 2>/dev/null | head -15
-          echo "== cron/systemd for tunnel?"; ls /etc/systemd/system 2>/dev/null | grep -iE 'tunnel|autossh|xray' ; crontab -l 2>/dev/null | head -5
+          echo "== tunnel units:"; ls /etc/systemd/system 2>/dev/null | grep -iE 'tunnel|autossh|xray'; crontab -l 2>/dev/null | head -5
           echo "== mem/cpu: $(free -m | awk '/Mem:/{print $2"MB"}') $(nproc) cpu"
           REMOTE

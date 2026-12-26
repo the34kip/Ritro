@@ -1,0 +1,292 @@
+name: altare-relay
+
+on:
+  workflow_dispatch:
+    inputs:
+      host:
+        default: "nl-ams05.altare.global"
+      port:
+        default: "28585"
+      relay_port:
+        default: "28586"
+      main_host:
+        default: "185.26.33.227"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: altare-ops
+  cancel-in-progress: false
+
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+          fetch-depth: 1
+
+      - name: Setup SSH keys
+        env:
+          ALTARE_KEY_RAW: ${{ secrets.SSH_ALTARE_KEY }}
+          KEY_B64: ${{ secrets.SSH_PRIVATE_KEY_B64 }}
+          KEY_RAW: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          set -e
+          mkdir -p ~/.ssh
+          python3 - <<'PY'
+          import base64, os, re, subprocess, sys
+          s = os.environ.get('ALTARE_KEY_RAW','') or ''
+          raw = s.strip()
+          cands = []
+          b = re.sub(r'\s+', '', raw)
+          if b:
+              try:
+                  dec = base64.b64decode(b, validate=True)
+                  if b'PRIVATE KEY' in dec: cands.append(dec)
+              except Exception: pass
+          if 'PRIVATE KEY' in raw: cands.append(raw.encode())
+          if '\\n' in raw: cands.append(raw.replace('\\n','\n').encode())
+          p = os.path.expanduser('~/.ssh/altare_key')
+          for d in cands:
+              open(p,'wb').write(d if d.endswith(b'\n') else d+b'\n')
+              os.chmod(p,0o600)
+              r = subprocess.run(['ssh-keygen','-y','-f',p],capture_output=True)
+              if r.returncode == 0:
+                  print('altare key ok', r.stdout.decode().split()[0]); sys.exit(0)
+          sys.exit('altare key parse failed')
+          PY
+          python3 .github/scripts/setup_ssh.py
+          for i in 1 2 3 4 5 6; do ssh-keyscan -T 10 -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && break || sleep 5; done || true
+          touch ~/.ssh/known_hosts
+
+      - name: Sandbox xray on relay port
+        env:
+          HOST: ${{ inputs.host }}
+          PORT: ${{ inputs.port }}
+          RELAY_PORT: ${{ inputs.relay_port }}
+        run: |
+          set -euo pipefail
+          ssh -p "$PORT" -o ConnectTimeout=15 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key root@"$HOST" "RELAY_PORT='$RELAY_PORT' bash -s" <<'REMOTE'
+          set -euo pipefail
+          python3 - "$RELAY_PORT" <<'PY'
+          import json, sys
+          port = int(sys.argv[1])
+          p = '/usr/local/etc/xray/config.json'
+          c = json.load(open(p))
+          i = c['inbounds'][0]
+          i['listen'] = '0.0.0.0'
+          i['port'] = port
+          open(p, 'w').write(json.dumps(c, indent=2))
+          r = i.get('streamSettings', {}).get('realitySettings', {})
+          print('inbound:', i.get('listen'), i.get('port'), 'sni', r.get('serverNames'), 'sid', r.get('shortIds'))
+          print('client uuid:', i.get('settings', {}).get('clients', [{}])[0].get('id'))
+          PY
+          /usr/local/bin/xray run -test -config /usr/local/etc/xray/config.json >/dev/null
+          pkill -f 'while true; do /usr/local/bin/xray run' 2>/dev/null || true
+          pkill -f '/usr/local/bin/xray run' 2>/dev/null || true
+          pkill -f 'tunnel.sh' 2>/dev/null || true
+          pkill -f '^ssh -N -T -R' 2>/dev/null || true
+          sleep 1
+          nohup setsid bash -c 'while true; do /usr/local/bin/xray run -config /usr/local/etc/xray/config.json >>/var/log/xray.log 2>&1; sleep 5; done' >/dev/null 2>&1 &
+          sleep 3
+          echo "xray procs: $(pgrep -fc '/usr/local/bin/xray run')"
+          python3 -c "print('listen:', sorted(set(int(l.split()[1].split(':')[1],16) for l in open('/proc/net/tcp').read().splitlines()[1:] if l.split()[3]=='0A')))"
+          grep -oE '^[A-Z]+=' /root/vless-link.txt | tr '\n' ' '; echo
+          REMOTE
+
+      - name: Check sandbox relay port reachable from runner
+        env:
+          HOST: ${{ inputs.host }}
+          RELAY_PORT: ${{ inputs.relay_port }}
+        run: |
+          set -euo pipefail
+          python3 - "$HOST" "$RELAY_PORT" <<'PY'
+          import socket, sys, time
+          host, port = sys.argv[1], int(sys.argv[2])
+          for i in range(5):
+              s = socket.socket(); s.settimeout(4)
+              try:
+                  s.connect((host, port)); print(f"{host}:{port} OPEN"); sys.exit(0)
+              except Exception as e:
+                  print(f"try {i+1}: {type(e).__name__}: {e}"); time.sleep(2)
+              finally:
+                  s.close()
+          sys.exit("relay port not reachable")
+          PY
+
+      - name: Fetch sandbox inbound keys
+        env:
+          HOST: ${{ inputs.host }}
+          PORT: ${{ inputs.port }}
+        run: |
+          ssh -p "$PORT" -o ConnectTimeout=15 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key root@"$HOST" 'cat /root/vless-link.txt' > /tmp/sb-link.txt
+          grep -c '=' /tmp/sb-link.txt
+
+      - name: Prepare main relay setup script
+        run: |
+          mkdir -p /tmp/xr && cd /tmp/xr
+          curl -fsSL -o xray.zip https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip
+          unzip -qo xray.zip xray
+          chmod +x xray
+          base64 xray | tr -d '\n' > /tmp/xray.b64
+          ls -la /tmp/xray.b64
+          python3 - <<'PY'
+          d = {}
+          for line in open('/tmp/sb-link.txt'):
+              if '=' in line:
+                  k, v = line.strip().split('=', 1)
+                  d[k] = v
+          open('/tmp/sb.env','w').write('SB_UUID=%s\nSB_SNI=%s\nSB_SID=%s\nSB_PBK=%s\n' % (d['UUID'], d['SNI'], d['SID'], d['PBK']))
+          PY
+          cat > /tmp/relay-setup.sh <<'SETUP'
+          set -euo pipefail
+          mkdir -p /usr/local/bin /usr/local/etc/xray
+          base64 -d > /tmp/xray.bin
+          install -m755 /tmp/xray.bin /usr/local/bin/xray
+          /usr/local/bin/xray version | head -2
+          UUID=$(python3 -c 'import uuid;print(uuid.uuid4())')
+          SID=$(python3 -c 'import secrets;print(secrets.token_hex(8))')
+          KEYS=$(/usr/local/bin/xray x25519)
+          echo "$KEYS"
+          PRIV=$(printf '%s\n' "$KEYS" | awk -F': *' 'tolower($1) ~ /private/ {print $2}' | head -1)
+          PUB=$(printf '%s\n' "$KEYS" | awk -F': *' 'tolower($1) ~ /(public|password)/ {print $2}' | head -1)
+          [ -n "$PRIV" ] && [ -n "$PUB" ] || { echo 'x25519 parse failed'; exit 1; }
+          SNI=www.microsoft.com
+          python3 - "$UUID" "$PRIV" "$SID" "$SNI" "$SB_UUID" "$SB_SNI" "$SB_SID" "$SB_PBK" <<'PY'
+          import json, sys
+          uuid, priv, sid, sni, sbu, sbsni, sbsid, sbpbk = sys.argv[1:9]
+          cfg = {
+            "log": {"loglevel": "warning"},
+            "inbounds": [{
+              "listen": "0.0.0.0",
+              "port": 8443,
+              "protocol": "vless",
+              "settings": {"clients": [{"id": uuid, "flow": "xtls-rprx-vision"}], "decryption": "none"},
+              "streamSettings": {
+                "network": "tcp",
+                "security": "reality",
+                "realitySettings": {
+                  "show": False, "dest": sni + ":443", "xver": 0,
+                  "serverNames": [sni], "privateKey": priv, "shortIds": [sid]
+                }
+              },
+              "sniffing": {"enabled": True, "destOverride": ["http", "tls", "quic"]}
+            }],
+            "outbounds": [
+              {
+                "tag": "relay",
+                "protocol": "vless",
+                "settings": {"vnext": [{"address": "89.38.97.116", "port": 28586,
+                    "users": [{"id": sbu, "encryption": "none", "flow": "xtls-rprx-vision"}]}]},
+                "streamSettings": {"network": "tcp", "security": "reality",
+                  "realitySettings": {"fingerprint": "chrome", "serverName": sbsni, "publicKey": sbpbk, "shortId": sbsid}}
+              },
+              {"tag": "direct", "protocol": "freedom"},
+              {"tag": "block", "protocol": "blackhole"}
+            ],
+            "routing": {"rules": [{"type": "field", "ip": ["geoip:private"], "outboundTag": "direct"}]}
+          }
+          open('/usr/local/etc/xray/config.json', 'w').write(json.dumps(cfg, indent=2))
+          PY
+          chmod 600 /usr/local/etc/xray/config.json
+          /usr/local/bin/xray run -test -config /usr/local/etc/xray/config.json >/dev/null 2>&1 || /usr/local/bin/xray -test -config /usr/local/etc/xray/config.json
+          cat > /etc/systemd/system/xray-relay.service <<'UNIT'
+          [Unit]
+          Description=Xray VLESS Reality relay to Altare
+          After=network-online.target
+          Wants=network-online.target
+          [Service]
+          ExecStart=/usr/local/bin/xray run -config /usr/local/etc/xray/config.json
+          Restart=always
+          RestartSec=3
+          [Install]
+          WantedBy=multi-user.target
+          UNIT
+          systemctl daemon-reload
+          systemctl enable --now xray-relay.service || systemctl restart xray-relay.service
+          sleep 2
+          systemctl is-active xray-relay.service
+          LINK="vless://${UUID}@185.26.33.227:8443?encryption=none&flow=xtls-rprx-vision&security=reality&sni=${SNI}&fp=chrome&pbk=${PUB}&sid=${SID}&type=tcp&headerType=none#Ritro-VPN"
+          printf 'LINK=%s\nUUID=%s\nSNI=%s\nSID=%s\nPBK=%s\nHOST=185.26.33.227\nPORT=8443\n' "$LINK" "$UUID" "$SNI" "$SID" "$PUB" > /root/vless-relay-link.txt
+          chmod 600 /root/vless-relay-link.txt
+          ss -lntp | grep ':8443 ' || echo no-listener
+          journalctl -u xray-relay -n 5 --no-pager | tail -5
+          SETUP
+          wc -l /tmp/relay-setup.sh
+
+      - name: Install relay on main
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          set -euo pipefail
+          . /tmp/sb.env
+          base64 -d < /tmp/sb-link.txt >/dev/null 2>&1 || true
+          SB_UUID=$(grep '^SB_UUID=' /tmp/sb.env | cut -d= -f2)
+          SB_SNI=$(grep '^SB_SNI=' /tmp/sb.env | cut -d= -f2)
+          SB_SID=$(grep '^SB_SID=' /tmp/sb.env | cut -d= -f2)
+          SB_PBK=$(grep '^SB_PBK=' /tmp/sb.env | cut -d= -f2)
+          ssh -o ConnectTimeout=20 -o StrictHostKeyChecking=no -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/id_ed25519 "$SSH_USER@$SSH_HOST" "cat > /tmp/relay-setup.sh" < /tmp/relay-setup.sh
+          ssh -o ConnectTimeout=20 -o StrictHostKeyChecking=no -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/id_ed25519 "$SSH_USER@$SSH_HOST" "export SB_UUID='$SB_UUID' SB_SNI='$SB_SNI' SB_SID='$SB_SID' SB_PBK='$SB_PBK'; bash /tmp/relay-setup.sh" < /tmp/xray.b64
+
+      - name: End-to-end VLESS test through relay
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          MAIN_HOST: ${{ inputs.main_host }}
+        run: |
+          set +e
+          mkdir -p /tmp/xt
+          curl -fsSL -o /tmp/xt/xray.zip https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip
+          unzip -qo /tmp/xt/xray.zip -d /tmp/xt
+          chmod +x /tmp/xt/xray
+          ssh -o ConnectTimeout=20 -o StrictHostKeyChecking=no -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/id_ed25519 "$SSH_USER@$SSH_HOST" 'cat /root/vless-relay-link.txt' > /tmp/xt/relay-link.txt
+          grep -c '=' /tmp/xt/relay-link.txt
+          python3 - "$MAIN_HOST" <<'PY' > /tmp/xt/client.json
+          import json, sys
+          d = {}
+          for line in open('/tmp/xt/relay-link.txt'):
+              if '=' in line:
+                  k, v = line.strip().split('=', 1)
+                  d[k] = v
+          host = sys.argv[1]
+          print(json.dumps({
+            "log": {"loglevel": "warning"},
+            "inbounds": [{"listen": "127.0.0.1", "port": 10809, "protocol": "socks", "settings": {"udp": True}}],
+            "outbounds": [{
+              "protocol": "vless",
+              "settings": {"address": host, "port": 8443, "id": d['UUID'], "encryption": "none", "flow": "xtls-rprx-vision"},
+              "streamSettings": {"network": "tcp", "security": "reality",
+                "realitySettings": {"fingerprint": "chrome", "serverName": d['SNI'], "publicKey": d['PBK'], "shortId": d['SID']}}
+            }]
+          }))
+          PY
+          nohup /tmp/xt/xray run -c /tmp/xt/client.json > /tmp/xt/client.log 2>&1 &
+          sleep 3
+          for i in 1 2 3; do
+            echo "try $i https: $(curl -s --max-time 20 --socks5-hostname 127.0.0.1:10809 https://api.ipify.org || echo FAIL) http: $(curl -s --max-time 20 --socks5-hostname 127.0.0.1:10809 http://api.ipify.org || echo FAIL)"
+            sleep 2
+          done
+          echo "== client log:"; tail -8 /tmp/xt/client.log
+          pkill -f '/tmp/xt/client.json' 2>/dev/null || true
+
+      - name: Seal relay link
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          set -euo pipefail
+          ssh -o ConnectTimeout=20 -o StrictHostKeyChecking=no -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/id_ed25519 "$SSH_USER@$SSH_HOST" 'cat /root/vless-relay-link.txt' > /tmp/relay-link.txt
+          pip install --quiet pynacl
+          python3 - <<'PY'
+          import base64, nacl.public
+          pk = nacl.public.PublicKey(base64.b64decode("GEegPHr5CGBS0dugkRfmFNnwa1qeiNLmEah3ltZy2j0="))
+          data = open('/tmp/relay-link.txt','rb').read()
+          enc = nacl.public.SealedBox(pk).encrypt(data)
+          print("ENC_RELAY:" + base64.b64encode(enc).decode())
+          PY

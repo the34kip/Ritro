@@ -1,0 +1,50 @@
+{
+  "when": "2026-12-26T20:37:24",
+  "app_version": "0.5.0",
+  "platform_plugin": "desktop",
+  "ok": true,
+  "errors": [],
+  "construct_ms": 4051.3,
+  "pages_at_start": 1,
+  "threshold_ms": 500,
+  "ticks": 129,
+  "first_beat_ms": 15.3,
+  "startup_to_window_ms": 4051.3,
+  "max_gap_ms": 101.5,
+  "p95_gap_ms": 46.9,
+  "actions": [
+    {
+      "name": "library-home",
+      "ms": 60.9
+    },
+    {
+      "name": "library-installed",
+      "ms": 6.9
+    },
+    {
+      "name": "library-downloads",
+      "ms": 6.8
+    },
+    {
+      "name": "friends",
+      "ms": 24.0
+    },
+    {
+      "name": "store-return",
+      "ms": 21.3
+    },
+    {
+      "name": "settings",
+      "ms": 11.4
+    },
+    {
+      "name": "shop",
+      "ms": 4.1
+    },
+    {
+      "name": "store-again",
+      "ms": 15.9
+    }
+  ],
+  "finished": true
+}

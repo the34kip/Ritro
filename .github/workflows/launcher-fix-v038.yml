@@ -19,37 +19,34 @@ jobs:
           p = 'LauncherQt/ritro_launcher/ui/steam_window.py'
           s = open(p, encoding='utf-8').read()
           if '_steam_pages_qss' not in s:
-              s = s.replace('from __future__ import annotations\n', 'from __future__ import annotations\nimport re\n', 1)
               s = s.replace('_STEAM_PAGES_QSS.format(p=self._pal)', '_steam_pages_qss(self._pal)')
-              helper = '\n\ndef _steam_pages_qss(pal) -> str:\n    qss = _STEAM_PAGES_QSS.replace("{{", "{").replace("}}", "}")\n    return re.sub(r"\\{p\\[\'([a-z0-9_]+)\'\\]\\}", lambda m: str(pal.get(m.group(1), pal.get("line", "#1e1e1e"))), qss)\n'
+              helper = '\n\ndef _steam_pages_qss(pal) -> str:\n    qss = _STEAM_PAGES_QSS.replace("{{", "{").replace("}}", "}")\n    for key, val in pal.items():\n        qss = qss.replace("{p[" + repr(key) + "]}", str(val))\n    qss = qss.replace("{p[" + repr("line2") + "]}", pal.get("line2", pal.get("line", "#1e1e1e")))\n    return qss\n'
               s += helper
               open(p, 'w', encoding='utf-8').write(s)
               print('steam_window patched')
           else:
               print('steam_window already patched')
           p = 'LauncherQt/ritro_launcher/ui/cover_loader.py'
-          s = open(p, encoding='utf-8').read()
-          old = '''        try:
-              ref = weakref.WeakMethod(callback)
-          except TypeError:
-              try:
-                  ref = weakref.ref(callback)
-              except TypeError:
-                  def ref(_cb=callback):
-                      return _cb
-          '''
-          new = '''        if getattr(callback, "__self__", None) is not None:
-              try:
-                  ref = weakref.WeakMethod(callback)
-              except TypeError:
-                  ref = (lambda _cb=callback: _cb)
-          else:
-              ref = (lambda _cb=callback: _cb)
-          '''
-          if 'ref = (lambda _cb=callback: _cb)' not in s:
-              assert old in s, 'subscribe block not found'
-              s = s.replace(old, new, 1)
-              open(p, 'w', encoding='utf-8').write(s)
+          lines = open(p, encoding='utf-8').read().split('\n')
+          if not any('ref = (lambda _cb=callback: _cb)' in l for l in lines):
+              i = lines.index('    def subscribe(self, key: str, callback) -> None:')
+              j = i
+              while not lines[j].startswith('        try:'):
+                  j += 1
+              k = j
+              while lines[k] != '                    return _cb':
+                  k += 1
+              new = [
+                  '        if getattr(callback, "__self__", None) is not None:',
+                  '            try:',
+                  '                ref = weakref.WeakMethod(callback)',
+                  '            except TypeError:',
+                  '                ref = (lambda _cb=callback: _cb)',
+                  '        else:',
+                  '            ref = (lambda _cb=callback: _cb)',
+              ]
+              lines[j:k + 1] = new
+              open(p, 'w', encoding='utf-8').write('\n'.join(lines))
               print('cover_loader patched')
           else:
               print('cover_loader already patched')

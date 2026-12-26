@@ -3,12 +3,14 @@ name: apply-v038
 on:
   workflow_dispatch:
     inputs:
-      payload:
-        description: "xz+base64 tar of LauncherQt v0.3.8 files"
-        required: true
+      source_job:
+        description: "job id whose log holds the PAYLOAD line"
+        required: false
+        default: "160378687118"
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   apply:
@@ -18,25 +20,40 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Apply payload and commit
+      - name: Apply payload from log and commit
         env:
-          PAYLOAD: ${{ inputs.payload }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SOURCE_JOB: ${{ inputs.source_job }}
         run: |
           set -euo pipefail
+          gh run view --job "$SOURCE_JOB" --log > /tmp/srcjob.log 2>/tmp/srcjob.err || gh api "repos/${{ github.repository }}/actions/jobs/${SOURCE_JOB}/logs" > /tmp/srcjob.log || { cat /tmp/srcjob.err; exit 1; }
+          wc -c /tmp/srcjob.log
           python3 - <<'PY'
-          import base64, io, lzma, os, tarfile
-          raw = base64.b64decode(os.environ['PAYLOAD'])
+          import base64, io, lzma, os, re, tarfile
+          log = open('/tmp/srcjob.log','rb').read().decode('utf-8', 'replace')
+          m = re.search(r'PAYLOAD: ([A-Za-z0-9+/=]+)', log)
+          assert m, 'PAYLOAD line not found in source job log (len=%d)' % len(log)
+          raw = base64.b64decode(m.group(1))
           data = lzma.decompress(raw)
-          tarfile.open(fileobj=io.BytesIO(data)).extractall('.')
+          tf = tarfile.open(fileobj=io.BytesIO(data))
+          os.makedirs('/tmp/payload', exist_ok=True)
+          names = []
+          for mem in tf.getmembers():
+              if mem.name.lstrip('./').startswith('.github/'):
+                  print('skip workflow file:', mem.name)
+                  continue
+              tf.extract(mem, '/tmp/payload')
+              names.append(mem.name)
+          print('files:', names)
           PY
-          rm -f .github/workflows/apply-v038.yml
+          cp -r /tmp/payload/LauncherQt/. LauncherQt/
           python3 -m compileall -q LauncherQt/ritro_launcher LauncherQt/main.py
           git config user.name "pally-bot"
           git config user.email "pally@ritrohub.ir"
-          git add -A
+          git add LauncherQt
           git status --short
           git diff --cached --stat
-          git commit -m "fix(launcher): v0.3.8 — fix UI-thread deadlock/hangs, worker pool, lazy pages, Steam store/library/downloads parity, heartbeat CI"
+          git commit -m "fix(launcher): v0.3.8 — fix UI-thread deadlock/hangs, worker pool, lazy pages, Steam store/library/downloads parity" || true
           for attempt in 1 2 3 4 5; do
             if git pull --rebase origin main && git push origin HEAD:main; then break; fi
             echo "push attempt $attempt failed"; sleep 5

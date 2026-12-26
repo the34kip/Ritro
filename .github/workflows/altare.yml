@@ -3,11 +3,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "probe | install"
+        description: "probe | install | status"
         required: false
         default: "probe"
       host:
-        description: "Altare sandbox host (e.g. us-pdx05.altare.global)"
+        description: "Altare sandbox host (e.g. nl-ams05.altare.global)"
         required: false
         default: ""
       port:
@@ -15,7 +15,7 @@ on:
         required: false
         default: "22"
       vpn_port:
-        description: "Second public port for Xray VLESS"
+        description: "Public port for Xray VLESS (leave empty to install the bot only)"
         required: false
         default: ""
 permissions:
@@ -64,14 +64,19 @@ jobs:
 
       - name: Probe ports and users
         if: ${{ inputs.mode == 'probe' }}
+        env:
+          HOST: ${{ inputs.host }}
+          PORT: ${{ inputs.port }}
         run: |
           set +e
-          HOST=185.26.33.227
-          python3 - "$HOST" <<'PY'
+          echo "target host=$HOST port=$PORT"
+          getent hosts "$HOST" || true
+          python3 - "$HOST" "$PORT" <<'PY'
           import socket, sys
-          host = sys.argv[1]
+          host = sys.argv[1]; sshport = int(sys.argv[2] or '22')
+          ports = sorted(set([sshport, 22, 80, 443, 2053, 2083, 2087, 2096, 8080, 8443, 8880, 10000, 20000, 20100, 25565]))
           opens = []
-          for port in [22, 2222, 2022, 2200, 8022, 25565, 8080, 443, 80]:
+          for port in ports:
               s = socket.socket(); s.settimeout(3)
               try:
                   s.connect((host, port)); opens.append(port)
@@ -80,12 +85,10 @@ jobs:
           print('open ports:', opens)
           open('/tmp/opens','w').write(','.join(map(str,opens)))
           PY
-          OPENS=$(cat /tmp/opens)
           : > /tmp/working
-          for port in $(echo "$OPENS" | tr ',' ' '); do
-            case "$port" in 22|2222|2022|2200|8022) ;; *) continue ;; esac
+          for port in $(cat /tmp/opens | tr ',' ' '); do
             for u in root altare ubuntu debian; do
-              out=$(timeout 25 ssh -p "$port" -o BatchMode=yes -o ConnectTimeout=8 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key $u@$HOST 'echo HELLO $(whoami)@$(hostname)' 2>&1 | tail -1)
+              out=$(timeout 25 ssh -p "$port" -o BatchMode=yes -o ConnectTimeout=8 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key $u@"$HOST" 'echo HELLO $(whoami)@$(hostname)' 2>&1 | tail -1)
               echo "try $u@$HOST:$port => $out"
               if echo "$out" | grep -q '^HELLO '; then echo "$u $port" > /tmp/working; break 2; fi
             done
@@ -94,13 +97,15 @@ jobs:
 
       - name: Host facts
         if: ${{ inputs.mode == 'probe' }}
+        env:
+          HOST: ${{ inputs.host }}
         run: |
           set -e
           read U PORT < /tmp/working || { echo 'no ssh login worked'; exit 0; }
-          HOST=185.26.33.227
-          ssh -p "$PORT" -o ConnectTimeout=10 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key $U@$HOST 'bash -s' <<'REMOTE' | sed -E 's/(gh[pous]_[A-Za-z0-9]{16,})/***/g'
+          ssh -p "$PORT" -o ConnectTimeout=10 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key $U@"$HOST" 'bash -s' <<'REMOTE'
           set +e
-          echo "== whoami: $(whoami) host: $(hostname) ip: $(hostname -I 2>/dev/null)"
+          echo "== whoami: $(whoami) host: $(hostname)"
+          echo "== ip: $(hostname -I 2>/dev/null)"
           echo "== id: $(id)"
           echo "== uname: $(uname -a)"
           echo "== pid1: $(ps -p 1 -o comm= 2>/dev/null)"
@@ -108,12 +113,34 @@ jobs:
           echo "== os:"; head -4 /etc/os-release 2>/dev/null
           echo "== cpu: $(nproc) mem: $(free -m 2>/dev/null | awk '/Mem:/{print $2"MB"}') disk: $(df -h / 2>/dev/null | awk 'NR==2{print $2" total, "$4" free"}')"
           echo "== uptime: $(uptime -p 2>/dev/null)"
-          for c in systemctl docker xray v2ray cargo rustc python3 curl apt-get nginx; do command -v $c >/dev/null && echo "has $c: $(command -v $c)" || echo "no $c"; done
+          for c in systemctl docker xray v2ray cargo rustc python3 curl apt-get nginx iptables nft; do command -v $c >/dev/null && echo "has $c: $(command -v $c)" || echo "no $c"; done
           echo "== systemd available: $(test -d /run/systemd/system && echo yes || echo no)"
           echo "== listeners:"; (ss -lntp 2>/dev/null || netstat -lntp 2>/dev/null) | head -25
+          echo "== sshd config:"; grep -E '^(Port|ListenAddress)' /etc/ssh/sshd_config 2>/dev/null | head -5
+          echo "== nat:"; (iptables -t nat -S 2>/dev/null || nft list ruleset 2>/dev/null) | head -15
+          echo "== public ip: $(curl -s --max-time 8 https://api.ipify.org 2>/dev/null)"
+          echo "== env proxy hints: $(env | grep -iE 'port|host' | grep -vE 'KEY|TOKEN' | head -8 | tr '\n' ' ')"
           echo "== docker ps:"; docker ps --format '{{.Names}} {{.Image}} {{.Status}}' 2>/dev/null | head -15
           echo "== /opt:"; ls /opt 2>/dev/null | head -20
           echo "== home:"; ls -a ~ 2>/dev/null | head -30
+          REMOTE
+
+      - name: Status
+        if: ${{ inputs.mode == 'status' }}
+        env:
+          HOST: ${{ inputs.host }}
+          PORT: ${{ inputs.port }}
+        run: |
+          set -e
+          ssh -p "$PORT" -o ConnectTimeout=15 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key root@"$HOST" 'bash -s' <<'REMOTE'
+          set +e
+          echo "== uptime: $(uptime -p 2>/dev/null)"
+          echo "== xray proc: $(pgrep -af 'xray' || echo none)"
+          echo "== bot proc: $(pgrep -af 'ritro-bot-rs' || echo none)"
+          echo "== listeners:"; ss -lntp 2>/dev/null | head -20
+          echo "== systemd: xray=$(systemctl is-active xray 2>&1) bot=$(systemctl is-active ritro-bot 2>&1)"
+          echo "== bot log:"; tail -25 /var/log/ritro-bot.log 2>/dev/null || journalctl -u ritro-bot -n 25 --no-pager 2>/dev/null || true
+          echo "== xray log:"; tail -10 /var/log/xray.log 2>/dev/null || journalctl -u xray -n 10 --no-pager 2>/dev/null || true
           REMOTE
 
       - name: Checkout for bot build
@@ -144,12 +171,14 @@ jobs:
           RIT_SYNC_KEY: ${{ secrets.RIT_SYNC_KEY }}
         run: |
           set -euo pipefail
-          [ -n "$HOST" ] && [ -n "$VPN_PORT" ] || { echo 'host and vpn_port inputs are required'; exit 1; }
+          [ -n "$HOST" ] || { echo 'host input is required'; exit 1; }
           STAGE=/tmp/altare-payload
           rm -rf "$STAGE"; mkdir -p "$STAGE/data"
           cp Bot/target/x86_64-unknown-linux-musl/release/ritro-bot-rs "$STAGE/ritro-bot-rs"
           cp Bot/data/rit_bot_site_library.json "$STAGE/data/" 2>/dev/null || true
-          curl -fsSL -o "$STAGE/xray.zip" https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip
+          if [ -n "$VPN_PORT" ]; then
+            curl -fsSL -o "$STAGE/xray.zip" https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip
+          fi
           ls -la "$STAGE" "$STAGE/data"
           printf '%s' "$VPN_PORT" > "$STAGE/vpn_port"
           printf '%s' "$HOST" > "$STAGE/public_host"
@@ -170,28 +199,31 @@ jobs:
           #!/bin/bash
           set -euo pipefail
           S=/opt/altare-stage
-          VPN_PORT="$(cat $S/vpn_port)"
+          VPN_PORT="$(cat $S/vpn_port 2>/dev/null || true)"
           PUBLIC_HOST="$(cat $S/public_host)"
 
           export DEBIAN_FRONTEND=noninteractive
           command -v curl >/dev/null || { apt-get update -qq; apt-get install -y -qq curl ca-certificates; }
           command -v unzip >/dev/null || { apt-get update -qq; apt-get install -y -qq unzip; }
+          command -v python3 >/dev/null || { apt-get update -qq; apt-get install -y -qq python3; }
 
-          mkdir -p /usr/local/bin /usr/local/etc/xray
-          rm -rf $S/xray && mkdir -p $S/xray
-          unzip -qo $S/xray.zip -d $S/xray
-          install -m755 $S/xray/xray /usr/local/bin/xray
-          /usr/local/bin/xray version | head -2
+          if [ -n "$VPN_PORT" ]; then
+            mkdir -p /usr/local/bin /usr/local/etc/xray
+            rm -rf $S/xray && mkdir -p $S/xray
+            unzip -qo $S/xray.zip -d $S/xray
+            install -m755 $S/xray/xray /usr/local/bin/xray
+            /usr/local/bin/xray version | head -2
 
-          UUID=$(python3 -c 'import uuid;print(uuid.uuid4())')
-          SID=$(python3 -c 'import secrets;print(secrets.token_hex(8))')
-          KEYS=$(/usr/local/bin/xray x25519)
-          PRIV=$(printf '%s\n' "$KEYS" | awk -F': *' 'tolower($1) ~ /private/ {print $2}' | head -1)
-          PUB=$(printf '%s\n' "$KEYS" | awk -F': *' 'tolower($1) ~ /(public|password)/ {print $2}' | head -1)
-          [ -n "$PRIV" ] && [ -n "$PUB" ] || { echo 'x25519 parse failed'; exit 1; }
-          SNI=www.microsoft.com
+            UUID=$(python3 -c 'import uuid;print(uuid.uuid4())')
+            SID=$(python3 -c 'import secrets;print(secrets.token_hex(8))')
+            KEYS=$(/usr/local/bin/xray x25519)
+            echo "== x25519 output:"; echo "$KEYS"
+            PRIV=$(printf '%s\n' "$KEYS" | awk -F': *' 'tolower($1) ~ /private/ {print $2}' | head -1)
+            PUB=$(printf '%s\n' "$KEYS" | awk -F': *' 'tolower($1) ~ /(public|password)/ {print $2}' | head -1)
+            [ -n "$PRIV" ] && [ -n "$PUB" ] || { echo 'x25519 parse failed'; exit 1; }
+            SNI=www.microsoft.com
 
-          python3 - "$VPN_PORT" "$UUID" "$PRIV" "$SID" "$SNI" <<'PY'
+            python3 - "$VPN_PORT" "$UUID" "$PRIV" "$SID" "$SNI" <<'PY'
           import json, sys
           port, uuid, priv, sid, sni = int(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5]
           cfg = {
@@ -219,16 +251,11 @@ jobs:
           }
           open('/usr/local/etc/xray/config.json','w').write(json.dumps(cfg, indent=2))
           PY
-          chmod 600 /usr/local/etc/xray/config.json
-          /usr/local/bin/xray run -test -config /usr/local/etc/xray/config.json >/dev/null 2>&1 || /usr/local/bin/xray -test -config /usr/local/etc/xray/config.json
+            chmod 600 /usr/local/etc/xray/config.json
+            /usr/local/bin/xray run -test -config /usr/local/etc/xray/config.json >/dev/null 2>&1 || /usr/local/bin/xray -test -config /usr/local/etc/xray/config.json
 
-          mkdir -p /opt/ritro-bot-rs/data
-          install -m755 $S/ritro-bot-rs /opt/ritro-bot-rs/ritro-bot-rs
-          cp -n $S/data/* /opt/ritro-bot-rs/data/ 2>/dev/null || true
-          install -m600 $S/env /opt/ritro-bot-rs/.env
-
-          LINK="vless://${UUID}@${PUBLIC_HOST}:${VPN_PORT}?encryption=none&flow=xtls-rprx-vision&security=reality&sni=${SNI}&fp=chrome&pbk=${PUB}&sid=${SID}&type=tcp&headerType=none#Ritro-VPN"
-          cat > /root/vless-link.txt <<EOF2
+            LINK="vless://${UUID}@${PUBLIC_HOST}:${VPN_PORT}?encryption=none&flow=xtls-rprx-vision&security=reality&sni=${SNI}&fp=chrome&pbk=${PUB}&sid=${SID}&type=tcp&headerType=none#Ritro-VPN"
+            cat > /root/vless-link.txt <<EOF2
           LINK=$LINK
           UUID=$UUID
           SNI=$SNI
@@ -237,10 +264,17 @@ jobs:
           HOST=$PUBLIC_HOST
           PORT=$VPN_PORT
           EOF2
-          chmod 600 /root/vless-link.txt
+            chmod 600 /root/vless-link.txt
+          fi
+
+          mkdir -p /opt/ritro-bot-rs/data
+          install -m755 $S/ritro-bot-rs /opt/ritro-bot-rs/ritro-bot-rs
+          cp -n $S/data/* /opt/ritro-bot-rs/data/ 2>/dev/null || true
+          install -m600 $S/env /opt/ritro-bot-rs/.env
 
           if [ "$(ps -p 1 -o comm= 2>/dev/null)" = "systemd" ] && command -v systemctl >/dev/null; then
-            cat > /etc/systemd/system/xray.service <<'UNIT'
+            if [ -n "$VPN_PORT" ]; then
+              cat > /etc/systemd/system/xray.service <<'UNIT'
           [Unit]
           Description=Xray VLESS Reality
           After=network-online.target
@@ -252,6 +286,7 @@ jobs:
           [Install]
           WantedBy=multi-user.target
           UNIT
+            fi
             cat > /etc/systemd/system/ritro-bot.service <<'UNIT'
           [Unit]
           Description=Ritro Telegram bot (Rust)
@@ -268,7 +303,8 @@ jobs:
           WantedBy=multi-user.target
           UNIT
             systemctl daemon-reload
-            systemctl enable --now xray.service ritro-bot.service
+            if [ -n "$VPN_PORT" ]; then systemctl enable --now xray.service; fi
+            systemctl enable --now ritro-bot.service
             sleep 2
             echo "== systemd xray: $(systemctl is-active xray 2>&1) bot: $(systemctl is-active ritro-bot 2>&1)"
           else
@@ -278,7 +314,9 @@ jobs:
           pkill -f '/usr/local/bin/xray run' 2>/dev/null || true
           pkill -f '/opt/ritro-bot-rs/ritro-bot-rs' 2>/dev/null || true
           sleep 1
-          nohup setsid bash -c 'while true; do /usr/local/bin/xray run -config /usr/local/etc/xray/config.json >>/var/log/xray.log 2>&1; sleep 5; done' >/dev/null 2>&1 &
+          if [ -f /usr/local/etc/xray/config.json ]; then
+            nohup setsid bash -c 'while true; do /usr/local/bin/xray run -config /usr/local/etc/xray/config.json >>/var/log/xray.log 2>&1; sleep 5; done' >/dev/null 2>&1 &
+          fi
           nohup setsid bash -c 'cd /opt/ritro-bot-rs; while true; do /opt/ritro-bot-rs/ritro-bot-rs >>/var/log/ritro-bot.log 2>&1; sleep 5; done' >/dev/null 2>&1 &
           START
             chmod +x /opt/ritro-bot-rs/start.sh
@@ -288,15 +326,37 @@ jobs:
 
           echo "== xray proc: $(pgrep -fc '/usr/local/bin/xray run' || true)"
           echo "== bot proc: $(pgrep -fc '/opt/ritro-bot-rs/ritro-bot-rs' || true)"
-          echo "== listen on vpn port: $(ss -lntp 2>/dev/null | grep -c ":$VPN_PORT" || true)"
-          echo "== bot log tail:"; tail -5 /var/log/ritro-bot.log 2>/dev/null || true
-          echo "== xray log tail:"; tail -5 /var/log/xray.log 2>/dev/null || true
+          if [ -n "$VPN_PORT" ]; then echo "== listen on vpn port: $(ss -lntp 2>/dev/null | grep -c ":$VPN_PORT" || true)"; fi
+          echo "== bot log tail:"; tail -8 /var/log/ritro-bot.log 2>/dev/null || true
+          echo "== xray log tail:"; tail -8 /var/log/xray.log 2>/dev/null || true
           INSTALL
           chmod +x "$STAGE/install.sh"
-          tar czf - -C "$STAGE" . | ssh -p "$PORT" -o ConnectTimeout=15 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key root@"$HOST" 'mkdir -p /opt/altare-stage && base64 -d | tar xzf - -C /opt/altare-stage && bash /opt/altare-stage/install.sh'
+          tar czf - -C "$STAGE" . | base64 -w0 | ssh -p "$PORT" -o ConnectTimeout=15 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key root@"$HOST" 'mkdir -p /opt/altare-stage && base64 -d | tar xzf - -C /opt/altare-stage && bash /opt/altare-stage/install.sh'
+
+      - name: Verify from outside
+        if: ${{ inputs.mode == 'install' }}
+        env:
+          HOST: ${{ inputs.host }}
+          PORT: ${{ inputs.port }}
+          VPN_PORT: ${{ inputs.vpn_port }}
+        run: |
+          set +e
+          python3 - "$HOST" "$VPN_PORT" <<'PY'
+          import socket, sys
+          host = sys.argv[1]; vpn = sys.argv[2]
+          if vpn:
+              s = socket.socket(); s.settimeout(5)
+              try:
+                  s.connect((host, int(vpn))); print('vpn port reachable from outside:', vpn)
+              except Exception as e:
+                  print('vpn port NOT reachable from outside:', vpn, e)
+              finally:
+                  s.close()
+          PY
+          ssh -p "$PORT" -o ConnectTimeout=15 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key root@"$HOST" 'echo "== far proc: $(pgrep -af ritro-bot-rs | head -2)"; echo "== far listeners:"; ss -lntp 2>/dev/null | head -12; echo "== bot log:"; tail -12 /opt/ritro-bot-rs/bot.log 2>/dev/null; tail -12 /var/log/ritro-bot.log 2>/dev/null; journalctl -u ritro-bot -n 12 --no-pager 2>/dev/null | tail -12'
 
       - name: Encrypt client link
-        if: ${{ inputs.mode == 'install' }}
+        if: ${{ inputs.mode == 'install' && inputs.vpn_port != '' }}
         env:
           HOST: ${{ inputs.host }}
           PORT: ${{ inputs.port }}

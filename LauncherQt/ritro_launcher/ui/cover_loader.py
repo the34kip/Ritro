@@ -295,14 +295,13 @@ class CoverLoader(QObject):
         """Notify callback(key, pixmap) when this exact key finishes loading (weak ref)."""
         if not key or callback is None:
             return
-        try:
-            ref = weakref.WeakMethod(callback)
-        except TypeError:
+        if getattr(callback, "__self__", None) is not None:
             try:
-                ref = weakref.ref(callback)
+                ref = weakref.WeakMethod(callback)
             except TypeError:
-                def ref(_cb=callback):
-                    return _cb
+                ref = (lambda _cb=callback: _cb)
+        else:
+            ref = (lambda _cb=callback: _cb)
         with self._lock:
             self._listeners.setdefault(key, []).append(ref)
 

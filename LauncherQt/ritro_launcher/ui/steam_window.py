@@ -107,7 +107,7 @@ class MainWindow(_BaseWindow):
         super()._apply_theme()
         app = QApplication.instance()
         if app is not None:
-            app.setStyleSheet(theme.build_qss(self._pal, self._family) + extra_qss(self._pal) + _STEAM_PAGES_QSS.format(p=self._pal))
+            app.setStyleSheet(theme.build_qss(self._pal, self._family) + extra_qss(self._pal) + _steam_pages_qss(self._pal))
 
     def reload_language(self) -> None:
         super().reload_language()
@@ -126,3 +126,11 @@ class MainWindow(_BaseWindow):
 
 # Backwards-compatible name for code/tests written against the pass-3 subclass.
 from .pages.steam_library import LibraryPage as SteamLibraryPage  # noqa: E402
+
+
+def _steam_pages_qss(pal) -> str:
+    qss = _STEAM_PAGES_QSS.replace("{{", "{").replace("}}", "}")
+    for key, val in pal.items():
+        qss = qss.replace("{p[" + repr(key) + "]}", str(val))
+    qss = qss.replace("{p[" + repr("line2") + "]}", pal.get("line2", pal.get("line", "#1e1e1e")))
+    return qss

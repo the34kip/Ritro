@@ -136,16 +136,19 @@ jobs:
           command -v curl >/dev/null || { apt-get update -qq; apt-get install -y -qq curl ca-certificates; }
           command -v python3 >/dev/null || { apt-get update -qq; apt-get install -y -qq python3; }
           echo "== downloading xray.zip from sandbox"
-          rm -f /tmp/xray.bin /tmp/xray.zip
+          rm -f /tmp/xray.bin
           ok=0
-          for u in "http://89.38.97.116:28586/xray.zip" "https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip"; do
-            rm -f /tmp/xray.zip
-            echo "try $u"
-            if curl -fSL --connect-timeout 20 --max-time 600 -o /tmp/xray.zip "$u"; then
-              if [ -s /tmp/xray.zip ] && python3 -c "import zipfile; zipfile.ZipFile('/tmp/xray.zip').testzip(); print('zip ok')"; then ok=1; break; fi
-            fi
-            echo "download failed from $u"
-          done
+          if [ -s /tmp/xray.zip ] && python3 -c "import zipfile; zipfile.ZipFile('/tmp/xray.zip').testzip(); print('existing zip ok')"; then ok=1; fi
+          if [ "$ok" != "1" ]; then
+            for u in "http://89.38.97.116:28586/xray.zip" "https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip"; do
+              rm -f /tmp/xray.zip
+              echo "try $u"
+              if curl -fSL --connect-timeout 20 --max-time 600 -o /tmp/xray.zip "$u"; then
+                if [ -s /tmp/xray.zip ] && python3 -c "import zipfile; zipfile.ZipFile('/tmp/xray.zip').testzip(); print('zip ok')"; then ok=1; break; fi
+              fi
+              echo "download failed from $u"
+            done
+          fi
           [ "$ok" = "1" ] || { echo 'xray download failed on main'; exit 1; }
           ls -la /tmp/xray.zip
           python3 - <<'PY'
@@ -199,8 +202,7 @@ jobs:
               },
               {"tag": "direct", "protocol": "freedom"},
               {"tag": "block", "protocol": "blackhole"}
-            ],
-            "routing": {"rules": [{"type": "field", "ip": ["geoip:private"], "outboundTag": "direct"}]}
+            ]
           }
           open('/usr/local/etc/xray/config.json', 'w').write(json.dumps(cfg, indent=2))
           PY

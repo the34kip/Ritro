@@ -1,0 +1,46 @@
+name: altare-check
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        required: false
+        default: "nl-ams05.altare.global"
+      target_port:
+        required: false
+        default: "28585"
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - name: Setup SSH
+        env:
+          KEY_RAW: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          set -e
+          mkdir -p ~/.ssh
+          python3 .github/scripts/setup_ssh.py
+          for i in 1 2 3 4 5 6; do ssh-keyscan -T 10 -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && break || sleep 5; done || true
+      - name: Check from main server
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          TARGET: ${{ inputs.target }}
+          TPORT: ${{ inputs.target_port }}
+        run: |
+          set +e
+          ssh -o ConnectTimeout=15 -o StrictHostKeyChecking=no -o IdentitiesOnly=yes -o LogLevel=ERROR "$SSH_USER@$SSH_HOST" "TARGET=$TARGET TPORT=$TPORT bash -s" <<'REMOTE'
+          set +e
+          echo "target $TARGET:$TPORT"
+          getent hosts "$TARGET" || echo 'no dns'
+          timeout 8 bash -c "</dev/tcp/$TARGET/$TPORT" && echo 'TCP OPEN' || echo "TCP CLOSED/rc=$?"
+          timeout 8 bash -c "</dev/tcp/$TARGET/22" && echo 'TCP22 OPEN' || echo "TCP22 CLOSED/rc=$?"
+          timeout 8 bash -c "</dev/tcp/185.26.33.227/8443" && echo 'self 8443 open' || echo 'self 8443 closed'
+          REMOTE

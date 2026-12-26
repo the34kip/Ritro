@@ -22,58 +22,33 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-      - name: Run profiler
+      - name: Probe glyphs
         shell: bash
         env:
           PYTHONUTF8: "1"
         run: |
-          python - <<'PY'
-          import json, os, sys, tempfile, time
+          cat > /tmp/glyph_probe.py <<'PY'
+          import sys, time
           from pathlib import Path
           sys.path.insert(0, str(Path.cwd()))
-          profile = Path(tempfile.mkdtemp())
-          os.environ["RITRO_LAUNCHER_HOME"] = str(profile)
-          from PySide6.QtWidgets import QApplication
-          app = QApplication.instance() or QApplication([])
-          from ritro_launcher import store as local_store
-          from ritro_launcher.config import Config
-          from ritro_launcher.ui.steam_window import MainWindow
-          from ritro_launcher.ui.pages import steam_library
-          from ritro_launcher.ui import widgets as ui_widgets
-          profile.mkdir(parents=True, exist_ok=True)
-          games_dir = profile / "Games"
-          installed = []
-          for i in range(24):
-              gdir = games_dir / f"Test Game {i:02d}"
-              gdir.mkdir(parents=True, exist_ok=True)
-              (gdir / "game.exe").write_bytes(b"MZ")
-              installed.append({"id": 0, "slug": f"test-game-{i:02d}", "title": f"Test Game {i:02d}", "kind_label": "بازی", "path": str(gdir), "file": "game.exe", "version": "1.0", "crack": "", "kind": "game", "backup": "", "steam_appid": 0, "source": "folder"})
-          local_store.save_installed(installed)
-          local_store.save_favs([{"id": 100 + i, "slug": f"test-game-{i:02d}", "title": f"Test Game {i:02d}", "kind_label": "بازی", "cover": "", "steam_appid": 0} for i in range(24)])
-          local_store.save_playtime([{"path": installed[i]["path"], "title": installed[i]["title"], "seconds": 3600 * (i % 5), "runs": 2, "last_played": 1700000000 - i * 100} for i in range(24)])
-          local_store.cache_write("feed.json", json.dumps({"top_picks": [], "rows": []}))
-          def t(label, fn):
-              t0 = time.perf_counter()
-              out = fn()
-              print(f"PROFILE {label}: {(time.perf_counter() - t0) * 1000:.1f} ms", flush=True)
-              return out
-          cfg = Config(base_url="http://127.0.0.1:9", download_dir=str(profile / "Downloads"), language="fa")
-          win = t("MainWindow", lambda: MainWindow(cfg))
-          t("resize+show", lambda: (win.resize(1360, 880), win.show()))
-          t("processEvents after show", lambda: app.processEvents())
-          ctx = win.context
-          page = t("LibraryPage ctor", lambda: steam_library.LibraryPage(ctx))
-          t("stack.addWidget", lambda: win.stack.addWidget(page))
-          t("stack.setCurrentWidget", lambda: win.stack.setCurrentWidget(page))
-          t("fade_in", lambda: ui_widgets.fade_in(page, 220))
-          page.installed = t("load_installed", local_store.load_installed)
-          t("sync_nav", page._sync_nav)
-          t("sidebar rows", page._render_sidebar_games)
-          t("render_home", page._render_home)
-          t("processEvents after build", lambda: app.processEvents())
-          t("navigate library (now cached page)", lambda: win.navigate("library"))
-          t("pump 10", lambda: [app.processEvents() for _ in range(10)])
-          t("navigate store", lambda: win.navigate("store"))
-          t("navigate library again", lambda: win.navigate("library"))
-          print("PROFILE done", flush=True)
+          from PySide6.QtWidgets import QApplication, QLabel, QWidget, QVBoxLayout
+          app = QApplication([])
+          from ritro_launcher.ui import theme
+          fam = theme.load_fonts()
+          app.setFont(theme.app_font(fam, 10))
+          s = sys.argv[1]
+          t0 = time.perf_counter()
+          w = QWidget()
+          lay = QVBoxLayout(w)
+          lbl = QLabel(s)
+          lay.addWidget(lbl)
+          w.resize(300, 80)
+          w.show()
+          t1 = time.perf_counter()
+          app.processEvents()
+          t2 = time.perf_counter()
+          print(f"PROBE {s!r} fam={fam}: show={(t1-t0)*1000:.1f}ms processEvents={(t2-t1)*1000:.1f}ms", flush=True)
           PY
+          for s in "A" "بازیها" "خانه" "▾" "—" "★" "بازیها و نرمافزار   ▾" "— بازیها (0)" "خانه ▾"; do
+            python /tmp/glyph_probe.py "$s" || true
+          done

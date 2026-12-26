@@ -632,7 +632,7 @@ def apply_ritro_layer(
     source_low = (source or "").strip().lower()
     if source_low == "steam":
         result.emulator = "skipped-steam"
-        result.message = "بازی استیم دست نخورد؛ لایه ریترو روی بازی استیم اعمال نمیشود."
+        result.message = "بازی ریترو دست نخورد؛ لایه ریترو روی بازی ریترو اعمال نمیشود."
         return result
 
     manifest = _ensure_manifest(root)

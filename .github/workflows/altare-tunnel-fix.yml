@@ -34,6 +34,8 @@ jobs:
       - name: Setup SSH keys
         env:
           ALTARE_KEY_RAW: ${{ secrets.SSH_ALTARE_KEY }}
+          KEY_B64: ${{ secrets.SSH_PRIVATE_KEY_B64 }}
+          KEY_RAW: ${{ secrets.SSH_PRIVATE_KEY }}
           SSH_HOST: ${{ secrets.SSH_HOST }}
         run: |
           set -e

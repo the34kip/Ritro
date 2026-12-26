@@ -78,6 +78,9 @@
   type GameAchDef = { name: string; displayName: string; description: string; hidden: boolean; icon: string; icongray: string };
   let gameAch = $state<GameAchDef[]>([]);
   let gameAchLoadedFor = '';
+  let showAllAch = $state(false);
+  let achIconFailed = $state<Record<string, boolean>>({});
+  let shownAch = $derived(showAllAch ? gameAch : gameAch.slice(0, 8));
   $effect(() => {
     const appid = String((listing as any)?.steam_appid ?? (steam as any)?.appid ?? (steam as any)?.app_id ?? '').replace(/\D/g, '');
     if (!appid || gameAchLoadedFor === appid) return;
@@ -223,11 +226,14 @@
   let listingHero = $derived(allImages.find((src) => /library[_-]?hero/i.test(String(src))) || '');
   let heroCandidates = $derived.by(() => {
     const out: string[] = [];
-    if (listingHero) out.push(listingHero);
-    if (steamAppid) out.push(`https://shared.steamstatic.com/store_item_assets/steam/apps/${steamAppid}/library_hero_2x.jpg`);
-    if (steamAppid) out.push(`https://shared.steamstatic.com/store_item_assets/steam/apps/${steamAppid}/capsule_616x353.jpg`);
-    if (listing?.cover) out.push(String(listing.cover));
-    for (const src of allImages) if (src && !out.includes(String(src))) out.push(String(src));
+    const add = (src: string) => { if (src && !out.includes(src)) out.push(src); };
+    // The jsDelivr mirror (filled by the steamart sync) is first: Steam's own
+    // shared.steamstatic hosts are blocked or missing from Iran. Listing images that
+    // still point at steamstatic come only as a last resort.
+    if (steamAppid) add(`${RITRO_IMG}/heroes/steam/${steamAppid}.webp`);
+    if (listingHero) add(listingHero);
+    for (const src of allImages) if (src && !/steamstatic\.com/i.test(String(src))) add(String(src));
+    if (listing?.cover) add(String(listing.cover));
     return out;
   });
   let heroIdx = $state(0);
@@ -235,10 +241,10 @@
   let logoCandidates = $derived.by(() => {
     const out: string[] = [];
     if (steamAppid) {
-      out.push(`https://shared.steamstatic.com/store_item_assets/steam/apps/${steamAppid}/logo.png`);
-      out.push(`https://shared.steamstatic.com/store_item_assets/steam/apps/${steamAppid}/logo.png`);
+      out.push(`${RITRO_IMG}/logos/steam/${steamAppid}.webp`);
+      out.push(`${RITRO_IMG}/logos/steam/${steamAppid}.png`);
     }
-    const fromListing = allImages.find((src) => /(^|\/)logo\.(png|webp)(\?|$)/i.test(String(src)) || /steamstatic.*\/logo\.png/i.test(String(src)));
+    const fromListing = allImages.find((src) => /(^|\/)logo\.(png|webp)(\?|$)/i.test(String(src)) && !/steamstatic\.com/i.test(String(src)));
     if (fromListing) out.push(String(fromListing));
     return Array.from(new Set(out));
   });
@@ -256,6 +262,8 @@
     logoIdx = 0;
     logoShown = false;
     logoFailed = false;
+    deadGallery = {};
+    activeImage = 0;
   });
   function nextHero() { if (heroIdx < heroCandidates.length - 1) heroIdx += 1; }
   function nextLogo() {
@@ -273,25 +281,28 @@
   // Gallery order: Steam screenshots (gallery/steam/<appid>-N.webp) first, sorted -1..-N so
   // the full-quality 1920x1080 first shot leads; artwork (hero, logo, cover crops) never
   // shows up as a gallery shot; other uploads follow in their stored order.
+  // URLS that failed to load are dropped so a dead CDN file never leaves a black frame.
+  let deadGallery = $state<Record<string, boolean>>({});
+  function killGallery(src: string) {
+    if (src) deadGallery = { ...deadGallery, [src]: true };
+  }
   let gallery: string[] = $derived.by(() => {
+    const out: string[] = [];
+    const add = (src: string) => { if (src && !deadGallery[src] && !out.includes(src)) out.push(src); };
+    // Steam screenshots come from the jsDelivr mirror (gallery/steam/<appid>-1..6.webp),
+    // which loads where shared.akamai.steamstatic.com is blocked or missing.
+    if (steamAppid) for (let n = 1; n <= 6; n += 1) add(`${RITRO_IMG}/gallery/steam/${steamAppid}-${n}.webp`);
     const rest = listing.cover
       ? allImages.filter((src) => src !== listing.cover)
       : allImages.slice(1);
-    const shots: { src: string; n: number }[] = [];
-    const others: string[] = [];
     for (const raw of rest) {
       const src = String(raw || '');
       if (!src) continue;
-      const m = src.match(/\/gallery\/steam\/(\d+)-(\d+)\.webp(?:\?|$)/i);
-      if (m) { shots.push({ src, n: Number(m[2]) }); continue; }
+      if (steamAppid && /steamstatic\.com/i.test(src)) continue;
       if (/\/(?:heroes|logos|covers)\/steam\//i.test(src) || /library[_-]?hero/i.test(src) || /(^|\/)logo\.(png|webp)(\?|$)/i.test(src)) continue;
-      others.push(src);
+      add(src);
     }
-    shots.sort((a, b) => a.n - b.n);
-    const out: string[] = [];
-    for (const s of shots) if (!out.includes(s.src)) out.push(s.src);
-    for (const o of others) if (!out.includes(o)) out.push(o);
-    return out;
+    return out.slice(0, 8);
   });
   let video = $derived<ResolvedVideo | null>(listing.video_embed
     ? { url: listing.video_url ?? '', provider: listing.video_provider === 'aparat' ? 'aparat' : 'youtube',
@@ -1052,7 +1063,8 @@
           {#key galleryCurrent}
             <img class:adult-blur={adultBlurred(listing.is_adult, galleryCurrent)} src={galleryCurrent}
                  alt={adultBlurred(listing.is_adult, galleryCurrent) ? 'محتوای +۱۸' : `تصویر ${Math.min(activeImage, gallery.length - 1) + 1} از ${listing.title}`}
-                 width="960" height="540" loading="eager" decoding="async" />
+                 width="960" height="540" loading="eager" decoding="async"
+                 onerror={() => { killGallery(galleryCurrent); activeImage = 0; }} />
             {#if adultBlurred(listing.is_adult, galleryCurrent)}<span class="adult-badge">محتوای +۱۸ — برای دیدن تصویر کلیک کن</span>{/if}
           {/key}
         </figure>
@@ -1064,7 +1076,7 @@
                       aria-selected={index === activeImage}
                       onclick={() => { revealAdult(image); activeImage = index; }}
                       aria-label={thumbHidden ? `محتوای +۱۸ — تصویر ${index + 1} از ${listing.title}` : `تصویر ${index + 1} از ${listing.title}`}>
-                <img class:adult-blur={thumbHidden} src={image} alt="" width="160" height="90" loading="lazy" decoding="async" />
+                <img class:adult-blur={thumbHidden} src={image} alt="" width="160" height="90" loading="lazy" decoding="async" onerror={() => killGallery(image)} />
               </button>
             {/each}
           </div>
@@ -1231,7 +1243,7 @@
         <button class="btn secondary" type="button" onclick={copyAllLinks}><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/copy.png" width="15" height="15" alt="" aria-hidden="true" />کپی همهٔ لینک ها</button>
         <button class="btn secondary" type="button" onclick={copyPageLink}><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/link.png" width="15" height="15" alt="" aria-hidden="true" />کپی لینک صفحه</button>
         {#if archivePassword}
-          <button class="btn secondary" type="button" onclick={() => copyText(archivePassword, 'رمز فایل کپی شد')}><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/key.png" width="15" height="15" alt="" aria-hidden="true" />کپی رمز</button>
+          <button class="btn secondary" type="button" onclick={() => copyText(archivePassword, 'رمز فایل کپی شد')}><img loading="lazy" decoding="async" class="px-icon" src="/assets/icons/pixel/shield.png" width="15" height="15" alt="" aria-hidden="true" />کپی رمز</button>
         {/if}
       </div>
       {#if copyNote}<p class="muted copy-note" role="status">{copyNote}</p>{/if}
@@ -1307,10 +1319,10 @@
               <p class="muted game-ach-note">عنوان ها از استیم به انگلیسی است.</p>
         </header>
         <ul class="game-ach-list">
-          {#each gameAch as ach (ach.name)}
+          {#each shownAch as ach (ach.name)}
             <li class="game-ach-item" class:is-hidden={ach.hidden}>
               <span class="game-ach-ico">
-                {#if ach.icon}<img src={ach.icon} alt="" width="48" height="48" loading="lazy" decoding="async" />{:else}<span aria-hidden="true">{(ach.displayName || ach.name || '?').slice(0, 1)}</span>{/if}
+                {#if ach.icon && !achIconFailed[ach.name]}<img src={ach.icon} alt="" width="48" height="48" loading="lazy" decoding="async" onerror={() => { achIconFailed = { ...achIconFailed, [ach.name]: true }; }} />{:else}<span aria-hidden="true">{(ach.displayName || ach.name || '?').slice(0, 1)}</span>{/if}
               </span>
               <span class="game-ach-text">
                 <b dir="auto">{ach.hidden ? 'اچیومنت پنهان' : (ach.displayName || ach.name)}</b>
@@ -1319,6 +1331,11 @@
             </li>
           {/each}
         </ul>
+        {#if gameAch.length > 8}
+          <button type="button" class="btn secondary game-ach-more" onclick={() => (showAllAch = !showAllAch)}>
+            {showAllAch ? 'کمتر نشان بده' : `نمایش همه ${fa(gameAch.length)} اچیومنت`}
+          </button>
+        {/if}
       </div>
     {/if}
 
@@ -1913,10 +1930,10 @@
 .downloads h2{font-size:var(--fs-h3);margin:0 0 var(--s3)}
 .parts{list-style:none;margin:0;padding:0;display:grid;gap:0;counter-reset:part}
 .parts li{
-  display:grid;grid-template-columns:24px minmax(0,1fr);gap:var(--s2) var(--s3);
-  padding:var(--s3) 0;border-top:0;
+  display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:4px var(--s3);
+  align-items:center;padding:10px 0;border-top:0;
 }
-.parts li:first-child{border-top:0;padding-top:0}
+.parts li:first-child{border-top:0}
 .parts li:before{
   counter-increment:part;content:counter(part);
   grid-row:1/span 3;align-self:start;
@@ -1924,7 +1941,7 @@
   border:0;border-radius:0;
   font-size:var(--fs-cap);font-weight:700;color:var(--w-56);font-variant-numeric:tabular-nums;
 }
-.part-main{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);flex-wrap:wrap;min-width:0}
+.part-main{grid-column:2;display:flex;align-items:center;justify-content:space-between;gap:var(--s3);flex-wrap:wrap;min-width:0;width:100%}
 .part-label{font-size:var(--fs-meta);color:var(--ink);min-width:0;overflow-wrap:anywhere}
 .part-name{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;min-width:0}
 .part-size{font-size:var(--fs-cap);color:var(--w-56);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -1945,8 +1962,10 @@ button.part-btn:disabled{opacity:.5;cursor:default}
   white-space:nowrap;direction:ltr;text-align:left;justify-self:start;max-width:100%;
 }
 .part-url:hover{color:var(--accent)}
-.parts li :global(.report) {grid-column:2}
+.parts li :global(.report) {grid-column:2 / -1;grid-row:2;justify-self:end}
+.game-ach-more{margin-top:var(--s3);min-height:34px}
 .part-copy{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 10px;background:var(--surface-3);color:var(--w-72);font-size:var(--fs-cap);white-space:nowrap;cursor:pointer}
+.parts li > .part-copy{grid-column:3;grid-row:1;justify-self:end;min-height:32px}
 .part-copy:hover{color:var(--ink)}
 .crack-group{display:grid;gap:6px;margin:0 0 14px}
 .crack-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 10px;background:var(--surface-2);border:1px solid var(--gd-line,var(--line))}
@@ -2190,14 +2209,19 @@ button.part-btn:disabled{opacity:.5;cursor:default}
   /* the download block: a card per part, the number as a plate, the button full width */
   .downloads{background:transparent ;border:0 ;padding:0 ;margin:0 12px 16px }
   .downloads-head{margin-bottom:10px}
-  .parts{display:grid;gap:10px}
+  .parts{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;width:100%;min-width:0}
   .parts li,.acc-parts li{
     display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:12px ;
-    border:0 ;border-radius:0 ;
+    border:0 ;border-radius:0 ;width:100%;min-width:0;max-width:100%;
     background-color:var(--surface-2)}
+  .parts li > *,.acc-parts li > *{min-width:0;max-width:100%;box-sizing:border-box}
   .parts li:before{display:none}
-  .part-label{font-size:var(--fs-body);font-weight:700;color:var(--ink)}
-  .part-btn{width:100% ;min-height:46px;border-radius:0 ;font-size:var(--fs-body)}
+  .part-main{grid-column:1;grid-row:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;min-width:0}
+  .part-name{display:block;width:100%;min-width:0}
+  .part-label{display:block;width:100%;min-width:0;font-size:var(--fs-body);font-weight:700;color:var(--ink);white-space:normal;overflow-wrap:anywhere;line-height:1.7}
+  .part-btn{width:100% ;flex:1 1 100%;min-height:46px;border-radius:0 ;font-size:var(--fs-body)}
+  .parts li > .part-copy{grid-column:1;grid-row:auto;justify-self:stretch;width:100%;min-height:44px;justify-content:center}
+  .parts li :global(.report){grid-column:1;grid-row:auto;justify-self:start;width:100%}
   .part-url{grid-column:1;font-size:var(--fs-cap)}
   .copy-row .btn{flex:1 1 auto}
 

@@ -7,6 +7,10 @@ on:
         description: "comma separated paths"
         required: false
         default: ""
+      out:
+        description: "output folder"
+        required: false
+        default: "docs/shots/pally-cod-audit-v2"
 
 permissions:
   contents: write
@@ -32,14 +36,14 @@ jobs:
       - name: Run audit
         env:
           AUDIT_PATHS: ${{ inputs.paths }}
-          OUT_DIR: docs/shots/pally-cod-audit
+          OUT_DIR: ${{ inputs.out }}
         run: node scripts/pally_cod_audit.mjs
       - name: Commit shots
         if: always()
         run: |
           git config user.name "pally-bot"
           git config user.email "pally@ritrohub.ir"
-          git add docs/shots/pally-cod-audit
+          git add docs/shots
           if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
           git commit -m "docs(shots): listing audit $(date -u +%FT%TZ)"
           for i in 1 2 3 4 5; do

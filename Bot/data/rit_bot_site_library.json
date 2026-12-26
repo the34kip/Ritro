@@ -1,9 +1,153 @@
 {
  "version": 3,
- "updated_at": 1798247890,
+ "updated_at": 1798279825,
  "generator": "Bot/scripts/export_site_library.py",
- "count": 390,
+ "count": 395,
  "items": [
+  {
+   "id": 576,
+   "slug": "فارسی-ساز-folklore",
+   "title": "فارسی‌ساز Folklore",
+   "kind": "localization",
+   "game": "Folklore",
+   "summary": "فارسی ساز بازی Folklore توسط فارسی گیم باز برای Pc منتشر شد. 📝 فارس ساز شامل تمامی زیرنویس ها، منوها، مأموریت ها و آموزش های بازی و تمامی بخش ها کارکترها و نامه ها و... می باشد خرید با قیمت 40.000 تومان #farsigamebaz #Pc @Farsibaz",
+   "tags": [
+    "فارسی ساز",
+    "Folklore"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Folklore/Localization/576",
+   "link": "https://t.me/Farsibaz/16459",
+   "post_url": "https://t.me/Farsibaz/16459",
+   "tme_links": [
+    "https://t.me/Farsibaz/16459"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798279806
+  },
+  {
+   "id": 575,
+   "slug": "فارسی-ساز-beat-cop",
+   "title": "فارسی‌ساز Beat Cop",
+   "kind": "localization",
+   "game": "Beat Cop",
+   "summary": "فارسی ساز بازی Beat Cop توسط تیم اژدهای آبی برای Pc منتشر شد داستان بازی: به نیویورک دهه ۸۰ خوش اومدی؛ جایی که هر روزش پر از دردسر، خلافکار، پرونده های مشکوک و البته جریمه های پارکینگه! در نقش جک کلی، کارآگاه سابقی که به جرم قتلی که مرتکب ن",
+   "tags": [
+    "فارسی ساز",
+    "Beat Cop"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Beat-Cop/Localization/575",
+   "link": "https://t.me/Farsibaz/16460",
+   "post_url": "https://t.me/Farsibaz/16460",
+   "tme_links": [
+    "https://t.me/Farsibaz/16460"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798279806
+  },
+  {
+   "id": 574,
+   "slug": "فارسی-ساز-اصلی-ساخته-ی-alliance-arts-و-who-you؛-۸-دسامبر-۲۰۲۶-روی-استیم-منتشر-شد-و-در-چند-هفته-به-ف",
+   "title": "فارسی‌ساز اصلی: ساخته ی Alliance Arts و WHO YOU؛ ۸ دسامبر ۲۰۲۶ روی استیم منتشر شد و در چند هفته به ف",
+   "kind": "localization",
+   "game": "اصلی: ساخته ی Alliance Arts و WHO YOU؛ ۸ دسامبر ۲۰۲۶ روی استیم منتشر شد و در چند",
+   "summary": "فارسی ساز بازی ‏Drunken Goddess Reflux توسط تیم گیم سکای و تیم ناول اسکای , بصورت رایگان برای Pc منتشر شد . ‏ تو بار جهنمی «پاندیمونیوم» روبه روی فم سول نشستی؛ شیطانی که آن قدر دوستت دارد که حاضر است بکشدت. بازی، رولت روسیِ مشروب خوری است:",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%A7%D8%B5%D9%84%DB%8C-%D8%B3%D8%A7%D8%AE%D8%AA%D9%87-%DB%8C-Alliance-Arts-%D9%88-WHO-YOU-%DB%B8-%D8%AF%D8%B3%D8%A7%D9%85%D8%A8%D8%B1-%DB%B2%DB%B0%DB%B2%DB%B6-%D8%B1%D9%88%DB%8C/Localization/574",
+   "link": "https://t.me/Farsibaz/16470",
+   "post_url": "https://t.me/Farsibaz/16470",
+   "tme_links": [
+    "https://t.me/Farsibaz/16470"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798279806
+  },
+  {
+   "id": 573,
+   "slug": "فارسی-ساز-شامل-تمامی-زیرنویس-ها،-منوها،-مأموریت-ها-و-آموزش-های-بازی-و-تمامی-بخش-ها-کارکترها-و-نامه-ه",
+   "title": "فارسی‌ساز شامل تمامی زیرنویس ها، منوها، مأموریت ها و آموزش های بازی و تمامی بخش ها کارکترها و نامه ه",
+   "kind": "localization",
+   "game": "شامل تمامی زیرنویس ها، منوها، مأموریت ها و آموزش های بازی و تمامی بخش ها کارکتره",
+   "summary": "فارسی ساز بازی Wolfenstein: The Old Blood توسط فارسی گیم باز برای Pc منتشر شد. فارسی ساز شامل تمامی زیرنویس ها، منوها، مأموریت ها و آموزش های بازی و تمامی بخش ها کارکترها و نامه ها و... می باشد خرید با قیمت 75.000 تومان #farsigamebaz #Pc @F",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%B4%D8%A7%D9%85%D9%84-%D8%AA%D9%85%D8%A7%D9%85%DB%8C-%D8%B2%DB%8C%D8%B1%D9%86%D9%88%DB%8C%D8%B3-%D9%87%D8%A7-%D9%85%D9%86%D9%88%D9%87%D8%A7-%D9%85%D8%A3%D9%85%D9%88%D8%B1%DB%8C%D8%AA-%D9%87%D8%A7-%D9%88-%D8%A2%D9%85%D9%88%D8%B2%D8%B4-%D9%87%D8%A7%DB%8C-%D8%A8%D8%A7%D8%B2%DB%8C-%D9%88/Localization/573",
+   "link": "https://t.me/Farsibaz/16472",
+   "post_url": "https://t.me/Farsibaz/16472",
+   "tme_links": [
+    "https://t.me/Farsibaz/16472"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798279806
+  },
+  {
+   "id": 572,
+   "slug": "فارسی-ساز-موبایل-pocketsweeties",
+   "title": "فارسی‌ساز موبایل PocketSweeties",
+   "kind": "localization",
+   "game": "PocketSweeties",
+   "summary": "فارسی ساز بازی PocketSweeties توسط تیم هنتای برای اندروید و بصورت رایگان منتشر شد. خلاصه: یه بازی کنترلی. با کارکتر های مختلف از بازی های مختلف وارد رابطه می شید. دانلود نسخه موبایل از ربات سازنده #hentaibazi #Android @Farsibaz",
+   "tags": [
+    "فارسی ساز",
+    "PocketSweeties",
+    "موبایل"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%85%D9%88%D8%A8%D8%A7%DB%8C%D9%84-PocketSweeties/Localization/572",
+   "link": "https://t.me/Farsibaz/16479",
+   "post_url": "https://t.me/Farsibaz/16479",
+   "tme_links": [
+    "https://t.me/Farsibaz/16479"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798279806
+  },
   {
    "id": 571,
    "slug": "فارسی-ساز-call-of-duty-black-ops-ii-بخش-داستانی-و-آفلاین",

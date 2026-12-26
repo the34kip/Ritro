@@ -13,6 +13,7 @@ import hashlib
 import html as html_lib
 import ipaddress
 import os
+import queue
 import re
 import socket
 import threading
@@ -28,6 +29,8 @@ FETCH_TIMEOUT_SECONDS = 5
 MAX_HTML_BYTES = 300 * 1024
 MAX_IMAGE_BYTES = 2 * 1024 * 1024
 PROMO_PREFIX = "/data/uploads/promos/"
+DNS_TIMEOUT_SECONDS = 3.0
+MAX_BACKGROUND_PENDING = 48
 
 _META_IMAGE = [
     re.compile(r'<meta[^>]+(?:property|name)\s*=\s*["\'](?:og:image|og:image:url|og:image:secure_url)["\'][^>]*>', re.I),
@@ -41,6 +44,25 @@ _PROMO_HINT = re.compile(r'promo|banner|cover|header|hero|featured|poster|og-ima
 
 _cache: dict[str, tuple[float, dict | None]] = {}
 _lock = threading.Lock()
+_pending: set[str] = set()
+_refresh_queue: "queue.Queue[str]" = queue.Queue()
+_workers_started = False
+
+
+def _resolve_infos(host: str, timeout: float = DNS_TIMEOUT_SECONDS):
+    """getaddrinfo with a hard deadline: blocked/poisoned DNS must never hang a worker."""
+    box: list = []
+
+    def run() -> None:
+        try:
+            box.append(socket.getaddrinfo(host, None))
+        except OSError:
+            box.append([])
+
+    thread = threading.Thread(target=run, name="promo-dns", daemon=True)
+    thread.start()
+    thread.join(timeout)
+    return box[0] if box else []
 
 
 def _is_public_host(url: str) -> bool:
@@ -50,9 +72,8 @@ def _is_public_host(url: str) -> bool:
     host = parsed.hostname.lower()
     if host in {"localhost", "localhost.localdomain"} or host.endswith(".local"):
         return False
-    try:
-        infos = socket.getaddrinfo(host, None)
-    except OSError:
+    infos = _resolve_infos(host)
+    if not infos:
         return False
     for info in infos:
         try:
@@ -148,24 +169,8 @@ def _download_webp(image_url: str, timeout: int = FETCH_TIMEOUT_SECONDS) -> str:
     return f"{PROMO_PREFIX}{target.name}"
 
 
-def public_promo(source_url: str, *, fetch_html=None, download=None, now=None,
-                 should_fetch=None) -> dict | None:
-    """The source page's promo picture as a local WebP, or None when nothing usable exists.
-
-    ``fetch_html`` and ``download`` are injectable for tests; in production they download
-    the page and mirror the image. Negative answers are cached as well.
-    """
-    url = str(source_url or "").strip()
-    if not url:
-        return None
-    parsed = urlparse(url)
-    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
-        return None
+def _fetch_and_store(url: str, *, fetch_html=None, download=None, now=None, should_fetch=None):
     stamp = now if now is not None else time.time()
-    with _lock:
-        cached = _cache.get(url)
-        if cached and stamp - cached[0] < CACHE_TTL_SECONDS:
-            return cached[1]
     get_html = fetch_html or _fetch_html
     get_image = download or _download_webp
     result = None
@@ -182,6 +187,64 @@ def public_promo(source_url: str, *, fetch_html=None, download=None, now=None,
     with _lock:
         _cache[url] = (stamp, result)
     return result
+
+
+def _refresh_worker() -> None:
+    while True:
+        url = _refresh_queue.get()
+        try:
+            _fetch_and_store(url)
+        except Exception:
+            pass
+        finally:
+            with _lock:
+                _pending.discard(url)
+            _refresh_queue.task_done()
+
+
+def _schedule_refresh(url: str) -> None:
+    """Queue one background promo fetch; the caller never waits on the source site."""
+    global _workers_started
+    with _lock:
+        if url in _pending or len(_pending) >= MAX_BACKGROUND_PENDING:
+            return
+        _pending.add(url)
+        if not _workers_started:
+            _workers_started = True
+            for i in range(2):
+                threading.Thread(target=_refresh_worker, name=f"promo-refresh-{i}",
+                                 daemon=True).start()
+    _refresh_queue.put(url)
+
+
+def public_promo(source_url: str, *, fetch_html=None, download=None, now=None,
+                 should_fetch=None, background: bool = False) -> dict | None:
+    """The source page's promo picture as a local WebP, or None when nothing usable exists.
+
+    ``fetch_html`` and ``download`` are injectable for tests; in production they download
+    the page and mirror the image. Negative answers are cached as well.
+
+    Release 131: with ``background=True`` (the listing page path) the call only reads the
+    cache and queues a refresh for a background worker; it returns the stale answer (or
+    None) at once. External sites blocked/throttled from Iran used to hold a DB connection
+    and a request thread per page view until every API call timed out (nginx 504).
+    """
+    url = str(source_url or "").strip()
+    if not url:
+        return None
+    parsed = urlparse(url)
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        return None
+    stamp = now if now is not None else time.time()
+    with _lock:
+        cached = _cache.get(url)
+    if cached and stamp - cached[0] < CACHE_TTL_SECONDS:
+        return cached[1]
+    if background and fetch_html is None and download is None:
+        _schedule_refresh(url)
+        return cached[1] if cached else None
+    return _fetch_and_store(url, fetch_html=fetch_html, download=download, now=now,
+                            should_fetch=should_fetch)
 
 
 def clear_cache() -> None:

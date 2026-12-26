@@ -28,7 +28,9 @@ from __future__ import annotations
 
 import json
 import logging
+import queue
 import re
+import threading
 import time
 import urllib.parse
 from datetime import datetime, timedelta, timezone
@@ -589,6 +591,73 @@ def fetch_profile(appid: int, *, get=None) -> dict:
         return {"ok": False, "error": MESSAGE_PROFILE}
 
 
+_PROFILE_REFRESH: "queue.Queue[int]" = queue.Queue()
+_profile_pending: set[int] = set()
+_profile_workers = False
+_profile_lock = threading.Lock()
+
+
+def _profile_refresh_worker() -> None:
+    while True:
+        appid = _PROFILE_REFRESH.get()
+        try:
+            from app.db.session import SessionLocal
+            db = SessionLocal()
+            try:
+                profile_for(db, appid)
+            finally:
+                db.close()
+        except Exception:
+            log.debug("steam profile background refresh failed for %s", appid, exc_info=True)
+        finally:
+            with _profile_lock:
+                _profile_pending.discard(appid)
+            _PROFILE_REFRESH.task_done()
+
+
+def queue_profile_refresh(appid: int) -> None:
+    """Refresh one Steam profile later on a background thread; never blocks the request."""
+    global _profile_workers
+    try:
+        appid = int(appid)
+    except (TypeError, ValueError):
+        return
+    if appid <= 0:
+        return
+    with _profile_lock:
+        if appid in _profile_pending or len(_profile_pending) >= 32:
+            return
+        _profile_pending.add(appid)
+        if not _profile_workers:
+            _profile_workers = True
+            threading.Thread(target=_profile_refresh_worker, name="steam-profile-refresh",
+                             daemon=True).start()
+    _PROFILE_REFRESH.put(appid)
+
+
+def cached_profile(db, appid: int) -> tuple[dict | None, bool]:
+    """(payload, fresh) read from the steam_profiles table only; never touches the network."""
+    try:
+        appid = int(appid)
+    except (TypeError, ValueError):
+        return None, False
+    if appid <= 0:
+        return None, False
+    from app.models import SteamProfile
+    try:
+        row = db.get(SteamProfile, appid)
+    except Exception:
+        return None, False
+    if row is None:
+        return None, False
+    payload = row.payload if row.ok and isinstance(row.payload, dict) else None
+    fetched = row.fetched_at
+    if fetched is not None and fetched.tzinfo is None:
+        fetched = fetched.replace(tzinfo=timezone.utc)
+    fresh = fetched is not None and _now() - fetched < timedelta(hours=PROFILE_CACHE_HOURS)
+    return payload, fresh
+
+
 def profile_for(db, appid: int, *, get=None, force: bool = False) -> dict | None:
     """Day-cached Steam profile for one App ID, or None when Steam has no facts."""
     try:
@@ -629,8 +698,13 @@ def profile_for(db, appid: int, *, get=None, force: bool = False) -> dict | None
     return payload if result.get("ok") else None
 
 
-def public_steam(db, row: DownloadListing, *, get=None) -> dict | None:
-    """The Steam block of one listing page; None when the listing has no Steam App ID."""
+def public_steam(db, row: DownloadListing, *, get=None, allow_fetch: bool = True) -> dict | None:
+    """The Steam block of one listing page; None when the listing has no Steam App ID.
+
+    Release 131: the listing page calls this with ``allow_fetch=False``. It only reads the
+    cached steam_profiles row and refreshes it in the background, so a listing view never
+    waits on Steam's API (blocked/timing out from Iran) while holding a DB connection.
+    """
     raw = getattr(row, "steam_appid", None)
     try:
         appid = int(raw) if raw else 0
@@ -638,7 +712,12 @@ def public_steam(db, row: DownloadListing, *, get=None) -> dict | None:
         appid = 0
     if appid <= 0:
         return None
-    profile = profile_for(db, appid, get=get)
+    if allow_fetch:
+        profile = profile_for(db, appid, get=get)
+    else:
+        profile, fresh = cached_profile(db, appid)
+        if not fresh:
+            queue_profile_refresh(appid)
     store_url = steam_import.STEAM_STORE_URL.format(appid=appid)
     if not profile:
         return {"appid": appid, "store_url": store_url, "available": False}

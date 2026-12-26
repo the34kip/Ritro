@@ -929,13 +929,13 @@ def _detail(db: Session, row: DownloadListing | None, user: User | None) -> dict
     similar_cards = cards_for(db, similar_rows)
     # Release 79: quiet Steam facts block for a listing with a Steam App ID (day-cached).
     try:
-        steam_info = steam_sync_service.public_steam(db, row)
+        steam_info = steam_sync_service.public_steam(db, row, allow_fetch=False)
     except Exception:
         steam_info = None
     # Release 80: the source page's promo picture (og:image / banner), mirrored as WebP and
     # cached for a few hours. None hides the labelled «تبلیغ» block on the page.
     try:
-        source_promo = source_promo_service.public_promo(row.source_site_url or "")
+        source_promo = source_promo_service.public_promo(row.source_site_url or "", background=True)
     except Exception:
         source_promo = None
     return {

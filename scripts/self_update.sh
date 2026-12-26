@@ -157,6 +157,36 @@ cp -a "$REPO_BE/scripts" "$DEPLOY/scripts"
 cp -a "$REPO_FE/src" "$DEPLOY/frontend-src"
 cp -a "$REPO_FE/static" "$DEPLOY/frontend-static"
 
+# Release 131: compare the site files themselves, not only the commit SHA. A push that
+# only touches workflows/Bot/Launcher never changes these hashes, so it no longer
+# rebuilds the frontend or restarts the containers (each restart was a 502 window).
+hash_tree() {
+  ( cd "$1" && find . -type f -print0 | sort -z | xargs -0 -r sha256sum | sha256sum | awk '{print $1}' )
+}
+FE_CFG=""
+for f in package.json package-lock.json svelte.config.js vite.config.ts tsconfig.json; do
+  if [ -f "$REPO_FE/$f" ]; then
+    FE_CFG="$FE_CFG$f:$(sha256sum "$REPO_FE/$f" | awk '{print $1}')"$'\n'
+  fi
+done
+FE_HASH=$( { hash_tree "$DEPLOY/frontend-src"; hash_tree "$DEPLOY/frontend-static"; printf '%s' "$FE_CFG"; } | sha256sum | awk '{print $1}' )
+BE_HASH=$( { hash_tree "$DEPLOY/app"; hash_tree "$DEPLOY/alembic"; hash_tree "$DEPLOY/scripts"; } | sha256sum | awk '{print $1}' )
+OLD_FE=$(state_get FE_HASH)
+OLD_BE=$(state_get BE_HASH)
+SAME_FE=0
+SAME_BE=0
+[ -n "$OLD_FE" ] && [ "$FE_HASH" = "$OLD_FE" ] && SAME_FE=1
+[ -n "$OLD_BE" ] && [ "$BE_HASH" = "$OLD_BE" ] && SAME_BE=1
+echo "hashes: fe=$FE_HASH be=$BE_HASH same_fe=$SAME_FE same_be=$SAME_BE"
+
+if [ "$FORCE" = 0 ] && [ "$SAME_FE" = 1 ] && [ "$SAME_BE" = 1 ]; then
+  echo "site files unchanged in $SHA; no rebuild or restart"
+  printf 'SHA=%s\nBRANCH=%s\nTIME=%s\nPREV=%s\nBUILD_SECONDS=0\nFE_HASH=%s\nBE_HASH=%s\n' \
+    "$SHA" "$BRANCH" "$(date -u +%FT%TZ)" "$PREV" "$FE_HASH" "$BE_HASH" > "$STATE.tmp"
+  mv "$STATE.tmp" "$STATE"
+  exit 0
+fi
+
 TS=$(date -u +%Y%m%dT%H%M%SZ)
 BK="$DEPLOY/backups/$TS"
 mkdir -p "$BK"
@@ -171,9 +201,14 @@ docker exec "$API" tar -czf - -C /app app alembic scripts > "$BK/api.tgz" 2>/dev
 ls -1dt "$DEPLOY/backups"/* 2>/dev/null | tail -n +4 | xargs -r rm -rf || true
 
 API_MIGRATED=0
+BUILD_SWAPPED=0
 
 rollback() {
   echo "== rollback to ${PREV:-previous} =="
+  if [ "$BUILD_SWAPPED" = 1 ] && [ -d "$FRONT/build.prev" ]; then
+    rm -rf "$FRONT/build"
+    mv "$FRONT/build.prev" "$FRONT/build" || true
+  fi
   if [ -s "$BK/frontend.tgz" ]; then
     rm -rf "$FRONT/src" "$FRONT/static"
     tar -xzf "$BK/frontend.tgz" -C "$FRONT" || true
@@ -192,52 +227,90 @@ rollback() {
 
 # Frontend config files (deps) from the repo.
 CFG_CHANGED=0
-for f in package.json package-lock.json svelte.config.js vite.config.ts tsconfig.json; do
-  if [ -f "$REPO_FE/$f" ]; then
-    if ! cmp -s "$REPO_FE/$f" "$FRONT/$f"; then
-      cp -a "$REPO_FE/$f" "$FRONT/$f"
-      CFG_CHANGED=1
+if [ "$SAME_FE" = 0 ]; then
+  for f in package.json package-lock.json svelte.config.js vite.config.ts tsconfig.json; do
+    if [ -f "$REPO_FE/$f" ]; then
+      if ! cmp -s "$REPO_FE/$f" "$FRONT/$f"; then
+        cp -a "$REPO_FE/$f" "$FRONT/$f"
+        CFG_CHANGED=1
+      fi
     fi
+  done
+  if [ "$CFG_CHANGED" = 1 ] && [ -f "$FRONT/package.json" ]; then
+    echo "== npm install (frontend config changed) =="
+    if ! timeout 600 docker run --rm -v "$FRONT":/app -w /app node:20-alpine sh -c "npm install --no-audit --no-fund" </dev/null >/tmp/ritro-npm.log 2>&1; then
+      tail -n 30 /tmp/ritro-npm.log || true
+      rollback
+      exit 1
+    fi
+    tail -n 3 /tmp/ritro-npm.log || true
   fi
-done
-if [ "$CFG_CHANGED" = 1 ] && [ -f "$FRONT/package.json" ]; then
-  echo "== npm install (frontend config changed) =="
-  if ! timeout 600 docker run --rm -v "$FRONT":/app -w /app node:20-alpine sh -c "npm install --no-audit --no-fund" </dev/null >/tmp/ritro-npm.log 2>&1; then
-    tail -n 30 /tmp/ritro-npm.log || true
+fi
+
+if [ "$SAME_BE" = 0 ]; then
+  echo "== backend =="
+  docker cp "$DEPLOY/app/." "$API:/app/app/"
+  docker cp "$DEPLOY/alembic/." "$API:/app/alembic/"
+  docker cp "$DEPLOY/scripts/." "$API:/app/scripts/"
+  if ! docker exec "$API" alembic upgrade head </dev/null >/tmp/ritro-alembic.log 2>&1; then
+    echo "alembic upgrade failed"
+    tail -n 30 /tmp/ritro-alembic.log || true
     rollback
     exit 1
   fi
-  tail -n 3 /tmp/ritro-npm.log || true
+  API_MIGRATED=1
+  tail -n 3 /tmp/ritro-alembic.log || true
+  docker restart "$API" </dev/null >/dev/null 2>&1
+else
+  echo "== backend unchanged; skipping copy/alembic/restart =="
 fi
 
-echo "== backend =="
-docker cp "$DEPLOY/app/." "$API:/app/app/"
-docker cp "$DEPLOY/alembic/." "$API:/app/alembic/"
-docker cp "$DEPLOY/scripts/." "$API:/app/scripts/"
-if ! docker exec "$API" alembic upgrade head </dev/null >/tmp/ritro-alembic.log 2>&1; then
-  echo "alembic upgrade failed"
-  tail -n 30 /tmp/ritro-alembic.log || true
-  rollback
-  exit 1
+BUILDS=0
+if [ "$SAME_FE" = 0 ]; then
+  # Release 131: build in a staging directory (node_modules bind-mounted) so the live
+  # build/ the running server serves from is never half-rewritten during a build
+  # (missing dynamic chunks -> 500s, and the old process could die -> nginx 502).
+  # Only a complete successful build is swapped in, then the web container restarts.
+  echo "== frontend build (staging) =="
+  T0=$(date +%s)
+  STAGE="$DEPLOY/frontend-build"
+  rm -rf "$STAGE"
+  mkdir -p "$STAGE/node_modules"
+  for f in package.json package-lock.json svelte.config.js vite.config.ts tsconfig.json; do
+    [ -f "$REPO_FE/$f" ] && cp -a "$REPO_FE/$f" "$STAGE/$f"
+  done
+  cp -a "$DEPLOY/frontend-src" "$STAGE/src"
+  cp -a "$DEPLOY/frontend-static" "$STAGE/static"
+  if ! timeout 900 docker run --rm \
+        -v "$STAGE":/app -v "$FRONT/node_modules":/app/node_modules \
+        -w /app node:20-alpine sh -c "npm run build" </dev/null >"$BUILD_LOG" 2>&1; then
+    echo "frontend build failed"
+    tail -n 60 "$BUILD_LOG" || true
+    rm -rf "$STAGE"
+    rollback
+    exit 1
+  fi
+  if [ ! -f "$STAGE/build/index.js" ]; then
+    echo "frontend build produced no build/index.js"
+    tail -n 60 "$BUILD_LOG" || true
+    rm -rf "$STAGE"
+    rollback
+    exit 1
+  fi
+  BUILDS=$(( $(date +%s) - T0 ))
+  tail -n 4 "$BUILD_LOG" || true
+  rm -rf "$FRONT/build.prev"
+  if [ -d "$FRONT/build" ]; then mv "$FRONT/build" "$FRONT/build.prev"; fi
+  mv "$STAGE/build" "$FRONT/build"
+  BUILD_SWAPPED=1
+  rm -rf "$FRONT/src" "$FRONT/static"
+  cp -a "$DEPLOY/frontend-src" "$FRONT/src"
+  cp -a "$DEPLOY/frontend-static" "$FRONT/static"
+  rm -rf "$STAGE"
+  docker restart "$WEB" </dev/null >/dev/null 2>&1
+else
+  echo "== frontend unchanged; skipping build/restart =="
 fi
-API_MIGRATED=1
-tail -n 3 /tmp/ritro-alembic.log || true
-docker restart "$API" </dev/null >/dev/null 2>&1
-
-echo "== frontend build =="
-T0=$(date +%s)
-rm -rf "$FRONT/src" "$FRONT/static"
-cp -a "$DEPLOY/frontend-src" "$FRONT/src"
-cp -a "$DEPLOY/frontend-static" "$FRONT/static"
-if ! timeout 900 docker run --rm -v "$FRONT":/app -w /app node:20-alpine sh -c "npm run build" </dev/null >"$BUILD_LOG" 2>&1; then
-  echo "frontend build failed"
-  tail -n 60 "$BUILD_LOG" || true
-  rollback
-  exit 1
-fi
-BUILDS=$(( $(date +%s) - T0 ))
-tail -n 4 "$BUILD_LOG" || true
-docker restart "$WEB" </dev/null >/dev/null 2>&1
 
 API_CODE=000
 for i in $(seq 1 45); do
@@ -263,6 +336,7 @@ if [ "$WEB_CODE" = "000" ]; then
   exit 1
 fi
 
-printf 'SHA=%s\nBRANCH=%s\nTIME=%s\nPREV=%s\nBUILD_SECONDS=%s\n' "$SHA" "$BRANCH" "$(date -u +%FT%TZ)" "$PREV" "$BUILDS" > "$STATE.tmp"
+printf 'SHA=%s\nBRANCH=%s\nTIME=%s\nPREV=%s\nBUILD_SECONDS=%s\nFE_HASH=%s\nBE_HASH=%s\n' \
+  "$SHA" "$BRANCH" "$(date -u +%FT%TZ)" "$PREV" "$BUILDS" "$FE_HASH" "$BE_HASH" > "$STATE.tmp"
 mv "$STATE.tmp" "$STATE"
 echo "SELF_UPDATE_OK sha=$SHA prev=$PREV build=${BUILDS}s api_health=$API_CODE web_http=$WEB_CODE"

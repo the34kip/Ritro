@@ -122,7 +122,20 @@ jobs:
           if (-not $json.ok) { throw "self-test reported failures" }
           if ($json.screenshots.Count -lt 8) { throw "expected at least 8 screenshots, got $($json.screenshots.Count)" }
 
-          # 2) normal GUI launch on the Windows desktop: must stay alive for 10s
+          # 2) heartbeat responsiveness test on the real Windows desktop (event loop must never stall)
+          $hdir = Join-Path $env:RUNNER_TEMP "launcher-heartbeat"
+          if (Test-Path $hdir) { Remove-Item -Recurse -Force $hdir }
+          $hp = Start-Process -FilePath $exe -ArgumentList @("--heartbeat-test", $hdir) -PassThru
+          if (-not $hp.WaitForExit(45000)) {
+            & taskkill /F /T /PID $hp.Id 2>$null | Out-Null
+            throw "heartbeat test timed out after 45s (UI thread hung)"
+          }
+          $hsum = Join-Path $hdir "summary.txt"
+          if (Test-Path $hsum) { Get-Content $hsum | ForEach-Object { Write-Host $_ } }
+          if ($hp.ExitCode -ne 0) { throw "heartbeat test failed (exit $($hp.ExitCode)) - see launcher-heartbeat artifact" }
+          Write-Host "heartbeat test: OK"
+
+          # 3) normal GUI launch on the Windows desktop: must stay alive for 10s
           $gui = Start-Process -FilePath $exe -PassThru
           Start-Sleep -Seconds 10
           if ($gui.HasExited) { throw "launcher exited during normal launch (code $($gui.ExitCode))" }
@@ -139,7 +152,7 @@ jobs:
           try { $gui.WaitForExit(15000) | Out-Null } catch {}
           Start-Sleep -Seconds 3
 
-          # 3) uninstall: Inno can leave the exe when a handle is still closing, so retry
+          # 4) uninstall: Inno can leave the exe when a handle is still closing, so retry
           $unins = Join-Path $dir "unins000.exe"
           if (Test-Path $unins) {
             Start-Process -FilePath $unins -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART") -Wait | Out-Null
@@ -158,6 +171,14 @@ jobs:
         with:
           name: launcher-qt-exe-selftest
           path: ${{ runner.temp }}/launcher-exe-shots
+          if-no-files-found: warn
+
+      - name: Upload heartbeat responsiveness report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: launcher-heartbeat
+          path: ${{ runner.temp }}/launcher-heartbeat
           if-no-files-found: warn
 
       - name: Upload artifacts
@@ -188,3 +209,32 @@ jobs:
             --title "Ritro Launcher (Qt) v${{ steps.meta.outputs.version }}" \
             --notes "Ritro Launcher (Qt/PySide6) v${{ steps.meta.outputs.version }} — Windows x64 installer and standalone exe. Self-update reads launcher-qt-v* releases." \
             --latest
+
+      - name: Publish self-test shots + heartbeat evidence to docs/launcher-shots
+        if: success()
+        shell: bash
+        working-directory: .
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          SHOTS: ${{ runner.temp }}/launcher-exe-shots
+          HEARTBEAT: ${{ runner.temp }}/launcher-heartbeat
+        run: |
+          DEST="docs/launcher-shots/v${VERSION}"
+          mkdir -p "$DEST"
+          if [ -d "$SHOTS" ]; then
+            cp -f "$SHOTS"/*.png "$SHOTS"/summary.json "$SHOTS"/summary.txt "$DEST"/ 2>/dev/null || true
+          fi
+          if [ -d "$HEARTBEAT" ]; then
+            cp -f "$HEARTBEAT"/summary.json "$DEST"/heartbeat-summary.json 2>/dev/null || true
+            cp -f "$HEARTBEAT"/summary.txt "$DEST"/heartbeat-summary.txt 2>/dev/null || true
+          fi
+          git config user.name "pally-bot"
+          git config user.email "pally@ritrohub.ir"
+          git add "$DEST"
+          if git diff --cached --quiet; then
+            echo "no evidence changes to commit"
+            exit 0
+          fi
+          git commit -m "docs(launcher): v${VERSION} self-test shots + heartbeat evidence"
+          git pull --rebase origin main || true
+          git push origin HEAD:main

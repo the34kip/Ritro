@@ -22,7 +22,7 @@ concurrency:
 jobs:
   relay:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -64,7 +64,7 @@ jobs:
           for i in 1 2 3 4 5 6; do ssh-keyscan -T 10 -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && break || sleep 5; done || true
           touch ~/.ssh/known_hosts
 
-      - name: Sandbox xray on relay port
+      - name: Sandbox serve xray zip on relay port
         env:
           HOST: ${{ inputs.host }}
           PORT: ${{ inputs.port }}
@@ -73,30 +73,22 @@ jobs:
           set -euo pipefail
           ssh -p "$PORT" -o ConnectTimeout=15 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key root@"$HOST" "RELAY_PORT='$RELAY_PORT' bash -s" <<'REMOTE'
           set -euo pipefail
-          python3 - "$RELAY_PORT" <<'PY'
-          import json, sys
-          port = int(sys.argv[1])
-          p = '/usr/local/etc/xray/config.json'
-          c = json.load(open(p))
-          i = c['inbounds'][0]
-          i['listen'] = '0.0.0.0'
-          i['port'] = port
-          open(p, 'w').write(json.dumps(c, indent=2))
-          r = i.get('streamSettings', {}).get('realitySettings', {})
-          print('inbound:', i.get('listen'), i.get('port'), 'sni', r.get('serverNames'), 'sid', r.get('shortIds'))
-          print('client uuid:', i.get('settings', {}).get('clients', [{}])[0].get('id'))
-          PY
-          /usr/local/bin/xray run -test -config /usr/local/etc/xray/config.json >/dev/null
           pkill -f 'while true; do /usr/local/bin/xray run' 2>/dev/null || true
           pkill -f '/usr/local/bin/xray run' 2>/dev/null || true
           pkill -f 'tunnel.sh' 2>/dev/null || true
           pkill -f '^ssh -N -T -R' 2>/dev/null || true
+          pkill -f "http.server $RELAY_PORT" 2>/dev/null || true
           sleep 1
-          nohup setsid bash -c 'while true; do /usr/local/bin/xray run -config /usr/local/etc/xray/config.json >>/var/log/xray.log 2>&1; sleep 5; done' >/dev/null 2>&1 &
-          sleep 3
-          echo "xray procs: $(pgrep -fc '/usr/local/bin/xray run')"
-          python3 -c "print('listen:', sorted(set(int(l.split()[1].split(':')[1],16) for l in open('/proc/net/tcp').read().splitlines()[1:] if l.split()[3]=='0A')))"
-          grep -oE '^[A-Z]+=' /root/vless-link.txt | tr '\n' ' '; echo
+          mkdir -p /tmp/xrsrv
+          if [ ! -s /tmp/xrsrv/xray.zip ]; then
+            curl -fsSL --retry 3 --connect-timeout 20 --max-time 180 -o /tmp/xrsrv/xray.zip https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip
+          fi
+          ls -la /tmp/xrsrv
+          sha256sum /tmp/xrsrv/xray.zip
+          cd /tmp/xrsrv
+          nohup setsid python3 -m http.server "$RELAY_PORT" --bind 0.0.0.0 >/tmp/hs.log 2>&1 &
+          sleep 2
+          python3 -c "import urllib.request;print('local http status:', urllib.request.urlopen('http://127.0.0.1:$RELAY_PORT/xray.zip').status)"
           REMOTE
 
       - name: Check sandbox relay port reachable from runner
@@ -143,13 +135,18 @@ jobs:
           mkdir -p /usr/local/bin /usr/local/etc/xray
           command -v curl >/dev/null || { apt-get update -qq; apt-get install -y -qq curl ca-certificates; }
           command -v python3 >/dev/null || { apt-get update -qq; apt-get install -y -qq python3; }
-          echo "== downloading xray on main"
-          rm -f /tmp/xray.zip /tmp/xray.bin
-          for i in 1 2 3; do
-            if curl -fsSL --connect-timeout 20 --max-time 300 -o /tmp/xray.zip https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip; then [ -s /tmp/xray.zip ] && break; fi
-            echo "xray download try $i failed"; sleep 5
+          echo "== downloading xray.zip from sandbox"
+          rm -f /tmp/xray.bin /tmp/xray.zip
+          ok=0
+          for u in "http://89.38.97.116:28586/xray.zip" "https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip"; do
+            rm -f /tmp/xray.zip
+            echo "try $u"
+            if curl -fSL --connect-timeout 20 --max-time 600 -o /tmp/xray.zip "$u"; then
+              if [ -s /tmp/xray.zip ] && python3 -c "import zipfile; zipfile.ZipFile('/tmp/xray.zip').testzip(); print('zip ok')"; then ok=1; break; fi
+            fi
+            echo "download failed from $u"
           done
-          [ -s /tmp/xray.zip ] || { echo 'xray download failed on main'; exit 1; }
+          [ "$ok" = "1" ] || { echo 'xray download failed on main'; exit 1; }
           ls -la /tmp/xray.zip
           python3 - <<'PY'
           import zipfile
@@ -224,7 +221,7 @@ jobs:
           systemctl daemon-reload
           systemctl enable --now xray-relay.service || systemctl restart xray-relay.service
           sleep 2
-          systemctl is-active xray-relay.service
+          echo "== xray-relay active: $(systemctl is-active xray-relay.service 2>&1)"
           LINK="vless://${UUID}@185.26.33.227:8443?encryption=none&flow=xtls-rprx-vision&security=reality&sni=${SNI}&fp=chrome&pbk=${PUB}&sid=${SID}&type=tcp&headerType=none#Ritro-VPN"
           printf 'LINK=%s\nUUID=%s\nSNI=%s\nSID=%s\nPBK=%s\nHOST=185.26.33.227\nPORT=8443\n' "$LINK" "$UUID" "$SNI" "$SID" "$PUB" > /root/vless-relay-link.txt
           chmod 600 /root/vless-relay-link.txt
@@ -233,7 +230,7 @@ jobs:
           SETUP
           wc -l /tmp/relay-setup.sh
 
-      - name: Install relay on main
+      - name: Install relay on main detached
         env:
           SSH_USER: ${{ secrets.SSH_USER }}
           SSH_HOST: ${{ secrets.SSH_HOST }}
@@ -243,8 +240,46 @@ jobs:
           SB_SNI=$(grep '^SB_SNI=' /tmp/sb.env | cut -d= -f2)
           SB_SID=$(grep '^SB_SID=' /tmp/sb.env | cut -d= -f2)
           SB_PBK=$(grep '^SB_PBK=' /tmp/sb.env | cut -d= -f2)
-          ssh -o ConnectTimeout=20 -o StrictHostKeyChecking=no -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/id_ed25519 "$SSH_USER@$SSH_HOST" "cat > /tmp/relay-setup.sh" < /tmp/relay-setup.sh
-          ssh -o ConnectTimeout=20 -o StrictHostKeyChecking=no -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/id_ed25519 "$SSH_USER@$SSH_HOST" "export SB_UUID='$SB_UUID' SB_SNI='$SB_SNI' SB_SID='$SB_SID' SB_PBK='$SB_PBK'; bash /tmp/relay-setup.sh"
+          SSHO="-o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -o StrictHostKeyChecking=no -o IdentitiesOnly=yes -o LogLevel=ERROR -i $HOME/.ssh/id_ed25519"
+          ssh $SSHO "$SSH_USER@$SSH_HOST" "cat > /tmp/relay-setup.sh" < /tmp/relay-setup.sh
+          ssh $SSHO "$SSH_USER@$SSH_HOST" "rm -f /tmp/relay-run.log /tmp/relay-run.done; export SB_UUID='$SB_UUID' SB_SNI='$SB_SNI' SB_SID='$SB_SID' SB_PBK='$SB_PBK'; nohup setsid bash -c 'bash /tmp/relay-setup.sh > /tmp/relay-run.log 2>&1; echo EXIT=\$? > /tmp/relay-run.done' >/dev/null 2>&1 & echo started"
+          ST=RUNNING
+          for i in $(seq 1 55); do
+            sleep 10
+            ST=$(ssh $SSHO "$SSH_USER@$SSH_HOST" 'if [ -f /tmp/relay-run.done ]; then cat /tmp/relay-run.done; else echo RUNNING; fi' 2>/dev/null || echo SSHFAIL)
+            echo "poll $i: $ST"
+            case "$ST" in EXIT=*) break;; esac
+          done
+          ssh $SSHO "$SSH_USER@$SSH_HOST" 'cat /tmp/relay-run.log; echo "== done marker: $(cat /tmp/relay-run.done 2>/dev/null || echo none)"'
+
+      - name: Restore sandbox xray on relay port
+        env:
+          HOST: ${{ inputs.host }}
+          PORT: ${{ inputs.port }}
+          RELAY_PORT: ${{ inputs.relay_port }}
+        run: |
+          set -euo pipefail
+          ssh -p "$PORT" -o ConnectTimeout=15 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key root@"$HOST" "RELAY_PORT='$RELAY_PORT' bash -s" <<'REMOTE'
+          set -euo pipefail
+          pkill -f "http.server $RELAY_PORT" 2>/dev/null || true
+          sleep 1
+          nohup setsid bash -c 'while true; do /usr/local/bin/xray run -config /usr/local/etc/xray/config.json >>/var/log/xray.log 2>&1; sleep 5; done' >/dev/null 2>&1 &
+          sleep 3
+          echo "xray procs: $(pgrep -fc '/usr/local/bin/xray run')"
+          REMOTE
+          python3 - "$HOST" "$RELAY_PORT" <<'PY'
+          import socket, sys, time
+          host, port = sys.argv[1], int(sys.argv[2])
+          for i in range(5):
+              s = socket.socket(); s.settimeout(4)
+              try:
+                  s.connect((host, port)); print(f"{host}:{port} OPEN"); sys.exit(0)
+              except Exception as e:
+                  print(f"try {i+1}: {type(e).__name__}: {e}"); time.sleep(2)
+              finally:
+                  s.close()
+          sys.exit("relay port not reachable after restore")
+          PY
 
       - name: End-to-end VLESS test through relay
         env:

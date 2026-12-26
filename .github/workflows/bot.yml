@@ -1,19 +1,20 @@
 name: ritro-bot
 
+# The Telegram poller now runs 24/7 on the Altare sandbox (nl-ams05.altare.global:
+# /opt/ritro-bot-rs). This workflow used to long-poll Telegram from an Actions runner;
+# two pollers on one bot token make Telegram answer 409, so the Actions poller is
+# disabled: only the data refresh / check / search / insights modes remain.
 on:
-  schedule:
-    - cron: "0 */6 * * *"
   workflow_dispatch:
     inputs:
       mode:
-        description: "run (long polling, 5h45m) | check | sync | search | insights"
+        description: "sync (refresh bot data from the site DB) | check | search | insights"
         required: false
-        default: run
+        default: sync
         type: choice
         options:
-          - run
-          - check
           - sync
+          - check
           - search
           - insights
       query:
@@ -114,7 +115,7 @@ jobs:
           KEY_RAW: ${{ secrets.SSH_PRIVATE_KEY }}
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
-          SYNC_CHANNELS: ${{ (github.event_name == 'schedule' || inputs.mode == 'run' || inputs.mode == '') && '1' || '0' }}
+          SYNC_CHANNELS: ${{ (inputs.mode == 'sync' || inputs.mode == '') && '1' || '0' }}
         run: |
           set -euo pipefail
           trap 'rm -f Bot/data/refresh_tmp.json' EXIT
@@ -193,7 +194,7 @@ jobs:
         run: cargo test --release
 
       - name: Check token
-        if: ${{ github.event_name != 'workflow_dispatch' || (inputs.mode != 'search' && inputs.mode != 'insights') }}
+        if: ${{ inputs.mode != 'search' && inputs.mode != 'insights' }}
         run: |
           if [ -z "$RIT_BOT_TOKEN" ]; then
             echo "::error::Secret RIT_BOT_TOKEN is empty. Set it in Settings > Secrets and variables > Actions."
@@ -225,19 +226,6 @@ jobs:
       - name: Sync once
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'sync' }}
         run: ./target/release/ritro-bot-rs --sync
-
-      - name: Run long polling (5h45m cap)
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.mode == 'run' || inputs.mode == '' }}
-        run: |
-          set +e
-          timeout --signal=TERM --kill-after=30s 20700 ./target/release/ritro-bot-rs
-          code=$?
-          set -e
-          if [ "$code" -eq 124 ] || [ "$code" -eq 137 ] || [ "$code" -eq 143 ]; then
-            echo "Bot stopped at the 5h45m limit. The next run picks up pending updates."
-            exit 0
-          fi
-          exit "$code"
 
       - name: Save bot state (data/)
         if: always()

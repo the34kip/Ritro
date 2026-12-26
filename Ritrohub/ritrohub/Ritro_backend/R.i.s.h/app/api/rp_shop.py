@@ -97,6 +97,19 @@ class ShopBase(DeclarativeBase):
     pass
 
 
+class _UsersRef(ShopBase):
+    """Minimal ``users`` stub so the shop FKs resolve inside ShopBase.metadata.
+
+    The real ``users`` table is created by the site's own metadata/migrations.
+    ``create_all(checkfirst=True)`` sees it already exists and leaves it alone;
+    without this stub SQLAlchemy raises NoReferencedTableError for ``users`` and
+    every /api/shop endpoint answers 500.
+    """
+
+    __tablename__ = "users"
+    id = Column(Integer, primary_key=True)
+
+
 class RpWallet(ShopBase):
     __tablename__ = "rp_wallets"
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)

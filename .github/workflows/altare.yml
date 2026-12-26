@@ -3,9 +3,21 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "probe"
+        description: "probe | install"
         required: false
         default: "probe"
+      host:
+        description: "Altare sandbox host (e.g. us-pdx05.altare.global)"
+        required: false
+        default: ""
+      port:
+        description: "Altare sandbox SSH port"
+        required: false
+        default: "22"
+      vpn_port:
+        description: "Second public port for Xray VLESS"
+        required: false
+        default: ""
 permissions:
   contents: read
 concurrency:
@@ -14,7 +26,7 @@ concurrency:
 jobs:
   altare:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 35
     steps:
       - name: Setup SSH key
         env:
@@ -51,6 +63,7 @@ jobs:
           ssh-keygen -lf ~/.ssh/altare_key.pub | sed 's/.*SHA256:/fp SHA256:/'
 
       - name: Probe ports and users
+        if: ${{ inputs.mode == 'probe' }}
         run: |
           set +e
           HOST=185.26.33.227
@@ -80,6 +93,7 @@ jobs:
           cat /tmp/working
 
       - name: Host facts
+        if: ${{ inputs.mode == 'probe' }}
         run: |
           set -e
           read U PORT < /tmp/working || { echo 'no ssh login worked'; exit 0; }
@@ -95,14 +109,206 @@ jobs:
           echo "== cpu: $(nproc) mem: $(free -m 2>/dev/null | awk '/Mem:/{print $2"MB"}') disk: $(df -h / 2>/dev/null | awk 'NR==2{print $2" total, "$4" free"}')"
           echo "== uptime: $(uptime -p 2>/dev/null)"
           for c in systemctl docker xray v2ray cargo rustc python3 curl apt-get nginx; do command -v $c >/dev/null && echo "has $c: $(command -v $c)" || echo "no $c"; done
-          echo "== systemctl status: $(systemctl is-system-running 2>&1 | head -1)"
           echo "== systemd available: $(test -d /run/systemd/system && echo yes || echo no)"
           echo "== listeners:"; (ss -lntp 2>/dev/null || netstat -lntp 2>/dev/null) | head -25
           echo "== docker ps:"; docker ps --format '{{.Names}} {{.Image}} {{.Status}}' 2>/dev/null | head -15
           echo "== /opt:"; ls /opt 2>/dev/null | head -20
-          echo "== /root:"; ls -a /root 2>/dev/null | head -30
           echo "== home:"; ls -a ~ 2>/dev/null | head -30
-          echo "== sudo: $(sudo -n true 2>&1 | head -1)"
-          echo "== net test:"; (curl -sS -m 8 -o /dev/null -w 'github %{http_code}\n' https://api.github.com 2>&1; curl -sS -m 8 -o /dev/null -w 'telegram %{http_code}\n' https://api.telegram.org 2>&1) | head -4
-          echo "== iptables nat: $(sudo iptables -t nat -S 2>/dev/null | grep -c . ) lines"
           REMOTE
+
+      - name: Checkout for bot build
+        if: ${{ inputs.mode == 'install' }}
+        uses: actions/checkout@v4
+
+      - name: Install Rust (musl)
+        if: ${{ inputs.mode == 'install' }}
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-musl
+
+      - name: Build bot
+        if: ${{ inputs.mode == 'install' }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq musl-tools
+          cd Bot
+          cargo build --release --target x86_64-unknown-linux-musl
+          ls -la target/x86_64-unknown-linux-musl/release/ritro-bot-rs
+
+      - name: Deploy to sandbox
+        if: ${{ inputs.mode == 'install' }}
+        env:
+          HOST: ${{ inputs.host }}
+          PORT: ${{ inputs.port }}
+          VPN_PORT: ${{ inputs.vpn_port }}
+          RIT_BOT_TOKEN: ${{ secrets.RIT_BOT_TOKEN }}
+          RIT_SYNC_KEY: ${{ secrets.RIT_SYNC_KEY }}
+        run: |
+          set -euo pipefail
+          [ -n "$HOST" ] && [ -n "$VPN_PORT" ] || { echo 'host and vpn_port inputs are required'; exit 1; }
+          STAGE=/tmp/altare-payload
+          rm -rf "$STAGE"; mkdir -p "$STAGE/data"
+          cp Bot/target/x86_64-unknown-linux-musl/release/ritro-bot-rs "$STAGE/ritro-bot-rs"
+          cp Bot/data/rit_bot_site_library.json "$STAGE/data/" 2>/dev/null || true
+          curl -fsSL -o "$STAGE/xray.zip" https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip
+          ls -la "$STAGE" "$STAGE/data"
+          printf '%s' "$VPN_PORT" > "$STAGE/vpn_port"
+          printf '%s' "$HOST" > "$STAGE/public_host"
+          cat > "$STAGE/env" <<EOF
+          RIT_BOT_TOKEN=$RIT_BOT_TOKEN
+          RIT_SYNC_KEY=$RIT_SYNC_KEY
+          SITE_BASE_URL=https://ritrohub.ir
+          RIT_SYNC_URL=https://ritrohub.ir/api/bot/sync
+          RIT_BOT_GROUPS_FILE=data/groups.json
+          RIT_BOT_INDEX_FILE=data/rit_bot_index.json
+          RIT_BOT_LIBRARY_FILE=data/rit_bot_library.json
+          RIT_SYNC_LISTINGS_FILE=data/rit_bot_site_library.json
+          RIT_BOT_ARCHIVE_EXTRA=data/rit_bot_archive.json
+          RIT_BOT_INSIGHTS_FILE=data/insights.jsonl
+          EOF
+          chmod 600 "$STAGE/env"
+          cat > "$STAGE/install.sh" <<'INSTALL'
+          #!/bin/bash
+          set -euo pipefail
+          S=/opt/altare-stage
+          VPN_PORT="$(cat $S/vpn_port)"
+          PUBLIC_HOST="$(cat $S/public_host)"
+
+          export DEBIAN_FRONTEND=noninteractive
+          command -v curl >/dev/null || { apt-get update -qq; apt-get install -y -qq curl ca-certificates; }
+          command -v unzip >/dev/null || { apt-get update -qq; apt-get install -y -qq unzip; }
+
+          mkdir -p /usr/local/bin /usr/local/etc/xray
+          rm -rf $S/xray && mkdir -p $S/xray
+          unzip -qo $S/xray.zip -d $S/xray
+          install -m755 $S/xray/xray /usr/local/bin/xray
+          /usr/local/bin/xray version | head -2
+
+          UUID=$(python3 -c 'import uuid;print(uuid.uuid4())')
+          SID=$(python3 -c 'import secrets;print(secrets.token_hex(8))')
+          KEYS=$(/usr/local/bin/xray x25519)
+          PRIV=$(printf '%s\n' "$KEYS" | awk -F': *' 'tolower($1) ~ /private/ {print $2}' | head -1)
+          PUB=$(printf '%s\n' "$KEYS" | awk -F': *' 'tolower($1) ~ /(public|password)/ {print $2}' | head -1)
+          [ -n "$PRIV" ] && [ -n "$PUB" ] || { echo 'x25519 parse failed'; exit 1; }
+          SNI=www.microsoft.com
+
+          python3 - "$VPN_PORT" "$UUID" "$PRIV" "$SID" "$SNI" <<'PY'
+          import json, sys
+          port, uuid, priv, sid, sni = int(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5]
+          cfg = {
+            "log": {"loglevel": "warning"},
+            "inbounds": [{
+              "listen": "0.0.0.0",
+              "port": port,
+              "protocol": "vless",
+              "settings": {"clients": [{"id": uuid, "flow": "xtls-rprx-vision"}], "decryption": "none"},
+              "streamSettings": {
+                "network": "tcp",
+                "security": "reality",
+                "realitySettings": {
+                  "show": False,
+                  "dest": sni + ":443",
+                  "xver": 0,
+                  "serverNames": [sni],
+                  "privateKey": priv,
+                  "shortIds": [sid]
+                }
+              },
+              "sniffing": {"enabled": True, "destOverride": ["http", "tls", "quic"]}
+            }],
+            "outbounds": [{"protocol": "freedom", "tag": "direct"}, {"protocol": "blackhole", "tag": "block"}]
+          }
+          open('/usr/local/etc/xray/config.json','w').write(json.dumps(cfg, indent=2))
+          PY
+          chmod 600 /usr/local/etc/xray/config.json
+          /usr/local/bin/xray run -test -config /usr/local/etc/xray/config.json >/dev/null 2>&1 || /usr/local/bin/xray -test -config /usr/local/etc/xray/config.json
+
+          mkdir -p /opt/ritro-bot-rs/data
+          install -m755 $S/ritro-bot-rs /opt/ritro-bot-rs/ritro-bot-rs
+          cp -n $S/data/* /opt/ritro-bot-rs/data/ 2>/dev/null || true
+          install -m600 $S/env /opt/ritro-bot-rs/.env
+
+          LINK="vless://${UUID}@${PUBLIC_HOST}:${VPN_PORT}?encryption=none&flow=xtls-rprx-vision&security=reality&sni=${SNI}&fp=chrome&pbk=${PUB}&sid=${SID}&type=tcp&headerType=none#Ritro-VPN"
+          cat > /root/vless-link.txt <<EOF2
+          LINK=$LINK
+          UUID=$UUID
+          SNI=$SNI
+          SID=$SID
+          PBK=$PUB
+          HOST=$PUBLIC_HOST
+          PORT=$VPN_PORT
+          EOF2
+          chmod 600 /root/vless-link.txt
+
+          if [ "$(ps -p 1 -o comm= 2>/dev/null)" = "systemd" ] && command -v systemctl >/dev/null; then
+            cat > /etc/systemd/system/xray.service <<'UNIT'
+          [Unit]
+          Description=Xray VLESS Reality
+          After=network-online.target
+          Wants=network-online.target
+          [Service]
+          ExecStart=/usr/local/bin/xray run -config /usr/local/etc/xray/config.json
+          Restart=always
+          RestartSec=3
+          [Install]
+          WantedBy=multi-user.target
+          UNIT
+            cat > /etc/systemd/system/ritro-bot.service <<'UNIT'
+          [Unit]
+          Description=Ritro Telegram bot (Rust)
+          After=network-online.target
+          Wants=network-online.target
+          [Service]
+          Type=simple
+          WorkingDirectory=/opt/ritro-bot-rs
+          EnvironmentFile=/opt/ritro-bot-rs/.env
+          ExecStart=/opt/ritro-bot-rs/ritro-bot-rs
+          Restart=always
+          RestartSec=5
+          [Install]
+          WantedBy=multi-user.target
+          UNIT
+            systemctl daemon-reload
+            systemctl enable --now xray.service ritro-bot.service
+            sleep 2
+            echo "== systemd xray: $(systemctl is-active xray 2>&1) bot: $(systemctl is-active ritro-bot 2>&1)"
+          else
+            cat > /opt/ritro-bot-rs/start.sh <<'START'
+          #!/bin/bash
+          cd /opt/ritro-bot-rs
+          pkill -f '/usr/local/bin/xray run' 2>/dev/null || true
+          pkill -f '/opt/ritro-bot-rs/ritro-bot-rs' 2>/dev/null || true
+          sleep 1
+          nohup setsid bash -c 'while true; do /usr/local/bin/xray run -config /usr/local/etc/xray/config.json >>/var/log/xray.log 2>&1; sleep 5; done' >/dev/null 2>&1 &
+          nohup setsid bash -c 'cd /opt/ritro-bot-rs; while true; do /opt/ritro-bot-rs/ritro-bot-rs >>/var/log/ritro-bot.log 2>&1; sleep 5; done' >/dev/null 2>&1 &
+          START
+            chmod +x /opt/ritro-bot-rs/start.sh
+            bash /opt/ritro-bot-rs/start.sh
+            sleep 3
+          fi
+
+          echo "== xray proc: $(pgrep -fc '/usr/local/bin/xray run' || true)"
+          echo "== bot proc: $(pgrep -fc '/opt/ritro-bot-rs/ritro-bot-rs' || true)"
+          echo "== listen on vpn port: $(ss -lntp 2>/dev/null | grep -c ":$VPN_PORT" || true)"
+          echo "== bot log tail:"; tail -5 /var/log/ritro-bot.log 2>/dev/null || true
+          echo "== xray log tail:"; tail -5 /var/log/xray.log 2>/dev/null || true
+          INSTALL
+          chmod +x "$STAGE/install.sh"
+          tar czf - -C "$STAGE" . | ssh -p "$PORT" -o ConnectTimeout=15 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key root@"$HOST" 'mkdir -p /opt/altare-stage && base64 -d | tar xzf - -C /opt/altare-stage && bash /opt/altare-stage/install.sh'
+
+      - name: Encrypt client link
+        if: ${{ inputs.mode == 'install' }}
+        env:
+          HOST: ${{ inputs.host }}
+          PORT: ${{ inputs.port }}
+        run: |
+          set -euo pipefail
+          ssh -p "$PORT" -o ConnectTimeout=15 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o LogLevel=ERROR -i ~/.ssh/altare_key root@"$HOST" 'cat /root/vless-link.txt' > /tmp/vless-link.txt
+          wc -c /tmp/vless-link.txt
+          pip install --quiet pynacl
+          python3 - <<'PY'
+          import base64, nacl.public
+          pk = nacl.public.PublicKey(base64.b64decode("GEegPHr5CGBS0dugkRfmFNnwa1qeiNLmEah3ltZy2j0="))
+          data = open('/tmp/vless-link.txt','rb').read()
+          enc = nacl.public.SealedBox(pk).encrypt(data)
+          print("ENC:" + base64.b64encode(enc).decode())
+          PY

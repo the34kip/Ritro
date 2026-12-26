@@ -1,9 +1,270 @@
 {
  "version": 3,
- "updated_at": 1798279825,
+ "updated_at": 1798307845,
  "generator": "Bot/scripts/export_site_library.py",
- "count": 395,
+ "count": 404,
  "items": [
+  {
+   "id": 586,
+   "slug": "فارسی-ساز-deadly-days-roadtrip",
+   "title": "فارسی‌ساز DEADLY DAYS ROADTRIP",
+   "kind": "localization",
+   "game": "DEADLY DAYS ROADTRIP",
+   "summary": "فارسی ساز DEADLY DAYS ROADTRIP تست شده: TENOKE خلاصه داستان یک رستوران زنجیره ای به نام «Macking» شروع می شود. این شرکت سس مخفی خود را در سراسر جهان پخش کرد، اما مشخص شد که این سس سمی بوده و میل به گوشت را به شدت افزایش میده، تا جایی که افر",
+   "tags": [
+    "فارسی ساز",
+    "DEADLY DAYS ROADTRIP",
+    "کرک"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-DEADLY-DAYS-ROADTRIP/Localization/586",
+   "link": "https://t.me/ParsiZero/69",
+   "post_url": "https://t.me/ParsiZero/69",
+   "tme_links": [
+    "https://t.me/ParsiZero/69"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "پارسی زیرو",
+   "source_url": "https://t.me/ParsiZero",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": true,
+   "is_release": true,
+   "published_at": 1798307838
+  },
+  {
+   "id": 585,
+   "slug": "فارسی-ساز-نسخه-هماهنگ-با-بازی",
+   "title": "فارسی‌ساز نسخه هماهنگ با بازی",
+   "kind": "localization",
+   "game": "نسخه هماهنگ با بازی",
+   "summary": "🔥 فارسی ساز کامل بخش آفلاین بازی Need for Speed: The Run (نسخه PC) «از سانفرانسیسکو تا نیویورک، با تمام سرعت... این بار کل جاده رو به فارسی برون!» ✅ ویژگی های این نسخه: • ترجمه ۱۰۰٪ کامل بخش آفلاین (۶,۹۲۶ خط متن و دیالوگ یکتا شامل داستان، ک",
+   "tags": [
+    "فارسی ساز",
+    "نسخه هماهنگ با بازی"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%86%D8%B3%D8%AE%D9%87-%D9%87%D9%85%D8%A7%D9%87%D9%86%DA%AF-%D8%A8%D8%A7-%D8%A8%D8%A7%D8%B2%DB%8C/Localization/585",
+   "link": "https://t.me/SubQuestFarsi/190",
+   "post_url": "https://t.me/SubQuestFarsi/190",
+   "tme_links": [
+    "https://t.me/SubQuestFarsi/190"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "SubQuest",
+   "source_url": "https://t.me/SubQuestFarsi",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798307838
+  },
+  {
+   "id": 584,
+   "slug": "فارسی-ساز-تصاویر-بازی-need-for-speed-the-run-با-فارسی-ساز",
+   "title": "فارسی‌ساز تصاویر بازی Need for Speed: The Run با فارسی ساز",
+   "kind": "localization",
+   "game": "تصاویر بازی Need for Speed: The Run با فارسی ساز",
+   "summary": "📸 تصاویر بازی Need for Speed: The Run با فارسی ساز ━━━━━━━━━━━━ 🛠 سازنده: SUBQUEST 📢 کانال تلگرام: @SubQuestFarsi",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%AA%D8%B5%D8%A7%D9%88%DB%8C%D8%B1-%D8%A8%D8%A7%D8%B2%DB%8C-Need-for-Speed-The-Run-%D8%A8%D8%A7-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2/Localization/584",
+   "link": "https://t.me/SubQuestFarsi/200",
+   "post_url": "https://t.me/SubQuestFarsi/200",
+   "tme_links": [
+    "https://t.me/SubQuestFarsi/200"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "SubQuest",
+   "source_url": "https://t.me/SubQuestFarsi",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798307838
+  },
+  {
+   "id": 583,
+   "slug": "فارسی-ساز-gta-vice-city",
+   "title": "فارسی‌ساز GTA Vice City",
+   "kind": "localization",
+   "game": "GTA Vice City",
+   "summary": "فارسی ساز بازی GTA Vice City توسط فن ساب برای Pc منتشر شد. این فارسی ساز با هر سه نسخه کلاسیک و ریمستر و نکست جن هماهنگ سازی و تست شده است. فارسی ساز شامل فارسی سازی تمامی زیرنویس ها، رابط کاربری، آموزش ها و ... است. + استفاده از ۳ فونت متن",
+   "tags": [
+    "فارسی ساز",
+    "GTA Vice City"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-GTA-Vice-City/Localization/583",
+   "link": "https://t.me/Farsibaz/16487",
+   "post_url": "https://t.me/Farsibaz/16487",
+   "tme_links": [
+    "https://t.me/Farsibaz/16487"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798307838
+  },
+  {
+   "id": 582,
+   "slug": "فارسی-ساز-mole",
+   "title": "فارسی‌ساز MOLE",
+   "kind": "localization",
+   "game": "MOLE",
+   "summary": "فارسی ساز بازی MOLE توسط تیم افسانه ایی از نبرد های بزرگ ، برای PC و بصورت رایگان منتشر شد . دانلود از کانال سازنده #LegendOfGreat_Battles #PC @Farsibaz",
+   "tags": [
+    "فارسی ساز",
+    "MOLE"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-MOLE/Localization/582",
+   "link": "https://t.me/Farsibaz/16498",
+   "post_url": "https://t.me/Farsibaz/16498",
+   "tme_links": [
+    "https://t.me/Farsibaz/16498"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798307838
+  },
+  {
+   "id": 581,
+   "slug": "فارسی-ساز-gravity-rush-remastered",
+   "title": "فارسی‌ساز Gravity Rush Remastered",
+   "kind": "localization",
+   "game": "Gravity Rush Remastered",
+   "summary": "فارسی ساز بازی Gravity Rush Remastered توسط تیم FarsiZX برای Pc و بصورت رایگان منتشر شد. البته نسخه Ps4 هم بزودی منتشر خواهد شد. درباره پروژه در این پروژه تلاش کرده ایم تجربه ای روان و قابل فهم از داستان، دیالوگ ها و محتوای بازی به زبان فار",
+   "tags": [
+    "فارسی ساز",
+    "Gravity Rush Remastered"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-Gravity-Rush-Remastered/Localization/581",
+   "link": "https://t.me/Farsibaz/16503",
+   "post_url": "https://t.me/Farsibaz/16503",
+   "tme_links": [
+    "https://t.me/Farsibaz/16503"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798307838
+  },
+  {
+   "id": 580,
+   "slug": "فارسی-ساز-lego-the-hobbit",
+   "title": "فارسی‌ساز LEGO The Hobbit",
+   "kind": "localization",
+   "game": "LEGO The Hobbit",
+   "summary": "فارسی ساز بازی LEGO The Hobbit توسط تیم اژدهای آبی برای PC منتشر شد. داستان بیلبو بگینز و ماجراجویی های او در سرزمین میانه را با حال وهوای طنزآمیز و دوست داشتنی دنیای لگو، به زبان فارسی تجربه کنید. این فارسی ساز به صورت کاملاً رایگان منتشر",
+   "tags": [
+    "فارسی ساز",
+    "LEGO The Hobbit"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-LEGO-The-Hobbit/Localization/580",
+   "link": "https://t.me/Farsibaz/16507",
+   "post_url": "https://t.me/Farsibaz/16507",
+   "tme_links": [
+    "https://t.me/Farsibaz/16507"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798307838
+  },
+  {
+   "id": 579,
+   "slug": "فارسی-ساز-موبایل-stick-war-legacy",
+   "title": "فارسی‌ساز موبایل stick war legacy",
+   "kind": "localization",
+   "game": "stick war legacy",
+   "summary": "فارسی ساز بازی stick war legacy توسط پرشین ساب برای اندروید منتشر شد. این فارسی ساز شامل ترجمه زیرنویس ها، دیالوگ ها، منوها، رابط کاربری و سایر بخش های بازی است. 📸 مشاهده تصاویر در ربات سازنده 📥 دانلود رایگان فارسی ساز از ربات سازنده #Persi",
+   "tags": [
+    "فارسی ساز",
+    "stick war legacy",
+    "موبایل"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%85%D9%88%D8%A8%D8%A7%DB%8C%D9%84-stick-war-legacy/Localization/579",
+   "link": "https://t.me/Farsibaz/16512",
+   "post_url": "https://t.me/Farsibaz/16512",
+   "tme_links": [
+    "https://t.me/Farsibaz/16512"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798307838
+  },
+  {
+   "id": 578,
+   "slug": "فارسی-ساز-پیش-فروش-فارسی-ساز-بازی-disco-elysium-the-final-cut",
+   "title": "فارسی‌ساز پیش فروش فارسی ساز بازی Disco Elysium The Final Cut",
+   "kind": "localization",
+   "game": "پیش فروش فارسی ساز بازی Disco Elysium The Final Cut",
+   "summary": "پیش فروش فارسی ساز بازی Disco Elysium – The Final Cut پیش فروش فارسی ساز این بازی توسط تیم اژدهای آبی برای PC آغاز شد. در نقش کارآگاهی که حافظه اش را از دست داده، وارد شهر روشول شوید، پرونده قتلی پیچیده را بررسی کنید و با انتخاب ها و گفت وگ",
+   "tags": [
+    "فارسی ساز"
+   ],
+   "size": "",
+   "url": "https://ritrohub.ir/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D9%BE%DB%8C%D8%B4-%D9%81%D8%B1%D9%88%D8%B4-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%D8%B3%D8%A7%D8%B2-%D8%A8%D8%A7%D8%B2%DB%8C-Disco-Elysium-The-Final-Cut/Localization/578",
+   "link": "https://t.me/Farsibaz/16518",
+   "post_url": "https://t.me/Farsibaz/16518",
+   "tme_links": [
+    "https://t.me/Farsibaz/16518"
+   ],
+   "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
+   "steam_appid": null,
+   "source": "زیرنویس فارسی بازی ها",
+   "source_url": "https://t.me/Farsibaz",
+   "has_link": true,
+   "has_file": false,
+   "has_cracked": false,
+   "is_release": true,
+   "published_at": 1798307838
+  },
   {
    "id": 576,
    "slug": "فارسی-ساز-folklore",
@@ -192,7 +453,8 @@
    "link": "https://t.me/SubQuestFarsi/183",
    "post_url": "https://t.me/SubQuestFarsi/183",
    "tme_links": [
-    "https://t.me/SubQuestFarsi/183"
+    "https://t.me/SubQuestFarsi/183",
+    "https://t.me/SubQuestFarsi/191"
    ],
    "cover": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",
    "image": "https://cdn.jsdelivr.net/gh/the34kip/ritro-images@main/covers/fallback.webp",

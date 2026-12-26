@@ -24,6 +24,5 @@ jobs:
           pip install -r requirements.txt
       - name: Run profiler
         env:
-          QT_QPA_PLATFORM: offscreen
           PYTHONUTF8: "1"
         run: python profile_library_tmp.py

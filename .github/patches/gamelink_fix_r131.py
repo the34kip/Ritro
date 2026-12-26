@@ -6,7 +6,7 @@ import os
 import shutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PARTS = os.path.join(HERE, "r131_parts")
+PARTS = os.path.join(HERE, "parts")
 
 
 def load(prefix, count):
@@ -18,8 +18,8 @@ def load(prefix, count):
 
 
 target = os.path.abspath(__file__)
-src = load("py", 4).decode("utf-8")
-sh = load("sh", 3)
+src = load("r131_py", 4).decode("utf-8")
+sh = load("r131_sh", 3)
 with open(target, "w", encoding="utf-8", newline="\n") as f:
     f.write(src)
 sh_path = os.path.join(HERE, "self_update_r131.sh")

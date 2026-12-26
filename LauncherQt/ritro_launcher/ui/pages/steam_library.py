@@ -28,7 +28,7 @@ from ... import achievements, config as _config, detect, i18n, library as lib_la
 from ... import license as ritro_license
 from ... import store as local_store
 from ...api import friendly_error
-from ...downloader import STATE_CANCELLED, STATE_DONE, STATE_EXTRACTING, STATE_FAILED, STATE_PAUSED, STATE_QUEUED, STATE_RUNNING, human_size
+from ...downloader import STATE_CANCELLED, STATE_DONE, STATE_EXTRACTING, STATE_FAILED, STATE_INSTALLING, STATE_PAUSED, STATE_QUEUED, STATE_RUNNING, human_size
 from ...models import Card
 from ..async_util import run_async
 from ..context import AppContext
@@ -385,7 +385,7 @@ class DownloadRow(QFrame):
         self.pause_btn.clicked.connect(lambda: ctx.downloads.pause(task))
         lay.addWidget(self.pause_btn)
         self.resume_btn = button(i18n.t("library.resume"))
-        self.resume_btn.clicked.connect(lambda: ctx.downloads.start(task, ctx.cfg.parallel_downloads))
+        self.resume_btn.clicked.connect(lambda: ctx.downloads.resume(task, ctx.cfg.parallel_downloads))
         lay.addWidget(self.resume_btn)
         self.cancel_btn = button(i18n.t("library.cancel"))
         self.cancel_btn.clicked.connect(lambda: ctx.downloads.cancel(task))
@@ -402,15 +402,24 @@ class DownloadRow(QFrame):
             STATE_RUNNING: i18n.t("library.status_running"),
             STATE_PAUSED: i18n.t("library.status_paused"),
             STATE_EXTRACTING: i18n.t("library.status_extracting"),
+            STATE_INSTALLING: i18n.t("library.status_installing"),
             STATE_DONE: i18n.t("library.status_done"),
             STATE_FAILED: i18n.t("library.status_failed"),
             STATE_CANCELLED: i18n.t("library.status_cancelled"),
         }
-        text = names.get(st.state, st.state)
-        if st.state == STATE_FAILED and st.error:
-            text = f"{text}: {st.error}"
-        elif st.message:
-            text = f"{text} · {st.message}"
+        job = self.ctx.downloads.jobs.get(t.spec.job_id) if getattr(t.spec, "job_id", "") else None
+        if job is not None and job.state == STATE_INSTALLING:
+            text = names[STATE_INSTALLING]
+            if job.message:
+                text = f"{text} · {job.message}"
+        elif job is not None and job.state == STATE_FAILED and job.error:
+            text = f"{names[STATE_FAILED]}: {job.error}"
+        else:
+            text = names.get(st.state, st.state)
+            if st.state == STATE_FAILED and st.error:
+                text = f"{text}: {st.error}"
+            elif st.message:
+                text = f"{text} · {st.message}"
         self.status_lbl.setText(text)
         pct = int(100 * st.done / st.total) if st.total > 0 else (100 if st.state == STATE_DONE else 0)
         self.bar.setValue(max(0, min(100, pct)))
@@ -907,7 +916,7 @@ class LibraryPage(QWidget):
         self._tick_count += 1
         if self._tick_count % 10 == 0 and self.ctx.downloads.tasks:
             ctx = self.ctx
-            run_async(lambda: ctx.downloads.persist(local_store.save_queue), lambda _r: None, lambda _e: None)
+            ctx.downloads.persist_now()
 
     def on_running_tick(self) -> None:
         pass

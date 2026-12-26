@@ -116,6 +116,17 @@ class SettingsPage(QWidget):
         dir_row.addWidget(browse)
         self._row(gen, i18n.t("settings.download_dir"), i18n.t("settings.dir_hint"), dir_w)
 
+        lib_w = QWidget()
+        lib_row = QHBoxLayout(lib_w)
+        lib_row.setContentsMargins(0, 0, 0, 0)
+        lib_row.setSpacing(8)
+        self.lib_input = QLineEdit()
+        lib_row.addWidget(self.lib_input, 1)
+        lib_browse = button(i18n.t("settings.browse"))
+        lib_browse.clicked.connect(self._pick_lib_dir)
+        lib_row.addWidget(lib_browse)
+        self._row(gen, i18n.t("settings.library_dir"), i18n.t("settings.library_dir_hint"), lib_w)
+
         self.auto_extract = QCheckBox()
         self._row(gen, i18n.t("settings.auto_extract"), "", self.auto_extract)
 
@@ -123,6 +134,11 @@ class SettingsPage(QWidget):
         self.parallel.setRange(1, 8)
         self.parallel.setFixedWidth(120)
         self._row(gen, i18n.t("settings.parallel"), i18n.t("settings.parallel_hint"), self.parallel)
+
+        self.connections = QSpinBox()
+        self.connections.setRange(1, 8)
+        self.connections.setFixedWidth(120)
+        self._row(gen, i18n.t("settings.connections"), i18n.t("settings.connections_hint"), self.connections)
 
         # Appearance
         appr = self._section(i18n.t("settings.appearance"))
@@ -190,8 +206,10 @@ class SettingsPage(QWidget):
         self.site_input.setText(cfg.base_url)
         self.accent_input.setText(cfg.accent)
         self.dir_input.setText(cfg.download_dir)
+        self.lib_input.setText(cfg.library_dir or str(paths.games_dir()))
         self.auto_extract.setChecked(bool(cfg.auto_extract))
         self.parallel.setValue(int(cfg.parallel_downloads))
+        self.connections.setValue(int(getattr(cfg, "download_connections", 4) or 4))
         self.lang_box.set_value(cfg.language)
         self.github_token.setText(cfg.github_saves_token or "")
         self.sgdb_key.setText(cfg.steamgriddb_key or "")
@@ -199,6 +217,13 @@ class SettingsPage(QWidget):
         self.lan_auto_connect.setChecked(bool(cfg.lan_auto_connect))
         self.lan_auto_install.setChecked(bool(cfg.lan_auto_install))
         self._highlight_swatches()
+
+    def _pick_lib_dir(self) -> None:
+        folder = QFileDialog.getExistingDirectory(
+            self, i18n.t("settings.library_dir"), self.lib_input.text() or str(paths.games_dir())
+        )
+        if folder:
+            self.lib_input.setText(folder)
 
     def _pick_dir(self) -> None:
         folder = QFileDialog.getExistingDirectory(
@@ -214,8 +239,10 @@ class SettingsPage(QWidget):
         cfg.base_url = self.site_input.text().strip() or cfg.base_url
         cfg.accent = normalize_accent(self.accent_input.text())
         cfg.download_dir = self.dir_input.text().strip() or cfg.download_dir
+        cfg.library_dir = self.lib_input.text().strip() or cfg.library_dir
         cfg.auto_extract = self.auto_extract.isChecked()
         cfg.parallel_downloads = int(self.parallel.value())
+        cfg.download_connections = int(self.connections.value())
         cfg.language = self.lang_box.value() or "fa"
         cfg.github_saves_token = self.github_token.text().strip()
         cfg.steamgriddb_key = self.sgdb_key.text().strip()

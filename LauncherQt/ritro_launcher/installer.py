@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
+import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
@@ -427,3 +429,109 @@ def run_install(
     extract_staging(staging, target, password)
     crack_files = apply_crack(target)
     return {"message": f"بازی نصب شد{f' ({crack_files} فایل کرک اعمال شد)' if crack_files else ''}.", "crack_files": crack_files}
+
+
+def _installer_kind(exe: Path) -> str:
+    if exe.suffix.lower() == ".msi":
+        return "msi"
+    try:
+        with open(exe, "rb") as fh:
+            head = fh.read(2 * 1024 * 1024)
+            fh.seek(0, os.SEEK_END)
+            size = fh.tell()
+            fh.seek(max(0, size - 2 * 1024 * 1024))
+            tail = fh.read()
+    except OSError:
+        return "unknown"
+    blob = head + tail
+    if b"Inno Setup" in blob:
+        return "inno"
+    if b"Nullsoft" in blob or b"NSIS" in blob:
+        return "nsis"
+    if b"InstallShield" in blob:
+        return "installshield"
+    return "unknown"
+
+
+def _find_single_installer(staging: Path) -> Optional[Path]:
+    files = [p for p in staging.iterdir() if p.is_file() and not p.name.endswith(".ritro-part") and not p.name.startswith(".")]
+    if any(is_main_archive(p.name) for p in files):
+        return None
+    exes = [p for p in files if p.suffix.lower() in (".exe", ".msi")]
+    return exes[0] if len(exes) == 1 else None
+
+
+def run_silent_installer(exe: Path, target: Path) -> None:
+    """Run a downloaded setup silently into target (Inno, NSIS, MSI, InstallShield)."""
+    if os.name != "nt":
+        raise ApiError("اجرای بی‌صدا نصب‌کننده فقط روی ویندوز ممکن است.")
+    target.mkdir(parents=True, exist_ok=True)
+    kind = _installer_kind(exe)
+    t = str(target)
+    if kind == "msi":
+        cmd = ["msiexec", "/i", str(exe), "/qn", f"TARGETDIR={t}"]
+    elif kind == "inno":
+        cmd = [str(exe), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-", f"/DIR={t}"]
+    elif kind == "nsis":
+        cmd = [str(exe), "/S", f"/D={t}"]
+    elif kind == "installshield":
+        cmd = [str(exe), "/s", f'/v"/qn TARGETDIR={t}"']
+    else:
+        raise ApiError("نصب بی‌صدای این فایل پشتیبانی نمی‌شود؛ باید دستی اجرا شود.")
+    kwargs: dict = {"timeout": 3600, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+    if hasattr(subprocess, "CREATE_NO_WINDOW"):
+        kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW
+    try:
+        res = subprocess.run(cmd, **kwargs)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise ApiError(f"اجرای نصب‌کننده ممکن نشد: {exc}") from exc
+    if res.returncode != 0:
+        raise ApiError(f"نصب‌کننده با خطای {res.returncode} تمام شد.")
+
+
+def finish_install_job(job) -> dict:
+    """Finish a completed download job: unpack/install silently into target."""
+    staging = Path(str(getattr(job, "staging_dir", "") or ""))
+    if not staging.is_dir():
+        raise ApiError("پوشه دانلود موقت پیدا نشد.")
+    mode = str(getattr(job, "mode", "game") or "game")
+    title = str(getattr(job, "title", "") or "")
+    slug = str(getattr(job, "slug", "") or "")
+    password = str(getattr(job, "archive_password", "") or "")
+    if mode == "steam":
+        from . import steam_lib
+
+        result = steam_lib.restore_backup_to_steam(
+            staging, password, int(getattr(job, "steam_appid", 0) or 0), title, slug
+        )
+        gdir = str(result.get("game_dir") or "")
+        return {"message": f"در ریترو نصب شد: {gdir}", "path": gdir, "result": result}
+    target_raw = str(getattr(job, "target_dir", "") or "")
+    if not target_raw:
+        raise ApiError("پوشه مقصد انتخاب نشد.")
+    target = Path(target_raw)
+    target.mkdir(parents=True, exist_ok=True)
+    if mode == "mod":
+        extract_dir = staging / "_extracted"
+        extract_staging(staging, extract_dir, password)
+        backup = target.parent / f"{target.name}_backup_{slug or getattr(job, 'listing_id', 0)}"
+        manifest = install_mod_with_backup(extract_dir, target, backup, slug)
+        return {
+            "message": f"ماد نصب شد ({len(manifest['overwritten'])} فایل جایگزین، {len(manifest['added'])} فایل جدید).",
+            "path": str(target),
+            "backup": str(backup),
+        }
+    single = _find_single_installer(staging)
+    if single is not None:
+        run_silent_installer(single, target)
+        from . import library
+
+        exe = library.find_launch_exe(str(target), "", title)
+        return {"message": "بازی نصب شد.", "path": str(target), "exe": str(exe or "")}
+    extract_staging(staging, target, password)
+    crack_files = apply_crack(target)
+    from . import library
+
+    exe = library.find_launch_exe(str(target), "", title)
+    msg = f"بازی نصب شد{f' ({crack_files} فایل کرک اعمال شد)' if crack_files else ''}."
+    return {"message": msg, "path": str(target), "crack_files": crack_files, "exe": str(exe or "")}

@@ -272,7 +272,13 @@ STRINGS: dict[str, dict[str, str]] = {
         "license.activated": "لایسنس ریترو فعال شد.",
         "license.login_first": "برای لایسنس اول وارد حساب شو.",
         "license.failed": "لایسنس فعال نشد: {err}",
-        "license.title": "لایسنس ریترو"
+        "license.title": "لایسنس ریترو",
+        "detail.queued": "به صف دانلود اضافه شد",
+        "library.status_installing": "در حال نصب",
+        "settings.library_dir": "پوشه کتابخانه بازی ها",
+        "settings.library_dir_hint": "بازی ها بعد از دانلود خودکار همین جا استخراج و نصب می شوند.",
+        "settings.connections": "اتصال همزمان هر فایل",
+        "settings.connections_hint": "چند تکه از یک فایل همزمان دانلود شود (مثل IDM)؛ ۱ یعنی تک اتصال."
     },
     "en": {
         "app.title": "Ritro Launcher",
@@ -531,7 +537,13 @@ STRINGS: dict[str, dict[str, str]] = {
         "license.activated": "Ritro license activated.",
         "license.login_first": "Sign in first to activate a license.",
         "license.failed": "License failed: {err}",
-        "license.title": "Ritro license"
+        "license.title": "Ritro license",
+        "detail.queued": "Added to downloads",
+        "library.status_installing": "Installing",
+        "settings.library_dir": "Games library folder",
+        "settings.library_dir_hint": "Games are unpacked and installed here automatically after download.",
+        "settings.connections": "Parallel connections per file",
+        "settings.connections_hint": "Chunks of one file downloaded at once (IDM-style); 1 disables it."
     },
     "ru": {
         "app.title": "Ritro Launcher",
@@ -790,7 +802,13 @@ STRINGS: dict[str, dict[str, str]] = {
         "license.activated": "Лицензия Ritro активирована.",
         "license.login_first": "Войдите, чтобы активировать лицензию.",
         "license.failed": "Лицензия не активирована: {err}",
-        "license.title": "Лицензия Ritro"
+        "license.title": "Лицензия Ritro",
+        "detail.queued": "Добавлено в загрузки",
+        "library.status_installing": "Установка",
+        "settings.library_dir": "Папка библиотеки игр",
+        "settings.library_dir_hint": "Игры автоматически распаковываются и устанавливаются сюда после загрузки.",
+        "settings.connections": "Параллельных соединений на файл",
+        "settings.connections_hint": "Сколько частей одного файла скачивать одновременно (как IDM); 1 отключает."
     }
 }
 

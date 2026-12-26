@@ -3,15 +3,26 @@ from __future__ import annotations
 
 import json
 import logging
+import os
+from pathlib import Path
 from typing import Optional
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QApplication, QHBoxLayout, QMainWindow, QStackedWidget, QVBoxLayout
 
-from .. import APP_NAME, APP_VERSION, i18n, ritro_layer, store as local_store, updater
+from .. import APP_NAME, APP_VERSION, i18n, installer, library, ritro_layer, store as local_store, updater
 from ..api import ApiClient, friendly_error
 from ..config import Config
-from ..downloader import DownloadManager
+from ..downloader import (
+    STATE_CANCELLED,
+    STATE_DONE,
+    STATE_EXTRACTING,
+    STATE_INSTALLING,
+    STATE_PAUSED,
+    STATE_QUEUED,
+    STATE_RUNNING,
+    DownloadManager,
+)
 from ..models import UserInfo
 from . import theme
 from .async_util import run_async
@@ -47,7 +58,7 @@ class MainWindow(QMainWindow):
         self._apply_direction()
 
         self.covers = CoverLoader(sgdb_key=cfg.steamgriddb_key)
-        self.downloads = DownloadManager()
+        self.downloads = DownloadManager(default_connections=getattr(cfg, "download_connections", 4))
         self.api = ApiClient(cfg.base, cfg.cookie, cfg.token)
         self.lan_status = None
         self._pages: dict[str, object] = {}
@@ -87,6 +98,7 @@ class MainWindow(QMainWindow):
             self.navigate,
             self.open_detail,
             self.open_game,
+            self._open_downloads,
         )
         self.context.on_auth_change = self._on_auth_change
 
@@ -95,7 +107,10 @@ class MainWindow(QMainWindow):
         self._apply_theme()
 
         self.downloads._on_change = lambda: None
-        self.downloads.restore_from_queue(local_store.load_queue())
+        self.downloads.configure_persistence(local_store.save_queue, local_store.save_jobs)
+        self.downloads.finalizer = self._finalize_install_job
+        self.downloads.restore_from_queue(local_store.load_queue(), local_store.load_jobs())
+        QTimer.singleShot(400, self._resume_downloads)
 
         self._offline_timer = QTimer(self)
         self._offline_timer.setInterval(30000)
@@ -162,6 +177,135 @@ class MainWindow(QMainWindow):
                 self.toast(i18n.t("library.scan_done", n=int(added)))
 
         run_async(lambda: scan_into_installed(download_dir), done, lambda e: log.debug("auto scan failed: %s", e))
+
+    # ------------------------------------------------------------ downloads pipeline
+
+    def _open_downloads(self) -> None:
+        self.navigate("library")
+        page = self._pages.get("library")
+        set_tab = getattr(page, "set_tab", None)
+        if callable(set_tab):
+            try:
+                set_tab("downloading")
+            except Exception:
+                pass
+
+    def _resume_downloads(self) -> None:
+        try:
+            self.downloads.resume_interrupted(self.cfg.parallel_downloads)
+        except Exception:
+            log.debug("resume downloads failed", exc_info=True)
+
+    def _finalize_install_job(self, job, tasks) -> dict:
+        """Runs on the download worker thread: unpack, Ritro layer, register, launch."""
+        cfg = self.cfg
+        result = installer.finish_install_job(job)
+        mode = str(job.mode or "game")
+        path = str(result.get("path") or "")
+        exe = str(result.get("exe") or "")
+        item = {
+            "id": int(job.listing_id or 0),
+            "slug": job.slug,
+            "title": job.title,
+            "kind_label": job.kind_label,
+            "path": path,
+            "file": "",
+            "version": job.version,
+            "crack": "",
+            "kind": job.kind or "game",
+            "backup": str(result.get("backup") or ""),
+            "steam_appid": int(job.steam_appid or 0),
+            "source": "steam" if mode == "steam" else "launcher",
+        }
+        if exe and path:
+            try:
+                item["file"] = os.path.relpath(exe, path).replace("\\", "/")
+            except ValueError:
+                item["file"] = exe
+        if mode in ("game", "steam") and path:
+            if getattr(cfg, "ritro_layer_enabled", True):
+                try:
+                    layer = ritro_layer.apply_after_install(
+                        item,
+                        api=self.context.api,
+                        cfg=cfg,
+                        user=self.context.user,
+                        auto_farsi_saz=bool(getattr(cfg, "auto_farsi_saz", True)),
+                        download_dir=cfg.download_dir,
+                    )
+                    result["layer"] = layer.to_dict()
+                    if layer.message:
+                        result["message"] = (str(result.get("message") or "") + " " + layer.message).strip()
+                except Exception as exc:
+                    result["layer_warning"] = str(exc)
+            try:
+                installed = local_store.load_installed()
+                key = "path:" + path.replace("\\", "/").lower()
+                installed = [
+                    it for it in installed
+                    if ("path:" + str(it.get("path") or "").replace("\\", "/").lower()) != key
+                ]
+                installed.append(item)
+                local_store.save_installed(installed)
+            except Exception as exc:
+                result["install_record_error"] = str(exc)
+        if mode == "game" and job.auto_launch and path:
+            launch_exe = exe or str(library.find_launch_exe(path, str(item.get("file") or ""), job.title) or "")
+            if launch_exe:
+                try:
+                    if getattr(cfg, "ritro_layer_enabled", True):
+                        try:
+                            ritro_layer.prepare_for_launch(
+                                item, profile=ritro_layer.profile_for(self.context.user, cfg.username)
+                            )
+                        except Exception:
+                            pass
+                    game = library.launch(Path(launch_exe), job.title, int(job.steam_appid or 0))
+                    result["_launched"] = game
+                    result["_item"] = item
+                except OSError as exc:
+                    result["launch_error"] = str(exc)
+        return result
+
+    def _drain_job_events(self) -> None:
+        try:
+            events = self.downloads.pop_events()
+        except Exception:
+            events = []
+        for ev in events:
+            kind = ev.get("kind")
+            res = ev.get("result") or {}
+            if kind == "done":
+                msg = str(res.get("message") or "")
+                if msg:
+                    self.toast(msg)
+                launched = res.get("_launched")
+                if launched is not None:
+                    item = res.get("_item") or {}
+                    self.context.running.append({"game": launched, "item": item})
+                    if self.context.logged_in:
+                        api = self.context.api
+                        title = str(item.get("title") or ev.get("title") or "")
+                        appid = int(item.get("steam_appid") or 0)
+                        slug = str(item.get("slug") or "")
+                        run_async(
+                            lambda a=api, t=title, ap=appid, sl=slug: a.set_presence("playing", t, ap, sl),
+                            lambda _r: None,
+                            lambda _e: None,
+                        )
+                try:
+                    self.context.sync_launcher_library()
+                except Exception:
+                    pass
+                page = self._pages.get("library")
+                refresh = getattr(page, "refresh", None)
+                if callable(refresh):
+                    try:
+                        refresh()
+                    except Exception:
+                        pass
+            elif kind == "failed":
+                self.toast(i18n.t("common.error", err=str(ev.get("error") or "")))
 
     # ------------------------------------------------------------ theme / direction
 
@@ -398,6 +542,7 @@ class MainWindow(QMainWindow):
         run_async(api.ping, done, lambda e: None)
 
     def _tick_running(self) -> None:
+        self._drain_job_events()
         changed = False
         still: list[dict] = []
         for r in list(self.context.running):
@@ -439,7 +584,7 @@ class MainWindow(QMainWindow):
                     except Exception:
                         pass
         # Dock download pill
-        active = [t for t in self.downloads.tasks if getattr(t.status, "state", "") in ("queued", "running", "extracting")]
+        active = [t for t in self.downloads.tasks if getattr(t.status, "state", "") in (STATE_QUEUED, STATE_RUNNING, STATE_EXTRACTING, STATE_INSTALLING)]
         pct = 0
         if active:
             t0 = active[0]
@@ -489,7 +634,7 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event) -> None:
         self._save_page(self._current_key)
-        self.downloads.persist(local_store.save_queue)
+        self.downloads.persist_now()
         for page in self._pages.values():
             shutdown = getattr(page, "shutdown", None)
             if callable(shutdown):

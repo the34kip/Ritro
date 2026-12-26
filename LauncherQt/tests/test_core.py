@@ -1,9 +1,11 @@
 """Pure unit tests for the Qt launcher core (no Qt needed)."""
 from __future__ import annotations
 
+import io
 import json
 import os
 import sys
+import zipfile
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -208,6 +210,21 @@ def test_updater_version_compare():
 
 
 DATA = bytes(range(256)) * 400
+SLOW_DATA = bytes(range(256)) * 800
+
+
+def _zip_bytes(files: dict[str, bytes]) -> bytes:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        for name, data in files.items():
+            zf.writestr(name, data)
+    return buf.getvalue()
+
+
+ZIP_A = _zip_bytes({"game.exe": b"MZfake", "data/a.txt": b"hello-a"})
+ZIP_B = _zip_bytes({"data/b.txt": b"hello-b"})
+PAYLOADS = {"/api/download/tok": DATA, "/zip/a.zip": ZIP_A, "/zip/b.zip": ZIP_B}
+REQUESTS: list[tuple[str, str]] = []
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -216,6 +233,7 @@ class _Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if self.path == "/api/downloads/test/request":
+            REQUESTS.append((self.path, "POST"))
             body = json.dumps({"ready": True, "url": "/api/download/tok", "filename": "file.bin"}).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
@@ -227,33 +245,49 @@ class _Handler(BaseHTTPRequestHandler):
             self.end_headers()
 
     def do_GET(self):
-        if self.path != "/api/download/tok":
+        slow = self.path.startswith("/slow")
+        payload = SLOW_DATA if slow else PAYLOADS.get(self.path)
+        if payload is None:
             self.send_response(404)
             self.end_headers()
             return
         rng = self.headers.get("Range")
+        REQUESTS.append((self.path, rng or ""))
+        total = len(payload)
         if rng and rng.startswith("bytes="):
-            start = int(rng.split("=", 1)[1].split("-")[0] or 0)
-            if start >= len(DATA):
+            start_s, _, end_s = rng.split("=", 1)[1].partition("-")
+            start = int(start_s or 0)
+            end = min(total - 1, int(end_s)) if end_s.strip().isdigit() else total - 1
+            if start >= total:
                 self.send_response(416)
-                self.send_header("Content-Range", f"bytes */{len(DATA)}")
+                self.send_header("Content-Range", f"bytes */{total}")
                 self.end_headers()
                 return
-            chunk = DATA[start:]
+            chunk = payload[start:end + 1]
             self.send_response(206)
-            self.send_header("Content-Range", f"bytes {start}-{len(DATA) - 1}/{len(DATA)}")
+            self.send_header("Content-Range", f"bytes {start}-{end}/{total}")
             self.send_header("Content-Length", str(len(chunk)))
             self.end_headers()
+        else:
+            chunk = payload
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+        if slow:
+            for i in range(0, len(chunk), 8192):
+                try:
+                    self.wfile.write(chunk[i:i + 8192])
+                    self.wfile.flush()
+                except OSError:
+                    return
+                time.sleep(0.03)
+        else:
             self.wfile.write(chunk)
-            return
-        self.send_response(200)
-        self.send_header("Content-Length", str(len(DATA)))
-        self.end_headers()
-        self.wfile.write(DATA)
 
 
 @pytest.fixture()
 def http_base():
+    REQUESTS.clear()
     server = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
     t = threading.Thread(target=server.serve_forever, daemon=True)
     t.start()
@@ -288,3 +322,195 @@ def test_downloader_full_and_resume(http_base, tmp_path):
     _wait(task2)
     assert task2.status.state == downloader.STATE_DONE, task2.status.error
     assert (dest2 / "file.bin").read_bytes() == DATA
+
+
+def _wait_job(mgr, job, seconds=20):
+    deadline = time.time() + seconds
+    while time.time() < deadline:
+        if job.state in (downloader.STATE_DONE, downloader.STATE_FAILED, downloader.STATE_CANCELLED):
+            return
+        time.sleep(0.05)
+
+
+def test_downloader_parallel_chunks_and_resume(http_base, tmp_path):
+    mgr = downloader.DownloadManager(default_connections=4)
+    dest = tmp_path / "par"
+    spec = downloader.DownloadSpec(base=http_base, slug="test", part=1, dest_dir=str(dest), title="P", connections=4, extract=False)
+    task = mgr.new_task(spec)
+    mgr.start(task, 4)
+    _wait(task, 15)
+    assert task.status.state == downloader.STATE_DONE, task.status.error
+    assert (dest / "file.bin").read_bytes() == DATA
+    ranges = [r for p, r in REQUESTS if p == "/api/download/tok" and r.startswith("bytes=")]
+    assert len(ranges) >= 5, ranges
+
+    # half-finished chunked download left by a power cut resumes from the saved chunk map
+    dest2 = tmp_path / "par2"
+    dest2.mkdir()
+    total = len(DATA)
+    half = total // 2
+    part = dest2 / "file.bin.ritro-part"
+    with open(part, "wb") as fh:
+        fh.truncate(total)
+        fh.seek(0)
+        fh.write(DATA[:half])
+    meta = {
+        "total": total,
+        "chunks": [
+            {"start": 0, "end": half - 1, "done": half},
+            {"start": half, "end": total - 1, "done": 0},
+        ],
+    }
+    (dest2 / "file.bin.ritro-part.chunks.json").write_text(json.dumps(meta), encoding="utf-8")
+    mgr2 = downloader.DownloadManager(default_connections=4)
+    spec2 = downloader.DownloadSpec(base=http_base, slug="test", part=1, dest_dir=str(dest2), title="P2", connections=4, extract=False)
+    task2 = mgr2.new_task(spec2)
+    mgr2.start(task2, 4)
+    _wait(task2, 15)
+    assert task2.status.state == downloader.STATE_DONE, task2.status.error
+    assert (dest2 / "file.bin").read_bytes() == DATA
+
+
+def test_downloader_pause_resume_cancel(http_base, tmp_path):
+    mgr = downloader.DownloadManager()
+    dest = tmp_path / "slow"
+    spec = downloader.DownloadSpec(base=http_base, direct_url=http_base + "/slow/file.bin", file_name="slow.bin", dest_dir=str(dest), title="S", connections=1, extract=False)
+    task = mgr.new_task(spec)
+    mgr.start(task, 1)
+    deadline = time.time() + 5
+    while time.time() < deadline and task.status.done <= 0:
+        time.sleep(0.01)
+    assert task.status.done > 0
+    mgr.pause(task)
+    deadline = time.time() + 5
+    while time.time() < deadline and task.status.state != downloader.STATE_PAUSED:
+        time.sleep(0.02)
+    assert task.status.state == downloader.STATE_PAUSED
+    part = dest / "slow.bin.ritro-part"
+    assert part.is_file() and 0 < part.stat().st_size < len(SLOW_DATA)
+    mgr.resume(task, 1)
+    _wait(task, 15)
+    assert task.status.state == downloader.STATE_DONE, task.status.error
+    assert (dest / "slow.bin").read_bytes() == SLOW_DATA
+
+    dest2 = tmp_path / "slow2"
+    spec2 = downloader.DownloadSpec(base=http_base, direct_url=http_base + "/slow/file.bin", file_name="slow2.bin", dest_dir=str(dest2), title="S2", connections=1, extract=False)
+    task2 = mgr.new_task(spec2)
+    mgr.start(task2, 1)
+    deadline = time.time() + 5
+    while time.time() < deadline and task2.status.done <= 0:
+        time.sleep(0.01)
+    mgr.cancel(task2)
+    deadline = time.time() + 5
+    while time.time() < deadline and task2.status.state != downloader.STATE_CANCELLED:
+        time.sleep(0.02)
+    assert task2.status.state == downloader.STATE_CANCELLED
+    assert not (dest2 / "slow2.bin.ritro-part").exists()
+
+
+def test_queue_persist_restore_and_user_pause(http_base, tmp_path):
+    saved_q: list[dict] = []
+    saved_j: list[dict] = []
+    mgr = downloader.DownloadManager()
+    mgr.configure_persistence(lambda q: saved_q.__setitem__(slice(None), q), lambda j: saved_j.__setitem__(slice(None), j))
+    dest = tmp_path / "q"
+    spec = downloader.DownloadSpec(base=http_base, slug="test", part=1, dest_dir=str(dest), title="Q", connections=1)
+    t = mgr.new_task(spec)
+    mgr.pause(t)
+    mgr.persist_now()
+    assert saved_q and saved_q[0]["user_paused"] is True
+
+    mgr2 = downloader.DownloadManager()
+    mgr2.restore_from_queue(saved_q, saved_j)
+    assert len(mgr2.tasks) == 1
+    assert mgr2.tasks[0].user_paused is True
+    assert mgr2.resume_interrupted(2) is False
+
+    # interrupt (not user-paused) is auto-resumed on next app start
+    spec2 = downloader.DownloadSpec(base=http_base, slug="test", part=1, dest_dir=str(tmp_path / "q2"), title="Q2", connections=1)
+    t2 = mgr.new_task(spec2)
+    mgr.pause(t2)
+    t2.user_paused = False
+    t2.spec.user_paused = False
+    mgr.persist_now()
+    mgr3 = downloader.DownloadManager()
+    mgr3.restore_from_queue(saved_q, saved_j)
+    assert mgr3.resume_interrupted(2) is True
+    second = next(t for t in mgr3.tasks if t.title == "Q2")
+    first = next(t for t in mgr3.tasks if t.title == "Q")
+    _wait(second, 15)
+    assert second.status.state == downloader.STATE_DONE
+    assert first.status.state == downloader.STATE_PAUSED and not first.active
+
+
+def test_install_job_pipeline_unpacks_into_library(http_base, tmp_path):
+    mgr = downloader.DownloadManager(default_connections=2)
+    staging = tmp_path / "staging"
+    target = tmp_path / "library" / "MyGame"
+    job = downloader.InstallJob(
+        job_id="job-1", mode="game", title="My Game", slug="my-game", listing_id=5,
+        kind="game", kind_label="بازی", target_dir=str(target), staging_dir=str(staging), auto_launch=False,
+    )
+    parts = [
+        (1, models.Part(label="p1", url=http_base + "/zip/a.zip", hosted=False)),
+        (2, models.Part(label="p2", url=http_base + "/zip/b.zip", hosted=False)),
+    ]
+    specs = downloader.make_part_specs(
+        parts, base=http_base, slug="my-game", edition_id=None, token="", cookie="",
+        staging_dir=str(staging), title="My Game", kind_label="بازی", listing_id=5, cover="",
+        connections=2, install_mode="game", target_dir=str(target), kind="game",
+    )
+    tasks = mgr.add_install_job(job, specs)
+    assert len(tasks) == 2 and tasks[0].title.endswith("(1/2)")
+    mgr.start_job("job-1", 2)
+    _wait_job(mgr, job, 20)
+    assert job.state == downloader.STATE_DONE, job.error
+    assert (target / "game.exe").read_bytes() == b"MZfake"
+    assert (target / "data" / "a.txt").read_bytes() == b"hello-a"
+    assert (target / "data" / "b.txt").read_bytes() == b"hello-b"
+    events = mgr.pop_events()
+    assert events and events[0]["kind"] == "done"
+    assert not staging.exists()
+
+
+def test_install_job_restore_and_finalize_retry(http_base, tmp_path):
+    saved_q: list[dict] = []
+    saved_j: list[dict] = []
+    mgr = downloader.DownloadManager(default_connections=1)
+    mgr.configure_persistence(lambda q: saved_q.__setitem__(slice(None), q), lambda j: saved_j.__setitem__(slice(None), j))
+    staging = tmp_path / "st2"
+    target = tmp_path / "lib2"
+    job = downloader.InstallJob(
+        job_id="job-2", mode="game", title="G2", slug="g2", listing_id=7,
+        target_dir=str(target), staging_dir=str(staging),
+    )
+    parts = [(1, models.Part(label="p1", url=http_base + "/zip/a.zip", hosted=False))]
+    specs = downloader.make_part_specs(
+        parts, base=http_base, slug="g2", edition_id=None, token="", cookie="",
+        staging_dir=str(staging), title="G2", kind_label="", listing_id=7, cover="",
+        connections=1, install_mode="game", target_dir=str(target), kind="game",
+    )
+    mgr.add_install_job(job, specs)
+    mgr.persist_now()
+    assert saved_j and saved_j[0]["job_id"] == "job-2"
+
+    calls = {"n": 0}
+
+    def fin(j, ts):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise RuntimeError("boom")
+        return {"message": "ok", "path": str(target)}
+
+    mgr2 = downloader.DownloadManager(default_connections=1, finalizer=fin)
+    mgr2.restore_from_queue(saved_q, saved_j)
+    assert "job-2" in mgr2.jobs
+    mgr2.start_job("job-2", 1)
+    _wait_job(mgr2, mgr2.jobs["job-2"], 20)
+    assert mgr2.jobs["job-2"].state == downloader.STATE_FAILED
+    assert "boom" in mgr2.jobs["job-2"].error
+    # all parts are on disk; retry finalizes without downloading again
+    mgr2.start_job("job-2", 1)
+    _wait_job(mgr2, mgr2.jobs["job-2"], 20)
+    assert mgr2.jobs["job-2"].state == downloader.STATE_DONE
+    assert calls["n"] == 2

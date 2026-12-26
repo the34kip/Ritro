@@ -22,6 +22,7 @@ from ...downloader import (
     STATE_DONE,
     STATE_EXTRACTING,
     STATE_FAILED,
+    STATE_INSTALLING,
     STATE_PAUSED,
     STATE_QUEUED,
     STATE_RUNNING,
@@ -82,7 +83,7 @@ class DownloadRow(QFrame):
         self.pause_btn.clicked.connect(lambda: ctx.downloads.pause(task))
         lay.addWidget(self.pause_btn)
         self.resume_btn = button(i18n.t("library.resume"))
-        self.resume_btn.clicked.connect(lambda: ctx.downloads.start(task, ctx.cfg.parallel_downloads))
+        self.resume_btn.clicked.connect(lambda: ctx.downloads.resume(task, ctx.cfg.parallel_downloads))
         lay.addWidget(self.resume_btn)
         self.cancel_btn = button(i18n.t("library.cancel"))
         self.cancel_btn.clicked.connect(lambda: ctx.downloads.cancel(task))
@@ -99,15 +100,24 @@ class DownloadRow(QFrame):
             STATE_RUNNING: i18n.t("library.status_running"),
             STATE_PAUSED: i18n.t("library.status_paused"),
             STATE_EXTRACTING: i18n.t("library.status_extracting"),
+            STATE_INSTALLING: i18n.t("library.status_installing"),
             STATE_DONE: i18n.t("library.status_done"),
             STATE_FAILED: i18n.t("library.status_failed"),
             STATE_CANCELLED: i18n.t("library.status_cancelled"),
         }
-        text = names.get(st.state, st.state)
-        if st.state == STATE_FAILED and st.error:
-            text = f"{text}: {st.error}"
-        elif st.message:
-            text = f"{text} · {st.message}"
+        job = self.ctx.downloads.jobs.get(t.spec.job_id) if getattr(t.spec, "job_id", "") else None
+        if job is not None and job.state == STATE_INSTALLING:
+            text = names[STATE_INSTALLING]
+            if job.message:
+                text = f"{text} · {job.message}"
+        elif job is not None and job.state == STATE_FAILED and job.error:
+            text = f"{names[STATE_FAILED]}: {job.error}"
+        else:
+            text = names.get(st.state, st.state)
+            if st.state == STATE_FAILED and st.error:
+                text = f"{text}: {st.error}"
+            elif st.message:
+                text = f"{text} · {st.message}"
         self.status_lbl.setText(text)
         pct = int(100 * st.done / st.total) if st.total > 0 else (100 if st.state == STATE_DONE else 0)
         self.bar.setValue(max(0, min(100, pct)))
@@ -310,7 +320,7 @@ class LibraryPage(QWidget):
                     row.update_state()
         self._tick_count += 1
         if self._tick_count % 10 == 0:
-            self.ctx.downloads.persist(local_store.save_queue)
+            self.ctx.downloads.persist_now()
 
     # ------------------------------------------------------------ actions
 

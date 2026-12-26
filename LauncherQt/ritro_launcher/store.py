@@ -92,6 +92,15 @@ def save_queue(items: list[dict[str, Any]]) -> None:
     _write_json(_file("queue.json"), items)
 
 
+def load_jobs() -> list[dict[str, Any]]:
+    data = _read_json(_file("jobs.json"), [])
+    return data if isinstance(data, list) else []
+
+
+def save_jobs(items: list[dict[str, Any]]) -> None:
+    _write_json(_file("jobs.json"), items)
+
+
 def load_playtime() -> list[dict[str, Any]]:
     data = _read_json(_file("playtime.json"), [])
     return data if isinstance(data, list) else []

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import time
 from pathlib import Path
 from typing import Optional
 
@@ -13,9 +14,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ... import achievements, i18n, installer, library, ritro_layer
+from ... import achievements, i18n, installer, library, paths, ritro_layer
 from ... import store as local_store
-from ...downloader import DownloadSpec
+from ...downloader import DownloadSpec, InstallJob, make_part_specs, sanitize
 from ...models import Detail, Edition, Part, SocialUser
 from ..async_util import run_async
 from ..context import AppContext
@@ -484,7 +485,7 @@ class DetailPage(ScrollPage):
         )
         task = self.ctx.downloads.new_task(spec)
         self.ctx.downloads.start(task, self.ctx.cfg.parallel_downloads)
-        self.ctx.downloads.persist(local_store.save_queue)
+        self.ctx.downloads.persist_now()
         self.ctx.toast(f"{i18n.t('detail.download')} → {dest.name}")
 
     def _open_part_in_browser(self, part_no: int, part: Part, edition: Optional[Edition]) -> None:
@@ -498,6 +499,59 @@ class DetailPage(ScrollPage):
             return
         library.open_url(self.ctx.api.abs(d.url_path) + "?download=1")
 
+    def _queue_install_job(self, d: Detail, choice: installer.Choice, mode: str, target, password: str, auto_launch: bool) -> None:
+        cfg = self.ctx.cfg
+        api = self.ctx.api
+        ed = choice.edition_id if choice.edition_id is not None else "base"
+        staging = Path(cfg.download_dir) / "_staging" / f"{d.slug or d.id}-{ed}"
+        job_id = f"{d.id}-{ed}-{int(time.time() * 1000)}"
+        target_str = str(target) if target else ""
+        connections = int(getattr(cfg, "download_connections", 4) or 4)
+        job = InstallJob(
+            job_id=job_id,
+            mode=mode,
+            title=d.title or d.slug or "game",
+            slug=d.slug,
+            listing_id=d.id,
+            kind=d.kind or "game",
+            kind_label=d.kind_label,
+            cover=api.abs(d.cover),
+            version=d.version,
+            steam_appid=d.steam_appid,
+            target_dir=target_str,
+            staging_dir=str(staging),
+            archive_password=password,
+            auto_launch=auto_launch,
+            state="queued",
+        )
+        specs = make_part_specs(
+            choice.parts,
+            base=api.base,
+            slug=d.slug,
+            edition_id=choice.edition_id,
+            token=cfg.token,
+            cookie=cfg.cookie,
+            staging_dir=str(staging),
+            title=d.title or d.slug or "game",
+            kind_label=d.kind_label,
+            listing_id=d.id,
+            cover=d.cover,
+            connections=connections,
+            install_mode=mode,
+            target_dir=target_str,
+            password=password,
+            auto_launch=auto_launch,
+            version=d.version,
+            steam_appid=d.steam_appid,
+            kind=d.kind or "game",
+        )
+        self.ctx.downloads.add_install_job(job, specs)
+        self.ctx.downloads.start_job(job_id, cfg.parallel_downloads)
+        self.ctx.downloads.persist_now()
+        name = Path(target_str).name if target_str else (d.title or d.slug or "download")
+        self.ctx.toast(f"{i18n.t('detail.queued')} → {name}")
+        self.ctx.open_downloads()
+
     def _start_install(self) -> None:
         d = self.detail
         if d is None:
@@ -509,12 +563,21 @@ class DetailPage(ScrollPage):
         if any(p.hosted for _, p in choice.parts) and self._need_login():
             return
         mode = "mod" if d.kind in ("mod", "localization") else "game"
+        password = d.archive_password
+        if choice.edition_id is not None:
+            for ed in d.editions:
+                if ed.id == choice.edition_id and ed.archive_password:
+                    password = ed.archive_password
+        if mode == "game":
+            library_root = Path(self.ctx.cfg.library_dir or paths.games_dir())
+            target = library_root / sanitize(d.title or d.slug or f"game-{d.id}")
+            self._queue_install_job(d, choice, "game", target, password, True)
+            return
         prompt = i18n.t("detail.pick_game_folder") if mode == "mod" else i18n.t("detail.pick_folder")
         folder = QFileDialog.getExistingDirectory(self, prompt)
         if not folder:
             return
         self.ctx.toast(i18n.t("detail.starting_install"))
-        password = d.archive_password
         api, cfg = self.ctx.api, self.ctx.cfg
         user = self.ctx.user
         self.ctx.navigate("library")
@@ -524,33 +587,15 @@ class DetailPage(ScrollPage):
                 d, choice, Path(folder), mode, password,
                 base_url=api.base, token=cfg.token, cookie=cfg.cookie, download_dir=cfg.download_dir,
             )
-            if getattr(cfg, "ritro_layer_enabled", True):
+            if getattr(cfg, "ritro_layer_enabled", True) and mode == "mod" and d.kind == "localization":
                 try:
-                    if mode == "game":
-                        item = {
-                            "id": d.id, "slug": d.slug, "title": d.title, "path": folder,
-                            "kind": d.kind or "game", "source": "launcher",
-                            "steam_appid": d.steam_appid or 0,
-                        }
-                        layer_res = ritro_layer.apply_after_install(
-                            item,
-                            api=api,
-                            cfg=cfg,
-                            user=user,
-                            auto_farsi_saz=bool(getattr(cfg, "auto_farsi_saz", True)),
-                            download_dir=cfg.download_dir,
-                        )
-                        result["layer"] = layer_res.to_dict()
-                        if layer_res.message:
-                            result["message"] = (str(result.get("message") or "") + " " + layer_res.message).strip()
-                    elif mode == "mod" and d.kind == "localization":
-                        rec = ritro_layer.record_farsi_saz_install(
-                            Path(folder), title=d.title, slug=d.slug,
-                            appid=int(d.steam_appid or 0), files=0,
-                        )
-                        if rec:
-                            result["layer_farsi_saz"] = rec
-                            result["message"] = (str(result.get("message") or "") + " فارسیساز ثبت شد و زبان «پارسی» فعال شد.").strip()
+                    rec = ritro_layer.record_farsi_saz_install(
+                        Path(folder), title=d.title, slug=d.slug,
+                        appid=int(d.steam_appid or 0), files=0,
+                    )
+                    if rec:
+                        result["layer_farsi_saz"] = rec
+                        result["message"] = (str(result.get("message") or "") + " فارسیساز ثبت شد و زبان «پارسی» فعال شد.").strip()
                 except Exception as exc:
                     result["layer_warning"] = str(exc)
             return result
@@ -583,42 +628,11 @@ class DetailPage(ScrollPage):
             return
         if any(p.hosted for _, p in choice.parts) and self._need_login():
             return
-        self.ctx.toast(i18n.t("detail.starting_install"))
-        api, cfg = self.ctx.api, self.ctx.cfg
         password = d.archive_password
         for ed in d.editions:
             if ed.id == choice.edition_id and ed.archive_password:
                 password = ed.archive_password
-        self.ctx.navigate("library")
-
-        def work():
-            return installer.run_install(
-                d, choice, None, "steam", password,
-                base_url=api.base, token=cfg.token, cookie=cfg.cookie, download_dir=cfg.download_dir,
-            )
-
-        def done(result: dict) -> None:
-            self.ctx.toast(str(result.get("message") or i18n.t("common.saved")))
-            res = result.get("result") or {}
-            installed = local_store.load_installed()
-            installed.append(
-                {
-                    "id": d.id, "slug": d.slug, "title": d.title, "kind_label": d.kind_label,
-                    "path": str(res.get("game_dir") or ""), "file": "", "version": d.version,
-                    "crack": "", "kind": "game", "backup": "",
-                    "steam_appid": d.steam_appid, "source": "steam",
-                }
-            )
-            local_store.save_installed(installed)
-            try:
-                self.ctx.sync_launcher_library()
-            except Exception:
-                pass
-
-        def fail(err: str) -> None:
-            self.ctx.toast(i18n.t("common.error", err=err))
-
-        run_async(work, done, fail)
+        self._queue_install_job(d, choice, "steam", None, password, False)
 
     def _toggle_favourite(self) -> None:
         d = self.detail

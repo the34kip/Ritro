@@ -40,12 +40,14 @@ class Config:
     base_url: str = DEFAULT_BASE_URL
     accent: str = DEFAULT_ACCENT
     download_dir: str = ""
+    library_dir: str = ""
     auto_extract: bool = True
     cookie: str = ""
     token: str = ""
     username: str = ""
     accent_version: int = ACCENT_VERSION
     parallel_downloads: int = 3
+    download_connections: int = 4
     github_saves_token: str = ""
     lan_network: str = ""
     lan_auto_install: bool = True
@@ -59,6 +61,8 @@ class Config:
     def __post_init__(self) -> None:
         if not self.download_dir:
             self.download_dir = paths.default_download_dir()
+        if not self.library_dir:
+            self.library_dir = str(paths.games_dir())
 
     @property
     def base(self) -> str:
@@ -86,6 +90,7 @@ class Config:
         if cfg.language not in ("fa", "en", "ru"):
             cfg.language = "fa"
         cfg.parallel_downloads = max(1, min(int(cfg.parallel_downloads or 3), 8))
+        cfg.download_connections = max(1, min(int(cfg.download_connections or 4), 8))
         return cfg
 
     def clone(self) -> "Config":

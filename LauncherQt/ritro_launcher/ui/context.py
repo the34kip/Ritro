@@ -22,6 +22,7 @@ class AppContext:
         navigate: Callable[[str], None],
         open_detail: Callable[[int], None],
         open_game: Optional[Callable[[str], None]] = None,
+        open_downloads: Optional[Callable[[], None]] = None,
     ):
         self.cfg = cfg
         self.api = api
@@ -31,6 +32,7 @@ class AppContext:
         self.navigate = navigate
         self.open_detail = open_detail
         self.open_game: Callable[[str], None] = open_game or (lambda _key: None)
+        self.open_downloads: Callable[[], None] = open_downloads or (lambda: self.navigate("library"))
         self.user: Optional[UserInfo] = None
         self.offline = False
         self.running: list[dict] = []
